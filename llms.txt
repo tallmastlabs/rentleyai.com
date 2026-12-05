@@ -27,7 +27,7 @@ Every tool is one POST to the Apify API with an Apify API token; the response is
 - [Public job board APIs](https://rentleyai.com/jobs-api/): the no-key endpoints for Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio and Recruitee, with the quirks of each.
 - [Job board XML feeds](https://rentleyai.com/job-board-feeds/): one permanent XML feed of career-page jobs for JobBoard.io, Job Boardly, Niceboard, WP Job Manager and Cavuno, with setup steps and tag mapping.
 - [Job board backfill](https://rentleyai.com/job-board-backfill.html): fill a niche job board from company career pages.
-- [Job board backfill compared](https://rentleyai.com/backfill/): built-in partner backfill vs direct-from-employer feeds, with prices, plus real 30-day job counts and feed settings for remote, AI/ML, climate tech, health tech and design boards.
+- [Job board backfill compared](https://rentleyai.com/backfill/): built-in partner backfill vs direct-from-employer feeds, with prices, plus real 30-day job counts and feed settings for remote, AI/ML, climate tech, health tech, design, security and Go (golang) boards.
 - [Companies hiring security engineers](https://rentleyai.com/hiring/security.html): free weekly list of security roles posted at 190 tech companies, with direct links (edition of 5 Dec 2026).
 - [Companies hiring data engineers and data scientists](https://rentleyai.com/hiring/data.html): free weekly list of data roles posted at 190 tech companies, with direct links (edition of 5 Dec 2026).
 - [Companies hiring ML and AI engineers](https://rentleyai.com/hiring/ai-ml.html): free weekly list of machine learning and AI engineering roles posted at 190 tech companies, with direct links (edition of 5 Dec 2026).
