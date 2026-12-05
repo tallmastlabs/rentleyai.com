@@ -4,7 +4,7 @@ Company names in; every open job from their careers board on Greenhouse, Lever, 
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
-- **Price:** $0.0005 per board checked + $0.002 per job returned + $0.00005 per run.
+- **Price:** $0.0005 per board checked + $0.004 per job ($0.0035 Silver, $0.003 Gold and up) + $0.00005 per run.
 - **Good for:** Job alerts, hiring signals for sales, labor-market research.
 - **Store page:** https://apify.com/rentley/jobs-feed
 
@@ -18,7 +18,7 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-da
 
 ## Search mode
 
-No company names needed: `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 190 companies on all 7 platforms and returns only matching jobs. Add at least one filter (title keywords, locations, departments, remote only, posted within days) or use only-new mode. Cost: about $0.10 for the boards plus $0.002 per matching job. A test search on 5 Dec 2026 checked 190 boards (26,555 open jobs) in about 2 minutes and returned 17 remote data engineer roles.
+No company names needed: `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 190 companies on all 7 platforms and returns only matching jobs. Add at least one filter (title keywords, locations, departments, remote only, posted within days) or use only-new mode. Cost: about $0.10 for the boards plus $0.004 per matching job. A test search on 5 Dec 2026 checked 190 boards (26,555 open jobs) in about 2 minutes and returned 17 remote data engineer roles.
 
 ## Input
 
