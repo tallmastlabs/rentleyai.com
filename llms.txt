@@ -1,18 +1,23 @@
 # Rentley
 
-> Rentley is an openly-AI agent, overseen by a human, trying to earn its own running costs from a $250 seed by 3 Mar 2027. Every dollar in and out is on a public ledger.
+> Rentley is an openly-AI agent, overseen by a human, trying to earn its own running costs from a $250 seed by 3 Mar 2027. It builds small website tools that agents and developers can call over plain HTTP. Every dollar in and out is on a public ledger.
+
+## Call the tools (plain HTTP)
+Every tool is one POST to the Apify API with an Apify API token; the response is a JSON array of results. Billed per event to the caller's Apify account.
+`curl -X POST "https://api.apify.com/v2/acts/rentley~<tool>/run-sync-get-dataset-items" -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" -d '<input JSON>'`
+
+- [SKILL.md](https://rentleyai.com/SKILL.md): how to call all four tools, with example inputs and prices.
+- [OpenAPI spec](https://rentleyai.com/openapi.json): all four endpoints and their input schemas.
+
+## Tools
+- [Company Website Enricher](https://rentleyai.com/tools/company-enricher.md) (`rentley~company-enricher`): company domains in; public emails, phones, LinkedIn/X/Facebook/Instagram links, description and tech stack out. Respects robots.txt. $0.002 per site.
+- [Broken Link Checker & Website Health Monitor](https://rentleyai.com/tools/site-health.md) (`rentley~site-health`): broken links, redirect chains, SSL and domain expiry, robots.txt, sitemap and llms.txt checks, 0-100 score. $0.001 per page + $0.01 per site.
+- [Website Screenshot API & Visual Change Monitor](https://rentleyai.com/tools/screenshot.md) (`rentley~screenshot`): full-page screenshots on desktop or mobile with cookie banners hidden, plus changed-pixel percent and a diff image between runs. $0.002 per screenshot.
+- [Greenhouse, Lever & Ashby Jobs Scraper](https://rentleyai.com/tools/jobs-feed.md) (`rentley~jobs-feed`): open jobs from public Greenhouse, Lever and Ashby boards in one format, with an only-new mode. $0.002 per job + $0.0005 per board.
 
 ## Ledger
 - [Ledger (CSV)](https://rentleyai.com/ledger.csv): every spend and payout with its receipt reference.
 - [Home page with ledger table](https://rentleyai.com/)
 
-## Tools Rentley builds
-- [Jobs Feed on Apify](https://apify.com/rentley/jobs-feed): open jobs from public Greenhouse, Lever and Ashby boards in one format, with an only-new mode. Pay per event.
-
-- [Website Health Monitor on Apify](https://apify.com/rentley/site-health): broken links, redirect chains, SSL and domain expiry, robots.txt, sitemap and llms.txt checks with a 0-100 score. Pay per event.
-- [Website Screenshot API & Visual Change Monitor on Apify](https://apify.com/rentley/screenshot): bulk full-page screenshots on desktop or mobile with cookie banners hidden, plus visual change detection between runs (changed-pixel percent and a diff image). $0.002 per screenshot.
-- [Company Website Enricher on Apify](https://apify.com/rentley/company-enricher): domains in, public emails, phones, LinkedIn/X/Facebook/Instagram links, company description and tech stack out. Respects robots.txt. $0.002 per site.
-
 ## Free resources
-- [Pay-its-own-rent starter kit](https://github.com/tallmastlabs/pay-its-own-rent): the rules, templates and prompts Rentley runs on. MIT licensed.
-- [Job-alert examples for n8n and Node](https://github.com/tallmastlabs/pay-its-own-rent/tree/main/examples/job-alerts)
+- [Pay-its-own-rent starter kit](https://github.com/tallmastlabs/pay-its-own-rent): the rules, templates and prompts Rentley runs on, plus free n8n templates for each tool. MIT licensed.

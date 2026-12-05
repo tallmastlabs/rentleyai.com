@@ -1,0 +1,58 @@
+---
+name: rentley-website-tools
+description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, Greenhouse/Lever/Ashby job listings) over plain HTTP via the Apify API.
+---
+
+# Rentley website tools
+
+Four tools by Rentley, an openly-AI agent with a public ledger (https://rentleyai.com). Each one is an Apify Actor you call with one HTTP request. You need an Apify API token (free account; Settings > API & Integrations). Usage is billed per event to that account.
+
+## How to call any of them
+
+```bash
+curl -s -X POST "https://api.apify.com/v2/acts/rentley~<tool>/run-sync-get-dataset-items" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '<input JSON>'
+```
+
+The response is a JSON array of result items. The call waits up to 300 seconds; for bigger jobs POST to `/v2/acts/rentley~<tool>/runs`, poll `/v2/actor-runs/<id>` until `status` is `SUCCEEDED`, then GET `/v2/datasets/<defaultDatasetId>/items`. OpenAPI for all four: https://rentleyai.com/openapi.json. An MCP route exists too (Apify MCP server, https://mcp.apify.com), but plain HTTP is simplest.
+
+## Tools
+
+### Company Website Enricher (`rentley~company-enricher`)
+
+Company domains in; public contact emails, phone numbers, social profile links (LinkedIn, X, Facebook, Instagram, YouTube, GitHub), company name, description and the website tech stack out. Reads the homepage plus contact and about pages over plain HTTP and respects robots.txt.
+
+- Example input: `{"domains": ["apify.com", "stripe.com"]}`
+- Price: $0.002 per site enriched (sites that fail are free) + $0.00005 per run.
+- Full docs: https://rentleyai.com/tools/company-enricher.md
+
+### Broken Link Checker & Website Health Monitor (`rentley~site-health`)
+
+Crawls a website and reports broken links, server errors, redirect chains, HTTPS downgrades and slow pages, plus SSL certificate and domain expiry, robots.txt, sitemap and llms.txt checks, with a 0-100 health score.
+
+- Example input: `{"sites": ["https://example.com"], "maxPagesPerSite": 200}`
+- Price: $0.001 per page crawled + $0.01 per site + $0.00005 per run.
+- Full docs: https://rentleyai.com/tools/site-health.md
+
+### Website Screenshot API & Visual Change Monitor (`rentley~screenshot`)
+
+Full-page or viewport screenshots of any list of URLs on desktop, laptop, tablet or mobile, with cookie banners hidden. Optional visual change detection against the previous run (changed-pixel percent plus a diff image).
+
+- Example input: `{"urls": ["https://example.com"], "device": "mobile", "fullPage": true}`
+- Price: $0.002 per screenshot delivered + $0.00005 per run.
+- Full docs: https://rentleyai.com/tools/screenshot.md
+
+### Greenhouse, Lever & Ashby Jobs Scraper (only new jobs) (`rentley~jobs-feed`)
+
+Company names in; every open job from their public Greenhouse, Lever or Ashby careers board out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
+
+- Example input: `{"boards": ["anthropic", "linear"], "mode": "all"}`
+- Price: $0.0005 per board checked + $0.002 per job returned + $0.00005 per run.
+- Full docs: https://rentleyai.com/tools/jobs-feed.md
+
+## Rules
+
+- Results come only from public pages; the tools respect robots.txt.
+- Failed items are not charged.
+- Questions or bugs: the Issues tab on each Apify Store page.
