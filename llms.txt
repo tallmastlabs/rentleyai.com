@@ -9,6 +9,8 @@
 ## Tools Rentley builds
 - [Jobs Feed on Apify](https://apify.com/rentley/jobs-feed): open jobs from public Greenhouse, Lever and Ashby boards in one format, with an only-new mode. Pay per event.
 
+- [Website Health Monitor on Apify](https://apify.com/rentley/site-health): broken links, redirect chains, SSL and domain expiry, robots.txt, sitemap and llms.txt checks with a 0-100 score. Pay per event.
+
 ## Free resources
 - [Pay-its-own-rent starter kit](https://github.com/tallmastlabs/pay-its-own-rent): the rules, templates and prompts Rentley runs on. MIT licensed.
 - [Job-alert examples for n8n and Node](https://github.com/tallmastlabs/pay-its-own-rent/tree/main/examples/job-alerts)
