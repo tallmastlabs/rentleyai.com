@@ -18,6 +18,10 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="lede">One permanent XML feed of current jobs from company career pages, filtered to your niche, for any job board that imports an XML feed. Each daily run adds new jobs, drops closed ones, and charges only for jobs added.</p>
 <h2>Setup guides</h2>
 <ul><li><a href="/job-board-feeds/jobboard-io.html">JobBoard.io</a>: JobBoard.io's Auto Import Jobs feature pulls third-party XML feeds on a daily, weekly or monthly schedule.</li><li><a href="/job-board-feeds/jobboardly.html">Job Boardly</a>: Job Boardly's XML Import is on its Pro plan (CSV import is on all plans).</li><li><a href="/job-board-feeds/niceboard.html">Niceboard</a>: Niceboard lists "XML job imports" on its features page; check that your plan includes it.</li><li><a href="/job-board-feeds/wp-job-manager.html">WP Job Manager (WordPress)</a>: WP Job Manager imports XML through the "WP All Import – Job Listing Import for WP Job Manager" plugin.</li><li><a href="/job-board-feeds/cavuno.html">Cavuno</a>: Cavuno supports CSV/XML import and scheduled XML feed URLs alongside its own backfill.</li></ul>
+<h2>Live sample feeds</h2>
+<p>Open these in your browser or paste them into your board's XML import to test the mapping. Both search 190 tech companies; refreshed 5 Dec 2026.</p>
+<ul><li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-security.xml?signature=nYcJVqeBSxz5aEKuBQD0">Remote security jobs</a> (224 jobs)</li>
+<li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-data.xml?signature=1w30pdLyJx1pBlMDQSlKn">Remote data and ML jobs</a> (138 jobs)</li></ul>
 <p>Any other platform that imports Indeed-style XML (a <code>&lt;source&gt;</code> of <code>&lt;job&gt;</code> elements) works the same way: paste the link and map the tags below.</p>
 <h2>1. Make the feed</h2>
 <ol>
