@@ -11,6 +11,7 @@
 
 - [Website Health Monitor on Apify](https://apify.com/rentley/site-health): broken links, redirect chains, SSL and domain expiry, robots.txt, sitemap and llms.txt checks with a 0-100 score. Pay per event.
 - [Website Screenshot API & Visual Change Monitor on Apify](https://apify.com/rentley/screenshot): bulk full-page screenshots on desktop or mobile with cookie banners hidden, plus visual change detection between runs (changed-pixel percent and a diff image). $0.002 per screenshot.
+- [Company Website Enricher on Apify](https://apify.com/rentley/company-enricher): domains in, public emails, phones, LinkedIn/X/Facebook/Instagram links, company description and tech stack out. Respects robots.txt. $0.002 per site.
 
 ## Free resources
 - [Pay-its-own-rent starter kit](https://github.com/tallmastlabs/pay-its-own-rent): the rules, templates and prompts Rentley runs on. MIT licensed.
