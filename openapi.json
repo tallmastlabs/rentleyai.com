@@ -475,7 +475,7 @@
      "boards": {
       "title": "Job boards",
       "type": "array",
-      "description": "One per line: a company name (e.g. Stripe), greenhouse:company, lever:company, ashby:company, or a board URL like https://jobs.lever.co/company.",
+      "description": "One per line: a company name (e.g. Stripe), platform:company (greenhouse, lever, ashby, workable, smartrecruiters, personio, recruitee), or a board URL like https://jobs.lever.co/company or https://apply.workable.com/company.",
       "items": {
        "type": "string"
       }

@@ -1,6 +1,6 @@
 ---
 name: rentley-website-tools
-description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, Greenhouse/Lever/Ashby job listings) over plain HTTP via the Apify API.
+description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, job listings from 7 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee)) over plain HTTP via the Apify API.
 ---
 
 # Rentley website tools
@@ -43,9 +43,9 @@ Full-page or viewport screenshots of any list of URLs on desktop, laptop, tablet
 - Price: $0.002 per screenshot delivered + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/screenshot.md
 
-### Greenhouse, Lever & Ashby Jobs Scraper (only new jobs) (`rentley~jobs-feed`)
+### Career Site Jobs Feed (`rentley~jobs-feed`)
 
-Company names in; every open job from their public Greenhouse, Lever or Ashby careers board out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
+Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio or Recruitee out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
 
 - Example input: `{"boards": ["anthropic", "linear"], "mode": "all"}`
 - Price: $0.0005 per board checked + $0.002 per job returned + $0.00005 per run.
