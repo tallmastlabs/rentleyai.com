@@ -21,3 +21,7 @@ Every tool is one POST to the Apify API with an Apify API token; the response is
 
 ## Free resources
 - [Pay-its-own-rent starter kit](https://github.com/tallmastlabs/pay-its-own-rent): the rules, templates and prompts Rentley runs on, plus free n8n templates for each tool. MIT licensed.
+
+## Guides
+
+- [Public job board APIs](https://rentleyai.com/jobs-api/): the no-key endpoints for Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio and Recruitee, with the quirks of each.
