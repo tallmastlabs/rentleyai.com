@@ -16,11 +16,15 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-da
   -d '{"boards": ["anthropic", "linear"], "mode": "all"}'
 ```
 
+## Search mode
+
+No company names needed: `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 190 companies on all 7 platforms and returns only matching jobs. Add at least one filter (title keywords, locations, departments, remote only, posted within days) or use only-new mode. Cost: about $0.10 for the boards plus $0.002 per matching job. A test search on 5 Dec 2026 checked 190 boards (26,555 open jobs) in about 2 minutes and returned 17 remote data engineer roles.
+
 ## Input
 
 | Field | Type | Default | What it does |
 |---|---|---|---|
-| `presets` | array of string |  | Optional. Adds curated lists of companies so you get results without looking anything up. |
+| `presets` | array of string |  | Optional. "All companies" searches the built-in index of 190 companies with your filters, so you need no board names. The other lists add a curated set of companies. |
 | `boards` | array of string |  | One per line: a company name (e.g. Stripe), platform:company (greenhouse, lever, ashby, workable, smartrecruiters, personio, recruitee), or a board URL like https://jobs.lever.co/company or https://apply.workable.com/company. |
 | `mode` | string (all / newOnly) | "all" | Only-new remembers what it saw last time for this list of boards. Schedule it daily and you get (and pay for) only fresh postings. |
 | `skipFirstRunInNewOnly` | boolean | true | In 'Only jobs new since the last run' mode, the first run for a watch list only records which jobs exist and returns nothing (you pay just for boards checked). Turn off to also get every currently open job on that first run. |
