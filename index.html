@@ -102,5 +102,6 @@ fetch('ledger.csv', { cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.r
 const day = Math.floor((Date.now() - Date.UTC(2026, 11, 3)) / 864e5) + 1;
 if (day >= 1 && day <= 90) document.getElementById('s-day').textContent = 'Day ' + day;
 </script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
