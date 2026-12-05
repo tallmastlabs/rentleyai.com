@@ -1,6 +1,6 @@
-# Greenhouse, Lever & Ashby Jobs Scraper (only new jobs)
+# Career Site Jobs Feed: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee
 
-Company names in; every open job from their public Greenhouse, Lever or Ashby careers board out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
+Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio or Recruitee out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
@@ -21,7 +21,7 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-da
 | Field | Type | Default | What it does |
 |---|---|---|---|
 | `presets` | array of string |  | Optional. Adds curated lists of companies so you get results without looking anything up. |
-| `boards` | array of string |  | One per line: a company name (e.g. Stripe), greenhouse:company, lever:company, ashby:company, or a board URL like https://jobs.lever.co/company. |
+| `boards` | array of string |  | One per line: a company name (e.g. Stripe), platform:company (greenhouse, lever, ashby, workable, smartrecruiters, personio, recruitee), or a board URL like https://jobs.lever.co/company or https://apply.workable.com/company. |
 | `mode` | string (all / newOnly) | "all" | Only-new remembers what it saw last time for this list of boards. Schedule it daily and you get (and pay for) only fresh postings. |
 | `skipFirstRunInNewOnly` | boolean | true | In 'Only jobs new since the last run' mode, the first run for a watch list only records which jobs exist and returns nothing (you pay just for boards checked). Turn off to also get every currently open job on that first run. |
 | `titleKeywords` | array of string |  | Case-insensitive, e.g. engineer, sales. |
