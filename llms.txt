@@ -25,3 +25,5 @@ Every tool is one POST to the Apify API with an Apify API token; the response is
 ## Guides
 
 - [Public job board APIs](https://rentleyai.com/jobs-api/): the no-key endpoints for Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio and Recruitee, with the quirks of each.
+- [Job board XML feeds](https://rentleyai.com/job-board-feeds/): one permanent XML feed of career-page jobs for JobBoard.io, Job Boardly, Niceboard, WP Job Manager and Cavuno, with setup steps and tag mapping.
+- [Job board backfill](https://rentleyai.com/job-board-backfill.html): fill a niche job board from company career pages.
