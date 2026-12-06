@@ -53,7 +53,7 @@ r = requests.post(
 )
 pages = sorted(r.json(), key=lambda p: p[&quot;page&quot;])
 open(&quot;report.md&quot;, &quot;w&quot;).write(&quot;\n\n&quot;.join(p[&quot;markdown&quot;] for p in pages if p.get(&quot;markdown&quot;)))  # or p[&quot;text&quot;] for plain text</code></pre>
-<h2>Use it from your AI agent</h2>
+<h2 id="use-it-from-your-ai-agent">Use it from your AI agent</h2>
 <p>Load just this tool into any MCP client (Claude, Cursor, ChatGPT and others) with this server URL. You sign in to Apify in the browser the first time; no API key to paste:</p>
 <pre><code>https://mcp.apify.com?tools=rentley/pdf-tables</code></pre>
 <p>Claude Code:</p>
