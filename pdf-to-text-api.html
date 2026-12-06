@@ -53,6 +53,8 @@ r = requests.post(
 )
 pages = sorted(r.json(), key=lambda p: p[&quot;page&quot;])
 open(&quot;report.md&quot;, &quot;w&quot;).write(&quot;\n\n&quot;.join(p[&quot;markdown&quot;] for p in pages if p.get(&quot;markdown&quot;)))  # or p[&quot;text&quot;] for plain text</code></pre>
+<h2>No code: an n8n form</h2>
+<p>Import the free <a href="https://github.com/tallmastlabs/pay-its-own-rent/tree/main/examples/pdf-to-markdown">n8n workflow</a>, add your Apify token, paste a PDF link into the form and download one Markdown file. AI agents can use the <code>pdf_to_markdown</code> tool in <a href="https://github.com/tallmastlabs/rentley-mcp">rentley-mcp</a>.</p>
 <h2>Scanned PDFs</h2>
 <p>Pages without a text layer go through Tesseract OCR automatically (<code>"ocr": "auto"</code>). Force it with <code>"always"</code>, skip it with <code>"never"</code>, and set <code>languages</code> (eng, deu, fra, spa, por, ita, nld) for non-English scans. Clean scans read well; low-resolution or skewed pages read worse.</p>
 <h2>Price and limits</h2>

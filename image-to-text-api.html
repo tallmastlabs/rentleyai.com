@@ -26,6 +26,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>Image to text with one HTTP call</h1>
 <p class="lede">You have image links (screenshots, receipts, scanned pages, slides) and you want the words in them, without installing Tesseract or sending them to an LLM. Here is one call that does it, with a real result.</p>
+<p><img src="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/readme-image-ocr" alt="A receipt image and the OCR text with line confidence" style="max-width:100%;border:1px solid #ddd"></p>
 <h2>The call</h2>
 <pre><code>curl -s -X POST &quot;https://api.apify.com/v2/acts/rentley~image-ocr/run-sync-get-dataset-items&quot; \
   -H &quot;Authorization: Bearer $APIFY_TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
