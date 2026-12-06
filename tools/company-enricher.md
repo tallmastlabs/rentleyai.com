@@ -4,7 +4,7 @@ Company domains in; public contact emails, phone numbers, social profile links (
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~company-enricher/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
-- **Price:** $0.002 per site enriched (sites that fail are free) + $0.00005 per run.
+- **Price:** $0.001 per site enriched ($0.00075 on Gold and up; sites that fail are free) + $0.00005 per run.
 - **Good for:** Lead lists, CRM enrichment, finding the right contact address for a company, checking what CMS or analytics a site runs.
 - **Store page:** https://apify.com/rentley/company-enricher
 
