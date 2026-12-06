@@ -38,7 +38,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <ol><li>After each run, read the run's dataset (JSON) and send each job to <code>POST https://&lt;your-board&gt;/jobs.json</code> with Basic auth for a JobKit user.</li><li>Map <code>title</code>, <code>description</code> (JobKit expects Markdown), <code>company</code>, <code>location</code>, <code>arrangement</code> (remote when <code>workplace</code> is remote), and an apply link: <code>application_type</code> url with <code>application_url</code> set to the job's <code>url</code>.</li><li>Keep each job's Jobs Feed id next to the JobKit id it gets, so you can remove the job when the company closes it.</li><li>n8n or a small script does this in a few nodes: Apify trigger, loop over items, HTTP Request.</li></ol>
 
 <h2>What it costs</h2>
-<p>Pay per use on Apify, no subscription: $0.0005 per company board checked and $0.004 per job returned (less on paid Apify plans). There is no feed refresh fee in this mode. A daily run over all 1,020 companies costs about $0.60 plus the new jobs it finds.</p>
+<p>Pay per use on Apify, no subscription: $0.0005 per company board checked and $0.004 per job returned (less on paid Apify plans). There is no feed refresh fee in this mode. A daily run over all 1,208 companies costs about $0.60 plus the new jobs it finds.</p>
 <h2>Good to know</h2>
 <ul><li>Jobs come from public career-page APIs on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor. Workday and iCIMS companies are not covered yet.</li>
 <li>Link to the employer's own posting and don't present the jobs as exclusive.</li>
