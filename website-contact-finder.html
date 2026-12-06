@@ -58,9 +58,9 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
   &quot;language&quot;: &quot;en&quot;
 }</code></pre>
 <h2>What you get per domain</h2>
-<ul><li><code>bestEmail</code>: one address on the company's own domain whose mail server (MX record) exists. All addresses found are in <code>emails</code> and <code>emailDetails</code>, each tagged role or personal-or-other with where it was found.</li>
+<ul><li><code>bestEmail</code>: one address on the company's own domain whose mail server (MX record) exists. It prefers a role inbox (hello@, sales@) and falls back to a personal address only when the site lists nothing else; <code>bestEmailType</code> says which you got. All addresses found are in <code>emails</code> and <code>emailDetails</code>, each tagged role or personal-or-other with where it was found.</li>
 <li><code>bestPhone</code>: one number in E.164 format (+14155550100); every number found is in <code>phonesE164</code>.</li>
-<li>Social links: <code>xUrl</code>, <code>facebookUrl</code>, <code>instagramUrl</code>, <code>youtubeUrl</code>, <code>linkedinUrl</code>, plus everything in <code>socials</code>.</li>
+<li>Social links: <code>xUrl</code>, <code>facebookUrl</code>, <code>instagramUrl</code>, <code>youtubeUrl</code>, <code>linkedinUrl</code> (company pages only, never a person's profile), plus everything in <code>socials</code>.</li>
 <li>Company name, description, language, and the site's tech stack (CMS, framework, analytics, chat, payments, CDN).</li>
 <li>Hiring: careers page, the job platform behind it (Greenhouse, Lever, Ashby and 8 more) and how many jobs are open.</li></ul>
 <p>Use <code>"emailTypes": "role-only"</code> to keep only generic addresses such as hello@, sales@ and support@. That is the safer default for outreach lists, since personal addresses are personal data.</p>
