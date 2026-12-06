@@ -38,7 +38,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <ol><li>In JobMount admin, open <b>Tools: Inbound feeds: XML interface for job posting</b>. It lists your posting URL and the XML tags your job form expects.</li><li>For each new job, send JobMount's <b>Add job</b> XML (a <code>&lt;post&gt;</code> with your form's tags) to the posting URL in the <code>data</code> parameter, filling it from <code>title</code>, <code>company</code>, <code>description</code>, <code>location</code> and <code>url</code>.</li><li>Save the id JobMount returns, and send the <b>Remove job</b> command with it when the job closes at the company.</li><li>n8n (HTTP Request node) or a short script handles the loop.</li></ol>
 
 <h2>What it costs</h2>
-<p>Pay per use on Apify, no subscription: $0.0005 per company board checked and $0.004 per job returned (less on paid Apify plans). There is no feed refresh fee in this mode. A daily run over all 531 companies costs about $0.27 plus the new jobs it finds.</p>
+<p>Pay per use on Apify, no subscription: $0.0005 per company board checked and $0.004 per job returned (less on paid Apify plans). There is no feed refresh fee in this mode. A daily run over all 1,020 companies costs about $0.51 plus the new jobs it finds.</p>
 <h2>Good to know</h2>
 <ul><li>Jobs come from public career-page APIs on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor. Workday and iCIMS companies are not covered yet.</li>
 <li>Link to the employer's own posting and don't present the jobs as exclusive.</li>
