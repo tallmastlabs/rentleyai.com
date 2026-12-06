@@ -18,7 +18,7 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-da
 
 ## Search mode
 
-No company names needed: `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 1,000+ companies on all 8 platforms and returns only matching jobs. Add at least one filter (title keywords, locations, departments, remote only, posted within days) or use only-new mode. Cost: about $0.51 for the boards plus $0.004 per matching job. A full search on 6 Dec 2026 checked 1,020 boards (58,165 open jobs) in 83 seconds.
+No company names needed: `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 1,000+ companies on all 8 platforms and returns only matching jobs. Add at least one filter (title keywords, locations, departments, remote only, posted within days) or use only-new mode. Cost: about $0.60 for the boards plus $0.004 per matching job. A full search on 6 Dec 2026 checked 1,208 boards (68,369 open jobs) in about 2 minutes.
 
 ## Input
 
