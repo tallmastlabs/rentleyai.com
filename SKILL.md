@@ -27,7 +27,7 @@ PDF, scanned-PDF or image links in; every page comes back as markdown and plain 
 - Price: $0.002 per text page with a table, $0.005 per scanned page with a table; pages without tables are free.
 - Full docs: https://rentleyai.com/tools/pdf-tables.md
 
-### Company Website Enricher (`rentley~company-enricher`)
+### Website Contact Finder (`rentley~company-enricher`)
 
 Company domains in; public contact emails, phone numbers, social profile links (LinkedIn, X, Facebook, Instagram, YouTube, GitHub), company name, description, the website tech stack and hiring data (careers page, job-board platform, open job count) out. Reads the homepage plus contact and about pages over plain HTTP and respects robots.txt.
 
