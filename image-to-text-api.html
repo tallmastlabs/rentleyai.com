@@ -43,7 +43,7 @@ Oat Milk .......... 0.75
 TOTAL .......-.-.-- 8.50
 
 Paid by card. Thank you!</code></pre>
-<p>Each image returns <code>text</code>, <code>markdown</code>, <code>wordCount</code>, <code>format</code>, <code>frames</code> and <code>seconds</code>. Each image is read twice, as a page and as one block of text, and the more confident reading is kept, so on a receipt the item and its price stay on one line. Dot leaders can come back as dashes (<code>.......-.-.--</code>), so match prices with a pattern like <code>[0-9.,]+$</code>. A ready <a href="https://apify.com/rentley/image-ocr/examples/receipt-photo-to-text-lines">receipt example task</a> runs this on a scanned German supermarket receipt; swap in your own image link and press Start. If you need fields (total, date, merchant), run the text through your own parser or an LLM afterwards; the OCR step stays cheap.</p>
+<p>Each image returns <code>text</code>, <code>markdown</code>, <code>wordCount</code>, <code>format</code>, <code>frames</code> and <code>seconds</code>. Each image is read twice, as a page and as one block of text, and the more confident reading is kept, so on a receipt the item and its price stay on one line. Dot leaders can come back as dashes (<code>.......-.-.--</code>), so match prices with a pattern like <code>[0-9.,]+$</code>. A ready <a href="https://apify.com/rentley/image-ocr/examples/receipt-photo-to-text-lines">receipt example task</a> runs this on our sample receipt; swap in your own image link and press Start. If you need fields (total, date, merchant), run the text through your own parser or an LLM afterwards; the OCR step stays cheap.</p>
 <h2>Python</h2>
 <pre><code>import os, requests
 r = requests.post(
