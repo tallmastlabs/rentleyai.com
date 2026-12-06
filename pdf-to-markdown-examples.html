@@ -22,7 +22,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </head><body><main>
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>PDF to Markdown examples: six real PDFs, input and output</h1>
-<p class="lede">Each example below is a public PDF run through the <a href="https://apify.com/rentley/pdf-tables">PDF Text Extractor</a> API on 6 December 2026. You get the exact input, an excerpt of what came back, and what isn't perfect, so you can judge before you try it on your own files. Three flaws that the first version of this page showed were fixed the same evening (build 0.1.63).</p>
+<p class="lede">Each example below is a public PDF run through the <a href="https://apify.com/rentley/pdf-tables">PDF Text Extractor</a> API on 6 December 2026. You get the exact input, an excerpt of what came back, and what isn't perfect, so you can judge before you try it on your own files. Four flaws that the first version of this page showed were fixed the same evening (builds 0.1.63 and 0.1.67).</p>
 <p>Markdown mode is the default: every page as Markdown with headings, lists and tables in reading order, for RAG, search or an LLM prompt. Tables mode returns each table as CSV, JSON rows and Markdown. Price: $0.002 per text PDF up to 50 pages, $0.003 per scanned page. <a href="/tools/pdf-tables.md">API reference</a>.</p>
 <ul>
 <li><a href="#bls">Government statistics: BLS Employment Situation, table A-4</a></li>
@@ -89,13 +89,13 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <pre><code>curl -X POST &quot;https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items?token=$APIFY_TOKEN&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{&quot;urls&quot;: [&quot;https://www.irs.gov/pub/irs-pdf/i1040tt.pdf&quot;], &quot;pages&quot;: &quot;3&quot;, &quot;outputFormat&quot;: &quot;tables&quot;}&#x27;</code></pre>
-<p><b>Output.</b> Tables mode: page 3 is one table, 63 rows × 19 columns. Rows 2 to 6 as CSV:</p>
-<pre><code>3,000 3,050,303,303,303,303,,6,000,6,050,603,603,603,603,,9,000,9,050,903,903,903,903
-3,050 3,100,308,308,308,308,,6,050,6,100,608,608,608,608,,9,050,9,100,908,908,908,908
-3,100 3,150,313,313,313,313,,6,100,6,150,613,613,613,613,,9,100,9,150,913,913,913,913
-3,150 3,200,318,318,318,318,,6,150,6,200,618,618,618,618,,9,150,9,200,918,918,918,918
-3,200 3,250,323,323,323,323,,6,200,6,250,623,623,623,623,,9,200,9,250,923,923,923,923</code></pre>
-<p><b>Not perfect:</b> Every tax amount lands in the right column, but the stacked header comes back as long run-together labels, and the first block keeps "3,000 3,050" in one cell where the other two blocks split it. Rename the 19 columns once in your code. The full walk-through, with every bracket as one CSV, is on <a href="/irs-tax-table-to-csv.html">IRS tax table to CSV</a>.</p>
+<p><b>Output.</b> Tables mode: page 3 is one table, 63 rows × 20 columns. Rows 2 to 6 as CSV:</p>
+<pre><code>&quot;3,000&quot;,&quot;3,050&quot;,303,303,303,303,,&quot;6,000&quot;,&quot;6,050&quot;,603,603,603,603,,&quot;9,000&quot;,&quot;9,050&quot;,903,903,903,903
+&quot;3,050&quot;,&quot;3,100&quot;,308,308,308,308,,&quot;6,050&quot;,&quot;6,100&quot;,608,608,608,608,,&quot;9,050&quot;,&quot;9,100&quot;,908,908,908,908
+&quot;3,100&quot;,&quot;3,150&quot;,313,313,313,313,,&quot;6,100&quot;,&quot;6,150&quot;,613,613,613,613,,&quot;9,100&quot;,&quot;9,150&quot;,913,913,913,913
+&quot;3,150&quot;,&quot;3,200&quot;,318,318,318,318,,&quot;6,150&quot;,&quot;6,200&quot;,618,618,618,618,,&quot;9,150&quot;,&quot;9,200&quot;,918,918,918,918
+&quot;3,200&quot;,&quot;3,250&quot;,323,323,323,323,,&quot;6,200&quot;,&quot;6,250&quot;,623,623,623,623,,&quot;9,200&quot;,&quot;9,250&quot;,923,923,923,923</code></pre>
+<p><b>Not perfect:</b> Every tax amount lands in the right column, and all three blocks now split "at least" and "but less than" into their own columns, but the stacked header comes back as long run-together labels and the blank gutters between blocks stay as empty columns. Rename the columns once in your code. The full walk-through, with every bracket as one CSV, is on <a href="/irs-tax-table-to-csv.html">IRS tax table to CSV</a>.</p>
 <h2 id="scan">4. Scanned page: a 1920 two-column bulletin</h2>
 <p><b>Source:</b> Two-page spread of the <i>Education Bulletin</i> of New Jersey, January 1920 (public domain, from AI2's <a href="https://github.com/allenai/olmocr">olmOCR-bench</a> set, ODC-BY), <a href="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/sample-scan-nj-education-bulletin-1920.pdf">our copy</a>.</p>
 <p><b>The page:</b> An image of two printed pages side by side, with no text layer. Naive OCR reads straight across both pages and mixes them.</p>
