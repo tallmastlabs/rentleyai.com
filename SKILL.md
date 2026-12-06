@@ -74,6 +74,15 @@ Company names in; every open job from their careers board on Greenhouse, Lever, 
 - Full docs: https://rentleyai.com/tools/jobs-feed.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/jobs-feed` (tool `rentley--jobs-feed`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/jobs-feed`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
+### Remote Jobs API (`rentley~remote-jobs`)
+
+Remote and work-from-home jobs straight from the career sites of about 40,000 companies on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor, with a US-only or worldwide filter. Keywords optional; "only new" mode returns (and bills) only postings new since the last run.
+
+- Example input: `{"titleKeywords": ["engineer", "developer"], "remoteScope": "us", "postedWithinDays": 7}`
+- Price: $0.002 per job ($0.00175 Silver, $0.0015 Gold and up). No per-company fee on index or whole-market searches; $0.0005 per company you name in `boards`. Cap a run with `maxJobs` (default 500).
+- Full docs: https://rentleyai.com/tools/remote-jobs.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/remote-jobs` (tool `rentley--remote-jobs`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/remote-jobs`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
+
 ## Rules
 
 - Results come only from public pages; the tools respect robots.txt.
