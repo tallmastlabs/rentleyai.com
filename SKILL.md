@@ -19,9 +19,9 @@ The response is a JSON array of result items. The call waits up to 300 seconds; 
 
 ## Tools
 
-### PDF Table Extractor (`rentley~pdf-tables`)
+### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
-PDF, scanned-PDF or image links in; every table comes back as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
+PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
 
 - Example input: `{"urls": ["https://raw.githubusercontent.com/camelot-dev/camelot/master/docs/_static/pdf/foo.pdf"]}`
 - Price: $0.002 per text page with a table, $0.005 per scanned page with a table; pages without tables are free.

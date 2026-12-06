@@ -1,11 +1,11 @@
-# PDF Table Extractor
+# PDF to Markdown & Text API (with table extraction)
 
-PDF, scanned-PDF or image links in; every table found comes back as rows (JSON), CSV and markdown. Text PDFs are read from the text layer (exact numbers); scanned pages and photos go through Tesseract OCR with table detection. No LLM, deterministic output.
+PDF, scanned-PDF or image links in. Default: every page comes back as markdown and plain text, with headings, lists and tables kept as markdown tables, one item per page (good for LLMs and RAG). With `outputFormat: "tables"`: every table found comes back as rows (JSON), CSV and markdown. Text PDFs are read from the text layer (exact numbers); scanned pages and photos go through Tesseract OCR with table detection. No LLM, deterministic output.
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
-- **Price:** $0.002 per text-PDF page with a table, $0.005 per scanned page or image with a table. Pages with no table, failed downloads and unreadable files are free. + $0.00005 per GB of run memory per run.
-- **Good for:** turning report, budget, statement and invoice tables into spreadsheets; feeding table data to an LLM as markdown; bulk PDF-to-CSV.
+- **Price:** markdown mode $0.001 per text-PDF page, $0.003 per scanned page or image (OCR). Tables mode $0.002 per text-PDF page with a table, $0.005 per scanned page with a table. Blank pages, failed downloads and unreadable files are free. Silver plan 12.5% off, Gold and up 25% off. + $0.00005 per GB of run memory per run.
+- **Good for:** PDF to markdown for LLM/RAG ingestion with tables intact; turning report, budget, statement and invoice tables into spreadsheets; feeding table data to an LLM as markdown; bulk PDF-to-CSV.
 - **Store page:** https://apify.com/rentley/pdf-tables
 
 ## Call it
@@ -21,12 +21,19 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-d
 | Field | Type | Default | What it does |
 |---|---|---|---|
 | `urls` | array of string | required | Public links to PDFs (text or scanned) or images (PNG, JPG). Up to 60 MB each. |
+| `outputFormat` | string (markdown / tables) | "markdown" | markdown: one item per page with `markdown`, `text`, `tableCount`, `wordCount`. tables: one item per table with rows, CSV and markdown. |
 | `pages` | string | all | Pages to read, e.g. "1-3,7". |
 | `ocr` | string (auto / always / never) | "auto" | Auto runs OCR only on pages without a text layer. |
 | `languages` | array (eng, deu, fra, spa, por, ita, nld) | ["eng"] | OCR languages. |
 | `maxPagesPerFile` | integer | 50 | Stop reading a file after this many pages. |
 
-## Output (one item per table)
+## Output in markdown mode (one item per page)
+
+```json
+{"url": "https://.../foo.pdf", "page": 1, "method": "text-layer", "tableCount": 1, "wordCount": 424, "markdown": "## 2.1 Savings ...\n|Cycle Name|KI (1/km)|...|\n|---|---|...|", "text": "2.1 Savings ..."}
+```
+
+## Output in tables mode (one item per table)
 
 `url`, `page`, `tableIndex`, `method` (text-layer/lines, text-layer/text or ocr), `rowCount`, `columnCount`, `header`, `rows` (array of arrays of strings), `csv`, `markdown`. Failed links come back as `{url, error}` and are not charged. Key-value record `SUMMARY` counts files, pages, tables and failures.
 
