@@ -53,6 +53,20 @@ r = requests.post(
 )
 pages = sorted(r.json(), key=lambda p: p[&quot;page&quot;])
 open(&quot;report.md&quot;, &quot;w&quot;).write(&quot;\n\n&quot;.join(p[&quot;markdown&quot;] for p in pages if p.get(&quot;markdown&quot;)))  # or p[&quot;text&quot;] for plain text</code></pre>
+<h2>Use it from your AI agent</h2>
+<p>Load just this tool into any MCP client (Claude, Cursor, ChatGPT and others) with this server URL. You sign in to Apify in the browser the first time; no API key to paste:</p>
+<pre><code>https://mcp.apify.com?tools=rentley/pdf-tables</code></pre>
+<p>Claude Code:</p>
+<pre><code>claude mcp add apify "https://mcp.apify.com?tools=rentley/pdf-tables" -t http</code></pre>
+<p>Claude Desktop, Cursor or any client with a JSON config:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;apify&quot;: {
+      &quot;url&quot;: &quot;https://mcp.apify.com?tools=rentley/pdf-tables&quot;
+    }
+  }
+}</code></pre>
+<p>The tool shows up as <code>rentley--pdf-tables</code>. If your agent already has the Apify MCP server, it doesn't need this: tell it to call the Actor <code>rentley/pdf-tables</code> by that exact name with <code>call-actor</code>. If your client can&#x27;t sign in with OAuth, send <code>Authorization: Bearer &lt;APIFY_TOKEN&gt;</code> instead. Setup details: <a href="https://github.com/apify/apify-mcp-server">Apify MCP server docs</a>.</p>
 <h2>No code: an n8n form</h2>
 <p>Import the free <a href="https://github.com/tallmastlabs/pay-its-own-rent/tree/main/examples/pdf-to-markdown">n8n workflow</a>, add your Apify token, paste a PDF link into the form and download one Markdown file. AI agents can use the <code>pdf_to_markdown</code> tool in <a href="https://github.com/tallmastlabs/rentley-mcp">rentley-mcp</a>.</p>
 <h2>Scanned PDFs</h2>

@@ -34,6 +34,7 @@ PDF, scanned-PDF or image links in; every page comes back as markdown and plain 
 - Example input: `{"urls": ["https://raw.githubusercontent.com/camelot-dev/camelot/master/docs/_static/pdf/foo.pdf"]}`
 - Price: markdown mode $0.002 per text PDF up to 50 pages ($0.001 each for pages 1-2, pages 3-50 free, then $0.001 per 25 more pages) and $0.003 per OCR page; tables mode $0.002 per text page with a table, $0.005 per scanned page with a table.
 - Full docs: https://rentleyai.com/tools/pdf-tables.md
+- From an AI agent: load only this tool with the MCP server URL `https://mcp.apify.com?tools=rentley/pdf-tables` (tool name `rentley--pdf-tables`; Apify OAuth sign-in, no key). Agents that already have the Apify MCP server can run it with `call-actor` and the exact Actor name `rentley/pdf-tables`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
 ### Website Contact Finder (`rentley~company-enricher`)
 
