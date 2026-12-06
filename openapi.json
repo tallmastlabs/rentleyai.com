@@ -145,6 +145,42 @@
         },
         "description": "Find tables in PDFs, scanned PDFs and images; returns rows, CSV and markdown per table. Pay only for pages where a table was found: $0.002 per text page, $0.005 per scanned page."
       }
+    },
+    "/acts/rentley~app-store/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run-sync-get-dataset-items-rentley-app-store",
+        "x-openai-isConsequential": false,
+        "summary": "Executes an Actor, waits for its completion, and returns Actor's dataset items in response.",
+        "tags": [
+          "Run Actor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app_store_inputSchema"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enter your Apify token here"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -660,6 +696,95 @@
             "type": "integer",
             "description": "Stop reading a file after this many pages.",
             "default": 50
+          }
+        }
+      },
+      "app_store_inputSchema": {
+        "type": "object",
+        "properties": {
+          "searchTerms": {
+            "title": "Search terms",
+            "type": "array",
+            "description": "Keywords to search the App Store with, for example \"habit tracker\". Each term returns up to the max results below.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "appIds": {
+            "title": "Apps",
+            "type": "array",
+            "description": "App Store URLs (apps.apple.com/.../id123), numeric app ids, or bundle ids (com.example.app).",
+            "items": {
+              "type": "string"
+            }
+          },
+          "chart": {
+            "title": "Top chart",
+            "enum": [
+              "none",
+              "top-free",
+              "top-paid"
+            ],
+            "type": "string",
+            "description": "Also add the apps on Apple's top free or top paid chart, with their rank.",
+            "default": "none"
+          },
+          "chartLimit": {
+            "title": "Chart size",
+            "minimum": 1,
+            "maximum": 100,
+            "type": "integer",
+            "description": "How many chart positions to read (up to 100).",
+            "default": 50
+          },
+          "countries": {
+            "title": "Countries",
+            "type": "array",
+            "description": "Two-letter App Store country codes, like us, gb, de, jp. Every app is returned once per country, with that store's price, rating and reviews.",
+            "default": [
+              "us"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxResultsPerSearch": {
+            "title": "Max results per search term",
+            "minimum": 1,
+            "maximum": 200,
+            "type": "integer",
+            "description": "Apple returns at most 200 apps per search.",
+            "default": 50
+          },
+          "includeAppDetails": {
+            "title": "Include app details",
+            "type": "boolean",
+            "description": "One row per app with rating, rating count, price, version, release notes, genres, size, languages and screenshots. Turn off to get reviews only.",
+            "default": true
+          },
+          "includeReviews": {
+            "title": "Include reviews",
+            "type": "boolean",
+            "description": "Add customer reviews for each app (rating, title, text, app version, date, helpful votes).",
+            "default": false
+          },
+          "maxReviewsPerApp": {
+            "title": "Max reviews per app and country",
+            "minimum": 1,
+            "maximum": 500,
+            "type": "integer",
+            "description": "Apple's public review feed holds the latest 500 reviews per app and country.",
+            "default": 100
+          },
+          "reviewSort": {
+            "title": "Review order",
+            "enum": [
+              "mostrecent",
+              "mosthelpful"
+            ],
+            "type": "string",
+            "description": "Which reviews to read first.",
+            "default": "mostrecent"
           }
         }
       }

@@ -19,6 +19,15 @@ The response is a JSON array of result items. The call waits up to 300 seconds; 
 
 ## Tools
 
+### Apple App Store API (`rentley~app-store`)
+
+Search terms, App Store URLs, numeric ids or bundle ids in; per-country app rows, top chart ranks and customer reviews out. Apple's official public endpoints, no login.
+
+- Example input: `{"appIds": ["https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281"], "includeReviews": true, "maxReviewsPerApp": 50}`
+- Price: $0.0005 per app row, $0.0001 per review.
+- Full docs: https://rentleyai.com/tools/app-store.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/app-store` (tool `rentley--app-store`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/app-store`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
+
 ### Image to Text OCR API (`rentley~image-ocr`)
 
 Image links in (PNG, JPG, WebP, GIF, BMP, TIFF); plain text and markdown out per image, via Tesseract OCR. No LLM.
