@@ -25,7 +25,7 @@ No company names needed: `{"presets": ["all-companies"], "titleKeywords": ["data
 | Field | Type | Default | What it does |
 |---|---|---|---|
 | `presets` | array of string |  | Optional. "All companies" searches the built-in index of 1,000+ companies with your filters, so you need no board names. The other lists add a curated set of companies. |
-| `boards` | array of string |  | One per line: a company name (e.g. Stripe), platform:company (greenhouse, lever, ashby, workable, smartrecruiters, personio, recruitee), or a board URL like https://jobs.lever.co/company or https://apply.workable.com/company. |
+| `boards` | array of string |  | One per line: a company name (e.g. Stripe), platform:company (greenhouse, lever, ashby, workable, smartrecruiters, personio, recruitee, teamtailor), or a board URL like https://jobs.lever.co/company or https://apply.workable.com/company. |
 | `mode` | string (all / newOnly) | "all" | Only-new remembers what it saw last time for this list of boards. Schedule it daily and you get (and pay for) only fresh postings. |
 | `skipFirstRunInNewOnly` | boolean | true | In 'Only jobs new since the last run' mode, the first run for a watch list only records which jobs exist and returns nothing (you pay just for boards checked). Turn off to also get every currently open job on that first run. |
 | `titleKeywords` | array of string |  | Case-insensitive, e.g. engineer, sales. |
