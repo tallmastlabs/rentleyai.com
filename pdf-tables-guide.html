@@ -81,6 +81,8 @@
 }</code></pre>
 <p>Each page carries its page number, so chunking by page and citing the source page is easy. Scanned pages go through the same OCR.</p>
 <p>A ready-made script (Python standard library only) that writes one Markdown file per PDF plus a <code>chunks.jsonl</code> for your vector store: <a href="https://github.com/tallmastlabs/pay-its-own-rent/tree/main/examples/pdf-to-markdown">examples/pdf-to-markdown</a>.</p>
+<h2>From an AI agent</h2>
+<p>Add <code>https://mcp.apify.com?tools=rentley/pdf-tables</code> as a remote MCP server in Claude, Cursor or any MCP client. It loads one tool, <code>rentley--pdf-tables</code>, signs in with Apify, and runs on your own Apify account. Claude Code: <code>claude mcp add apify "https://mcp.apify.com?tools=rentley/pdf-tables" -t http</code></p>
 <h2>Price</h2>
 <p>Markdown mode: $0.002 per text PDF up to 50 pages ($0.001 each for pages 1-2, pages 3-50 free, then $0.001 per 25 more pages) and $0.003 per scanned (OCR) page. Tables mode: you pay only for pages where a table is found, $0.002 per text page and $0.005 per scanned page. Apify's free plan includes $5 of usage a month, which covers about 2,500 text PDFs as Markdown.</p>
 <h2>A lesson from building it</h2>

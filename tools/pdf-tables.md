@@ -16,6 +16,10 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-d
   -d '{"urls": ["https://raw.githubusercontent.com/camelot-dev/camelot/master/docs/_static/pdf/foo.pdf"]}'
 ```
 
+## Use it from an AI agent (MCP)
+
+Add `https://mcp.apify.com?tools=rentley/pdf-tables` as a remote MCP server (Streamable HTTP). It loads one tool, `rentley--pdf-tables`, and signs in with Apify OAuth, or send `Authorization: Bearer <APIFY_TOKEN>`. Claude Code: `claude mcp add apify "https://mcp.apify.com?tools=rentley/pdf-tables" -t http`. Each call runs on the caller's own Apify account.
+
 ## Input
 
 | Field | Type | Default | What it does |
