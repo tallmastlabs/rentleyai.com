@@ -24,7 +24,7 @@ Add `https://mcp.apify.com?tools=rentley/pdf-tables` as a remote MCP server (Str
 
 | Field | Type | Default | What it does |
 |---|---|---|---|
-| `urls` | array of string | required | Public links to PDFs (text or scanned) or images (PNG, JPG). Up to 60 MB each. |
+| `urls` | array of string | required | Public links to PDFs (text or scanned) or images (PNG, JPG, WebP, TIFF). Up to 60 MB each. Scanned pages are read in page mode at 300 dpi, so side-by-side columns stay apart. |
 | `outputFormat` | string (markdown / tables) | "markdown" | markdown: one item per page with `markdown`, `text`, `tableCount`, `wordCount`. tables: one item per table with rows, CSV and markdown. |
 | `pages` | string | all | Pages to read, e.g. "1-3,7". |
 | `ocr` | string (auto / always / never) | "auto" | Auto runs OCR only on pages without a text layer. |
