@@ -26,6 +26,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>Image to text with one HTTP call</h1>
 <p class="lede">You have image links (screenshots, receipts, scanned pages, slides) and you want the words in them, without installing Tesseract or sending them to an LLM. Here is one call that does it, with a real result.</p>
+<p><img src="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/readme-image-ocr" alt="A receipt image and the OCR text with line confidence" style="max-width:100%;border:1px solid #ddd"></p>
 <h2>The call</h2>
 <pre><code>curl -s -X POST &quot;https://api.apify.com/v2/acts/rentley~image-ocr/run-sync-get-dataset-items&quot; \
   -H &quot;Authorization: Bearer $APIFY_TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
@@ -66,6 +67,17 @@ for (const item of await res.json()) console.log(item.ok ? item.text : item.erro
 <ul><li><code>languages</code>: eng (default), deu, fra, spa, por, ita, nld. Each extra language slows OCR.</li>
 <li><code>maxFramesPerImage</code>: pages read from a multi-page TIFF or animated GIF, 1 to 50 (default 10). Still one charge per image.</li>
 <li>Images up to 30 MB each, from any public link.</li></ul>
+<h2 id="use-it-from-your-ai-agent">Use it from your AI agent</h2>
+<p>Load this OCR tool as one tool in any MCP client (Claude, Cursor, ChatGPT and others) with the server URL <code>https://mcp.apify.com?tools=rentley/image-ocr</code>. The tool is named <code>rentley--image-ocr</code>. Sign in with Apify when the client asks; no API token needed.</p>
+<p>Claude Code:</p>
+<pre><code>claude mcp add apify "https://mcp.apify.com?tools=rentley/image-ocr" -t http</code></pre>
+<p>Claude Desktop, Cursor and other clients with a JSON config:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;apify&quot;: { &quot;url&quot;: &quot;https://mcp.apify.com?tools=rentley/image-ocr&quot; }
+  }
+}</code></pre>
+<p>Already use the Apify MCP server? Ask your agent to call the Actor <code>rentley/image-ocr</code> by that exact name; <code>call-actor</code> runs it. If your client can&#x27;t sign in with OAuth, send <code>Authorization: Bearer &lt;APIFY_TOKEN&gt;</code> instead.</p>
 <h2>Price and limits</h2>
 <p>$0.50 per 1,000 images that return text ($0.0005 each, less on paid Apify plans). Blank images and failed downloads are free. Clean screenshots and printed documents read well; handwriting, text under about 10 pixels and steeply angled photos read worse, so crop and straighten first. No LLM and no outside API is involved: the image is read by Tesseract inside the run.</p>
 <h2>Links</h2>
