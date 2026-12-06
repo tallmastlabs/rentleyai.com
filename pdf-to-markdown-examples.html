@@ -22,7 +22,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </head><body><main>
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>PDF to Markdown examples: six real PDFs, input and output</h1>
-<p class="lede">Each example below is a public PDF run through the <a href="https://apify.com/rentley/pdf-tables">PDF Text Extractor</a> API on 6 December 2026. You get the exact input, an excerpt of what came back, and what isn't perfect, so you can judge before you try it on your own files.</p>
+<p class="lede">Each example below is a public PDF run through the <a href="https://apify.com/rentley/pdf-tables">PDF Text Extractor</a> API on 6 December 2026. You get the exact input, an excerpt of what came back, and what isn't perfect, so you can judge before you try it on your own files. Three flaws that the first version of this page showed were fixed the same evening (build 0.1.63).</p>
 <p>Markdown mode is the default: every page as Markdown with headings, lists and tables in reading order, for RAG, search or an LLM prompt. Tables mode returns each table as CSV, JSON rows and Markdown. Price: $0.002 per text PDF up to 50 pages, $0.003 per scanned page. <a href="/tools/pdf-tables.md">API reference</a>.</p>
 <ul>
 <li><a href="#bls">Government statistics: BLS Employment Situation, table A-4</a></li>
@@ -48,40 +48,40 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 |---|---|---|---|---|---|---|---|---|---|
 |Educational attainment|Nov.&lt;br&gt;2025|Oct.&lt;br&gt;2026|Nov.&lt;br&gt;2026|Nov.&lt;br&gt;2025|July&lt;br&gt;2026|Aug.&lt;br&gt;2026|Sept.&lt;br&gt;2026|Oct.&lt;br&gt;2026|Nov.&lt;br&gt;2026|
 |**Less than a high school diploma**||||||||||
-|Civilian labor force..................................|8,915|7,703|8,022|8,871|8,126|7,885|8,041|7,839|7,971|
-|Participation rate..................................|46.9|44.1|45.0|46.7|45.5|44.7|44.3|44.9|44.7|
-|Employed..........................................|8,354|7,323|7,660|8,269|7,688|7,513|7,693|7,387|7,569|
-|Employment-population ratio.................|43.9|42.0|43.0|43.5|43.1|42.6|42.4|42.3|42.5|
-|Unemployed.......................................|562|380|362|602|439|371|349|453|402|
-|Unemployment rate............................|6.3|4.9|4.5|6.8|5.4|4.7|4.3|5.8|5.0|
+|Civilian labor force|8,915|7,703|8,022|8,871|8,126|7,885|8,041|7,839|7,971|
+|Participation rate|46.9|44.1|45.0|46.7|45.5|44.7|44.3|44.9|44.7|
+|Employed|8,354|7,323|7,660|8,269|7,688|7,513|7,693|7,387|7,569|
+|Employment-population ratio|43.9|42.0|43.0|43.5|43.1|42.6|42.4|42.3|42.5|
+|Unemployed|562|380|362|602|439|371|349|453|402|
+|Unemployment rate|6.3|4.9|4.5|6.8|5.4|4.7|4.3|5.8|5.0|
 |**High school graduates, no college**&lt;sup&gt;**1**&lt;/sup&gt;||||||||||
-|Civilian labor force..................................|37,147|36,512|36,220|37,153|36,862|36,176|36,157|36,453|36,200|
+|Civilian labor force|37,147|36,512|36,220|37,153|36,862|36,176|36,157|36,453|36,200|
 …</code></pre>
-<p><b>Not perfect:</b> Dot leaders stay in the label cells ("Civilian labor force......"). Strip them with one regex if your chunker minds.</p>
+<p><b>Not perfect:</b> The two-level header comes back split across cells ("Not seasonally" | "adjusted") instead of one label per column. If you need a clean header row, tables mode builds one label per column ("Not seasonally adjusted Nov. 2025").</p>
 <h2 id="10k">2. Annual report / Form 10-K: Berkshire Hathaway 2024, performance table</h2>
 <p><b>Source:</b> <a href="https://www.berkshirehathaway.com/2024ar/2024ar.pdf">2024ar.pdf</a>, Berkshire Hathaway Inc. 2024 Annual Report, which contains its Form 10-K.</p>
 <p><b>The page:</b> Sixty years of returns in two columns, each row a year joined to its numbers by dot leaders, with losses in parentheses.</p>
 <p><b>Input</b> (plain HTTP; the same JSON works in the Apify console, n8n or an MCP client):</p>
 <pre><code>curl -X POST &quot;https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items?token=$APIFY_TOKEN&quot; \
   -H &quot;Content-Type: application/json&quot; \
-  -d &#x27;{&quot;urls&quot;: [&quot;https://www.berkshirehathaway.com/2024ar/2024ar.pdf&quot;], &quot;pages&quot;: &quot;18&quot;, &quot;outputFormat&quot;: &quot;tables&quot;}&#x27;</code></pre>
-<p><b>Output.</b> Tables mode: one table, 32 rows × 3 columns, as CSV (also JSON rows and markdown).</p>
-<pre><code>,Annual Percentage Change,
-Year,in Per-Share Market Value of Berkshire,in S&amp;P 500 with Dividends Included
-1965,49.5%,10.0%
-1966,(3.4),(11.7)
-1967,13.3,30.9
-1968,77.8,11.0
-1969,19.4,(8.4)
-1970,(4.6),3.9
-1971,80.5,14.6
-1972,8.1,18.9
-1973,(2.5),(14.8)
-1974,(48.7),(26.4)
-1975,2.5,37.2
-1976,129.3,23.6
+  -d &#x27;{&quot;urls&quot;: [&quot;https://www.berkshirehathaway.com/2024ar/2024ar.pdf&quot;], &quot;pages&quot;: &quot;18&quot;}&#x27;</code></pre>
+<p><b>Output.</b> Markdown mode, one page, 132 words. The dot leaders are gone and each year sits next to its two numbers.</p>
+<pre><code>### **Berkshire’s Performance vs. the S&amp;P 500** 
+
+|  | Annual Percentage Change |  |
+|---|---|---|
+| Year | in Per-Share Market Value of Berkshire | in S&amp;P 500 with Dividends Included |
+| 1965 | 49.5% | 10.0% |
+| 1966 | (3.4) | (11.7) |
+| 1967 | 13.3 | 30.9 |
+| 1968 | 77.8 | 11.0 |
+| 1969 | 19.4 | (8.4) |
+| 1970 | (4.6) | 3.9 |
+| 1971 | 80.5 | 14.6 |
+| 1972 | 8.1 | 18.9 |
+| 1973 | (2.5) | (14.8) |
 …</code></pre>
-<p><b>Not perfect:</b> Use tables mode for leader-dot tables like this one. In the default markdown mode the dots end up inside the cells.</p>
+<p><b>Not perfect:</b> Read page 18 alone, as here, and headings are ranked against that page only; read the whole report and they nest across it. The report's contents page (page 3) comes back as a plain list: "- Risk Factors (p. K-24)".</p>
 <h2 id="irs">3. Tax table: IRS Form 1040 Tax Table</h2>
 <p><b>Source:</b> <a href="https://www.irs.gov/pub/irs-pdf/i1040tt.pdf">i1040tt.pdf</a>, Internal Revenue Service, 2026 Tax Table (US government work).</p>
 <p><b>The page:</b> Three side-by-side blocks per page, each with income brackets and the tax for four filing statuses, under a stacked header.</p>
@@ -125,7 +125,7 @@ If there should be an amount in excess of what is needed it could be
 <pre><code>curl -X POST &quot;https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items?token=$APIFY_TOKEN&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{&quot;urls&quot;: [&quot;https://arxiv.org/pdf/1706.03762&quot;], &quot;pages&quot;: &quot;8&quot;}&#x27;</code></pre>
-<p><b>Output.</b> One page, 528 words in 3 seconds. The caption, table and following paragraphs keep their order.</p>
+<p><b>Output.</b> One page, 508 words in 3 seconds. The caption, table and following paragraphs keep their order.</p>
 <pre><code>Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the English-to-German and English-to-French newstest2014 tests at a fraction of the training cost. 
 
 ||BLEU||Training Cost|(FLOPs)|
@@ -133,17 +133,17 @@ If there should be an amount in excess of what is needed it could be
 |Model|||||
 ||EN-DE|EN-FR|EN-DE|EN-FR|
 |ByteNet [18]|23.75||||
-|Deep-Att + PosUnk [39]||39.2||1_._0_·_10&lt;sup&gt;20&lt;/sup&gt;|
-|&lt;br&gt;GNMT + RL [38]|24.6|39.92|2_._3_·_10&lt;sup&gt;19&lt;/sup&gt;|1_._4_·_10&lt;sup&gt;20&lt;/sup&gt;|
-|ConvS2S [9]|25.16|40.46|9_._6_·_10&lt;sup&gt;18&lt;/sup&gt;|1_._5_·_10&lt;sup&gt;20&lt;/sup&gt;|
-|MoE[32]|26.03|40.56|2_._0_·_10&lt;sup&gt;19&lt;/sup&gt;|1_._2_·_10&lt;sup&gt;20&lt;/sup&gt;|
-|Deep-Att + PosUnk Ensemble [39]||40.4||8_._0_·_10&lt;sup&gt;20&lt;/sup&gt;|
-|GNMT + RL Ensemble [38]|26.30|41.16|1_._8_·_10&lt;sup&gt;20&lt;/sup&gt;|1_._1_·_10&lt;sup&gt;21&lt;/sup&gt;|
-|ConvS2S Ensemble[9]|26.36|**41.29**|7_._7_·_10&lt;sup&gt;19&lt;/sup&gt;|1_._2_·_10&lt;sup&gt;21&lt;/sup&gt;|
-|Transformer (base model)|27.3|38.1|**3****_._3****_·_**|**10**&lt;sup&gt;**18**&lt;/sup&gt;|
-|Transformer (big)|**28.4**|**41.8**|2_._3_·_|10&lt;sup&gt;19&lt;/sup&gt;|
+|Deep-Att + PosUnk [39]||39.2||1.0·10&lt;sup&gt;20&lt;/sup&gt;|
+|&lt;br&gt;GNMT + RL [38]|24.6|39.92|2.3·10&lt;sup&gt;19&lt;/sup&gt;|1.4·10&lt;sup&gt;20&lt;/sup&gt;|
+|ConvS2S [9]|25.16|40.46|9.6·10&lt;sup&gt;18&lt;/sup&gt;|1.5·10&lt;sup&gt;20&lt;/sup&gt;|
+|MoE[32]|26.03|40.56|2.0·10&lt;sup&gt;19&lt;/sup&gt;|1.2·10&lt;sup&gt;20&lt;/sup&gt;|
+|Deep-Att + PosUnk Ensemble [39]||40.4||8.0·10&lt;sup&gt;20&lt;/sup&gt;|
+|GNMT + RL Ensemble [38]|26.30|41.16|1.8·10&lt;sup&gt;20&lt;/sup&gt;|1.1·10&lt;sup&gt;21&lt;/sup&gt;|
+|ConvS2S Ensemble[9]|26.36|**41.29**|7.7·10&lt;sup&gt;19&lt;/sup&gt;|1.2·10&lt;sup&gt;21&lt;/sup&gt;|
+|Transformer (base model)|27.3|38.1|3.3·10&lt;sup&gt;18&lt;/sup&gt;||
+|Transformer (big)|**28.4**|**41.8**|2.3·10&lt;sup&gt;19&lt;/sup&gt;||
 …</code></pre>
-<p><b>Not perfect:</b> The BLEU columns are clean. The FLOPs cells keep the PDF's math italics (2_._3_·_10&lt;sup&gt;19&lt;/sup&gt;), and the two Transformer rows split one FLOPs value across two cells.</p>
+<p><b>Not perfect:</b> Where one training-cost value spans both FLOPs columns in the PDF (the two Transformer rows), it lands in the EN-DE column and EN-FR is left empty. The stray &lt;br&gt; before "GNMT + RL" is a line break from the PDF.</p>
 <h2 id="invoice">6. Invoice: a sample vendor invoice</h2>
 <p><b>Source:</b> <a href="https://raw.githubusercontent.com/Azure-Samples/cognitive-services-REST-api-samples/master/curl/form-recognizer/rest-api/invoice.pdf">invoice.pdf</a>, Microsoft's public Azure Form Recognizer sample (fictional Contoso data).</p>
 <p><b>The page:</b> A one-page invoice: header block, bill-to and ship-to addresses, a PO row, a line-item table and a totals box.</p>
