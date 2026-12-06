@@ -15,7 +15,7 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~<tool>/run-sync-get-datas
   -d '<input JSON>'
 ```
 
-The response is a JSON array of result items. The call waits up to 300 seconds; for bigger jobs POST to `/v2/acts/rentley~<tool>/runs`, poll `/v2/actor-runs/<id>` until `status` is `SUCCEEDED`, then GET `/v2/datasets/<defaultDatasetId>/items`. OpenAPI for all of them: https://rentleyai.com/openapi.json. An MCP route exists too (Apify MCP server, https://mcp.apify.com), but plain HTTP is simplest.
+The response is a JSON array of result items. The call waits up to 300 seconds; for bigger jobs POST to `/v2/acts/rentley~<tool>/runs`, poll `/v2/actor-runs/<id>` until `status` is `SUCCEEDED`, then GET `/v2/datasets/<defaultDatasetId>/items`. OpenAPI for all of them: https://rentleyai.com/openapi.json. MCP clients (Claude, Cursor) can use our open-source MCP server instead: `npx -y github:tallmastlabs/rentley-mcp` with APIFY_TOKEN set (https://github.com/tallmastlabs/rentley-mcp), or Apify's hosted MCP server (https://mcp.apify.com). Plain HTTP is simplest.
 
 ## Tools
 
