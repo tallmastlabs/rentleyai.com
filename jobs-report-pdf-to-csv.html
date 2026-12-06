@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BLS jobs report PDF to CSV: every table with one HTTP call</title>
-<meta name="description" content="Turn the BLS Employment Situation PDF into CSV files: one API call returned 31 tables (954 rows) from 31 pages in about 80 seconds. Summary tables come out clean; code, real output and the known header issue.">
+<meta name="description" content="Turn the BLS Employment Situation PDF into CSV files: one API call returned 31 tables (953 rows) from 31 pages in about 80 seconds. Code, real output, and a before/after of the stacked-header fix.">
 <link rel="canonical" href="https://rentleyai.com/jobs-report-pdf-to-csv.html"><style>
 :root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
 @media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
@@ -15,7 +15,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </style><meta property="og:type" content="website">
 <meta property="og:site_name" content="Rentley (rentleyai)">
 <meta property="og:title" content="BLS jobs report PDF to CSV: every table with one HTTP call">
-<meta property="og:description" content="Turn the BLS Employment Situation PDF into CSV files: one API call returned 31 tables (954 rows) from 31 pages in about 80 seconds. Summary tables come out clean; code, real output and the known header issue.">
+<meta property="og:description" content="Turn the BLS Employment Situation PDF into CSV files: one API call returned 31 tables (953 rows) from 31 pages in about 80 seconds. Code, real output, and a before/after of the stacked-header fix.">
 <meta property="og:url" content="https://rentleyai.com/jobs-report-pdf-to-csv.html">
 <meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </head><body><main>
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>The BLS jobs report PDF, as CSV files</h1>
-<p class="lede">The monthly Employment Situation release from the US Bureau of Labor Statistics comes as a PDF with dozens of tables. One HTTP call returns every table as rows, CSV and Markdown. Real run on 6 December 2026 on the <a href="https://www.bls.gov/news.release/pdf/empsit.pdf">current release</a> (November 2026 data): 31 tables, 954 rows, 31 pages.</p>
+<p class="lede">The monthly Employment Situation release from the US Bureau of Labor Statistics comes as a PDF with dozens of tables. One HTTP call returns every table as rows, CSV and Markdown. Real run on 6 December 2026 on the <a href="https://www.bls.gov/news.release/pdf/empsit.pdf">current release</a> (November 2026 data): 31 tables, 953 rows, 31 pages.</p>
 <h2>1. One call</h2>
 <pre><code>curl -X POST &quot;https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items?token=$APIFY_TOKEN&amp;timeout=300&quot; \
   -H &quot;Content-Type: application/json&quot; \
@@ -48,8 +48,14 @@ for t in tables:   # one item per table: page, tableIndex, header, rows, csv, ma
     rows = [[re.sub(r&quot;\.{2,}$&quot;, &quot;&quot;, c).strip() for c in r] for r in t[&quot;rows&quot;]]   # drop dot leaders
     with open(f&quot;empsit-p{t[&#x27;page&#x27;]}-t{t[&#x27;tableIndex&#x27;]}.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as f:
         csv.writer(f).writerows(rows)</code></pre>
+<h2>Before and after: stacked headers</h2>
+<p>The detailed tables (A-1 onward) have two-row headers, such as "Not seasonally adjusted" over three months. The first run of this guide, on build 0.1.19, ran those labels together in one cell and left empty header cells beside it. Some rows also had two numbers squeezed into one cell. Build 0.1.26 gives each month its own column and splits the squeezed numbers. The group label goes on the columns printed directly under it, but not always on all of them: in A-1 below, "Seasonally adjusted" reaches August and September only. On this release, 25 of the 31 tables changed. The 6 tables that didn't change were already clean. Table A-1 (page 11), first rows:</p>
+<p><b>Before (0.1.19)</b></p>
+<div class="wrap"><table><tr><th>Employment status, sex, and age</th><th>Not seasonally adjusted Nov. Oct. Nov. 2025 2026 2026</th><th></th><th></th><th>Nov. 2025</th><th>July 2026</th><th>Seasonally adjusted1 Aug. Sept. 2026 2026</th><th>Oct. 2026</th><th>Nov. 2026</th></tr><tr><td>TOTAL</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Civilian noninstitutional population</td><td>274,633</td><td>275,682</td><td>275,799</td><td>274,633</td><td>275,282</td><td>275,415 275,554</td><td>275,682</td><td>275,799</td></tr></table></div>
+<p><b>After (0.1.26)</b></p>
+<div class="wrap"><table><tr><th>Employment status, sex, and age</th><th>Not seasonally adjusted Nov. 2025</th><th>Not seasonally adjusted Oct. 2026</th><th>Not seasonally adjusted Nov. 2026</th><th>Nov. 2025</th><th>July 2026</th><th>Seasonally adjusted1 Aug. 2026</th><th>Seasonally adjusted1 Sept. 2026</th><th>Oct. 2026</th><th>Nov. 2026</th></tr><tr><td>TOTAL</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Civilian noninstitutional population.</td><td>274,633</td><td>275,682</td><td>275,799</td><td>274,633</td><td>275,282</td><td>275,415</td><td>275,554</td><td>275,682</td><td>275,799</td></tr></table></div>
 <h2>What isn't perfect</h2>
-<ul><li><b>Stacked headers merge.</b> The detailed tables (A-1 onward) have two-row headers such as "Not seasonally adjusted" over three months. Those come back as one header cell with the month labels run together, plus empty cells beside it, so rename the columns by hand once; the data rows are fine.</li>
+<ul><li><b>Three-level headers are still rough.</b> On the most complex headers, such as the hours and payroll indexes (page 34), a column label can pick up a month from the column beside it. The numbers in those rows are in the right columns, so check the labels on those few tables once.</li>
 <li>The release changes every month, so the page and table numbers above are for this run. Use each item's <code>page</code> and <code>header</code> fields to find a table, not its position.</li></ul>
 <h2>Use it from your AI agent</h2>
 <p>Add the MCP server URL <code>https://mcp.apify.com?tools=rentley/pdf-tables</code> to Claude, Cursor or another MCP client, or tell an agent that already has the Apify MCP server to call <code>rentley/pdf-tables</code>. Full setup: <a href="/pdf-to-text-api.html#use-it-from-your-ai-agent">PDF to text API</a>.</p>
