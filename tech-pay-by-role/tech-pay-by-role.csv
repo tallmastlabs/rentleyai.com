@@ -1,0 +1,16 @@
+role,postings_with_usd_range,median_midpoint_usd,companies,top_company,top_company_share_pct,same_company_vs_software_engineer_pct,companies_in_comparison,min_company_pct,max_company_pct
+Research scientist / engineer,101,340000,17,Anthropic,32,19.1,7,-13.6,67.7
+Data scientist,65,228950,19,OpenAI,20,1.3,10,-7.3,13.8
+Product manager,268,218000,39,Anduril Industries,10,0.0,28,-40.8,21.1
+Software engineer,1413,228950,49,Anduril Industries,20,0,,,
+ML / AI engineer,151,260050,29,Waymo,19,-0.5,14,-27.8,20.6
+Account executive,324,275000,31,Anthropic,12,-1.4,20,-34.4,68.8
+Security engineer,116,227700,32,Anduril Industries,23,-1.8,11,-18.1,11.0
+Lawyer / counsel,167,245000,36,Harvey,22,-1.9,17,-25.9,17.9
+Product designer,127,210500,35,Anduril Industries,13,-19.1,12,-33.3,0.8
+Solutions / sales engineer,151,216104,28,Databricks,26,-19.4,11,-41.4,16.3
+Marketing,194,195500,44,Brex,12,-19.5,24,-39.8,16.8
+Finance / accounting,200,175000,36,Anduril Industries,20,-27.5,23,-48.3,-6.1
+Recruiter,190,170000,29,Anduril Industries,20,-32.1,18,-57.2,23.0
+Account / customer success manager,124,162150,26,Harvey,14,-32.4,12,-48.1,11.9
+Customer support,44,165000,16,Anduril Industries,30,-38.1,5,-55.0,-20.4
