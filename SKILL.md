@@ -1,6 +1,6 @@
 ---
 name: rentley-website-tools
-description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, job listings from 10 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor)) over plain HTTP via the Apify API.
+description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, job listings from 10 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling, Homerun)) over plain HTTP via the Apify API.
 ---
 
 # Rentley website tools
