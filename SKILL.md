@@ -29,7 +29,7 @@ PDF, scanned-PDF or image links in; every page comes back as markdown and plain 
 
 ### Company Website Enricher (`rentley~company-enricher`)
 
-Company domains in; public contact emails, phone numbers, social profile links (LinkedIn, X, Facebook, Instagram, YouTube, GitHub), company name, description and the website tech stack out. Reads the homepage plus contact and about pages over plain HTTP and respects robots.txt.
+Company domains in; public contact emails, phone numbers, social profile links (LinkedIn, X, Facebook, Instagram, YouTube, GitHub), company name, description, the website tech stack and hiring data (careers page, job-board platform, open job count) out. Reads the homepage plus contact and about pages over plain HTTP and respects robots.txt.
 
 - Example input: `{"domains": ["apify.com", "stripe.com"]}`
 - Price: $0.002 per site enriched (sites that fail are free) + $0.00005 per run.

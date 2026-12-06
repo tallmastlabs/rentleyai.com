@@ -30,7 +30,7 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~company-enricher/run-sync
 
 ## Output
 
-One item per domain: `domain`, `ok` (false if the site could not be fetched, with `error`), `companyName`, `description`, `primaryEmail`, `emails[]`, `emailDetails[]` ({email, source, onDomain, type: role|personal-or-other}), `primaryPhone`, `phones[]`, `linkedinUrl`, `xUrl`, `facebookUrl`, `instagramUrl`, `youtubeUrl`, `socials{}`, `techStack[]` (names), `techDetails[]` ({name, category}), `pagesChecked[]`, `language`.
+One item per domain: `domain`, `ok` (false if the site could not be fetched, with `error`), `companyName`, `description`, `primaryEmail`, `emails[]`, `emailDetails[]` ({email, source, onDomain, type: role|personal-or-other}), `primaryPhone`, `phones[]`, `linkedinUrl`, `xUrl`, `facebookUrl`, `instagramUrl`, `youtubeUrl`, `socials{}`, `techStack[]` (names), `techDetails[]` ({name, category}), `careersUrl`, `atsPlatform` (greenhouse, lever, ashby, workable, smartrecruiters, personio, recruitee, teamtailor, workday, bamboohr, jazzhr), `atsBoard`, `atsMatch` (linked | guessed), `jobsUrl`, `openJobs` (number or null, from the board's public job API), `pagesChecked[]`, `language`. Set `detectJobs: false` to skip the hiring fields.
 
 ## Responsible use
 
