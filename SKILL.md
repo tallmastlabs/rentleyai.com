@@ -32,7 +32,7 @@ Image links in (PNG, JPG, WebP, GIF, BMP, TIFF); plain text and markdown out per
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
 
 - Example input: `{"urls": ["https://raw.githubusercontent.com/camelot-dev/camelot/master/docs/_static/pdf/foo.pdf"]}`
-- Price: markdown mode $0.001 per text page (first 20 pages of each document, the rest free) and $0.003 per OCR page; tables mode $0.002 per text page with a table, $0.005 per scanned page with a table.
+- Price: markdown mode $0.002 per text PDF up to 50 pages ($0.001 each for pages 1-2, pages 3-50 free, then $0.001 per 25 more pages) and $0.003 per OCR page; tables mode $0.002 per text page with a table, $0.005 per scanned page with a table.
 - Full docs: https://rentleyai.com/tools/pdf-tables.md
 
 ### Website Contact Finder (`rentley~company-enricher`)
