@@ -1,0 +1,32 @@
+stack_item,postings_with_usd_range,p25_usd,median_midpoint_usd,p75_usd,companies,top_company,top_company_share_pct
+PyTorch,146,220500,260125,302000,25,Waymo,23
+TensorFlow,80,222000,258025,280500,17,Waymo,25
+CUDA,62,220000,258000,302000,15,Anduril Industries,23
+LLM,936,210800,250000,307500,50,Anthropic,19
+GraphQL,79,197050,231875,260000,17,Cloudflare,23
+Terraform,299,194950,230000,279000,43,Anduril Industries,14
+Postgres,136,194950,228725,272250,37,Hex,8
+Kubernetes,646,193000,225812,283500,46,Anduril Industries,12
+Kafka,134,180500,222975,275000,37,Reddit,10
+Go,661,193000,222500,262500,45,Anduril Industries,24
+Rust,474,193000,222500,294500,32,Anduril Industries,49
+TypeScript,513,181528,222500,264500,44,Anduril Industries,15
+React,368,175000,221000,256000,38,Anduril Industries,24
+C++,784,177500,218250,256000,30,Anduril Industries,50
+Kotlin,125,196500,216000,260000,20,Affirm,43
+AWS,899,175000,215000,256600,48,Databricks,18
+Node.js,81,154000,215000,231875,15,Anduril Industries,38
+Scala,131,195500,214700,222500,16,Databricks,73
+GCP,647,173500,213750,258500,46,Databricks,21
+Python,2129,171500,213750,260000,50,Anduril Industries,30
+Snowflake,206,183885,213750,250000,35,Hex,21
+Spark,369,180500,213750,260000,28,Databricks,31
+dbt,74,180000,213000,252500,23,Anduril Industries,18
+Azure,603,171850,210000,235000,38,Databricks,25
+JavaScript,427,167500,210000,230000,37,Anduril Industries,20
+Docker,193,168000,207000,240000,32,Anduril Industries,24
+Rails,61,158500,207000,243500,16,"Chime Financial, Inc",21
+SQL,876,163625,205500,243000,48,Anduril Industries,16
+Java,414,167500,201600,228500,35,Palantir,21
+Ruby,64,158500,187350,236250,14,"Chime Financial, Inc",30
+C#,60,153500,168750,174500,6,Anduril Industries,68
