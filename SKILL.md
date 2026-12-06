@@ -26,6 +26,7 @@ Image links in (PNG, JPG, WebP, GIF, BMP, TIFF); plain text and markdown out per
 - Example input: `{"images": [{"url": "https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/ocr-test-receipt-png"}]}`
 - Price: $0.0005 per image with text ($0.50 per 1,000); blank images and failed downloads free.
 - Full docs: https://rentleyai.com/tools/image-ocr.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/image-ocr` (tool `rentley--image-ocr`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/image-ocr`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
@@ -43,6 +44,7 @@ Company domains in; public contact emails, phone numbers, social profile links (
 - Example input: `{"domains": ["apify.com", "stripe.com"]}`
 - Price: $1 per 1,000 websites ($0.001 per site enriched; rows include bestEmail with an MX check and bestPhone in E.164) ($0.00075 on Gold and up; sites that fail are free) + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/company-enricher.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/company-enricher` (tool `rentley--company-enricher`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/company-enricher`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
 ### Broken Link Checker & Website Health Monitor (`rentley~site-health`)
 
@@ -51,6 +53,7 @@ Crawls a website and reports broken links, server errors, redirect chains, HTTPS
 - Example input: `{"sites": ["https://example.com"], "maxPagesPerSite": 200}`
 - Price: $0.001 per page crawled + $0.004 per site + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/site-health.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/site-health` (tool `rentley--site-health`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/site-health`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
 ### Website Screenshot API & Visual Change Monitor (`rentley~screenshot`)
 
@@ -59,6 +62,7 @@ Full-page or viewport screenshots of any list of URLs on desktop, laptop, tablet
 - Example input: `{"urls": ["https://example.com"], "device": "mobile", "fullPage": true}`
 - Price: $0.001 per screenshot delivered ($1 per 1,000) + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/screenshot.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/screenshot` (tool `rentley--screenshot`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/screenshot`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
 ### Career Site Jobs Feed (`rentley~jobs-feed`)
 
@@ -68,6 +72,7 @@ Company names in; every open job from their careers board on Greenhouse, Lever, 
 - Search mode (no company names): `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 1,000+ companies, about $0.60 per search plus $0.002 per matching job. A filter is required.
 - Price: $0.0005 per board checked + $0.002 per job ($0.00175 Silver, $0.0015 Gold and up) + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/jobs-feed.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/jobs-feed` (tool `rentley--jobs-feed`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/jobs-feed`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
 ## Rules
 

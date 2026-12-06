@@ -61,6 +61,17 @@
 <p>A full search on 6 Dec 2026 checked 1,208 company boards (68,369 open jobs) in about 2 minutes. An earlier test on 190 boards found 17 remote data engineer roles at companies like OpenAI, Coinbase, Discord, Snowflake and Webflow.</p>
 <h2>What each job row has</h2>
 <p>Company, title, department, location, countries, workplace (remote, hybrid or onsite), employment type, salary when published, the direct job URL, published date, plus a detected tech stack, minimum years of experience and visa-sponsorship mentions. Same fields for all 8 platforms. <a href="/tools/jobs-feed.md">Full field list</a>.</p>
+<h2 id="use-it-from-your-ai-agent">Use it from your AI agent</h2>
+<p>Load the jobs feed as one tool in any MCP client (Claude, Cursor, ChatGPT and others) with the server URL <code>https://mcp.apify.com?tools=rentley/jobs-feed</code>. The tool is named <code>rentley--jobs-feed</code>. Sign in with Apify when the client asks; no API token needed.</p>
+<p>Claude Code:</p>
+<pre><code>claude mcp add apify "https://mcp.apify.com?tools=rentley/jobs-feed" -t http</code></pre>
+<p>Claude Desktop, Cursor and other clients with a JSON config:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;apify&quot;: { &quot;url&quot;: &quot;https://mcp.apify.com?tools=rentley/jobs-feed&quot; }
+  }
+}</code></pre>
+<p>Already use the Apify MCP server? Ask your agent to call the Actor <code>rentley/jobs-feed</code> by that exact name; <code>call-actor</code> runs it. If your client can&#x27;t sign in with OAuth, send <code>Authorization: Bearer &lt;APIFY_TOKEN&gt;</code> instead.</p>
 <h2>What it costs</h2>
 <table><tr><th>Setup</th><th>About</th></tr>
 <tr><td>Keyword search across 1,000+ companies, daily, only-new</td><td class="n">$3 a month for the boards, plus $0.002 per new matching job</td></tr>

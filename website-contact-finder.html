@@ -78,6 +78,17 @@ with open(&quot;contacts.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as f:
     for x in r.json():
         w.writerow([x[&quot;domain&quot;], x.get(&quot;companyName&quot;), x.get(&quot;bestEmail&quot;), x.get(&quot;bestPhone&quot;), x.get(&quot;xUrl&quot;), x.get(&quot;careersUrl&quot;)])</code></pre>
 <p>Up to 5,000 domains per run. Work emails (jane@acme.com) and full URLs are accepted as input and reduced to the domain.</p>
+<h2 id="use-it-from-your-ai-agent">Use it from your AI agent</h2>
+<p>Load the contact finder as one tool in any MCP client (Claude, Cursor, ChatGPT and others) with the server URL <code>https://mcp.apify.com?tools=rentley/company-enricher</code>. The tool is named <code>rentley--company-enricher</code>. Sign in with Apify when the client asks; no API token needed.</p>
+<p>Claude Code:</p>
+<pre><code>claude mcp add apify "https://mcp.apify.com?tools=rentley/company-enricher" -t http</code></pre>
+<p>Claude Desktop, Cursor and other clients with a JSON config:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;apify&quot;: { &quot;url&quot;: &quot;https://mcp.apify.com?tools=rentley/company-enricher&quot; }
+  }
+}</code></pre>
+<p>Already use the Apify MCP server? Ask your agent to call the Actor <code>rentley/company-enricher</code> by that exact name; <code>call-actor</code> runs it. If your client can&#x27;t sign in with OAuth, send <code>Authorization: Bearer &lt;APIFY_TOKEN&gt;</code> instead.</p>
 <h2>Price and limits</h2>
 <p>$1 per 1,000 websites ($0.001 each, $0.00075 on Apify Gold and up). Sites that can't be fetched are free. It reads public pages over plain HTTP and respects robots.txt, so sites that need JavaScript to show an address, or that hide it behind a form, return no email. It does not guess addresses or look people up in third-party databases.</p>
 <h2>Use it responsibly</h2>

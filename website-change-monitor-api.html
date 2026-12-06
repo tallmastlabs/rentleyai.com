@@ -62,6 +62,17 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <li><code>stateKey</code>: one per monitor or client, so baselines don't mix.</li></ul>
 <h2>Plain screenshots too</h2>
 <p>Leave <code>compareWithLastRun</code> off and it's a screenshot API: desktop, laptop, tablet or mobile, PNG, JPEG, WebP or PDF, full page or first screen, up to 1,000 URLs a run.</p>
+<h2 id="use-it-from-your-ai-agent">Use it from your AI agent</h2>
+<p>Load the change monitor as one tool in any MCP client (Claude, Cursor, ChatGPT and others) with the server URL <code>https://mcp.apify.com?tools=rentley/screenshot</code>. The tool is named <code>rentley--screenshot</code>. Sign in with Apify when the client asks; no API token needed.</p>
+<p>Claude Code:</p>
+<pre><code>claude mcp add apify "https://mcp.apify.com?tools=rentley/screenshot" -t http</code></pre>
+<p>Claude Desktop, Cursor and other clients with a JSON config:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;apify&quot;: { &quot;url&quot;: &quot;https://mcp.apify.com?tools=rentley/screenshot&quot; }
+  }
+}</code></pre>
+<p>Already use the Apify MCP server? Ask your agent to call the Actor <code>rentley/screenshot</code> by that exact name; <code>call-actor</code> runs it. If your client can&#x27;t sign in with OAuth, send <code>Authorization: Bearer &lt;APIFY_TOKEN&gt;</code> instead.</p>
 <h2>Price and limits</h2>
 <p>$0.001 per screenshot ($1 per 1,000), with change detection included, plus a tiny per-run start fee. Failed pages are free. Each run above (2 pages) cost about $0.002.</p>
 <h2>Links</h2>

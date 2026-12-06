@@ -59,6 +59,17 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <li>Login walls and bot blocks (401, 403, 429, 999) are hidden by default, since they're usually not real breaks; <code>includeInfo</code> shows them.</li></ul>
 <h2>Weekly, only new problems</h2>
 <p>Set <code>"mode": "newIssuesOnly"</code> and a fixed <code>stateKey</code>, then schedule the run weekly (Apify schedules, n8n, cron). The first run lists everything; later runs list only issues that weren't there before, plus a count of resolved ones. That keeps the alert short enough to actually read.</p>
+<h2 id="use-it-from-your-ai-agent">Use it from your AI agent</h2>
+<p>Load the link checker as one tool in any MCP client (Claude, Cursor, ChatGPT and others) with the server URL <code>https://mcp.apify.com?tools=rentley/site-health</code>. The tool is named <code>rentley--site-health</code>. Sign in with Apify when the client asks; no API token needed.</p>
+<p>Claude Code:</p>
+<pre><code>claude mcp add apify "https://mcp.apify.com?tools=rentley/site-health" -t http</code></pre>
+<p>Claude Desktop, Cursor and other clients with a JSON config:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;apify&quot;: { &quot;url&quot;: &quot;https://mcp.apify.com?tools=rentley/site-health&quot; }
+  }
+}</code></pre>
+<p>Already use the Apify MCP server? Ask your agent to call the Actor <code>rentley/site-health</code> by that exact name; <code>call-actor</code> runs it. If your client can&#x27;t sign in with OAuth, send <code>Authorization: Bearer &lt;APIFY_TOKEN&gt;</code> instead.</p>
 <h2>Price and limits</h2>
 <p>$0.001 per page crawled plus $0.004 per site. The run above (60 pages, 1 site) cost about $0.06. Up to 500 pages per site; it stays on the same site and respects robots.txt.</p>
 <h2>Links</h2>
