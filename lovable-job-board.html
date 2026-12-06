@@ -25,7 +25,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </head><body><main>
 <p class="crumb"><a href="/">Rentley</a> / <a href="/job-board-feeds/">Job board feeds</a></p>
 <h1>Add live jobs to a job board you built with Lovable</h1>
-<p class="lede">A copy-paste Lovable prompt that fills your board with current jobs from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee), filtered to your niche, refreshed daily, closed jobs removed. No API key inside your app.</p>
+<p class="lede">A copy-paste Lovable prompt that fills your board with current jobs from company career pages (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor), filtered to your niche, refreshed daily, closed jobs removed. No API key inside your app.</p>
 <h2>How it fits together</h2>
 <ol>
 <li><b>Jobs Feed on Apify</b> searches the companies you pick each day and keeps one XML feed of the jobs that match your niche. It adds new jobs and drops jobs the company has closed.</li>
@@ -35,7 +35,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <h2>1. Make your feed</h2>
 <ol>
 <li>Open <a href="https://apify.com/rentley/jobs-feed">Jobs Feed on Apify</a> (free account, $5 of monthly credit on the free plan).</li>
-<li>Pick companies (search 530+ tech companies with <b>All companies</b>, or type your own list) and your niche filters: title keywords, description keywords, tech stack, locations, remote only.</li>
+<li>Pick companies (search 1,000+ tech companies with <b>All companies</b>, or type your own list) and your niche filters: title keywords, description keywords, tech stack, locations, remote only.</li>
 <li>Turn on <b>XML feed for job board software</b>, name the feed, run it once and copy the feed link from the run log (the <code>FEED_URL</code> record).</li>
 <li>Add a daily Apify schedule a little before your Lovable job's time, so the feed is fresh when your app reads it.</li>
 </ol>
