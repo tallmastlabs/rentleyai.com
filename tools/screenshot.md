@@ -4,7 +4,7 @@ Full-page or viewport screenshots of any list of URLs on desktop, laptop, tablet
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~screenshot/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
-- **Price:** $0.002 per screenshot delivered + $0.00005 per run.
+- **Price:** $0.001 per screenshot delivered ($1 per 1,000) + $0.00005 per run.
 - **Good for:** Visual QA after deploys, competitor page monitoring, archiving pages, thumbnails for link previews.
 - **Store page:** https://apify.com/rentley/screenshot
 

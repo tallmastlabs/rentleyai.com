@@ -56,7 +56,7 @@ Crawls a website and reports broken links, server errors, redirect chains, HTTPS
 Full-page or viewport screenshots of any list of URLs on desktop, laptop, tablet or mobile, with cookie banners hidden. Optional visual change detection against the previous run (changed-pixel percent plus a diff image).
 
 - Example input: `{"urls": ["https://example.com"], "device": "mobile", "fullPage": true}`
-- Price: $0.002 per screenshot delivered + $0.00005 per run.
+- Price: $0.001 per screenshot delivered ($1 per 1,000) + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/screenshot.md
 
 ### Career Site Jobs Feed (`rentley~jobs-feed`)
