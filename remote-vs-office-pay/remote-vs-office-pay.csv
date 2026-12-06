@@ -1,0 +1,22 @@
+view,group,remote_posts,office_posts,remote_median_usd,office_median_usd
+same_company,OpenAI,15,463,266000,290000
+same_company,Anthropic,17,438,342500,345000
+same_company,Ramp,26,129,224812,215000
+same_company,Hex,16,27,242188,207500
+same_company,Airbnb,77,11,221000,185500
+same_company,Sierra,11,88,320000,238750
+same_company,LangChain,20,62,287500,208750
+same_company_same_title,"Decagon: Director of Sales, Enterprise",,,378000,378000
+same_company_same_title,Harvey: CX Data Analyst,,,140000,140000
+same_company_same_title,Harvey: GTM Technology Product Owner - Quote to Cash,,,194750,194750
+same_company_same_title,"Harvey: Senior AI Enablement Engineer, GTM",,,181750,181750
+same_company_same_title,Harvey: Senior Infrastructure Engineer,,,181750,181750
+same_company_same_title,Harvey: Senior People Systems Analyst - HCM & Benefits,,,170000,170000
+same_company_same_title,"Harvey: Sr. People Systems Analyst, Advanced Comp",,,161500,161500
+same_company_same_title,OpenAI: Applied AI Architect,,,216300,216300
+same_company_same_title,OpenAI: Applied AI Delivery Lead,,,284500,284500
+same_company_same_title,"Pinecone: Senior/Staff Software Engineer, Search & Retrieval Infrastructure",,,230000,230000
+all_posts,Remote,1243,,208578,
+all_posts,Hybrid,,1727,,240000
+all_posts,On-site,,849,,275000
+all_posts,Not stated,,4420,,193000
