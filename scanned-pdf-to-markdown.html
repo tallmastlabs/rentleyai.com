@@ -30,7 +30,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <pre><code>curl -X POST &quot;https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items?token=$APIFY_TOKEN&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{&quot;urls&quot;: [&quot;https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/sample-scan-nj-education-bulletin-1920.pdf&quot;]}&#x27;</code></pre>
-<p>The file has no text layer, so the page is rendered at 300 dpi and read by Tesseract in page mode, which finds the text blocks first and reads each one top to bottom. Markdown mode is the default, so no other input is needed. It took 13.5 seconds and returned 965 words.</p>
+<p>The file has no text layer, so the page is rendered at 300 dpi and read by Tesseract in page mode, which finds the text blocks first and reads each one top to bottom. Markdown mode is the default, so no other input is needed. To try it without writing code, open the ready-made <a href="https://apify.com/rentley/pdf-tables/examples/scanned-pdf-to-markdown-columns">scanned PDF to Markdown task</a> and swap in your own links. It took 13.5 seconds and returned 965 words.</p>
 <h2>2. What comes back</h2>
 <p>The left page, start to finish, before the right page begins:</p>
 <pre><code>68 EDUCATION BULLETIN
