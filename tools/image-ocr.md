@@ -1,6 +1,6 @@
 # Image to Text OCR API
 
-Image links in, text out. Each image comes back as plain text and markdown, read with Tesseract OCR. Works on PNG, JPG, WebP, GIF, BMP and multi-page TIFF: screenshots, receipts, scanned pages, photos of documents, slides. 8 languages. No LLM, no outside API.
+Image links in, text out. Each image comes back as plain text and markdown, read with Tesseract OCR. Works on PNG, JPG, WebP, GIF, BMP and multi-page TIFF: screenshots, receipts, scanned pages, photos of documents, slides. 7 languages. No LLM, no outside API.
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~image-ocr/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
