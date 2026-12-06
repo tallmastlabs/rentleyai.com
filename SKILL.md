@@ -32,7 +32,7 @@ PDF, scanned-PDF or image links in; every page comes back as markdown and plain 
 Company domains in; public contact emails, phone numbers, social profile links (LinkedIn, X, Facebook, Instagram, YouTube, GitHub), company name, description, the website tech stack and hiring data (careers page, job-board platform, open job count) out. Reads the homepage plus contact and about pages over plain HTTP and respects robots.txt.
 
 - Example input: `{"domains": ["apify.com", "stripe.com"]}`
-- Price: $0.001 per site enriched ($0.00075 on Gold and up; sites that fail are free) + $0.00005 per run.
+- Price: $1 per 1,000 websites ($0.001 per site enriched; rows include bestEmail with an MX check and bestPhone in E.164) ($0.00075 on Gold and up; sites that fail are free) + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/company-enricher.md
 
 ### Broken Link Checker & Website Health Monitor (`rentley~site-health`)

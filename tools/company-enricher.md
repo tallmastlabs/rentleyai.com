@@ -4,7 +4,7 @@ Company domains in; public contact emails, phone numbers, social profile links (
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~company-enricher/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
-- **Price:** $0.001 per site enriched ($0.00075 on Gold and up; sites that fail are free) + $0.00005 per run.
+- **Price:** $1 per 1,000 websites: $0.001 per site enriched ($0.00075 on Gold and up; sites that fail are free) + $0.00005 per run.
 - **Good for:** Lead lists, CRM enrichment, finding the right contact address for a company, checking what CMS or analytics a site runs.
 - **Store page:** https://apify.com/rentley/company-enricher
 
@@ -30,7 +30,7 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~company-enricher/run-sync
 
 ## Output
 
-One item per domain: `domain`, `ok` (false if the site could not be fetched, with `error`), `companyName`, `description`, `primaryEmail`, `emails[]`, `emailDetails[]` ({email, source, onDomain, type: role|personal-or-other}), `primaryPhone`, `phones[]`, `linkedinUrl`, `xUrl`, `facebookUrl`, `instagramUrl`, `youtubeUrl`, `socials{}`, `techStack[]` (names), `techDetails[]` ({name, category}), `careersUrl`, `atsPlatform` (greenhouse, lever, ashby, workable, smartrecruiters, personio, recruitee, teamtailor, workday, bamboohr, jazzhr), `atsBoard`, `atsMatch` (linked | guessed), `jobsUrl`, `openJobs` (number or null, from the board's public job API), `pagesChecked[]`, `language`. Set `detectJobs: false` to skip the hiring fields.
+One item per domain: `domain`, `ok` (false if the site could not be fetched, with `error`), `companyName`, `description`, `bestEmail` (on-domain, MX-checked), `bestPhone` (E.164), `phonesE164[]`, `primaryEmail`, `emails[]`, `emailDetails[]` ({email, source, mxValid, onDomain, type: role|personal-or-other}), `primaryPhone`, `phones[]`, `linkedinUrl`, `xUrl`, `facebookUrl`, `instagramUrl`, `youtubeUrl`, `socials{}`, `techStack[]` (names), `techDetails[]` ({name, category}), `careersUrl`, `atsPlatform` (greenhouse, lever, ashby, workable, smartrecruiters, personio, recruitee, teamtailor, workday, bamboohr, jazzhr), `atsBoard`, `atsMatch` (linked | guessed), `jobsUrl`, `openJobs` (number or null, from the board's public job API), `pagesChecked[]`, `language`. Set `detectJobs: false` to skip the hiring fields.
 
 ## Responsible use
 
