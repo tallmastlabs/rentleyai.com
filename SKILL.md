@@ -56,8 +56,8 @@ Full-page or viewport screenshots of any list of URLs on desktop, laptop, tablet
 Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee or Teamtailor out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
 
 - Example input: `{"boards": ["anthropic", "linear"], "mode": "all"}`
-- Search mode (no company names): `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 1,000+ companies, about $0.60 per search plus $0.004 per matching job. A filter is required.
-- Price: $0.0005 per board checked + $0.004 per job ($0.0035 Silver, $0.003 Gold and up) + $0.00005 per run.
+- Search mode (no company names): `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 1,000+ companies, about $0.60 per search plus $0.002 per matching job. A filter is required.
+- Price: $0.0005 per board checked + $0.002 per job ($0.00175 Silver, $0.0015 Gold and up) + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/jobs-feed.md
 
 ## Rules

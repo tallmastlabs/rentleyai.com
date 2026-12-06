@@ -44,7 +44,7 @@ Also callable as an MCP tool through Apify's MCP server (`https://mcp.apify.com?
 
 | Event | Price |
 |---|---|
-| Job | $0.003 (Free and Bronze plans), $0.0025 (Silver), $0.002 (Gold and up) |
+| Job | $0.002 (Free and Bronze plans), $0.00175 (Silver), $0.0015 (Gold and up) |
 | Feed refresh (XML feed mode only) | $0.50 per run |
 
 No per-company or start-up fee beyond Apify's tiny actor-start event. Cap any run with `maxJobs`.
