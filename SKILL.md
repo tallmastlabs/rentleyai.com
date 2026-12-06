@@ -19,6 +19,14 @@ The response is a JSON array of result items. The call waits up to 300 seconds; 
 
 ## Tools
 
+### Image to Text OCR API (`rentley~image-ocr`)
+
+Image links in (PNG, JPG, WebP, GIF, BMP, TIFF); plain text and markdown out per image, via Tesseract OCR. No LLM.
+
+- Example input: `{"images": [{"url": "https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/ocr-test-receipt-png"}]}`
+- Price: $0.0005 per image with text ($0.50 per 1,000); blank images and failed downloads free.
+- Full docs: https://rentleyai.com/tools/image-ocr.md
+
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
