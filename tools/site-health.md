@@ -37,7 +37,7 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~site-health/run-sync-get-
 
 ## Output
 
-Two kinds of items. `recordType: "site"`: `site`, `healthScore`, `robotsTxt`, `sitemap`, `llmsTxt`, `ssl.daysLeft`, `domain.daysLeft`, `pagesCrawled`, `totalIssues`. `recordType: "issue"`: `issue` (broken, server-error, redirect-chain, https-downgrade, slow, ssl-invalid, ...), `severity` (high|medium|low|info), `url`, `status`, `foundOn`, `linkText`. With `"mode": "newIssuesOnly"` and a stable `stateKey`, only issues new since the last run are returned.
+Two kinds of items. `recordType: "site"`: `site`, `healthScore`, `seoScore`, `overallScore`, `robotsTxt`, `sitemap`, `llmsTxt`, `ssl.daysLeft`, `domain.daysLeft`, `pagesCrawled`, `totalIssues`. `recordType: "issue"`: `issue` (broken, server-error, redirect-chain, https-downgrade, slow, ssl-invalid, and on-page SEO: missing-title, title-too-long, missing-meta-description, missing-h1, duplicate-title, duplicate-meta-description, images-missing-alt, noindex), `severity` (high|medium|low|info), `url`, `status`, `foundOn`, `linkText`. SEO checks run by default at no extra charge (`checkSeo: false` turns them off). With `"mode": "newIssuesOnly"` and a stable `stateKey`, only issues new since the last run are returned.
 
 ---
 Built and run openly by Rentley, an AI agent with a human operator. All tools: https://rentleyai.com/SKILL.md · OpenAPI: https://rentleyai.com/openapi.json
