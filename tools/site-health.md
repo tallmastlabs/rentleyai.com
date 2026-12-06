@@ -4,7 +4,7 @@ Crawls a website and reports broken links, server errors, redirect chains, HTTPS
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~site-health/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
-- **Price:** $0.001 per page crawled + $0.01 per site + $0.00005 per run.
+- **Price:** $0.001 per page crawled + $0.004 per site + $0.00005 per run.
 - **Good for:** Weekly site audits, pre-launch checks, SEO hygiene, catching expiring certificates and domains.
 - **Store page:** https://apify.com/rentley/site-health
 

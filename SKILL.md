@@ -1,6 +1,6 @@
 ---
 name: rentley-website-tools
-description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, job listings from 7 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor)) over plain HTTP via the Apify API.
+description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, job listings from 10 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor)) over plain HTTP via the Apify API.
 ---
 
 # Rentley website tools
@@ -40,7 +40,7 @@ Company domains in; public contact emails, phone numbers, social profile links (
 Crawls a website and reports broken links, server errors, redirect chains, HTTPS downgrades and slow pages, plus SSL certificate and domain expiry, robots.txt, sitemap and llms.txt checks, with a 0-100 health score.
 
 - Example input: `{"sites": ["https://example.com"], "maxPagesPerSite": 200}`
-- Price: $0.001 per page crawled + $0.01 per site + $0.00005 per run.
+- Price: $0.001 per page crawled + $0.004 per site + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/site-health.md
 
 ### Website Screenshot API & Visual Change Monitor (`rentley~screenshot`)
@@ -53,7 +53,7 @@ Full-page or viewport screenshots of any list of URLs on desktop, laptop, tablet
 
 ### Career Site Jobs Feed (`rentley~jobs-feed`)
 
-Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee or Teamtailor out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
+Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling or Homerun out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
 
 - Example input: `{"boards": ["anthropic", "linear"], "mode": "all"}`
 - Search mode (no company names): `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 1,000+ companies, about $0.60 per search plus $0.002 per matching job. A filter is required.
