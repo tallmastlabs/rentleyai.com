@@ -27,7 +27,7 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~image-ocr/run-sync-get-da
 
 ## Output (one item per image)
 
-`url`, `ok`, `format` (png, jpeg, webp...), `frames`, `language`, `wordCount`, `text`, `markdown`, `seconds`. Failed images: `{url, ok: false, error}`, free. A `SUMMARY` record counts images with text, blank images and failures.
+`url`, `ok`, `format` (png, jpeg, webp...), `frames`, `language`, `wordCount`, `text`, `markdown`, `meanConfidence`, `lines` (each line with `confidence` 0-100 and pixel `box`; turn off with `includeLines: false`), `seconds`. Failed images: `{url, ok: false, error}`, free. A `SUMMARY` record counts images with text, blank images and failures.
 
 ## Accuracy
 
