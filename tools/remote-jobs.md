@@ -45,9 +45,10 @@ Also callable as an MCP tool through Apify's MCP server (`https://mcp.apify.com?
 | Event | Price |
 |---|---|
 | Job | $0.002 (Free and Bronze plans), $0.00175 (Silver), $0.0015 (Gold and up) |
+| Company you list by name in `boards` | $0.0005 (index and whole-market searches: free) |
 | Feed refresh (XML feed mode only) | $0.50 per run |
 
-No per-company or start-up fee beyond Apify's tiny actor-start event. Cap any run with `maxJobs`.
+Searching the built-in company index or the whole market costs only the jobs returned. Apify adds a tiny actor-start event. Cap any run with `maxJobs`.
 
 ## Where the data comes from
 

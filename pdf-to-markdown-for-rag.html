@@ -45,7 +45,7 @@ meta = pages[0][&quot;document&quot;]   # title, author, keywords, pageCount ...
 docs = [{&quot;text&quot;: c, &quot;source&quot;: &quot;https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf&quot;, &quot;title&quot;: meta[&quot;title&quot;]} for c in chunks]</code></pre>
 <p>On this PDF that gives <b>37 chunks</b>, a median of 342 words each (smallest 5, largest 1,220). Split the few long ones again by paragraph if your embedding model has a small context.</p>
 <p>One chunk as it comes out:</p>
-<pre><code># **3.2 Safe** 
+<pre><code>##### **3.2 Safe** 
 
 AI systems should “not under defined conditions, lead to a state in which human life, health, property, or the environment is endangered” (Source: ISO/IEC TS 5723:2022). Safe operation of AI systems is improved through: 
 
@@ -57,7 +57,7 @@ AI systems should “not under defined conditions, lead to a state in which huma
 
 - explanations and documentation of risks based on empirical evidence of incidents. </code></pre>
 <h2>What isn't perfect</h2>
-<ul><li><b>Heading levels are mostly flat.</b> Most of this PDF's headings come out as <code>#</code>, whatever their depth, because levels are guessed from font size. Splitting still works; a heading tree doesn't.</li>
+<ul><li><b>Heading levels nest, but not perfectly.</b> Since build 0.1.24 levels are ranked across the whole document by font size, so this PDF comes out as a tree: the title as <code>#</code>, parts as <code>###</code>, numbered sections as <code>####</code> and subsections as <code>#####</code>. Font size can't tell 1.2 from 1.2.1 when both use the same size, so those share a level. Splitting on any heading works either way.</li>
 <li><b>Tables of contents split oddly.</b> The contents page became a table, with some words cut across cells:</li></ul>
 <pre><code>|**Executi**|**ve Summary**|**1**|
 |---|---|---|
