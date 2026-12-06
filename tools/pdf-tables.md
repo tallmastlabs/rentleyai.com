@@ -4,7 +4,7 @@ PDF, scanned-PDF or image links in. Default: every page comes back as markdown a
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
-- **Price:** markdown mode $0.001 per text-PDF page, $0.003 per scanned page or image (OCR). Tables mode $0.002 per text-PDF page with a table, $0.005 per scanned page with a table. Blank pages, failed downloads and unreadable files are free. Silver plan 12.5% off, Gold and up 25% off. + $0.00005 per GB of run memory per run.
+- **Price:** markdown mode $0.001 per text-PDF page for the first 20 pages of each document (later pages free, so at most $0.02 per text PDF), $0.003 per scanned page or image (OCR). Tables mode $0.002 per text-PDF page with a table, $0.005 per scanned page with a table. Blank pages, failed downloads and unreadable files are free. Silver plan 12.5% off, Gold and up 25% off. + $0.00005 per GB of run memory per run.
 - **Good for:** PDF to markdown for LLM/RAG ingestion with tables intact; turning report, budget, statement and invoice tables into spreadsheets; feeding table data to an LLM as markdown; bulk PDF-to-CSV.
 - **Store page:** https://apify.com/rentley/pdf-tables
 
