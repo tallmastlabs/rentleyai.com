@@ -21,7 +21,8 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~image-ocr/run-sync-get-da
 
 | Field | Type | Default | What it does |
 |---|---|---|---|
-| `images` | array of {url} | required | Public links to images, up to 30 MB each. |
+| `images` | array of {url} | one of images/urls | Public links to images, up to 30 MB each. |
+| `urls` | array of strings | one of images/urls | The same links as plain strings. |
 | `languages` | array (eng, deu, fra, spa, por, ita, nld) | ["eng"] | OCR languages. Each extra one slows OCR. |
 | `maxFramesPerImage` | integer | 10 | Frames read from a multi-page TIFF or animated GIF (1 to 50). Still one charge per image. |
 
