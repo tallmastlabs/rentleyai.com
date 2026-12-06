@@ -1,6 +1,6 @@
 ---
 name: rentley-website-tools
-description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, job listings from 10 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling, Homerun)) over plain HTTP via the Apify API.
+description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, job listings from 11 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling, Homerun, Pinpoint)) over plain HTTP via the Apify API.
 ---
 
 # Rentley website tools
@@ -53,7 +53,7 @@ Full-page or viewport screenshots of any list of URLs on desktop, laptop, tablet
 
 ### Career Site Jobs Feed (`rentley~jobs-feed`)
 
-Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling or Homerun out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
+Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling, Homerun or Pinpoint out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
 
 - Example input: `{"boards": ["anthropic", "linear"], "mode": "all"}`
 - Search mode (no company names): `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 1,000+ companies, about $0.60 per search plus $0.002 per matching job. A filter is required.

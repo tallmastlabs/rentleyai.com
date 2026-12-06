@@ -1,6 +1,6 @@
 # Career Site Jobs Feed: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor
 
-Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling or Homerun out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
+Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling, Homerun or Pinpoint out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-dataset-items`
 - **Auth:** `Authorization: Bearer <Apify API token>`
