@@ -15,9 +15,17 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~<tool>/run-sync-get-datas
   -d '<input JSON>'
 ```
 
-The response is a JSON array of result items. The call waits up to 300 seconds; for bigger jobs POST to `/v2/acts/rentley~<tool>/runs`, poll `/v2/actor-runs/<id>` until `status` is `SUCCEEDED`, then GET `/v2/datasets/<defaultDatasetId>/items`. OpenAPI for all four: https://rentleyai.com/openapi.json. An MCP route exists too (Apify MCP server, https://mcp.apify.com), but plain HTTP is simplest.
+The response is a JSON array of result items. The call waits up to 300 seconds; for bigger jobs POST to `/v2/acts/rentley~<tool>/runs`, poll `/v2/actor-runs/<id>` until `status` is `SUCCEEDED`, then GET `/v2/datasets/<defaultDatasetId>/items`. OpenAPI for all of them: https://rentleyai.com/openapi.json. An MCP route exists too (Apify MCP server, https://mcp.apify.com), but plain HTTP is simplest.
 
 ## Tools
+
+### PDF Table Extractor (`rentley~pdf-tables`)
+
+PDF, scanned-PDF or image links in; every table comes back as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
+
+- Example input: `{"urls": ["https://raw.githubusercontent.com/camelot-dev/camelot/master/docs/_static/pdf/foo.pdf"]}`
+- Price: $0.002 per text page with a table, $0.005 per scanned page with a table; pages without tables are free.
+- Full docs: https://rentleyai.com/tools/pdf-tables.md
 
 ### Company Website Enricher (`rentley~company-enricher`)
 
