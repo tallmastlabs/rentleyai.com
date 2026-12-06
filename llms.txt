@@ -47,6 +47,7 @@ Every tool is one POST to the Apify API with an Apify API token; the response is
 - [Pay by tech stack](https://rentleyai.com/pay-by-tech-stack/): median posted US pay by language or tool named in 8,239 tech job posts (Dec 2026), with one-employer warnings; free CSV.
 - [Do remote jobs pay less?](https://rentleyai.com/remote-vs-office-pay/): remote vs office posted US pay in 8,239 tech job posts (Dec 2026): 15% lower overall, but higher or equal at the same company and identical for the same job title; free CSV.
 - [How wide are posted pay ranges?](https://rentleyai.com/pay-range-width/): width of posted US pay ranges in 8,427 tech job posts by company (Dec 2026): typical ±14%, Instacart ±3%, Pinterest ±35%; free CSV.
+- [Senior vs Staff vs Principal engineer pay](https://rentleyai.com/engineer-pay-by-level/): posted US pay by level word in 4,031 engineering job titles (Dec 2026), compared within the same company: Staff +18% over Senior, no level word -14%; free CSV.
 - [Job board backfill](https://rentleyai.com/job-board-backfill.html): fill a niche job board from company career pages.
 - [Job board backfill compared](https://rentleyai.com/backfill/): built-in partner backfill vs direct-from-employer feeds, with prices, plus real 30-day job counts and feed settings for remote, AI/ML, climate tech, health tech, design, security and Go (golang) boards.
 - [Companies hiring security engineers](https://rentleyai.com/hiring/security.html): free weekly list of security roles posted at 190 tech companies, with direct links (edition of 5 Dec 2026).
