@@ -23,8 +23,8 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~screenshot/run-sync-get-d
 | `urls` | array of string | required | Pages to capture. Plain URLs, one per line; "example.com" works too. Up to 1,000 per run. |
 | `device` | string (desktop / laptop / tablet / mobile) | "desktop" | Screen size and user agent to emulate. |
 | `fullPage` | boolean | true | Capture the whole scrolling page instead of just the first screen. |
-| `format` | string (png / jpeg) | "png" | PNG is lossless; JPEG files are much smaller. |
-| `jpegQuality` | integer | 80 | Only used when the format is JPEG. |
+| `format` | string (png / jpeg / webp / pdf) | "png" | PNG is lossless; JPEG and WebP files are much smaller (WebP smallest); PDF saves one full-height page with links kept. |
+| `jpegQuality` | integer | 80 | Quality for JPEG and WebP. |
 | `compareWithLastRun` | boolean | false | Compare each page with the screenshot from the previous run (same URL, device and page mode) and report the changed-pixel percentage, a "changed" flag and a diff image. The first run stores a baseline. |
 | `changeThresholdPercent` | string | "0.1" | A page counts as changed when at least this share of pixels differs. 0.1% catches a changed price or headline on a typical page; raise it for pages with rotating banners or ads. |
 | `pixelThreshold` | string | "0.1" | How different two pixels must be to count (0 to 1). Lower is stricter. |
