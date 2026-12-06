@@ -1,0 +1,57 @@
+company,open_listings,listings_stating_years,median_years,share_2_or_less,count_2_or_less
+Affirm,226,171,5,0.064,11
+Airbnb,191,146,8,0.034,5
+Anduril Industries,2603,1845,5,0.091,167
+Anthropic,667,369,8,0.008,3
+Brex,260,191,5,0.162,31
+Cerebras,111,62,6.5,0.016,1
+"Chime Financial, Inc",77,44,5,0.091,4
+Cloudflare,539,302,5,0.083,25
+Cohere,113,64,7,0.125,8
+Coinbase,259,176,5,0.216,38
+Databricks,846,498,7,0.036,18
+Datadog,392,191,5,0.068,13
+Decagon,90,68,4,0.132,9
+Discord,32,25,5,0.04,1
+Docker,45,28,8,0.143,4
+Dropbox,78,43,8,0.023,1
+Duolingo,58,13,7,0.154,2
+Elastic,366,78,5,0.231,18
+ElevenLabs,95,37,7,0.054,2
+Figma,132,82,5,0.061,5
+GitLab,231,18,5,0.0,0
+Harvey,366,209,5,0.086,18
+Hex,45,24,4,0.208,5
+Instacart,104,86,5,0.14,12
+Lambda,106,71,6,0.056,4
+LangChain,103,65,5,0.138,9
+Linear,30,16,5,0.188,3
+Lyft,147,97,4,0.299,29
+Mercury,67,40,4.5,0.25,10
+Modal,54,23,5,0.217,5
+MongoDB,432,313,5,0.093,29
+Notion,177,74,5,0.135,10
+Nuro,99,77,5,0.195,15
+OpenAI,884,376,7,0.037,14
+Palantir,302,106,3,0.245,26
+Perplexity,143,90,5,0.111,10
+Pinecone,9,4,5,0.25,1
+Pinterest,145,94,6.5,0.085,8
+Plaid,140,112,5,0.161,18
+PostHog,10,0,,,0
+Ramp,185,93,4,0.226,21
+Reddit,171,142,7,0.007,1
+Replit,38,19,6,0.053,1
+Robinhood,179,115,5,0.122,14
+Samsara,291,223,5,0.26,58
+Scale AI,160,78,5,0.064,5
+Sentry,39,22,5,0.273,6
+Sierra,203,106,5,0.057,6
+SoFi,58,52,5,0.173,9
+Spotify,110,61,5,0.049,3
+Stripe,750,591,6,0.115,68
+Supabase,83,38,5,0.053,2
+Together AI,82,46,5,0.065,3
+Vercel,81,49,5,0.102,5
+Waymo,333,248,6,0.032,8
+Zoox,247,179,7,0.039,7
