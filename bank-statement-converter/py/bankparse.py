@@ -373,6 +373,9 @@ def _drop_callouts(words):
     return out
 
 
+_NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|changes)\b|\bnotice\s+of\s+(changes|amendment)', re.I)
+
+
 def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
     all_tokens = [w.t for p in pages for w in p]
@@ -387,6 +390,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     pages = [p if pi in ocr_pages else _drop_callouts(p) for pi, p in enumerate(pages)]
     page_lines = [[_merge_tokens(_clean_ocr_line(l) if pi in ocr_pages else l, style) for l in lines_of(p)] for pi, p in enumerate(pages)]
     page_lines = [[l for l in pl if l] for pl in page_lines]
+    # notice pages ('Important Messages - Please Read', fee-change letters) quote dates and $ amounts in prose: skip them
+    for pi, pl in enumerate(page_lines):
+        head = ' '.join(' '.join(w.t for w in l) for l in pl[:6])
+        if _NOTICE_PAGE.search(head) and not any(_header_roles(l) for l in pl):
+            page_lines[pi] = []
     if is_card:   # a credit union statement can mention a credit limit (loan section) but has Deposit/Withdrawal columns
         for pl in page_lines:
             for l in pl:
