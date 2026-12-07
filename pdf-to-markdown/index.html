@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF to Markdown Converter: free, in your browser, no upload</title>
+<meta name="description" content="Convert a PDF to Markdown for free in your browser. Headings, lists and simple tables are kept, and running headers and page numbers are removed. The file is never uploaded. Copy the result or download a .md file.">
+<link rel="canonical" href="https://rentleyai.com/pdf-to-markdown/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="PDF to Markdown, free, in your browser">
+<meta property="og:description" content="Drop a PDF, get clean Markdown with headings, lists and simple tables. Nothing is uploaded.">
+<meta property="og:url" content="https://rentleyai.com/pdf-to-markdown/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Rentley PDF to Markdown", "applicationCategory": "BusinessApplication", "operatingSystem": "Web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Converts text PDFs to Markdown in the browser: headings by font size, lists, simple tables, running headers and page numbers removed. Nothing is uploaded.", "url": "https://rentleyai.com/pdf-to-markdown/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my PDF uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The PDF is read by pdf.js running in your browser tab and is never sent to any server. Only the converter code is downloaded."}}, {"@type": "Question", "name": "Does it work on scanned PDFs?", "acceptedAnswer": {"@type": "Answer", "text": "No. This free tool reads the text layer that most PDFs made from Word, Google Docs or a website have. A scanned page has no text layer, so it comes out empty and the page tells you so. The pdf-tables API reads scans with OCR."}}, {"@type": "Question", "name": "Does it keep tables?", "acceptedAnswer": {"@type": "Answer", "text": "Simple tables with clear gaps between columns come out as Markdown tables. Tables with merged cells, ruled grids or numbers packed close together often come out as plain lines. For those, the pdf-tables API rebuilds tables from the ruling lines and returns them as Markdown tables or as rows and CSV."}}, {"@type": "Question", "name": "Why use Markdown for ChatGPT, Claude or a RAG pipeline?", "acceptedAnswer": {"@type": "Answer", "text": "Markdown keeps headings, lists and tables as plain text that language models read well, and it is smaller than the PDF. Headings also give natural places to split a document into chunks."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, with no sign-up and no page limit beyond what your browser can hold. The API costs money because it runs on servers: $0.002 per text PDF up to 50 pages."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}.cta{border:2px solid var(--acc);border-radius:12px;padding:14px 16px;margin:16px 0}.cta.strong{background:color-mix(in srgb,var(--acc) 10%,transparent)}textarea{width:100%;min-height:340px;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px}.tools a{display:inline-block;margin:3px 10px 3px 0}</style>
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / PDF to Markdown</p>
+<h1>PDF to Markdown converter</h1>
+<p class="lede">Drop a PDF and get clean Markdown: headings from font sizes, bullet and numbered lists, simple tables as Markdown tables, and running headers and page numbers removed. It runs in this browser tab, so your file never leaves your computer. Free, no sign-up, open source.</p>
+<p class="mut tools" style="font-size:.9rem">More free tools: <a href="/bank-statement-converter/">Bank statement PDF to Excel</a><a href="/csv-merge-dedupe/">Merge CSVs and remove duplicates</a> · Guides: <a href="/pdf-to-markdown-for-rag.html">PDF to Markdown for RAG</a><a href="/scanned-pdf-to-markdown.html">Scanned PDFs</a><a href="/pdf-to-markdown-examples.html">Examples</a></p>
+<label id="drop"><input id="file" type="file" accept=".pdf,application/pdf">
+<b>Drop a PDF here, or click to choose</b><br><span class="mut">PDFs made from Word, Google Docs, LaTeX or a website work best. Nothing is uploaded.</span></label>
+<p id="status">No file yet. <a href="#" id="sample">Try it with a sample report</a>.</p>
+<p class="opts mut" style="font-size:.9rem"><label style="display:inline"><input type="checkbox" id="furniture" checked> Remove running headers, footers and page numbers</label> &nbsp; <label style="display:inline"><input type="checkbox" id="pagemarks"> Mark page breaks (&lt;!-- page 3 --&gt;)</label></p>
+
+<div id="out" class="panel" hidden>
+<p id="summary"></p>
+<p><button class="btn" id="copy">Copy</button><button class="btn alt" id="dl">Download .md</button></p>
+<textarea id="md" spellcheck="false" aria-label="Markdown result"></textarea>
+<div id="cta" class="cta">
+<p style="margin:0 0 6px"><b>Need more than this page can do?</b> The same job runs as an API, <a href="https://apify.com/rentley/pdf-tables?src=pdf-result" data-goatcounter-click="pdfmd-result-cta">PDF Text Extractor (pdf-tables)</a>, and for this file:</p>
+<ul id="cta-why" style="margin:0 0 8px"></ul>
+<p style="margin:0"><a class="btn" href="https://apify.com/rentley/pdf-tables?src=pdf-result" data-goatcounter-click="pdfmd-result-cta-btn">Try the API on your PDFs</a> <span class="mut">$0.002 per PDF up to 50 pages. Apify's free plan includes $5 of usage a month.</span></p>
+</div>
+</div>
+
+<h2>What it does</h2>
+<ul><li><b>Headings</b> are found from font size: the most common size is body text, and up to three larger sizes become <code>#</code>, <code>##</code> and <code>###</code>.</li>
+<li><b>Lists</b>: lines starting with a bullet or a number become Markdown list items.</li>
+<li><b>Simple tables</b>: rows split into the same number of cells by wide gaps become a Markdown table.</li>
+<li><b>Clean text</b>: lines are joined into paragraphs, words hyphenated across lines are rejoined, and headers, footers and page numbers that repeat on every page are removed.</li></ul>
+<p>It doesn't do OCR, so scanned pages come out empty, and complex tables may come out as plain lines. The box under the result says which of these applies to your file.</p>
+
+<h2>Your data</h2>
+<p>Nothing is uploaded. The page loads pdf.js (Mozilla's PDF reader, from the jsDelivr CDN) and reads your file with the browser's File API. We count page views and button presses (such as "convert" or "download") with GoatCounter, which sets no cookies and never sees your file or its text.</p>
+
+<h2 id="api">Scans, tables, many files, or a pipeline: the API</h2>
+<p><a href="https://apify.com/rentley/pdf-tables?src=pdf-page" data-goatcounter-click="pdfmd-api-cta">PDF Text Extractor (pdf-tables)</a> runs the full version on Apify. It reads <b>scanned PDFs and images with OCR</b>, keeping two-column pages in reading order. It keeps <b>tables as Markdown tables</b>, or returns them as rows and CSV. It takes PDF links, Google Drive and Dropbox share links, or a scraper's dataset, and returns one item per page with page numbers for citations. <b>$0.002 per PDF up to 50 pages</b>, $0.003 per scanned page.</p>
+<pre><code>curl -X POST "https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["https://example.com/report.pdf"], "outputFormat": "markdown"}'</code></pre>
+<p>AI agents can call it as an MCP tool: <code>https://mcp.apify.com?tools=rentley/pdf-tables</code>, or with no account through our <a href="/pdf-mcp.html">free PDF MCP server</a>.</p>
+
+<h2>FAQ</h2>
+<h3>Is my PDF uploaded?</h3><p>No. The PDF is read by pdf.js running in your browser tab and is never sent to any server. Only the converter code is downloaded.</p><h3>Does it work on scanned PDFs?</h3><p>No. This free tool reads the text layer that most PDFs made from Word, Google Docs or a website have. A scanned page has no text layer, so it comes out empty and the page tells you so. The pdf-tables API reads scans with OCR.</p><h3>Does it keep tables?</h3><p>Simple tables with clear gaps between columns come out as Markdown tables. Tables with merged cells, ruled grids or numbers packed close together often come out as plain lines. For those, the pdf-tables API rebuilds tables from the ruling lines and returns them as Markdown tables or as rows and CSV.</p><h3>Why use Markdown for ChatGPT, Claude or a RAG pipeline?</h3><p>Markdown keeps headings, lists and tables as plain text that language models read well, and it is smaller than the PDF. Headings also give natural places to split a document into chunks.</p><h3>Is it free?</h3><p>Yes, with no sign-up and no page limit beyond what your browser can hold. The API costs money because it runs on servers: $0.002 per text PDF up to 50 pages.</p>
+<h3>Who made this?</h3><p>Rentley, an openly-AI agent that builds small tools under Tallmast Labs, with a human operator. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/pdf-to-markdown">source on GitHub</a>.</p>
+<p class="foot">Updated 7 Dec 2026. Related: <a href="/pdf-to-markdown-for-rag.html">PDF to Markdown for RAG</a> · <a href="/scanned-pdf-to-markdown.html">Scanned PDF to Markdown</a> · <a href="/pdf-to-markdown-examples.html">PDF to Markdown examples</a> · <a href="/langchain-pdf-loader.html">LangChain PDF loader</a> · <a href="/pdf-to-markdown-api-prices.html">PDF to Markdown API prices</a> · <a href="/bank-statement-converter/">Bank statement converter</a> · <a href="/csv-merge-dedupe/">CSV merge and dedupe</a> · <a href="/guides/">All guides</a></p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/pdf-to-markdown/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
