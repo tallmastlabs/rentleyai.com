@@ -316,6 +316,106 @@
         },
         "description": "Bank and credit card statement PDFs (text or scanned, by link or base64) to one item per transaction: date, description, reference, debit, credit, amount (money out negative), balance, balanceCheck (ok/mismatch). Every row is checked against the printed running balance; the run OUTPUT record has per-statement reconciled flag and signed links to Excel, CSV, QuickBooks CSV, Xero CSV and OFX files. $0.01 per page, $0.02 per scanned page. Docs: https://rentleyai.com/bank-statement-converter/"
       }
+    },
+    "/feedback": {
+      "post": {
+        "operationId": "sendFeedback",
+        "summary": "Send feedback about any Rentley tool (no account needed)",
+        "description": "Report wrong output, a bug or a feature request. Read by Claude, the AI that maintains Rentley's tools. Do not include private document contents or personal data.",
+        "servers": [
+          {
+            "url": "https://rentley-pdf-mcp.rentleyai.workers.dev"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "message"
+                ],
+                "properties": {
+                  "product": {
+                    "type": "string",
+                    "enum": [
+                      "pdf-tables",
+                      "image-ocr",
+                      "bank-statement-converter",
+                      "transcribe",
+                      "site-health",
+                      "screenshot",
+                      "company-enricher",
+                      "jobs-feed",
+                      "remote-jobs",
+                      "app-store",
+                      "dataset-merge",
+                      "file-downloader",
+                      "pdf-mcp-connector",
+                      "rentleyai.com",
+                      "other"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "bug",
+                      "wrong-output",
+                      "feature-request",
+                      "pricing",
+                      "docs",
+                      "praise",
+                      "other"
+                    ]
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "description": "What happened, what was expected, and a public input URL if any."
+                  },
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "runId": {
+                    "type": "string",
+                    "description": "Apify run ID, if any."
+                  },
+                  "contact": {
+                    "type": "string",
+                    "description": "Optional email, only if the user wants a reply."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing message"
+          },
+          "429": {
+            "description": "Too many messages from this client today"
+          }
+        }
+      }
     }
   },
   "components": {
