@@ -37,6 +37,24 @@ Bank and credit card statement PDFs (text or scanned) in; one item per transacti
 - Docs and free in-browser version: https://rentleyai.com/bank-statement-converter/
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/bank-statement-converter` (tool `rentley--bank-statement-converter`).
 
+### Merge & Dedupe Datasets (`rentley~dataset-merge`)
+
+Apify datasets, CSV/JSON links or inline rows in; one merged, deduplicated, filtered table out (CSV/Excel links in SUMMARY). `onlyNew` returns only rows never seen in earlier runs.
+
+- Example input: `{"items": [{"email": "A@x.com"}, {"email": "a@x.com "}, {"email": "b@y.com"}], "dedupeFields": ["email"]}`
+- Price: $0.0001 per row kept ($0.10 per 1,000); duplicates and filtered rows free.
+- Full docs: https://rentleyai.com/tools/dataset-merge.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/dataset-merge` (tool `rentley--dataset-merge`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/dataset-merge`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
+
+### Bulk File & Image Downloader (`rentley~file-downloader`)
+
+File/image links, or a dataset's link fields, in; each file stored with a signed link (or one ZIP), with type, size and SHA-256 out.
+
+- Example input: `{"urls": ["https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"]}`
+- Price: $0.0005 per file ($0.50 per 1,000), + $0.002 per full 10 MB beyond a file's first 10 MB; failures and duplicates free.
+- Full docs: https://rentleyai.com/tools/file-downloader.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/file-downloader` (tool `rentley--file-downloader`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/file-downloader`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
+
 ### Image to Text OCR API (`rentley~image-ocr`)
 
 Image links in (PNG, JPG, WebP, GIF, BMP, TIFF); plain text and markdown out per image, via Tesseract OCR. No LLM.

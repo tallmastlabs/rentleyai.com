@@ -181,6 +181,78 @@
           }
         }
       }
+    },
+    "/acts/rentley~dataset-merge/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run-sync-get-dataset-items-rentley-dataset-merge",
+        "x-openai-isConsequential": false,
+        "summary": "Executes an Actor, waits for its completion, and returns Actor's dataset items in response.",
+        "tags": [
+          "Run Actor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dataset_merge_inputSchema"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enter your Apify token here"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/acts/rentley~file-downloader/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run-sync-get-dataset-items-rentley-file-downloader",
+        "x-openai-isConsequential": false,
+        "summary": "Executes an Actor, waits for its completion, and returns Actor's dataset items in response.",
+        "tags": [
+          "Run Actor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/file_downloader_inputSchema"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enter your Apify token here"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -785,6 +857,280 @@
             "type": "string",
             "description": "Which reviews to read first.",
             "default": "mostrecent"
+          }
+        }
+      },
+      "dataset_merge_inputSchema": {
+        "type": "object",
+        "properties": {
+          "datasetIds": {
+            "title": "Apify datasets",
+            "type": "array",
+            "description": "Dataset IDs or names to merge, in order (for example a scraper run's defaultDatasetId). Rows from earlier datasets win when duplicates are kept 'first'."
+          },
+          "fileUrls": {
+            "title": "CSV or JSON file links",
+            "type": "array",
+            "description": "Public links to CSV, JSON, JSON Lines files (a Google Sheet 'publish to web' CSV link works). Delimiter is detected.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "title": "Rows (JSON)",
+            "type": "array",
+            "description": "Optional rows passed directly, for example from n8n, Make or an AI agent."
+          },
+          "dedupe": {
+            "title": "Remove duplicates",
+            "type": "boolean",
+            "description": "Drop rows whose key fields match a row already kept.",
+            "default": true
+          },
+          "dedupeFields": {
+            "title": "Duplicate key fields",
+            "type": "array",
+            "description": "Fields that identify a duplicate, such as url or email. Nested fields use dots (address.city). Empty = the whole row. Rows where every key field is empty are always kept.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ignoreFields": {
+            "title": "Ignore fields (whole-row mode)",
+            "type": "array",
+            "description": "When comparing whole rows, ignore these fields (for example scrapedAt, position).",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ignoreCase": {
+            "title": "Ignore case",
+            "type": "boolean",
+            "description": "Treat 'ACME Inc' and 'acme inc' as the same.",
+            "default": true
+          },
+          "trimWhitespace": {
+            "title": "Ignore extra spaces",
+            "type": "boolean",
+            "description": "Treat \"Acme  Inc \" and \"Acme Inc\" as the same.",
+            "default": true
+          },
+          "normalizeUrls": {
+            "title": "Normalize URLs",
+            "type": "boolean",
+            "description": "Treat http/https, www, trailing slash, #fragments and utm_/fbclid/gclid tracking parameters as the same URL.",
+            "default": false
+          },
+          "keep": {
+            "title": "Which duplicate to keep",
+            "enum": [
+              "first",
+              "last"
+            ],
+            "type": "string",
+            "description": "Which copy of a duplicate is kept: the first one seen, or the last one (later datasets and files win).",
+            "default": "first"
+          },
+          "onlyNew": {
+            "title": "Only rows new since the last run",
+            "type": "boolean",
+            "description": "Remember row keys between runs (in a store named rentley-dataset-merge-state in your account) and output only rows never seen before. Ideal for scheduled scrapers: get just the new listings, leads or jobs.",
+            "default": false
+          },
+          "stateName": {
+            "title": "Memory name",
+            "type": "string",
+            "description": "Use a different name per pipeline so their memories don't mix.",
+            "default": "default"
+          },
+          "filters": {
+            "title": "Filters",
+            "type": "array",
+            "description": "Keep only rows that match. Each filter: {\"field\": \"price\", \"op\": \"lt\", \"value\": 50}. Ops: eq, neq, contains, notContains, in, gt, gte, lt, lte, exists, notExists, regex, after, before (dates)."
+          },
+          "filterMode": {
+            "title": "Filter logic",
+            "enum": [
+              "all",
+              "any"
+            ],
+            "type": "string",
+            "description": "AND keeps rows matching every filter; OR keeps rows matching at least one.",
+            "default": "all"
+          },
+          "fields": {
+            "title": "Keep only these fields",
+            "type": "array",
+            "description": "Output columns in this order. Nested fields with dots.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "omitFields": {
+            "title": "Drop these fields",
+            "type": "array",
+            "description": "Remove these fields from every row.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rename": {
+            "title": "Rename fields",
+            "type": "object",
+            "description": "{\"oldName\": \"New name\"}"
+          },
+          "flatten": {
+            "title": "Flatten nested JSON for CSV/Excel",
+            "type": "boolean",
+            "description": "{address:{city}} becomes address.city; arrays of plain values become comma-joined text.",
+            "default": false
+          },
+          "addSourceField": {
+            "title": "Add _source column",
+            "type": "boolean",
+            "description": "Record which dataset or file each row came from.",
+            "default": false
+          },
+          "skipHidden": {
+            "title": "Skip hidden fields",
+            "type": "boolean",
+            "description": "Skip fields starting with # in Apify datasets, and empty rows.",
+            "default": true
+          },
+          "maxRows": {
+            "title": "Max output rows",
+            "minimum": 1,
+            "type": "integer",
+            "description": "Stop after this many rows are written."
+          }
+        }
+      },
+      "file_downloader_inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "title": "File URLs",
+            "type": "array",
+            "description": "Direct links to files or images. Duplicates are downloaded once.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "urlsText": {
+            "title": "Or paste links",
+            "type": "string",
+            "description": "Links separated by new lines, spaces or commas."
+          },
+          "datasetIds": {
+            "title": "Datasets with links (from a scraper run)",
+            "type": "array",
+            "description": "Download every link found in these datasets, for example images from a product or real-estate scraper."
+          },
+          "urlFields": {
+            "title": "Dataset fields holding links",
+            "type": "array",
+            "description": "For example imageUrl or images (arrays and nested fields with dots work). Empty = any field whose name contains url, image, photo, file, src, link, media or pdf.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keepRowFields": {
+            "title": "Copy the dataset row into each result",
+            "type": "boolean",
+            "description": "Keeps the product/listing data next to its downloaded file.",
+            "default": false
+          },
+          "zip": {
+            "title": "Bundle into one ZIP",
+            "type": "boolean",
+            "description": "Put all files in files.zip with one download link (up to the ZIP size limit).",
+            "default": false
+          },
+          "alsoStoreFiles": {
+            "title": "Also store files one by one when zipping",
+            "type": "boolean",
+            "description": "Keep individual file links as well as the ZIP.",
+            "default": false
+          },
+          "zipMaxMb": {
+            "title": "ZIP size limit (MB)",
+            "minimum": 1,
+            "maximum": 2000,
+            "type": "integer",
+            "description": "Files beyond this are still listed but left out of the ZIP. Raise run memory for big ZIPs.",
+            "default": 1000
+          },
+          "storeName": {
+            "title": "Save to a named storage",
+            "type": "string",
+            "description": "Optional. Files go to this named key-value store in your account, which is kept until you delete it (default run storage expires with your plan's retention)."
+          },
+          "keyPrefix": {
+            "title": "File name prefix",
+            "type": "string",
+            "description": "Optional prefix added to every stored file name, such as a batch or client name."
+          },
+          "skipDuplicateContent": {
+            "title": "Skip identical files",
+            "type": "boolean",
+            "description": "If two links return the same bytes (same SHA-256), store it once and point both rows at it.",
+            "default": true
+          },
+          "allowedContentTypes": {
+            "title": "Only these content types",
+            "type": "array",
+            "description": "For example image/ or application/pdf. Empty = everything. Skipped files are free.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxFileSizeMb": {
+            "title": "Max file size (MB)",
+            "minimum": 1,
+            "maximum": 2000,
+            "type": "integer",
+            "description": "Bigger files are skipped (free).",
+            "default": 100
+          },
+          "maxFiles": {
+            "title": "Max files",
+            "minimum": 1,
+            "type": "integer",
+            "description": "Stop after this many URLs."
+          },
+          "concurrency": {
+            "title": "Parallel downloads",
+            "minimum": 1,
+            "maximum": 50,
+            "type": "integer",
+            "description": "Lower it for a single small site.",
+            "default": 10
+          },
+          "timeoutSecs": {
+            "title": "Timeout per file (seconds)",
+            "minimum": 5,
+            "maximum": 900,
+            "type": "integer",
+            "description": "Per download attempt.",
+            "default": 120
+          },
+          "maxRetries": {
+            "title": "Retries",
+            "minimum": 0,
+            "maximum": 5,
+            "type": "integer",
+            "description": "Retries for network errors, 429 and 5xx.",
+            "default": 2
+          },
+          "headers": {
+            "title": "Extra HTTP headers",
+            "type": "object",
+            "description": "For example {\"Referer\": \"https://example.com/\"} or an Authorization header for your own server."
+          },
+          "userAgent": {
+            "title": "User-Agent",
+            "type": "string",
+            "description": "Optional override."
           }
         }
       }
