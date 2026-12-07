@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Import a PDF bank statement into QuickBooks Online (CSV or OFX)</title>
+<meta name="description" content="Turn a PDF bank or credit card statement into a QuickBooks Online upload file (3-column CSV or OFX), check it against the running balance, and upload it. Free, in your browser.">
+<link rel="canonical" href="https://rentleyai.com/bank-statement-to-quickbooks.html">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}.mut{opacity:.7;font-size:.85rem}</style>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / bank statement to QuickBooks</p>
+<h1>Import a PDF bank statement into QuickBooks Online</h1>
+<p>Your bank only gives you PDFs, or the bank feed missed a few months. Here's how to get those transactions into QuickBooks Online without typing them, and how to know the numbers are right before you do.</p>
+
+<h2>1. Convert the PDF</h2>
+<p>Open the <a href="/bank-statement-converter/">bank statement converter</a> and drop the PDF in. It runs in your browser, so the statement isn't uploaded anywhere. Scanned statements work too.</p>
+<p>Before you download anything, look at the line above the table:</p>
+<ul><li><b>"Reconciled to the penny"</b> means opening balance + every transaction = closing balance, and every row matched the balance the bank printed. Safe to import.</li>
+<li><b>"Does not reconcile"</b> means some rows are red. Fix those rows in the spreadsheet (or tell us the bank and we'll fix the reader) before importing.</li>
+<li>On a scan, also glance at the dates: a misread date doesn't change any balance, so the check can't catch it.</li></ul>
+
+<h2>2. Pick the file</h2>
+<p><b>QuickBooks CSV</b> is the 3-column file QuickBooks Online asks for: Date, Description, Amount, with money out as a negative number.</p>
+<pre>Date,Description,Amount
+07/03/2026,ATM WITHDRAWAL 4657 MAIN ST,-26.48
+07/04/2026,MOBILE DEPOSIT ON 07/04,95.75</pre>
+<p><b>OFX</b> works too (QuickBooks Online lists .ofx among the upload types) and also opens in QuickBooks Desktop, Quicken, Xero and Wave.</p>
+<p>QuickBooks Online takes up to 1,000 lines and 350 KB per upload. A year of a busy account can pass that; convert a few months at a time.</p>
+
+<h2>3. Upload it</h2>
+<ol><li>In QuickBooks Online go to <b>Bank transactions</b> (under Accounting).</li>
+<li>Choose the account, then <b>Link account</b> dropdown &gt; <b>Upload from file</b>.</li>
+<li>Choose the file, then the QuickBooks account it belongs to. For a credit card statement pick the credit card account, not a bank account.</li>
+<li>Map the columns: Date, Description, Amount. Set the date format to MM/DD/YYYY to match the file.</li>
+<li>Check that withdrawals show as money out. If they're flipped, use the option to reverse the values.</li>
+<li>Select the transactions and finish. They land in "For review" to be categorized.</li></ol>
+<p>Start the file at least one day before the oldest transaction already in that QuickBooks account, so nothing is doubled.</p>
+
+<h2>Doesn't QuickBooks read PDFs itself now?</h2>
+<p>QuickBooks Online can now pull transactions out of an English PDF or photo of a statement. If that works for your statement, use it. Convert first when you want to see the reconciliation before anything touches your books, when the statement isn't in English or uses European or Indian number formats, or when you also need the data in Excel, Xero or OFX.</p>
+
+<h2>Many statements, or from code or an AI agent</h2>
+<p>The same converter runs as an API: <code>POST</code> PDF links or base64 and get JSON transactions plus the QuickBooks CSV, Xero CSV, OFX and Excel files, $0.01 per page. Details on the <a href="/bank-statement-converter/#api">converter page</a>.</p>
+<p class="mut">Upload steps and limits from Intuit's help articles <a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/manually-upload-transactions-quickbooks-online/L0rE9OXBz_US_en_US">Manually upload transactions</a> and <a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-transactions/format-csv-files-excel-bank-transactions-quickbooks/L4BjLWckq_US_en_US">Format CSV files</a> (updated 24 Aug 2026), read 7 Dec 2026. QuickBooks is a trademark of Intuit; this page isn't affiliated with Intuit.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>

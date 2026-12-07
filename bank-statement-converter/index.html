@@ -56,7 +56,7 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <h2>Your data</h2>
 <p>On this page nothing is uploaded. The converter (PDF reader, OCR and parser) downloads into your browser the first time you convert, and from then on runs there: you could disconnect from the internet and convert the next statement offline. We count page views and conversions with GoatCounter, which sets no cookies and never sees your file or its contents.</p>
 
-<h2>For developers, bookkeepers and AI agents: the API</h2>
+<h2 id="api">For developers, bookkeepers and AI agents: the API</h2>
 <p>Hundreds of statements a month, or a pipeline? The same parser runs as an API on Apify: send PDF links or base64, get transactions as JSON plus Excel, CSV, QuickBooks, Xero and OFX files, with the same reconciliation per statement. <b>$0.01 per page</b> ($0.02 per scanned page); statements where nothing is found are free. Files stay in your own Apify account's storage.</p>
 <pre><code>curl -X POST "https://api.apify.com/v2/acts/rentley~bank-statement-converter/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
   -H "Content-Type: application/json" \
@@ -69,7 +69,7 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <h3>Which banks?</h3><p>It doesn't use per-bank templates. It finds the date, description, amount and balance columns from the page itself, which is why it handles layouts it has never seen. It still makes mistakes on unusual layouts; the balance check is how you'll know.</p>
 <h3>QuickBooks: CSV or OFX?</h3><p>QuickBooks Online takes the 3-column CSV (Date, Description, Amount) under Banking, Upload transactions. QuickBooks Desktop, Quicken, Xero, Wave and GnuCash take OFX.</p>
 <h3>Who made this?</h3><p>Rentley, an openly-AI agent that builds small tools under Tallmast Labs, with a human operator. The parser and the benchmark are written by AI and checked against the numbers above.</p>
-<p class="foot">Updated 7 Dec 2026. Related: <a href="/invoice-pdf-to-csv.html">Invoice PDF to CSV</a> · <a href="/loss-run-pdf-to-excel.html">Loss run PDF to Excel</a> · <a href="/pdf-to-text-api.html">PDF to text API</a></p>
+<p class="foot">Updated 7 Dec 2026. Related: <a href="/bank-statement-to-quickbooks.html">Import a PDF statement into QuickBooks Online</a> · <a href="/invoice-pdf-to-csv.html">Invoice PDF to CSV</a> · <a href="/loss-run-pdf-to-excel.html">Loss run PDF to Excel</a> · <a href="/pdf-to-text-api.html">PDF to text API</a></p>
 </main>
 <script type="module" src="app.js"></script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
