@@ -99,6 +99,55 @@ function norm(v, o) {
   return s;
 }
 
+
+// ---------- fuzzy matching ----------
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < rowMin) rowMin = cur[j];
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const digitsOf = (s) => s.replace(/\D/g, '');
+/** Near match: numbers must be identical (so ID 10041 never matches 10042), the rest within the edit budget. */
+const similar = (a, b, t) => {
+  if (digitsOf(a) !== digitsOf(b)) return false;
+  const m = Math.max(a.length, b.length); if (!m) return true; if (Math.min(a.length, b.length) < 4) return false;
+  const max = Math.floor(m * (1 - t)); return lev(a, b, max) <= max;
+};
+const tokenSort = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').sort().join(' ');
+/**
+ * Groups near-identical keys without chaining: a key joins a group only if it is similar to that
+ * group's first key. Candidates come from neighbours in three sorted orders (as-is, word-sorted, reversed).
+ * Returns Map key -> representative key.
+ */
+function fuzzyGroups(keys, threshold, window = 8) {
+  const n = keys.length;
+  const ts = keys.map(tokenSort);
+  const cand = Array.from({ length: n }, () => new Set());
+  const views = [(i) => keys[i], (i) => ts[i], (i) => [...keys[i]].reverse().join('')];
+  for (const view of views) {
+    const sorted = Array.from({ length: n }, (_, i) => [view(i).slice(0, 200), i]).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+    for (let i = 0; i < n; i++) for (let j = Math.max(0, i - window); j <= Math.min(n - 1, i + window); j++) if (j !== i) cand[sorted[i][1]].add(sorted[j][1]);
+  }
+  const rep = new Array(n);
+  for (let i = 0; i < n; i++) { // keys are in first-seen order
+    rep[i] = i;
+    for (const j of cand[i]) {
+      if (j >= i || rep[j] !== j) continue; // only earlier group leaders
+      if (similar(keys[i], keys[j], threshold) || similar(ts[i], ts[j], threshold)) { rep[i] = j; break; }
+    }
+  }
+  return new Map(keys.map((k, i) => [k, keys[rep[i]]]));
+}
+
 // ---------- state ----------
 const files = []; // {name, head, rows, kind}
 let result = null; // {columns, kept, dupes}
@@ -181,15 +230,26 @@ function merge() {
     if (keys.length && parts.every((p) => p === '')) return null;
     return parts.join('\u0001');
   };
-  const idx = new Map(); const kept = []; const dupes = []; let blank = 0;
-  for (const r of all) {
-    const k = keyOf(r);
-    if (k == null) { blank++; if (!skipBlankKeys) kept.push(r); continue; }
-    if (!idx.has(k)) { idx.set(k, kept.length); kept.push(r); }
-    else if (keepLast) { const at = idx.get(k); dupes.push(kept[at]); kept[at] = r; }
-    else dupes.push(r);
+  const fuzzy = $('#fuzzy').checked; const threshold = Number($('#fuzzyt').value) / 100;
+  const rawKeys = all.map(keyOf);
+  let canonKey = null;
+  if (fuzzy) {
+    const distinct = [...new Set(rawKeys.filter((k) => k != null))];
+    if (distinct.length > 200000) { alert('Fuzzy matching is limited to 200,000 different values in the browser. Untick it or use the API.'); return; }
+    canonKey = fuzzyGroups(distinct, threshold);
   }
-  result = { columns, kept, dupes };
+  const idx = new Map(); const kept = []; const dupes = []; let blank = 0; let fuzzyHits = 0;
+  const show = (r) => (keys.length ? keys.map((k) => r[k] ?? '').join(' | ') : '(whole row)');
+  all.forEach((r, n) => {
+    const raw = rawKeys[n];
+    if (raw == null) { blank++; if (!skipBlankKeys) kept.push(r); return; }
+    const k = canonKey ? canonKey.get(raw) : raw;
+    if (!idx.has(k)) { idx.set(k, { at: kept.length, raw }); kept.push(r); return; }
+    const hit = idx.get(k); if (hit.raw !== raw) fuzzyHits++;
+    if (keepLast) { dupes.push({ ...kept[hit.at], duplicate_of: show(r) }); kept[hit.at] = r; hit.raw = raw; }
+    else dupes.push({ ...r, duplicate_of: show(kept[hit.at]) });
+  });
+  result = { columns, kept, dupes, fuzzyHits };
   const ms = Math.round(performance.now() - t0);
   $('#out').hidden = false;
   $('#summary').innerHTML = '';
@@ -198,10 +258,11 @@ function merge() {
   const b = document.createElement('b'); b.textContent = `${dupes.length.toLocaleString()} duplicates removed`; s.append(b);
   s.append(`, ${kept.length.toLocaleString()} rows kept, ${columns.length} columns. `);
   if (blank) s.append(`${blank.toLocaleString()} rows had empty match columns and were ${skipBlankKeys ? 'dropped' : 'kept as they are'}. `);
+  if (fuzzy) s.append(`${fuzzyHits.toLocaleString()} of the removed rows were near matches (${Math.round(threshold * 100)}% similar or more): check them in the removed-rows file. `);
   s.append(`Took ${ms} ms on this device. Matched on ${keys.length ? keys.join(' + ') : 'whole row'}.`);
   renderPreview();
   $('#dl-dupes').disabled = !dupes.length;
-  ev('csvmd-merge');
+  ev(fuzzy ? 'csvmd-merge-fuzzy' : 'csvmd-merge');
 }
 
 function renderPreview() {
@@ -236,7 +297,7 @@ function download(name, text, type) {
 $('#dl-csv').onclick = () => { download('merged-deduped.csv', '﻿' + toCsv(result.columns, result.kept), 'text/csv'); ev('csvmd-download-csv'); };
 $('#dl-tsv').onclick = () => { download('merged-deduped.tsv', toCsv(result.columns, result.kept, '\t'), 'text/tab-separated-values'); ev('csvmd-download-tsv'); };
 $('#dl-json').onclick = () => { download('merged-deduped.json', JSON.stringify(result.kept.map((r) => Object.fromEntries(result.columns.map((c) => [c, r[c] ?? '']))), null, 1), 'application/json'); ev('csvmd-download-json'); };
-$('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCsv(result.columns, result.dupes), 'text/csv'); ev('csvmd-download-dupes'); };
+$('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCsv([...result.columns, 'duplicate_of'], result.dupes), 'text/csv'); ev('csvmd-download-dupes'); };
 $('#merge').onclick = merge;
 $('#loose').onchange = renderKeyPicker;
 $('#clear').onclick = () => { files.length = 0; result = null; $('#status').textContent = 'Cleared.'; renderFiles(); };
@@ -258,4 +319,4 @@ $('#sample').onclick = (e) => {
 };
 
 // Pure functions, exposed for checks in the browser console.
-if (typeof window !== 'undefined') window.__csvmd = { parseCsv, parseFile, normalizeUrl, norm, toCsv, headerKey };
+if (typeof window !== 'undefined') window.__csvmd = { parseCsv, parseFile, normalizeUrl, norm, toCsv, headerKey, fuzzyGroups, similar };
