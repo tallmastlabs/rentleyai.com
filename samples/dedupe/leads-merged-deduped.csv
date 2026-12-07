@@ -1,0 +1,9 @@
+﻿Name,Email,Company,Website,Phone,source
+Ada Park,ada@northwind.example,Northwind,https://www.northwind.example/,(555) 010-0001,
+Ben Ruiz,ben@contoso.example,Contoso,https://contoso.example,555-010-0002,
+Cleo Diaz,cleo@fabrikam.example,Fabrikam,https://fabrikam.example/?utm_source=newsletter,555 010 0003,
+Dan Ito,dan@litware.example,Litware,https://litware.example,555.010.0004,
+Eve Moss,eve@adatum.example,Adatum,https://adatum.example,(555) 010-0005,
+Fay Lund,fay@proseware.example,Proseware,https://proseware.example,555-010-0006,
+Gus Hale,gus@tailspin.example,Tailspin,https://tailspin.example/,555-010-0007,webinar
+Hal Ward,hal@wingtip.example,Wingtip,https://wingtip.example,555-010-0008,webinar
