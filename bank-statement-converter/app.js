@@ -43,7 +43,17 @@ def run(js):
   return py;
 }
 
-async function loadTess() {
+let tessFast = null;
+async function loadTess(kind = 'best') {
+  if (kind === 'fast') {
+    if (tessFast) return tessFast;
+    await loadTess('best');
+    status('Loading a second OCR model (about 4 MB, first time only)...');
+    // a second English model (tessdata_fast, the one the API uses), served from this site: its misreads differ
+    tessFast = await Tesseract.createWorker('eng', 1, { langPath: new URL('./ocr/', import.meta.url).href, gzip: false, cachePath: 'tess-fast' });
+    await tessFast.setParameters({ tessedit_pageseg_mode: '6' });
+    return tessFast;
+  }
   if (tess) return tess;
   status('Loading OCR for scanned pages (about 15 MB, first time only)...');
   await loadScript(TESS);
@@ -52,13 +62,13 @@ async function loadTess() {
   return tess;
 }
 
-async function ocrPage(page, dpi = 300) {
+async function ocrPage(page, dpi = 300, kind = 'best') {
   const scale = dpi / 72;
   const vp = page.getViewport({ scale });
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
   await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-  const w = await loadTess();
+  const w = await loadTess(kind);
   const { data } = await w.recognize(canvas, {}, { tsv: true });
   const words = [];
   for (const row of (data.tsv || '').split('\n').slice(1)) {
@@ -94,10 +104,10 @@ async function convert(file) {
   // a scan that doesn't reconcile: read the scanned pages again at other resolutions, keep a reading that does
   const unsure = (sm) => sm.reconciled === false || (sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
   if (ocr.length && unsure(r.summary)) {
-    for (const dpi of [350, 200, 250]) {
-      status(`${file.name}: the scan doesn't add up yet, reading it again (${dpi} dpi)...`);
+    for (const [dpi, kind] of [[300, 'fast'], [350, 'best'], [350, 'fast'], [200, 'best'], [200, 'fast'], [250, 'best'], [250, 'fast']]) {
+      status(`${file.name}: the scan doesn't add up yet, reading it again (${dpi} dpi${kind === 'fast' ? ', second OCR model' : ''})...`);
       const alt = pages.slice();
-      for (const i of ocr) alt[i] = await ocrPage(await doc.getPage(i + 1), dpi);
+      for (const i of ocr) alt[i] = await ocrPage(await doc.getPage(i + 1), dpi, kind);
       const r2 = JSON.parse(p.globals.get('run')(JSON.stringify({ pages: alt, width, ocr })));
       if (r2.summary.reconciled === true) { r2.summary.ocrRetried = dpi; r = r2; break; }
     }
