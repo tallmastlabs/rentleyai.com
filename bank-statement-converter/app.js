@@ -52,8 +52,8 @@ async function loadTess() {
   return tess;
 }
 
-async function ocrPage(page) {
-  const scale = 300 / 72;
+async function ocrPage(page, dpi = 300) {
+  const scale = dpi / 72;
   const vp = page.getViewport({ scale });
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
@@ -90,7 +90,19 @@ async function convert(file) {
   const width = (await doc.getPage(1)).getViewport({ scale: 1 }).width;
   const p = await loadPy();
   status(`${file.name}: finding transactions...`);
-  return JSON.parse(p.globals.get('run')(JSON.stringify({ pages, width, ocr })));
+  let r = JSON.parse(p.globals.get('run')(JSON.stringify({ pages, width, ocr })));
+  // a scan that doesn't reconcile: read the scanned pages again at other resolutions, keep a reading that does
+  const unsure = (sm) => sm.reconciled === false || (sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
+  if (ocr.length && unsure(r.summary)) {
+    for (const dpi of [350, 200, 250]) {
+      status(`${file.name}: the scan doesn't add up yet, reading it again (${dpi} dpi)...`);
+      const alt = pages.slice();
+      for (const i of ocr) alt[i] = await ocrPage(await doc.getPage(i + 1), dpi);
+      const r2 = JSON.parse(p.globals.get('run')(JSON.stringify({ pages: alt, width, ocr })));
+      if (r2.summary.reconciled === true) { r2.summary.ocrRetried = dpi; r = r2; break; }
+    }
+  }
+  return r;
 }
 
 const money = (v) => (v === null || v === undefined ? '' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -103,6 +115,7 @@ function render() {
     const s = r.summary;
     const badge = s.reconciled === true ? (s.openingBalance == null ? '<span class="ok">Matches the printed totals to the penny</span>' : '<span class="ok">Reconciled to the penny</span>')
       : s.reconciled === false ? `<span class="bad">Does not reconcile: ${s.rowsFailingBalanceCheck} row(s) disagree with the printed balance${s.difference ? `, off by ${money(s.difference)}` : ''}. Red rows below.</span>`
+      : s.ocrPages && (s.openingBalance == null) !== (s.closingBalance == null) ? '<span class="bad">Could not read both the opening and closing balance on this scan, so the rows could not be checked. Compare them with the statement before importing.</span>'
       : '<span class="mut">No opening/closing balance printed, so no total check</span>';
     const rows = r.transactions.map((t) => `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}</td><td class="n">${money(t.debit)}</td><td class="n">${money(t.credit)}</td><td class="n">${money(t.balance)}</td></tr>`).join('');
     box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3>
