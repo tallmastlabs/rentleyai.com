@@ -758,7 +758,7 @@ def _account_sections(pages):
     return starts[1:]
 
 
-def parse_pages(pages, page_width=612, ocr_pages=()):
+def _parse_accounts(pages, page_width=612, ocr_pages=()):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...}).
     A statement holding several accounts (checking, savings, loan), each with its own opening and closing
     balance, is read section by section when reading it as one account does not reconcile."""
@@ -802,3 +802,33 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
                'accounts': accts, 'reconcileNote': f'{len(accts)} accounts on this statement, each checked against its own opening and closing balance.'})
     sm.pop('difference', None); sm.pop('printedTotalsCheck', None)
     return {'transactions': txs, 'summary': sm}
+
+
+def _flag_odd_dates(txs):
+    """A date far from both neighbours (which agree with each other) is likely misread, e.g. 03/17 read as 08/17 on a scan.
+    The balance check can't see dates, so mark the row for a glance."""
+    import datetime as _dt
+    D = [(_dt.date.fromisoformat(t['date']) if t.get('date') else None) for t in txs]
+    n = 0
+    for i in range(len(txs)):
+        if D[i] is None:
+            continue
+        nb = [D[j] for j in (i - 1, i + 1) if 0 <= j < len(txs) and D[j] is not None and txs[j].get('account') == txs[i].get('account')]
+        if not nb:
+            continue
+        if len(nb) == 2 and abs((nb[0] - nb[1]).days) > 45:
+            continue
+        if all(abs((D[i] - d).days) > 45 for d in nb):
+            note = 'Date is far from the rows around it; check it against the statement.'
+            txs[i]['note'] = (txs[i]['note'] + ' ' + note) if txs[i].get('note') else note
+            n += 1
+    return n
+
+
+def parse_pages(pages, page_width=612, ocr_pages=()):
+    """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
+    res = _parse_accounts(pages, page_width, ocr_pages)
+    n = _flag_odd_dates(res['transactions'])
+    if n:
+        res['summary']['datesToCheck'] = n
+    return res
