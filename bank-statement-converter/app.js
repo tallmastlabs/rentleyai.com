@@ -219,7 +219,7 @@ async function download(fmt) {
 
 
 // ---- Paid page pack (server mode). Off unless the visitor pastes a key and ticks the box. ----
-const PACK = { buy: '', api: 'https://rentley-bsc-pack.rentleyai.workers.dev' };
+const PACK = { buy: 'https://rentley.gumroad.com/l/bank-statement-pack', api: 'https://rentley-bsc-pack.rentleyai.workers.dev' };
 const packKey = () => (localStorage.getItem('bsc-pack-key') || '').trim();
 let usedServer = false;
 const packOn = () => PACK.buy && $('#packUse') && $('#packUse').checked && packKey();
