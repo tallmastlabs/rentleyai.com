@@ -1,5 +1,7 @@
 # Audio & Video to Text API (Whisper transcription)
 
+How-to with a real run: https://rentleyai.com/audio-to-text-api.html
+
 Audio or video links in, transcript out: paragraph text, timestamped segments, and SRT + VTT subtitle files. Whisper large-v3 turbo, 99 languages auto-detected, optional translation into any language with the same timings. Works on MP3, M4A, WAV, FLAC, OGG, AAC, MP4, MOV, MKV, WEBM; Google Drive / Dropbox / OneDrive share links; podcast RSS feeds and Apple Podcasts show links. Long files are split at quiet moments and stitched back into one timeline.
 
 - **Endpoint:** `POST https://api.apify.com/v2/acts/rentley~transcribe/run-sync-get-dataset-items`
