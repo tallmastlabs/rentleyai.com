@@ -1,0 +1,1 @@
+Sample files for the chain recipes on rentleyai.com. The places and photos are FICTIONAL (shaped like Google Maps Scraper output); the search results file is shaped like Google Search Results Scraper output and links to real public pages. Safe to use in tests.
