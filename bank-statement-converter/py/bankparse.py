@@ -26,16 +26,19 @@ SKIP_BAL = re.compile(r'balance\s+(brought|carried|b/f|c/f)|(brought|carried)\s+
 OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous)|\bopening\b', re.I)
 CLOSE_BAL = re.compile(r'\b(neuer\s+kontostand|endsaldo|nouveau\s+solde|solde\s+(final|au\s+\d)|saldo\s+(final|finale))|\b(closing|ending|new|end|final)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+end|carried forward|c/f)', re.I)
 TOTAL = re.compile(r'^\s*(sub)?totals?\b|\btotal\s+(deposits|withdrawals|credits|debits|checks|fees|payments|purchases|for|of)', re.I)
+TOT_CR = re.compile(r'\b(deposits|credits|additions|money in|paid in)\b', re.I)
+TOT_DB = re.compile(r'\b(withdrawals|debits|subtractions|purchases|money out|paid out)\b', re.I)
+TOT_DB_ALL = re.compile(r'\b(withdrawals|debits|subtractions|purchases|money out|paid out|checks|cheques|fees|service charges)\b', re.I)
 CREDIT_SEC = re.compile(r'^(deposits?|credits?(?!\s+(card|limit|line|union))|additions|other credits|payments and( other)? credits|money in|paid in|electronic deposits|deposits and( other)? (additions|credits))\b', re.I)
-DEBIT_SEC = re.compile(r'^(withdrawals?|debits?|subtractions|checks?( paid)?|cheques|fees|service (charges|fees)|purchases|card (purchases|transactions)|atm|electronic (withdrawals|payments)|other (debits|withdrawals)|money out|paid out|withdrawals and( other)? (subtractions|debits))\b', re.I)
+DEBIT_SEC = re.compile(r'^(withdrawals?|debits?|subtractions|checks?( paid)?|cheques|fees|service (charges|fees)|purchases?( and (adjustments|other charges))?|card (purchases|transactions)|interest charged|fees charged|cash advances?|balance transfers?|atm|electronic (withdrawals|payments)|other (debits|withdrawals)|money out|paid out|withdrawals and( other)? (subtractions|debits))\b', re.I)
 H_DEBIT = re.compile(r'^(débits?|soll|belastung|lastschrift|cargos?|addebiti|uscite|debet|debits?|withdrawals?|paid\s*out|money\s*out|payments?|charges?|dr|out|withdrawal\s*amount|debit\s*amount|subtractions)$', re.I)
 H_CREDIT = re.compile(r'^(crédits?|haben|gutschrift|abonos?|accrediti|entrate|credits?|deposits?|paid\s*in|money\s*in|receipts?|cr|in|deposit\s*amount|credit\s*amount|additions)$', re.I)
-H_AMOUNT = re.compile(r'^(betrag|umsatz|montant|importe|importo|bedrag|amount|amounts|transaction\s*amount|value|amount\s*\(\S+\))$', re.I)
+H_AMOUNT = re.compile(r'^(betrag|umsatz|montant|importe|importo|bedrag|amount|amounts|\$\s*amount|transaction\s*amount|value|amount\s*\(\S+\))$', re.I)
 H_BAL = re.compile(r'^(saldo|solde|kontostand|balance|running\s*balance|daily\s*balance|ledger\s*balance|balance\s*\(\S+\))$', re.I)
-H_DATE = re.compile(r'^(buchungstag|buchungsdatum|datum|date\s*(d[\'’]\s*)?op[ée]ration|fecha|date|txn\s*date|tran\.?\s*date|trans\.?\s*date|transaction\s*date|post(ing|ed)?\s*date|booking\s*date|trans|post|date\s*posted|effective\s*date)$', re.I)
+H_DATE = re.compile(r'^(buchungstag|buchungsdatum|datum|date\s*(d[\'’]\s*)?op[ée]ration|fecha|date|txn\s*date|tran\.?\s*date|trans\.?\s*date|transaction\s*date|date\s*of\s*(transaction|trans\.?)|post(ing|ed)?\s*date|booking\s*date|trans|post|date\s*posted|effective\s*date)$', re.I)
 H_ODATE = re.compile(r'^(valuta|wertstellung|date\s*(de\s*)?valeur|valeur|fecha\s*valor|value\s*(dt|date)\.?|val\.?\s*date)$', re.I)
 H_REF = re.compile(r'^(number|no\.?|check\s*(number|no\.?|#)|chq\.?\s*(no\.?)?|chq\.?/ref\.?\s*no\.?|cheque\s*(number|no\.?)|ref(erence)?\.?\s*(no\.?|number|#)?|check|serial\s*(no\.?)?|doc\.?\s*no\.?)$', re.I)
-H_DESC = re.compile(r'^(verwendungszweck|buchungstext|vorgang|libell[ée]|op[ée]rations?|nature\s*des\s*op[ée]rations|concepto|descripci[óo]n|descrizione|causale|omschrijving|description|details|transaction\s*details|particulars|narrative|narration|remarks|payment\s*type\s*and\s*details|transaction|memo|reference|merchant)$', re.I)
+H_DESC = re.compile(r'^(verwendungszweck|buchungstext|vorgang|libell[ée]|op[ée]rations?|nature\s*des\s*op[ée]rations|concepto|descripci[óo]n|descrizione|causale|omschrijving|description|details|transaction\s*details|particulars|narrative|narration|remarks|payment\s*type\s*and\s*details|transaction|memo|reference|merchant|merchant\s*name(\s*or\s*transaction\s*description)?|transaction\s*description)$', re.I)
 CARD_HINT = re.compile(r'credit\s+(card|limit)|minimum\s+payment|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 FOOTER = re.compile(r'^page\s+\d+(\s+of\s+\d+)?$|^\d+\s+of\s+\d+$|^\d{1,3}$', re.I)
 
@@ -429,6 +432,13 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
                 pm = parse_money(_fix_ocr_num(w.t), style)
                 if pm and (w.x0 > page_width * 0.35 or cols):
                     monies.append((w, pm))
+            dec_fix = False
+            if not monies and pi in ocr_pages and len(l) >= 3 and l[0].x0 < page_width * 0.3 and cols \
+                    and any(c[0] in ('amount', 'debit', 'credit') for c in cols) and re.match(r'^\d{3,7}$', l[-1].t) \
+                    and l[-1].x1 > page_width * 0.6 and l[-1].x0 - l[-2].x1 > (l[-1].y1 - l[-1].y0) * 2 and _date_parts(l, 0):
+                # a dated row whose only amount lost its decimal point on the scan ("12713" for 127.13)
+                w = l[-1]; w2 = Word(w.x0, w.y0, w.x1, w.y1, w.t[:-2] + '.' + w.t[-2:])
+                l = l[:-1] + [w2]; monies = [(w2, parse_money(w2.t, 'us'))]; dec_fix = True
             dp = None
             if l and l[0].x0 < page_width * 0.3:
                 dp = _date_parts(l, 0)
@@ -520,6 +530,8 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
             if d is None:
                 d = txs[-1]['date'] if txs else None
             cur = {'date': d, 'description': desc, 'page': pi + 1, '_monies': monies, '_section': section, '_cols': cols, 'reference': ref or None}
+            if dec_fix:
+                cur['note'] = 'Decimal point missing on the scan; read as cents (please glance at it).'
             txs.append(cur); prev_y = ly
     txs = [t for t in txs if t.get('_monies')]
 
@@ -659,6 +671,23 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
                'netChange': total, 'reconciled': reconciled, 'rowsFailingBalanceCheck': mism,
                'firstDate': min(dates).isoformat() if dates else None, 'lastDate': max(dates).isoformat() if dates else None,
                'statementType': 'credit card' if is_card else 'bank', 'numberFormat': style, 'dayFirstDates': dayfirst}
+    # printed totals ("Total deposits 1,234.56", "Total withdrawals ..."): a second check, and the only one
+    # when a statement prints no balances at all
+    tot_cr = [v for seg, v in printed_totals if TOT_CR.search(seg) and not TOT_DB.search(seg)]
+    tot_db = [v for seg, v in printed_totals if TOT_DB.search(seg) and not TOT_CR.search(seg)]
+    if tot_cr or tot_db:
+        cr_ok = not tot_cr or any(abs(v - summary['totalCredits']) < 0.006 for v in tot_cr)
+        db_all = [v for seg, v in printed_totals if TOT_DB_ALL.search(seg) and not TOT_CR.search(seg)]
+        db_ok = not tot_db or any(abs(v - summary['totalDebits']) < 0.006 for v in tot_db) \
+            or abs(sum(db_all) - summary['totalDebits']) < 0.006  # e.g. withdrawals + checks printed separately
+        summary['printedTotalsCheck'] = 'ok' if cr_ok and db_ok else 'mismatch'
+        if reconciled is None and tot_cr and tot_db and mism == 0:
+            if cr_ok and db_ok:
+                reconciled = summary['reconciled'] = True
+                summary['reconcileNote'] = 'No balances printed; checked against the printed totals instead.'
+            elif len(tot_cr) == 1 and len(tot_db) == 1:
+                reconciled = summary['reconciled'] = False
+                summary['reconcileNote'] = 'The totals of the rows found differ from the totals the bank printed.'
     if reconciled is None:
         summary['reconcileNote'] = 'No opening/closing balance found to check against.'
     elif opening is not None and closing is not None:
