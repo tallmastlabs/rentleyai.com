@@ -47,13 +47,13 @@ table{border-collapse:collapse;width:100%;font-size:.9rem;margin:10px 0}th,td{te
 <tr><td>Credit union, checking</td><td>Reconciled.</td></tr>
 <tr><td>Large US bank, sample with no activity</td><td>Reconciled (no transactions).</td></tr>
 <tr><td>Community bank, 5-page sample</td><td>All 22 transactions and balances read correctly, including descriptions printed on the line above the amount (fixed on 7 Dec). The sample shows only part of the activity, so it is flagged as not reconciling, which is right.</td></tr>
-<tr><td>City government teaching sample with notes written in the margin</td><td>Flagged as not reconciling: the notes break up the column headings.</td></tr>
-<tr><td>Credit union brochure, statement drawn as a mock-up</td><td>Flagged: the mock-up's own numbers don't add up.</td></tr>
+<tr><td>City government teaching sample with numbered notes printed around the table</td><td>Reconciled (fixed on 7 Dec: the notes and callout numbers are now ignored, and a line with both a deposit and a withdrawal becomes two transactions).</td></tr>
+<tr><td>Credit union brochure, statement drawn as a mock-up</td><td>Flagged, correctly: the mock-up's own numbers don't add up (1,385.26 minus 100.00 is printed as 1,285.00).</td></tr>
 <tr><td>Credit union brochure, statement shown as a picture</td><td>Partly read by OCR and flagged.</td></tr>
-<tr><td>Credit union guide with a loan section and side notes</td><td>Not read correctly and flagged (see known gaps).</td></tr>
+<tr><td>Credit union guide with savings, checking and a loan section</td><td>Savings and checking reconciled (fixed on 7 Dec: this layout prints a minus sign after every number, headings included, so it is ignored). The loan section is reported as not read.</td></tr>
 <tr><td>Bank guide, statement shown as pictures</td><td>No transactions found, so the converter charges nothing.</td></tr>
 <tr><td>Large US bank, layered design brochure</td><td>Not a statement (placeholder text layered over the layout). It picked up 4 stray fee lines and, with no balances printed, had nothing to check them against.</td></tr></table>
-<p><b>Known gaps</b>, from these samples: loan sections (payments split into principal and interest) are not extracted; statements that appear only as a small picture inside a brochure are read poorly; notes printed inside the table confuse the column detection. On the nine that are statements, the output either reconciled, was flagged as not reconciling, or had no transactions.</p>
+<p>Of the seven samples that are complete statements whose own numbers add up, five reconcile. <b>Known gaps</b>: loan sections (payments split into principal and interest) are not extracted, and the summary says so; statements that appear only as a small picture inside a brochure are read poorly (the two remaining samples). On the nine that are statements, the output either reconciled, was flagged as not reconciling, or had no transactions.</p>
 
 <h2>Limits</h2>
 <ul>

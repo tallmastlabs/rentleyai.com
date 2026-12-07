@@ -39,7 +39,7 @@ H_DATE = re.compile(r'^(buchungstag|buchungsdatum|datum|date\s*(d[\'’]\s*)?op[
 H_ODATE = re.compile(r'^(valuta|wertstellung|date\s*(de\s*)?valeur|valeur|fecha\s*valor|value\s*(dt|date)\.?|val\.?\s*date)$', re.I)
 H_REF = re.compile(r'^(number|no\.?|check\s*(number|no\.?|#)|chq\.?\s*(no\.?)?|chq\.?/ref\.?\s*no\.?|cheque\s*(number|no\.?)|ref(erence)?\.?\s*(no\.?|number|#)?|check|serial\s*(no\.?)?|doc\.?\s*no\.?)$', re.I)
 H_DESC = re.compile(r'^(verwendungszweck|buchungstext|vorgang|libell[ée]|op[ée]rations?|nature\s*des\s*op[ée]rations|concepto|descripci[óo]n|descrizione|causale|omschrijving|description|details|transaction\s*details|particulars|narrative|narration|remarks|payment\s*type\s*and\s*details|transaction|memo|reference|merchant|merchant\s*name(\s*or\s*transaction\s*description)?|transaction\s*description)$', re.I)
-CHECK_SUMMARY = re.compile(r'summary\s+by\s+check|checks?\s+cleared\s+for\b', re.I)
+CHECK_SUMMARY = re.compile(r'summary\s+(by|of)\s+checks?\b|checks?\s+cleared\s+for\b', re.I)
 NOT_TX = re.compile(r'^\s*balance\s+of\b|\b(avg|average)\s+daily\s+balance\b|\btotal\b.*\bfees\b|\bcredit\s+(limit|available)\b|\bavailable\s+credit\b|\bpayment\s+of\s+\S+\s+is\s+due\b|\byear[-\s]to[-\s]date\b|\bytd\b', re.I)
 CARD_HINT = re.compile(r'credit\s+(card|limit)|minimum\s+payment|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 FOOTER = re.compile(r'^page\s+\d+(\s+of\s+\d+)?$|^\d+\s+of\s+\d+$|^\d{1,3}$', re.I)
@@ -223,6 +223,9 @@ def _date_parts(tokens, start):
 def _header_roles(line):
     """If this line is a column header, return [(role, x0, x1)] for its columns."""
     toks = [w for w in line]
+    for k in range(3, len(toks)):
+        if re.match(r'^\d{1,2}\.$', toks[k].t) and k + 1 < len(toks) and toks[k + 1].t[:1].isalpha():
+            toks = toks[:k]; break        # '9. List of deposits': a numbered note printed beside the table
     # merge two-word headers ("Paid out", "Trans Date", "Payment type and details") greedily
     phrases = []
     i = 0
@@ -352,12 +355,36 @@ def _ocr_close(a, b):
     return sum(1 for p, q in zip(x, y) if p != q) <= 2
 
 
-def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None):
+def _hdr_minus(fulltext):
+    return len(re.findall(r'\b(amount|balance)-(\s|$)', fulltext, re.I)) >= 2
+
+
+def _drop_callouts(words):
+    """Annotated sample statements put small numbers ('7', '9') beside the table, off the text baseline.
+    A 1-2 digit token that shares its baseline with no other word nearby is such a callout."""
+    out = []
+    for w in words:
+        if re.fullmatch(r'\d{1,2}\.?', w.t):
+            h = (w.y1 - w.y0) or 8
+            if not any(o is not w and abs(o.y0 - w.y0) < h * 0.2 and abs(o.y1 - w.y1) < h * 0.3 and min(abs(o.x0 - w.x1), abs(w.x0 - o.x1)) < 200
+                       for o in words):
+                continue
+        out.append(w)
+    return out
+
+
+def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
     all_tokens = [w.t for p in pages for w in p]
     style = number_style(all_tokens)
     fulltext = ' '.join(all_tokens)
     is_card = bool(CARD_HINT.search(fulltext))
+    if is_card and re.search(r'beginning\s+balance', fulltext, re.I) and re.search(r'\b(share|checking|savings)\b', fulltext, re.I):
+        is_card = False   # credit union statement with a credit line or loan section, not a card statement
+    # some statements print a '-' after every number, headers included ('Amount-  Balance-'): then it means nothing
+    if hdr_minus is None:
+        hdr_minus = _hdr_minus(fulltext)
+    pages = [p if pi in ocr_pages else _drop_callouts(p) for pi, p in enumerate(pages)]
     page_lines = [[_merge_tokens(_clean_ocr_line(l) if pi in ocr_pages else l, style) for l in lines_of(p)] for pi, p in enumerate(pages)]
     page_lines = [[l for l in pl if l] for pl in page_lines]
     if is_card:   # a credit union statement can mention a credit limit (loan section) but has Deposit/Withdrawal columns
@@ -440,6 +467,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None):
         prev_y = None; last_cont = None
         for l in _split_multi(lines, style):
             hr = _header_roles(l)
+            if hr and check_summary and not any(c[0] == 'desc' for c in hr):
+                continue        # 'Number  Date  Amount': the check summary's own header
             if hr:
                 check_summary = False
                 cols = hr
@@ -447,6 +476,12 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None):
                 desc_x = dx[0][1] if dx else desc_x
                 continue
             text = ' '.join(w.t for w in l)
+            if cols and l:
+                right_edge = max(c[2] for c in cols)
+                if any(w.x0 > right_edge + 45 for w in l) and any(w.x1 <= right_edge + 45 for w in l):
+                    # notes printed right of the table are not part of the row
+                    l = [w for w in l if w.x0 <= right_edge + 45]
+                    text = ' '.join(w.t for w in l)
             if FOOTER.match(text.strip()):
                 continue
             if NOT_TX.search(text) and not (l and _date_parts(l, 0)):
@@ -528,7 +563,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None):
                     seg = ' '.join(lab) or text
                     lab = []
                     v = hit[0][1]
-                    val = -v[0] if v[1] in ('-', 'DR') else v[0]
+                    val = -v[0] if (v[1] == 'DR' or (v[1] == '-' and not hdr_minus)) else v[0]
                     if SKIP_BAL.search(seg):
                         if ('brought' in seg.lower() or 'b/f' in seg.lower()) and opening is None and not txs:
                             opening = val
@@ -550,6 +585,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None):
                         section = '+'; cur = None; continue
                     if DEBIT_SEC.match(s):
                         section = '-'; cur = None; continue
+                if re.fullmatch(r'\d{1,2}', s):
+                    continue        # a lone callout number ('8') from an annotated sample, not description text
                 if cur is not None and l and prev_y is not None and ly - prev_y < (l[0].y1 - l[0].y0) * 2.6 \
                         and (desc_x is None or l[0].x0 >= desc_x - 6) and len(s) < 120:
                     cur['description'] = (cur['description'] + ' ' + s).strip()
@@ -607,6 +644,16 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None):
         return best
 
     has_bal_col = any(c[0] == 'balance' for p in headers.values() for c in p[1])
+    split = []
+    for t in txs:
+        rs = [role_of(w, t['_cols']) for w, _ in t['_monies']]
+        if len(rs) == 2 and set(rs) == {'credit', 'debit'}:
+            # one line, a deposit and a withdrawal and no balance: two transactions on the same day
+            for m_ in (t['_monies'][rs.index('credit')], t['_monies'][rs.index('debit')]):
+                split.append({**t, '_monies': [m_]})
+        else:
+            split.append(t)
+    txs = split
     for t in txs:
         ms = t['_monies']
         cols_ = t['_cols']
@@ -622,6 +669,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None):
         mark = None
         side = None
         for (w, (v, mk_)), r in zip(ms, roles):
+            if hdr_minus and mk_ == '-':
+                mk_ = None
             if r == 'balance':
                 bal = -v if mk_ in ('-', 'DR') else v
             elif amt is None or r in ('debit', 'credit'):
@@ -784,16 +833,20 @@ def _parse_accounts(pages, page_width=612, ocr_pages=()):
     if not cuts:
         return res
     bounds = [(0, -1e9)] + cuts + [(len(pages), -1e9)]
+    hm = _hdr_minus(' '.join(w.t for p in pages for w in p))
     secs = []
+    unread = 0
     for (p0, y0), (p1, y1) in zip(bounds, bounds[1:]):
         sp = []
         for pi, p in enumerate(pages):
             sp.append([w for w in p if (pi, w.y0 + 0.01) >= (p0, y0) and (pi, w.y0 + 0.01) < (p1, y1)])
-        r = _parse_core(sp, page_width, ocr_pages, ctx)
+        r = _parse_core(sp, page_width, ocr_pages, ctx, hm)
         r.pop('_ctx', None)
-        if r['transactions']:
+        if r['transactions'] or r['summary'].get('reconciled'):
             secs.append(r)
-    if len(secs) < 2:
+        elif any(sp):
+            unread += 1
+    if len(secs) < 2 or not any(r['transactions'] for r in secs):
         return res
     ok_split = sum(1 for r in secs if r['summary'].get('reconciled'))
     if ok_split == 0:
@@ -813,7 +866,8 @@ def _parse_accounts(pages, page_width=612, ocr_pages=()):
                'reconciled': all(a['reconciled'] for a in accts) if all(a['reconciled'] is not None for a in accts) else (False if any(a['reconciled'] is False for a in accts) else None),
                'rowsFailingBalanceCheck': sum(a['rowsFailingBalanceCheck'] or 0 for a in accts),
                'firstDate': min(dates) if dates else None, 'lastDate': max(dates) if dates else None,
-               'accounts': accts, 'reconcileNote': f'{len(accts)} accounts on this statement, each checked against its own opening and closing balance.'})
+               'accounts': accts, 'reconcileNote': f'{len(accts)} accounts on this statement, each checked against its own opening and closing balance.'
+               + (f' {unread} other section(s) (for example a loan with principal and interest columns) were not read.' if unread else '')})
     sm.pop('difference', None); sm.pop('printedTotalsCheck', None)
     return {'transactions': txs, 'summary': sm}
 
