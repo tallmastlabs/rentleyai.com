@@ -152,7 +152,7 @@ def _merge_tokens(line, style):
         h = max(w.y1 - w.y0, 4)
         if nxt and t in ('$', '€', '£', '-', '+', '(', '-$') and gap < h * 0.8 and parse_money(t + nxt.t, style):
             nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
-        if nxt and re.match(r'^-?[$€£]?[\d.,]*\d\)?$', t) and nxt.t.upper() in ('CR', 'DR', '-') and gap < h * 1.2:
+        if nxt and re.match(r'^-?[$€£]?[\d.,:;]*\d\)?$', t) and nxt.t.upper() in ('CR', 'DR', '-') and gap < h * 1.2:
             out.append(Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t)); i += 2; continue
         if style == 'eu' and nxt and re.match(r'^\d{1,3}$', t) and re.match(r'^\d{3},\d\d', nxt.t) and gap < h * 0.5:
             nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
@@ -260,6 +260,11 @@ def _clean_ocr_line(l):
             if m and m.group(1).lower() in MON or (m and m.group(1).lower()[:3] in MON):
                 half = (w.x0 + w.x1) / 2
                 out.append(Word(w.x0, w.y0, half, w.y1, m.group(1))); out.append(Word(half, w.y0, w.x1, w.y1, m.group(2))); continue
+        if not out:
+            m = re.match(r'^(\d{1,2})[.,\'\-:;](\w{3,9})\.?$', t)
+            if m and m.group(2).lower()[:3] in MON:
+                half = (w.x0 + w.x1) / 2
+                out.append(Word(w.x0, w.y0, half, w.y1, m.group(1))); out.append(Word(half, w.y0, w.x1, w.y1, m.group(2))); continue
         if len(out) <= 2:
             t = re.sub(r'^(\d{1,4}[/.\-]\d{1,2}(?:[/.\-]\d{2,4})?)[.,:;]$', r'\1', t)
             t = re.sub(r'^(\d{1,2})[.,:;]$', r'\1', t)
@@ -276,8 +281,10 @@ def _clean_ocr_line(l):
         else:
             out.append(Word(w.x0, w.y0, w.x1, w.y1, t))
     # a short speck before the date ("7 7/21", "i 07/02")
-    if len(out) > 2 and len(out[0].t) <= 2 and not _date_parts(out, 0) and _date_parts(out, 1) and out[1].x0 - out[0].x1 < 30:
-        out = out[1:]
+    if len(out) > 2 and len(out[0].t) <= 2:
+        d1 = _date_parts(out, 1)
+        if d1 and ((not _date_parts(out, 0) and out[1].x0 - out[0].x1 < 30) or (d1[2] is not None and re.match(r'^\d{4}-\d', out[1].t))):
+            out = out[1:]
     return out
 
 
