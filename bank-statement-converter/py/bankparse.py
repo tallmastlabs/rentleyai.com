@@ -1,0 +1,648 @@
+"""Bank and credit card statement parser: PDF word positions -> transactions, with a balance check.
+
+Works from words with boxes (text layer, or OCR words for scans), so it is layout-generic:
+1. group words into lines; find the column header (Date / Description / Debit / Credit / Amount / Balance);
+2. a line that starts with a date (or carries amounts under a day-grouped date) starts a transaction;
+   lines below it with only text are its description continuation;
+3. each amount is put in the nearest money column; the sign comes from, in order of trust:
+   the running balance (prev + amount == balance), debit/credit columns, -, (), trailing -, DR/CR marks,
+   the section heading (Deposits / Withdrawals), card-statement convention;
+4. years are filled in for MM/DD dates from the statement's own full dates, across a Dec-Jan boundary;
+5. every row is checked against the printed balance, and opening + sum == closing is checked per file.
+Amount convention: money out (purchase, withdrawal, fee) is negative, money in is positive.
+"""
+import re, datetime as dt
+
+MON = {m: i + 1 for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'])}
+MON.update({'sept': 9, 'june': 6, 'july': 7, 'january': 1, 'february': 2, 'march': 3, 'april': 4, 'august': 8,
+            'september': 9, 'october': 10, 'november': 11, 'december': 12})
+MONEY_US = re.compile(r'^(?P<pre>[-(+]?)(?P<cur>[$€£¥]|USD|EUR|GBP)?\s?(?P<pre2>-?)(?P<num>\d{1,3}(?:,\d{2})*,\d{3}\.\d{2}|\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2})(?P<post>-|\)|CR|DR|Cr|Dr|cr|dr)?$')
+MONEY_EU = re.compile(r'^(?P<pre>[-(+]?)(?P<cur>[$€£¥]|USD|EUR|GBP)?\s?(?P<pre2>-?)(?P<num>\d{1,3}(?:[.\s]\d{3})*,\d{2}|\d+,\d{2})(?P<post>-|\)|CR|DR|Cr|Dr|cr|dr)?$')
+D_NUM = re.compile(r'^(\d{1,2})([/\-])(\d{1,2})(?:\2(\d{2}|\d{4}))?$|^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?$')
+D_ISO = re.compile(r'^(\d{4})-(\d{2})-(\d{2})$')
+D_DMONY = re.compile(r'^(\d{1,2})[-\s]?([A-Za-z]{3,9})\.?(?:[-\s,]+(\d{2}|\d{4}))?$')
+YEAR = re.compile(r'^(19|20)\d{2}$')
+SKIP_BAL = re.compile(r'balance\s+(brought|carried|b/f|c/f)|(brought|carried)\s+forward|^b/?f$|^c/?f$', re.I)
+OPEN_BAL = re.compile(r'\b(opening|beginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous)|\bopening\b', re.I)
+CLOSE_BAL = re.compile(r'\b(closing|ending|new|end|final)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+end|carried forward|c/f)', re.I)
+TOTAL = re.compile(r'^\s*(sub)?totals?\b|\btotal\s+(deposits|withdrawals|credits|debits|checks|fees|payments|purchases|for|of)', re.I)
+CREDIT_SEC = re.compile(r'^(deposits?|credits?(?!\s+(card|limit|line|union))|additions|other credits|payments and( other)? credits|money in|paid in|electronic deposits|deposits and( other)? (additions|credits))\b', re.I)
+DEBIT_SEC = re.compile(r'^(withdrawals?|debits?|subtractions|checks?( paid)?|cheques|fees|service (charges|fees)|purchases|card (purchases|transactions)|atm|electronic (withdrawals|payments)|other (debits|withdrawals)|money out|paid out|withdrawals and( other)? (subtractions|debits))\b', re.I)
+H_DEBIT = re.compile(r'^(debits?|withdrawals?|paid\s*out|money\s*out|payments?|charges?|dr|out|withdrawal\s*amount|debit\s*amount|subtractions)$', re.I)
+H_CREDIT = re.compile(r'^(credits?|deposits?|paid\s*in|money\s*in|receipts?|cr|in|deposit\s*amount|credit\s*amount|additions)$', re.I)
+H_AMOUNT = re.compile(r'^(amount|amounts|transaction\s*amount|value|amount\s*\(\S+\))$', re.I)
+H_BAL = re.compile(r'^(balance|running\s*balance|daily\s*balance|ledger\s*balance|balance\s*\(\S+\))$', re.I)
+H_DATE = re.compile(r'^(date|txn\s*date|tran\.?\s*date|trans\.?\s*date|transaction\s*date|post(ing|ed)?\s*date|booking\s*date|trans|post|date\s*posted|effective\s*date)$', re.I)
+H_ODATE = re.compile(r'^(value\s*(dt|date)\.?|val\.?\s*date)$', re.I)
+H_REF = re.compile(r'^(number|no\.?|check\s*(number|no\.?|#)|chq\.?\s*(no\.?)?|chq\.?/ref\.?\s*no\.?|cheque\s*(number|no\.?)|ref(erence)?\.?\s*(no\.?|number|#)?|check|serial\s*(no\.?)?|doc\.?\s*no\.?)$', re.I)
+H_DESC = re.compile(r'^(description|details|transaction\s*details|particulars|narrative|narration|remarks|payment\s*type\s*and\s*details|transaction|memo|reference|merchant)$', re.I)
+CARD_HINT = re.compile(r'credit\s+(card|limit)|minimum\s+payment|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
+FOOTER = re.compile(r'^page\s+\d+(\s+of\s+\d+)?$|^\d+\s+of\s+\d+$|^\d{1,3}$', re.I)
+
+
+class Word:
+    __slots__ = ('x0', 'y0', 'x1', 'y1', 't')
+
+    def __init__(self, x0, y0, x1, y1, t):
+        self.x0, self.y0, self.x1, self.y1, self.t = x0, y0, x1, y1, t
+
+
+def skew_slope(words):
+    """Median dy/dx between neighbouring words of the same text line (scans and photos are often tilted)."""
+    if len(words) < 20:
+        return 0.0
+    hs = sorted(w.y1 - w.y0 for w in words)
+    h = hs[len(hs) // 2] or 8
+    by_y = sorted(words, key=lambda w: (w.y0 + w.y1) / 2)
+    slopes = []
+    for i, w in enumerate(by_y):
+        cy, best = (w.y0 + w.y1) / 2, None
+        for j in range(max(0, i - 12), min(len(by_y), i + 13)):
+            v = by_y[j]
+            if v is w or v.x0 <= w.x1:
+                continue
+            gap = v.x0 - w.x1
+            dy = (v.y0 + v.y1) / 2 - cy
+            if gap < h * 2.5 and abs(dy) < h * 0.6 and abs((v.y1 - v.y0) - (w.y1 - w.y0)) < h * 0.4:
+                if best is None or gap < best[0]:
+                    best = (gap, dy / max(1.0, (v.x0 + v.x1) / 2 - (w.x0 + w.x1) / 2))
+        if best:
+            slopes.append(best[1])
+    if len(slopes) < 10:
+        return 0.0
+    slopes.sort()
+    m = slopes[len(slopes) // 2]
+    return m if abs(m) > 0.002 else 0.0
+
+
+def deskew(words):
+    m = skew_slope(words)
+    if not m:
+        return words
+    return [Word(w.x0, w.y0 - m * w.x0, w.x1, w.y1 - m * w.x0, w.t) for w in words]
+
+
+def lines_of(words, tol=None):
+    """Group words into visual lines (top to bottom, left to right)."""
+    ws = sorted(deskew(words), key=lambda w: ((w.y0 + w.y1) / 2, w.x0))
+    if not ws:
+        return []
+    hs = sorted(w.y1 - w.y0 for w in ws)
+    h = hs[len(hs) // 2] or 8
+    tol = tol or h * 0.45
+    out, cur, cy = [], [], None
+    for w in ws:
+        y = (w.y0 + w.y1) / 2
+        if cur and abs(y - cy) > tol:
+            out.append(sorted(cur, key=lambda w: w.x0)); cur = []
+        if not cur:
+            cy = y
+        cur.append(w)
+    if cur:
+        out.append(sorted(cur, key=lambda w: w.x0))
+    return out
+
+
+def _fix_ocr_num(t):
+    t = re.sub(r'(\d\.\d\d)\.(CR|DR)?$', r'\1\2', t)
+    t = re.sub(r'^([\d,]*\d)-(\d\d)$', r'\1.\2', t)
+    t = re.sub(r'(\d)[:;](\d\d)(?=$|[-)]|CR|DR)', r'\1.\2', t)
+    if sum(ch.isdigit() for ch in t) >= max(2, len(t) // 2):
+        t = t.translate(str.maketrans({'O': '0', 'o': '0', 'l': '1', 'I': '1', '|': '1', 'S': '5', 'B': '8'}))
+        t = t.replace(',,', ',').replace('..', '.')
+    return t
+
+
+def parse_money(t, style):
+    t = t.replace('−', '-').replace('–', '-')
+    m = (MONEY_EU if style == 'eu' else MONEY_US).match(t)
+    if not m:
+        return None
+    num = m.group('num')
+    num = num.replace(' ', '').replace('.', '').replace(',', '.') if style == 'eu' else num.replace(',', '')
+    v = float(num)
+    pre, post = m.group('pre') + m.group('pre2'), (m.group('post') or '').upper()
+    mark = None
+    if '-' in pre or post == '-' or (pre.startswith('(') and post == ')'):
+        mark = '-'
+    elif post == 'DR':
+        mark = 'DR'
+    elif post == 'CR':
+        mark = 'CR'
+    elif pre == '+':
+        mark = '+'
+    return v, mark
+
+
+def number_style(all_text_tokens):
+    us = sum(1 for t in all_text_tokens if re.search(r'\d,\d{3}\.\d\d\b|^\d+\.\d\d\b', t))
+    eu = sum(1 for t in all_text_tokens if re.search(r'\d\.\d{3},\d\d\b|^\d+,\d\d\b', t))
+    return 'eu' if eu > us else 'us'
+
+
+def _merge_tokens(line, style):
+    """Join split money pieces ('$' '12.00', '12.00' 'CR', '12.00' '-', '1 234,56') and dates ('03' 'Oct' '2026')."""
+    out = []
+    i = 0
+    while i < len(line):
+        w = line[i]
+        t = w.t
+        nxt = line[i + 1] if i + 1 < len(line) else None
+        gap = (nxt.x0 - w.x1) if nxt else 99
+        h = max(w.y1 - w.y0, 4)
+        if nxt and t in ('$', '€', '£', '-', '+', '(', '-$') and gap < h * 0.8 and parse_money(t + nxt.t, style):
+            nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
+        if nxt and re.match(r'^-?[$€£]?[\d.,]*\d\)?$', t) and nxt.t.upper() in ('CR', 'DR', '-') and gap < h * 1.2:
+            out.append(Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t)); i += 2; continue
+        if style == 'eu' and nxt and re.match(r'^\d{1,3}$', t) and re.match(r'^\d{3},\d\d', nxt.t) and gap < h * 0.5:
+            nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
+        out.append(w); i += 1
+    return out
+
+
+class Statement:
+    def __init__(self):
+        self.style = 'us'
+        self.dayfirst = None
+
+
+def _date_parts(tokens, start):
+    """Try to read a date from tokens[start:]. Returns (d, m, y or None, n_tokens, kind) or None."""
+    if start >= len(tokens):
+        return None
+    t0 = tokens[start].t.strip(',')
+    m = D_ISO.match(t0)
+    if m:
+        return int(m.group(3)), int(m.group(2)), int(m.group(1)), 1, 'iso'
+    m = D_NUM.match(t0)
+    if m:
+        g = m.groups()
+        a, b, y = (g[0], g[2], g[3]) if g[0] else (g[4], g[5], g[6])
+        return int(a), int(b), (int(y) if y else None), 1, 'num'
+    # 03 Oct [2026] | 03-Oct-26 | 3Oct
+    m = D_DMONY.match(t0)
+    if m and m.group(2).lower()[:4].rstrip('.') in MON or (m and m.group(2).lower()[:3] in MON):
+        mon = MON.get(m.group(2).lower(), MON.get(m.group(2).lower()[:3]))
+        y = int(m.group(3)) if m.group(3) else None
+        return int(m.group(1)), mon, y, 1, 'dmon'
+    if re.match(r'^\d{1,2}$', t0) and start + 1 < len(tokens):
+        t1 = tokens[start + 1].t.strip(',.').lower()
+        if t1 in MON or t1[:3] in MON and len(t1) <= 9 and t1.isalpha():
+            mon = MON.get(t1, MON.get(t1[:3])); n = 2; y = None
+            if start + 2 < len(tokens) and YEAR.match(tokens[start + 2].t.strip(',')):
+                y = int(tokens[start + 2].t.strip(',')); n = 3
+            return int(t0), mon, y, n, 'dmon'
+    tl = t0.lower().rstrip('.')
+    if (tl in MON or (tl[:3] in MON and tl.isalpha() and len(tl) <= 9)) and start + 1 < len(tokens):
+        t1 = tokens[start + 1].t.strip(',')
+        if re.match(r'^\d{1,2}$', t1):
+            mon = MON.get(tl, MON.get(tl[:3])); n = 2; y = None
+            if start + 2 < len(tokens) and YEAR.match(tokens[start + 2].t.strip(',')):
+                y = int(tokens[start + 2].t.strip(',')); n = 3
+            return int(t1), mon, y, n, 'mond'
+    return None
+
+
+def _header_roles(line):
+    """If this line is a column header, return [(role, x0, x1)] for its columns."""
+    toks = [w for w in line]
+    # merge two-word headers ("Paid out", "Trans Date", "Payment type and details") greedily
+    phrases = []
+    i = 0
+    while i < len(toks):
+        best = None
+        for n in (5, 4, 3, 2, 1):
+            if i + n > len(toks):
+                continue
+            seg = toks[i:i + n]
+            if n > 1 and any(seg[k + 1].x0 - seg[k].x1 > (seg[k].y1 - seg[k].y0) * 1.5 for k in range(n - 1)):
+                continue
+            ph = ' '.join(w.t for w in seg).strip(':')
+            ph = re.sub(r'\s*\((\$|€|£|usd|eur|gbp|cad|aud|inr|rs\.?|₹)\)\s*$', '', ph, flags=re.I)
+            ph = re.sub(r'\s+(amt\.?|amount)$', '', ph, flags=re.I) if not H_AMOUNT.match(ph) and not H_DEBIT.match(ph) and not H_CREDIT.match(ph) else ph
+            ph = re.sub(r'^(closing|ending|ending\s+daily|running)\s+(balance)$', r'\2', ph, flags=re.I)
+            for role, rx in (('odate', H_ODATE), ('date', H_DATE), ('desc', H_DESC), ('ref', H_REF), ('debit', H_DEBIT), ('credit', H_CREDIT), ('amount', H_AMOUNT), ('balance', H_BAL)):
+                if rx.match(ph):
+                    best = (role, seg[0].x0, seg[-1].x1, n); break
+            if best:
+                break
+        if best:
+            phrases.append(best[:3]); i += best[3]
+        else:
+            phrases.append(('other', toks[i].x0, toks[i].x1)); i += 1
+    roles = [p for p in phrases if p[0] != 'other']
+    seen = set()
+    for k, p in enumerate(roles):     # second date column (post date / value date) is not the transaction date
+        if p[0] == 'date' and 'date' in seen and not any(q[0] in ('debit', 'credit', 'amount', 'balance') for q in roles[:k]):
+            roles[k] = ('odate', p[1], p[2])
+        seen.add(p[0])
+    kinds = {p[0] for p in roles}
+    money = kinds & {'debit', 'credit', 'amount', 'balance'}
+    if ('date' in kinds or 'desc' in kinds) and money and len(roles) >= max(2, len(phrases) - 2):
+        return roles
+    return None
+
+
+NOISE = re.compile(r'^[|©§~‘’\'`".,:;=_\-—–«»*•°]+$')
+
+
+def _clean_ocr_line(l):
+    """Drop OCR specks and stray marks; split glued date tokens (Jul'6 -> Jul 6, 08/01/2026. -> 08/01/2026)."""
+    out = []
+    for w in l:
+        t = w.t
+        if NOISE.match(t):
+            continue
+        t = re.sub(r'^[|©§~‘’`=]+', '', t)
+        t = re.sub(r'(?<=[A-Za-z])\.(?=[A-Za-z]{2})', ' ', t)          # POS.PURCHASE -> POS PURCHASE
+        if not out and not t[:1].isdigit():
+            m = re.match(r'^([A-Za-z]{3,9})[\'.\-]?(\d{1,2})[.,]?$', t)
+            if m and m.group(1).lower() in MON or (m and m.group(1).lower()[:3] in MON):
+                half = (w.x0 + w.x1) / 2
+                out.append(Word(w.x0, w.y0, half, w.y1, m.group(1))); out.append(Word(half, w.y0, w.x1, w.y1, m.group(2))); continue
+        if len(out) <= 2:
+            t = re.sub(r'^(\d{1,4}[/.\-]\d{1,2}(?:[/.\-]\d{2,4})?)[.,:;]$', r'\1', t)
+            t = re.sub(r'^(\d{1,2})[.,:;]$', r'\1', t)
+        if not re.search(r'\d', t):
+            t = t.rstrip('.,:;') if len(t) > 3 or not out else t
+        if not t:
+            continue
+        parts = t.split(' ')
+        if len(parts) > 1:
+            step = (w.x1 - w.x0) / len(t)
+            pos = w.x0
+            for ptxt in parts:
+                out.append(Word(pos, w.y0, pos + step * len(ptxt), w.y1, ptxt)); pos += step * (len(ptxt) + 1)
+        else:
+            out.append(Word(w.x0, w.y0, w.x1, w.y1, t))
+    # a short speck before the date ("7 7/21", "i 07/02")
+    if len(out) > 2 and len(out[0].t) <= 2 and not _date_parts(out, 0) and _date_parts(out, 1) and out[1].x0 - out[0].x1 < 30:
+        out = out[1:]
+    return out
+
+
+def _split_multi(lines, style):
+    """Split lines that print two or more transactions side by side (date .. amount  date .. amount)."""
+    out = []
+    for l in lines:
+        cuts = []
+        seen_money = False
+        for k, w in enumerate(l):
+            if parse_money(w.t, style):
+                seen_money = True
+            elif seen_money and k > 0 and _date_parts(l, k) and _date_parts(l, k)[4] != 'dmon' or (seen_money and k > 0 and _date_parts(l, k) and parse_money(l[-1].t, style) and k < len(l) - 1):
+                cuts.append(k); seen_money = False
+        if cuts:
+            prev = 0
+            for k in cuts + [len(l)]:
+                seg = l[prev:k]
+                if prev:
+                    seg = [Word(-1, w.y0, w.x1, w.y1, w.t) if j == 0 else w for j, w in enumerate(seg)]  # x0=-1 marks a split-off date
+                out.append(seg); prev = k
+        else:
+            out.append(l)
+    return out
+
+
+def _ocr_close(a, b):
+    """True when two numbers differ the way OCR misreads digits: same digit count, at most 2 digits changed."""
+    x, y = f'{abs(a):.2f}', f'{abs(b):.2f}'
+    if len(x) != len(y):
+        return len(x) - len(y) in (1, -1) and (x.replace('1', '', 1) == y or y.replace('1', '', 1) == x)
+    return sum(1 for p, q in zip(x, y) if p != q) <= 2
+
+
+def parse_pages(pages, page_width=612, ocr_pages=()):
+    """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
+    all_tokens = [w.t for p in pages for w in p]
+    style = number_style(all_tokens)
+    fulltext = ' '.join(all_tokens)
+    is_card = bool(CARD_HINT.search(fulltext))
+    page_lines = [[_merge_tokens(_clean_ocr_line(l) if pi in ocr_pages else l, style) for l in lines_of(p)] for pi, p in enumerate(pages)]
+    page_lines = [[l for l in pl if l] for pl in page_lines]
+
+    # pass 1: header columns, candidate dates (for day-first detection and year anchors)
+    header = None
+    headers = {}
+    num_dates, full_dates = [], []
+    for pi, lines in enumerate(page_lines):
+        for li, l in enumerate(lines):
+            hr = _header_roles(l)
+            if hr:
+                headers.setdefault(pi, (li, hr))
+            for k in range(len(l)):
+                dp = _date_parts(l, k)
+                if dp:
+                    if dp[4] == 'num':
+                        num_dates.append(dp)
+                    if dp[2] and dp[2] > 1900 or (dp[2] is not None and dp[4] != 'num'):
+                        full_dates.append(dp)
+    first = sum(1 for d in num_dates if d[0] > 12)
+    second = sum(1 for d in num_dates if d[1] > 12)
+    if first > second:
+        dayfirst = True
+    elif second > first:
+        dayfirst = False
+    else:
+        dayfirst = (style == 'eu')
+
+    def mk(dp):
+        d, m, y = dp[0], dp[1], dp[2]
+        if dp[4] == 'num' and not dayfirst:
+            d, m = m, d
+        if y is not None and y < 100:
+            y += 2000
+        return d, m, y
+
+    anchors = []
+    for dp in full_dates:
+        d, m, y = mk(dp)
+        try:
+            anchors.append(dt.date(y, m, d))
+        except Exception:
+            pass
+    anchors = [a for a in anchors if 1990 <= a.year <= 2100]
+    end_anchor = max(anchors) if anchors else None
+
+    def resolve(dp):
+        d, m, y = mk(dp)
+        if y is None:
+            if end_anchor:
+                y = end_anchor.year
+                try:
+                    if dt.date(y, m, d) > end_anchor + dt.timedelta(days=40):
+                        y -= 1
+                except ValueError:
+                    return None
+            else:
+                y = dt.date.today().year
+        try:
+            return dt.date(y, m, d)
+        except ValueError:
+            return None
+
+    # pass 2: transactions
+    txs = []
+    opening = closing = None
+    printed_totals = []
+    cols = None
+    section = None
+    cur = None
+    desc_x = None
+    for pi, lines in enumerate(page_lines):
+        prev_y = None
+        for l in _split_multi(lines, style):
+            hr = _header_roles(l)
+            if hr:
+                cols = hr
+                dx = [c for c in cols if c[0] == 'desc']
+                desc_x = dx[0][1] if dx else desc_x
+                continue
+            text = ' '.join(w.t for w in l)
+            if FOOTER.match(text.strip()):
+                continue
+            # money tokens on the line (right part)
+            monies = []
+            for w in l:
+                pm = parse_money(_fix_ocr_num(w.t), style)
+                if pm and (w.x0 > page_width * 0.35 or cols):
+                    monies.append((w, pm))
+            dp = None
+            if l and l[0].x0 < page_width * 0.3:
+                dp = _date_parts(l, 0)
+                if l[0].x0 == -1 and not dp:
+                    continue
+            nd = dp[3] if dp else 0
+            dp2 = _date_parts(l, nd) if dp else None     # card: transaction date + posting date
+            if dp2:
+                nd += dp2[3]
+            money_ws = {id(w) for w, _ in monies}
+            desc_words = [w for w in l[nd:] if id(w) not in money_ws]
+            ref = ''
+            tcols = [c for c in (cols or []) if c[0] in ('desc', 'ref', 'odate', 'date')]
+            if tcols and any(c[0] in ('ref', 'odate') for c in tcols):
+                keep, refs = [], []
+                for w in desc_words:
+                    left_of = [c for c in tcols if c[1] - 4 <= w.x0]
+                    c = max(left_of, key=lambda c: c[1]) if left_of else min(tcols, key=lambda c: abs(w.x0 - c[1]))
+                    if c[0] == 'ref' and re.search(r'\d', w.t):
+                        refs.append(w.t)
+                    elif c[0] == 'odate' and _date_parts([w], 0):
+                        pass
+                    else:
+                        keep.append(w)
+                desc_words, ref = keep, ' '.join(refs)
+            desc = ' '.join(w.t for w in desc_words).strip()
+            if not desc and ref:
+                desc = 'Check ' + ref
+            ly = (l[0].y0 + l[0].y1) / 2
+            # summary/total lines: each amount belongs to the label printed before it
+            if monies and (OPEN_BAL.search(text) or CLOSE_BAL.search(text) or SKIP_BAL.search(text) or TOTAL.search(desc or text)):
+                lab = []
+                for w in l:
+                    hit = [m for m in monies if m[0] is w]
+                    if not hit:
+                        lab.append(w.t); continue
+                    seg = ' '.join(lab) or text
+                    lab = []
+                    v = hit[0][1]
+                    val = -v[0] if v[1] in ('-', 'DR') else v[0]
+                    if SKIP_BAL.search(seg):
+                        if ('brought' in seg.lower() or 'b/f' in seg.lower()) and opening is None and not txs:
+                            opening = val
+                    elif OPEN_BAL.search(seg):
+                        if opening is None:
+                            opening = val
+                    elif CLOSE_BAL.search(seg):
+                        if closing is None or txs:
+                            closing = val
+                    elif TOTAL.search(seg):
+                        printed_totals.append((seg, v[0]))
+                cur = None
+                continue
+            if not monies and not dp:
+                # section heading or description continuation
+                s = text.strip()
+                if l and (desc_x is None or l[0].x0 < desc_x - 4) and len(l) <= 7 and ':' not in s:
+                    if CREDIT_SEC.match(s):
+                        section = '+'; cur = None; continue
+                    if DEBIT_SEC.match(s):
+                        section = '-'; cur = None; continue
+                if cur is not None and l and prev_y is not None and ly - prev_y < (l[0].y1 - l[0].y0) * 2.6 \
+                        and (desc_x is None or l[0].x0 >= desc_x - 6) and len(s) < 120:
+                    cur['description'] = (cur['description'] + ' ' + s).strip()
+                    prev_y = ly
+                elif cur is not None and cur.get('_pending') and len(s) < 120:
+                    cur['description'] = (cur['description'] + ' ' + s).strip(); prev_y = ly
+                else:
+                    cur = None
+                continue
+            if dp:
+                d = resolve(dp)
+                if d is None:
+                    cur = None; continue
+            elif monies and txs and desc and cols is not None and not re.match(r'^[\d\s.,$-]+$', desc):
+                d = None   # day-grouped: date printed once per day, inherit
+            elif monies and cur is not None and cur.get('_pending') and not desc:
+                d = None
+            else:
+                continue
+            if dp and not monies:
+                # amounts come on a later line
+                cur = {'date': d, 'description': desc, '_pending': True, 'page': pi + 1, '_monies': [], 'reference': ref or None}
+                txs.append(cur); prev_y = ly; continue
+            if not dp and cur is not None and cur.get('_pending'):
+                cur['description'] = (cur['description'] + ' ' + desc).strip()
+                cur['_monies'] = monies; cur['_pending'] = False; cur['_section'] = section; cur['_cols'] = cols
+                prev_y = ly; continue
+            if d is None:
+                d = txs[-1]['date'] if txs else None
+            cur = {'date': d, 'description': desc, 'page': pi + 1, '_monies': monies, '_section': section, '_cols': cols, 'reference': ref or None}
+            txs.append(cur); prev_y = ly
+    txs = [t for t in txs if t.get('_monies')]
+
+    # pass 3: assign amounts to columns and decide signs
+    def role_of(w, cols_):
+        if not cols_:
+            return None
+        mc = [c for c in cols_ if c[0] in ('debit', 'credit', 'amount', 'balance')]
+        if not mc:
+            return None
+        best, bd = None, 1e9
+        for r, x0, x1 in mc:
+            dd = min(abs(w.x1 - x1), abs((w.x0 + w.x1) / 2 - (x0 + x1) / 2), abs(w.x0 - x0) + 3)
+            if dd < bd:
+                best, bd = r, dd
+        return best
+
+    has_bal_col = any(c[0] == 'balance' for p in headers.values() for c in p[1])
+    for t in txs:
+        ms = t['_monies']
+        cols_ = t['_cols']
+        roles = [role_of(w, cols_) for w, _ in ms]
+        if not cols_ or None in roles:
+            n = len(ms)
+            if n >= 2:
+                roles = ['amount'] * (n - 1) + ['balance']
+            else:
+                roles = ['amount']
+        # two values in one column: keep the rightmost as that role
+        amt = bal = None
+        mark = None
+        side = None
+        for (w, (v, mk_)), r in zip(ms, roles):
+            if r == 'balance':
+                bal = -v if mk_ in ('-', 'DR') else v
+            elif amt is None or r in ('debit', 'credit'):
+                amt, mark, side = v, mk_, r
+        if amt is None and bal is not None and len(ms) == 1:
+            hdr_ok = cols_ and any(c[0] == 'balance' for c in cols_) and any(c[0] in ('debit', 'credit', 'amount') for c in cols_)
+            if not (hdr_ok and ocr_pages and (t['page'] - 1) in ocr_pages):
+                amt, mark, side, bal = bal, ms[0][1][1], 'amount', None
+        t['_amt'], t['_mark'], t['_side'], t['balance'] = amt, mark, side, bal
+
+    # sign: explicit evidence first
+    for t in txs:
+        a, mark, side = t['_amt'], t['_mark'], t['_side']
+        if a is None:
+            t['amount'] = None; continue
+        if side == 'debit':
+            s = -1
+        elif side == 'credit':
+            s = 1
+        elif mark in ('-', 'DR'):
+            s = -1 if not is_card or mark == 'DR' else 1
+        elif mark in ('CR', '+'):
+            s = 1
+        elif t['_section']:
+            s = 1 if t['_section'] == '+' else -1
+        elif is_card:
+            s = -1
+        else:
+            s = None
+        t['_s'] = s
+        t['amount'] = a if s is None else s * a
+    # running balance: the bank's own arithmetic decides the sign when it is printed
+    prev = opening
+    for i, t in enumerate(txs):
+        if t.get('amount') is None:
+            if t.get('balance') is not None and prev is not None:
+                t['amount'] = round(t['balance'] - prev, 2); t['_amt'] = abs(t['amount']); t['_s'] = 1 if t['amount'] >= 0 else -1
+                t['note'] = 'Amount unreadable on the scan; worked out from the printed balances.'
+                prev = t['balance']
+            continue
+        b, a = t['balance'], t['_amt']
+        if b is not None and prev is not None:
+            plus, minus = abs(prev + a - b) < 0.006, abs(prev - a - b) < 0.006
+            if plus != minus:
+                t['amount'] = a if plus else -a
+                t['_s'] = 1 if plus else -1
+        if b is not None:
+            prev = b
+        elif prev is not None and t.get('_s') is not None:
+            prev = round(prev + t['amount'], 2)
+    # first row without an opening balance: take the sign the second row's balance implies
+    if txs and opening is None and txs[0].get('balance') is not None and txs[0].get('_s') is None and len(txs) > 1:
+        pass
+    for t in txs:
+        if t.get('amount') is not None and t.get('_s') is None:
+            t['amount'] = -t['_amt'] if t['_amt'] is not None else None  # unsigned single column: assume money out
+
+    # reconcile
+    if opening is None and txs and txs[0].get('balance') is not None and txs[0]['amount'] is not None:
+        opening = round(txs[0]['balance'] - txs[0]['amount'], 2)
+    prev = opening
+    mism = 0
+    for i, t in enumerate(txs):
+        if t.get('balance') is not None and prev is not None and t['amount'] is not None and ocr_pages \
+                and (t['page'] - 1) in ocr_pages and abs(prev + t['amount'] - t['balance']) >= 0.006:
+            want = round(t['balance'] - prev, 2)
+            nxt = next((u for u in txs[i + 1:] if u.get('balance') is not None and u.get('amount') is not None), None)
+            if _ocr_close(abs(want), abs(t['amount'])):
+                t['amount'] = want if abs(want) > 0 else t['amount']
+                t['note'] = 'Amount corrected from the scan using the printed running balance (please glance at it).'
+            elif nxt is not None and abs(prev + t['amount'] + nxt['amount'] - nxt['balance']) < 0.006 and _ocr_close(prev + t['amount'], t['balance']):
+                t['balance'] = round(prev + t['amount'], 2)
+                t['note'] = 'Balance corrected from the scan using the next row (please glance at it).'
+        if t.get('balance') is not None and prev is not None and t['amount'] is not None:
+            ok = abs(prev + t['amount'] - t['balance']) < 0.006
+            t['balanceCheck'] = 'ok' if ok else 'mismatch'
+            if not ok:
+                mism += 1
+            prev = t['balance']
+        else:
+            t['balanceCheck'] = None
+            if prev is not None and t['amount'] is not None:
+                prev = round(prev + t['amount'], 2)
+    if closing is None and has_bal_col and txs and txs[-1].get('balance') is not None:
+        closing = txs[-1]['balance']
+    total = round(sum(t['amount'] for t in txs if t['amount'] is not None), 2)
+    reconciled = None
+    if opening is not None and closing is not None:
+        # a card statement's balance is money owed: purchases (negative here) raise it
+        expect = opening - total if is_card and not has_bal_col else opening + total
+        reconciled = abs(expect - closing) < 0.01 and mism == 0
+    elif mism:
+        reconciled = False
+    out = []
+    for t in txs:
+        a = t['amount']
+        out.append({'date': t['date'].isoformat() if t['date'] else None, 'description': t['description'], 'reference': t.get('reference'),
+                    'amount': a, 'debit': round(-a, 2) if a is not None and a < 0 else None,
+                    'credit': a if a is not None and a > 0 else None, 'balance': t.get('balance'),
+                    'balanceCheck': t.get('balanceCheck'), 'page': t['page'], **({'note': t['note']} if t.get('note') else {})})
+    dates = [t['date'] for t in txs if t['date']]
+    summary = {'transactions': len(out), 'openingBalance': opening, 'closingBalance': closing,
+               'totalCredits': round(sum(t['credit'] or 0 for t in out), 2), 'totalDebits': round(sum(t['debit'] or 0 for t in out), 2),
+               'netChange': total, 'reconciled': reconciled, 'rowsFailingBalanceCheck': mism,
+               'firstDate': min(dates).isoformat() if dates else None, 'lastDate': max(dates).isoformat() if dates else None,
+               'statementType': 'credit card' if is_card else 'bank', 'numberFormat': style, 'dayFirstDates': dayfirst}
+    if reconciled is None:
+        summary['reconcileNote'] = 'No opening/closing balance found to check against.'
+    elif opening is not None and closing is not None:
+        summary['difference'] = round((opening - total if is_card and not has_bal_col else opening + total) - closing, 2)
+    return {'transactions': out, 'summary': summary}
+
+
+def words_from_pdf_page(page):
+    return [Word(w[0], w[1], w[2], w[3], w[4]) for w in page.get_text('words')]
