@@ -6,6 +6,7 @@ File or image links, or a scraper dataset with link fields, in; each file stored
 - **Auth:** `Authorization: Bearer <Apify API token>`
 - **Price:** $0.50 per 1,000 files: $0.0005 per downloaded file ($0.0004375 Silver, $0.000375 Gold and up), plus $0.002 per full 10 MB beyond a file's first 10 MB. Failed, skipped and duplicate downloads are free. + $0.00005 per GB of run memory per run.
 - **Good for:** product or listing photos from a scraper into a ZIP; archiving PDFs from a list of links; giving an agent stable file URLs and hashes.
+- **How-to with a real run:** https://rentleyai.com/bulk-download-files-to-zip.html
 - **Store page:** https://apify.com/rentley/file-downloader
 
 ## Call it

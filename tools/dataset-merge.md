@@ -6,6 +6,7 @@ Apify datasets, CSV/JSON file links or inline rows in; one merged, deduplicated,
 - **Auth:** `Authorization: Bearer <Apify API token>`
 - **Price:** $0.10 per 1,000 rows kept: $0.0001 per output row ($0.0000875 Silver, $0.000075 Gold and up). Rows read, duplicates and filtered rows are free. + $0.00005 per GB of run memory per run.
 - **Good for:** keeping only new results from a scheduled scraper; merging scraper runs; deduping lead lists by email or domain; flattening nested JSON for spreadsheets; deduping a list inside an agent or n8n flow.
+- **How-to with a real run:** https://rentleyai.com/merge-csv-remove-duplicates.html
 - **Store page:** https://apify.com/rentley/dataset-merge
 
 ## Call it
@@ -25,7 +26,7 @@ Returns `[{"email":"A@x.com"},{"email":"b@y.com"}]`.
 | `datasetIds` | array of dataset IDs | | Apify datasets to merge, in order. |
 | `fileUrls` | array of URLs | | Public CSV, JSON or JSON Lines links (delimiter detected). |
 | `items` | array of objects | | Rows passed inline. |
-| `dedupeFields` | array | whole row | Fields that make a row unique; nested with dots. |
+| `dedupeFields` | array | whole row | Fields that make a row unique; nested with dots; `a|b` takes whichever column a row has. |
 | `ignoreFields` | array | | Ignored when comparing whole rows (e.g. `scrapedAt`). |
 | `ignoreCase`, `trimWhitespace` | boolean | true | Case and spacing don't create false uniques. |
 | `normalizeUrls` | boolean | false | http/https, www, trailing slash, #fragment and utm_/fbclid/gclid ignored. |
