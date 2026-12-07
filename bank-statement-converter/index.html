@@ -40,6 +40,12 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <label id="drop"><input id="file" type="file" accept="application/pdf,.pdf" multiple>
 <b>Drop statement PDFs here, or click to choose</b><br><span class="mut">Text or scanned PDFs, one or many. Free. Nothing is uploaded.</span></label>
 <p id="status">No file yet. <a href="#" id="sample">Try it on a fictional sample statement</a>.</p>
+<details id="pack" hidden style="margin:8px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px"><summary><b>Page pack: convert on our server, 500 pages for $9</b> <span class="mut">(optional, paid)</span></summary>
+<p style="margin:10px 0 6px">The browser converter above stays free with no limit. A page pack is for big batches, slow computers, or scans that come out unchecked: the statements are converted on our server, which reads scans again at several resolutions with the full OCR engine. Pages with no transactions found are not counted.</p>
+<p class="mut" style="margin:0 0 8px">With the pack switched on, your PDFs are sent to our converter running on Apify (not used for anything else; run storage there is deleted on Apify's schedule). Leave it off to keep everything in this tab.</p>
+<p style="margin:0"><a class="btn" id="packBuy" href="#" data-goatcounter-click="bsc-pack-buy" rel="noopener">Buy 500 pages ($9)</a>
+<input id="packKey" placeholder="License key from your receipt" autocomplete="off" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;min-width:280px;background:transparent;color:inherit">
+<label style="white-space:nowrap"><input type="checkbox" id="packUse"> Use my pack for the next files</label> <span id="packInfo" class="mut"></span></p></details>
 <div id="downloads" hidden><b>Download:</b>
 <button class="btn" data-fmt="xlsx">Excel (.xlsx)</button><button class="btn alt" data-fmt="csv">CSV</button><button class="btn alt" data-fmt="quickbooks">QuickBooks CSV</button><button class="btn alt" data-fmt="xero">Xero CSV</button><button class="btn alt" data-fmt="ofx">OFX</button>
 <p class="mut" style="margin:8px 0 0">Several files? They go into one workbook with a File column. Money out is negative, money in is positive.</p>

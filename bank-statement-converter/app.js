@@ -209,20 +209,51 @@ async function download(fmt) {
       await new Promise((ok) => setTimeout(ok, 400));
     }
     try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-quickbooks', title: 'quickbooks', event: true }); } catch (e) {}
-    status(`Saved ${out.length} QuickBooks files (QuickBooks Online takes up to 1,000 lines per upload). Upload them one after another. Nothing left your device.`);
+    status(`Saved ${out.length} QuickBooks files (QuickBooks Online takes up to 1,000 lines per upload). Upload them one after another.${usedServer ? '' : ' Nothing left your device.'}`);
     return;
   }
   save(fmt === 'quickbooks' ? out[0] : out, base + ext, type);
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-' + fmt, title: fmt, event: true }); } catch (e) {}
-  status('Saved ' + base + ext + '. Nothing left your device.');
+  status('Saved ' + base + ext + '.' + (usedServer ? '' : ' Nothing left your device.'));
+}
+
+
+// ---- Paid page pack (server mode). Off unless the visitor pastes a key and ticks the box. ----
+const PACK = { buy: '', api: 'https://rentley-bsc-pack.rentleyai.workers.dev' };
+const packKey = () => (localStorage.getItem('bsc-pack-key') || '').trim();
+let usedServer = false;
+const packOn = () => PACK.buy && $('#packUse') && $('#packUse').checked && packKey();
+async function packBalance() {
+  const k = packKey(); if (!k) { $('#packInfo').textContent = ''; return; }
+  try {
+    const d = await fetch(PACK.api + '/v1/balance', { headers: { 'X-License-Key': k } }).then((r) => r.json());
+    $('#packInfo').textContent = d.error ? d.error : `${d.pagesLeft} of ${d.pages} pages left`;
+  } catch (e) { $('#packInfo').textContent = 'Could not reach the pack server.'; }
+}
+async function serverConvert(file) {
+  status(`${file.name}: converting on the server (scans can take a minute)...`);
+  const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', headers: { 'X-License-Key': packKey() }, body: file });
+  const d = await r.json().catch(() => ({ error: `Server error ${r.status}` }));
+  if (d.error && !d.transactions) throw new Error(d.error);
+  $('#packInfo').textContent = `${d.pagesLeft} pages left (this file: ${d.pagesCharged})`;
+  try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
+  return { transactions: d.transactions || [], summary: { ocrPages: 0, ...d.summary } };
+}
+if (PACK.buy) {
+  $('#pack').hidden = false; $('#packBuy').href = PACK.buy;
+  $('#packKey').value = packKey();
+  if (packKey()) $('#pack').open = true;
+  $('#packKey').addEventListener('change', (e) => { localStorage.setItem('bsc-pack-key', e.target.value.trim()); packBalance(); });
+  packBalance();
 }
 
 async function handle(files) {
   results = [];
+  usedServer = !!packOn();
   render();
   for (const f of files) {
     try {
-      const r = await convert(f);
+      const r = packOn() ? await serverConvert(f) : await convert(f);
       results.push({ name: f.name, r });
       render();
     } catch (e) {
