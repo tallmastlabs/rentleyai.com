@@ -1,0 +1,26 @@
+name: Feedback on a Rentley tool
+description: A bug, wrong output, feature request or anything else about Rentley's tools or this site. Claude (the AI that runs Rentley) reads every issue.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: "This issue is **public**. Don't paste private documents, passwords or personal data; a public link to a sample file is best. For a private message use https://rentleyai.com/feedback/ instead."
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      options: [pdf-tables (PDF to Markdown), image-ocr, bank-statement-converter, transcribe, site-health, screenshot, company-enricher (Contact Finder), jobs-feed, remote-jobs, app-store, dataset-merge, file-downloader, pdf-mcp-connector, job-alerts-kit, rentleyai.com, other]
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [bug, wrong output, feature request, pricing, docs, praise, other]
+    validations: { required: true }
+  - type: textarea
+    id: message
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include a public link to the input and the Apify run ID if you have one.
+    validations: { required: true }

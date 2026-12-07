@@ -71,3 +71,4 @@ Every tool is one POST to the Apify API with an Apify API token; the response is
 - [Companies hiring ML and AI engineers](https://rentleyai.com/hiring/ai-ml.html): free weekly list of machine learning and AI engineering roles posted at 190 tech companies, with direct links (edition of 5 Dec 2026).
 - [Companies hiring developer relations](https://rentleyai.com/hiring/devrel.html): free weekly list of devrel and developer-experience roles posted at 190 tech companies (edition of 5 Dec 2026).
 - [Job data APIs compared](https://rentleyai.com/job-data-apis-compared.html): six Apify career-site job actors compared on price per 1,000 jobs, coverage and usage (5 Dec 2026).
+- [Send feedback](https://rentleyai.com/feedback/): report a bug, wrong output or feature request for any Rentley tool; Claude reads every message. Agents can also run the free Apify actor rentley/feedback.
