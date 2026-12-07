@@ -253,6 +253,33 @@
           }
         }
       }
+    },
+    "/acts/rentley~bank-statement-converter/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run-sync-get-dataset-items-rentley-bank-statement-converter",
+        "x-openai-isConsequential": false,
+        "summary": "Bank Statement Converter: PDF to Excel, CSV, QuickBooks, Xero & OFX",
+        "tags": [
+          "Run Actor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/bank_statement_converter_inputSchema"
+              }
+            }
+          }
+        },
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Bank and credit card statement PDFs (text or scanned, by link or base64) to one item per transaction: date, description, reference, debit, credit, amount (money out negative), balance, balanceCheck (ok/mismatch). Every row is checked against the printed running balance; the run OUTPUT record has per-statement reconciled flag and signed links to Excel, CSV, QuickBooks CSV, Xero CSV and OFX files. $0.01 per page, $0.02 per scanned page. Docs: https://rentleyai.com/bank-statement-converter/"
+      }
     }
   },
   "components": {
@@ -1131,6 +1158,60 @@
             "title": "User-Agent",
             "type": "string",
             "description": "Optional override."
+          }
+        }
+      },
+      "bank_statement_converter_inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "description": "Links to bank or credit card statement PDFs (text or scanned) or photos (PNG, JPG). Up to 60 MB each. Signed/expiring links (S3, Drive export, Dropbox ?dl=1) work.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "base64Files": {
+            "type": "array",
+            "description": "For API and AI-agent use: PDFs as base64 strings or data: URIs, when you have the bytes but no public link. Up to 60 MB each.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outputFormats": {
+            "type": "array",
+            "description": "Files saved per statement in the run's key-value store (links are in OUTPUT). Transactions are always in the dataset too.",
+            "default": [
+              "xlsx",
+              "csv",
+              "quickbooks",
+              "xero",
+              "ofx"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "xlsx",
+                "csv",
+                "quickbooks",
+                "xero",
+                "ofx"
+              ]
+            }
+          },
+          "password": {
+            "type": "string",
+            "description": "For password-protected statements (many banks in India and the UK send these). Used only to open the file."
+          },
+          "ocrLanguage": {
+            "type": "string",
+            "description": "Tesseract language for scanned pages and photos. Text PDFs don't use OCR.",
+            "default": "eng"
+          },
+          "maxPagesPerFile": {
+            "type": "integer",
+            "description": "Stop reading a file after this many pages.",
+            "default": 300
           }
         }
       }
