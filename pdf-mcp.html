@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF to Markdown MCP server for Claude, ChatGPT and Cursor</title>
-<meta name="description" content="A free remote MCP server that turns a PDF link into Markdown, pulls its tables out as CSV, or converts a bank statement to transactions, scanned pages included. Endpoint https://mcp.rentleyai.com/mcp, no sign-in.">
+<meta name="description" content="A free remote MCP server that turns a PDF link into Markdown or pulls its tables out as CSV, scanned pages included. Endpoint https://mcp.rentleyai.com/mcp, no sign-in.">
 <link rel="canonical" href="https://rentleyai.com/pdf-mcp.html"><style>
 :root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
 @media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
@@ -15,7 +15,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </style><meta property="og:type" content="website">
 <meta property="og:site_name" content="Rentley (rentleyai)">
 <meta property="og:title" content="PDF to Markdown MCP server for Claude, ChatGPT and Cursor">
-<meta property="og:description" content="A free remote MCP server that turns a PDF link into Markdown, pulls its tables out as CSV, or converts a bank statement to transactions, scanned pages included. Endpoint https://mcp.rentleyai.com/mcp, no sign-in.">
+<meta property="og:description" content="A free remote MCP server that turns a PDF link into Markdown or pulls its tables out as CSV, scanned pages included. Endpoint https://mcp.rentleyai.com/mcp, no sign-in.">
 <meta property="og:url" content="https://rentleyai.com/pdf-mcp.html">
 </head><body><main>
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
@@ -33,18 +33,18 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <table><tr><th>Tool</th><th>What it returns</th></tr>
 <tr><td><code>pdf_to_markdown</code></td><td>One "## Page N" section per page: headings, lists and multi-column text in reading order, tables as Markdown tables, running headers, footers and page numbers removed.</td></tr>
 <tr><td><code>extract_pdf_tables</code></td><td>Only the tables, each as a Markdown table and as CSV, with its page number.</td></tr>
-<tr><td><code>convert_bank_statement</code></td><td>Every transaction of a bank or credit card statement (date, description, amount, balance), a summary with a reconciled check, and download links for Excel, CSV, QuickBooks CSV, Xero CSV and OFX.</td></tr></table>
 <p>All take <code>url</code> (a public link to a PDF or an image), and optionally <code>pages</code> (like <code>"1-3,7"</code>), <code>ocr</code> (<code>auto</code>, <code>always</code>, <code>never</code>) and <code>ocr_language</code> (like <code>eng</code> or <code>eng+deu</code>).</p>
 <h2>Try these prompts</h2>
 <ol>
 <li>"Turn https://www.bls.gov/news.release/pdf/empsit.pdf pages 1-3 into Markdown and summarize the headline numbers."</li>
 <li>"Pull the tables out of https://www.bls.gov/news.release/pdf/empsit.pdf pages 10-11 as CSV and tell me the November 2026 unemployment rate."</li>
-<li>"Convert this bank statement PDF (&lt;link&gt;) to a QuickBooks CSV and tell me whether it reconciles."</li>
+<li>"Read pages 1-5 of this scanned PDF (&lt;link&gt;) and list every date and amount."</li>
 <li>"This scanned invoice is at &lt;link&gt;. Read it and list the line items with amounts."</li>
 </ol>
 <h2>Limits</h2>
 <ul>
-<li>Free. Up to 30 pages per call; ask for the next range for longer files. A daily limit per client and for the whole server resets at 00:00 UTC.</li>
+<li>Free, no account. Files up to 10 MB and up to 15 pages per call; ask for the next range for longer files. 3 calls per day per client and a daily limit for the whole server, reset at 00:00 UTC. Past the limit, the same converter runs on <a href="https://apify.com/rentley/pdf-tables">Apify</a> (files up to 60 MB).</li>
+<li>Links must point to a public host; private, local and intranet addresses are refused. The server checks the file is a PDF or image before converting it.</li>
 <li>The file needs a public link. A file you uploaded into a chat has no link, so share it from a public URL first.</li>
 <li>For bulk jobs, base64 input, or files over the limits, run the same converter on Apify: <a href="https://apify.com/rentley/pdf-tables">apify.com/rentley/pdf-tables</a> (from $0.001 per PDF).</li>
 </ul>
@@ -52,7 +52,6 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <ul>
 <li>What we receive: the tool arguments (the file link, page range, OCR settings) and your IP address. We do not receive your chat, your name or your account.</li>
 <li>How it is used: the link is passed to our converter on Apify (apify.com, our processor), which downloads the file, converts it and returns the text. The text goes back to your assistant and is not used for anything else.</li>
-<li>Bank statements: the statement is read only to produce your transactions and files. The download links are private, signed links that expire with the files after 31 days. Use password only for your own protected statements; it is used to open the file and is not stored.</li>
 <li>Retention: Apify keeps the run's input and output in our account for up to 31 days, then deletes it. Your IP address is stored only as a one-way hash in a daily counter for the free limit, deleted after 2 days. No cookies, no tracking, no sale or sharing of data, no training on your files.</li>
 <li>Do not send files you are not allowed to share: the link must be public for the server to read it.</li>
 <li>Contact and support: <a href="mailto:tallmastlabs+rentley@gmail.com">tallmastlabs+rentley@gmail.com</a> or <a href="https://github.com/tallmastlabs/rentleyai.com/issues">GitHub issues</a>.</li>
