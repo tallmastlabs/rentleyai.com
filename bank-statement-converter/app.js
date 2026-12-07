@@ -133,14 +133,24 @@ async function download(fmt) {
   const call = {
     xlsx: 'export.to_xlsx([(n, r) for n, r in json.loads(_files)])',
     csv: "b''.join(export.to_csv(r['transactions']) if i == 0 else export.to_csv(r['transactions']).split(b'\\n', 1)[1] for i, (n, r) in enumerate(json.loads(_files)))",
-    quickbooks: "export.to_quickbooks_csv([t for n, r in json.loads(_files) for t in r['transactions']])",
+    quickbooks: "export.to_quickbooks_csv_parts([t for n, r in json.loads(_files) for t in r['transactions']])",
     xero: "export.to_xero_csv([t for n, r in json.loads(_files) for t in r['transactions']])",
     ofx: "export.to_ofx([t for n, r in json.loads(_files) for t in r['transactions']], json.loads(_files)[-1][1]['summary'], json.loads(_files)[0][1]['summary'].get('statementType') == 'credit card')",
   }[fmt];
   const out = p.runPython(call).toJs();
   const ext = { xlsx: '.xlsx', csv: '.csv', quickbooks: '-quickbooks.csv', xero: '-xero.csv', ofx: '.ofx' }[fmt];
   const type = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ofx: 'application/x-ofx' }[fmt] || 'text/csv';
-  save(out, base + ext, type);
+  if (fmt === 'quickbooks' && out.length > 1) {
+    // QuickBooks Online takes at most 1,000 lines per upload, so save one file per upload.
+    for (let k = 0; k < out.length; k++) {
+      save(out[k], `${base}-quickbooks-part${k + 1}.csv`, type);
+      await new Promise((ok) => setTimeout(ok, 400));
+    }
+    try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-quickbooks', title: 'quickbooks', event: true }); } catch (e) {}
+    status(`Saved ${out.length} QuickBooks files (QuickBooks Online takes up to 1,000 lines per upload). Upload them one after another. Nothing left your device.`);
+    return;
+  }
+  save(fmt === 'quickbooks' ? out[0] : out, base + ext, type);
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-' + fmt, title: fmt, event: true }); } catch (e) {}
   status('Saved ' + base + ext + '. Nothing left your device.');
 }

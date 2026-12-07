@@ -32,6 +32,15 @@ def to_quickbooks_csv(txs):
                 ['Date', 'Description', 'Amount'])
 
 
+QBO_MAX_ROWS = 999  # QuickBooks Online takes up to 1,000 lines per upload, header included
+
+
+def to_quickbooks_csv_parts(txs, limit=QBO_MAX_ROWS):
+    """QuickBooks CSV split into files QuickBooks Online accepts in one upload each."""
+    txs = list(txs)
+    return [to_quickbooks_csv(txs[i:i + limit]) for i in range(0, max(len(txs), 1), limit)]
+
+
 def to_xero_csv(txs):
     """Xero bank statement import: Date, Amount, Payee, Description, Reference."""
     return _csv([[_dmy(t['date']), f"{t['amount']:.2f}" if t['amount'] is not None else '', '', t['description'], t.get('reference') or '']
