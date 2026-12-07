@@ -62,6 +62,44 @@ async function loadTess(kind = 'best') {
   return tess;
 }
 
+// Photographed or tilted scans: find the rotation (within 6 degrees) that makes
+// text rows sharpest in the row profile, and straighten the page before OCR.
+function deskew(canvas) {
+  const k = Math.min(1, 900 / Math.max(canvas.width, canvas.height));
+  const sw = Math.max(1, Math.round(canvas.width * k)), sh = Math.max(1, Math.round(canvas.height * k));
+  const sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
+  const sx = sc.getContext('2d'); sx.drawImage(canvas, 0, 0, sw, sh);
+  const px = sx.getImageData(0, 0, sw, sh).data;
+  const xs = [], ys = [];
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const i = (y * sw + x) * 4;
+    if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 < 165) { xs.push(x); ys.push(y); }
+  }
+  if (xs.length < 200) return canvas;
+  const off = sw + sh, hist = new Float64Array(2 * off + 2);
+  const score = (deg) => {
+    const a = deg * Math.PI / 180, s = Math.sin(a), c = Math.cos(a);
+    hist.fill(0);
+    for (let j = 0; j < xs.length; j++) hist[Math.round(xs[j] * s + ys[j] * c) + off]++;
+    let m = 0; for (const v of hist) m += v; m /= hist.length;
+    let v2 = 0; for (const v of hist) v2 += (v - m) * (v - m);
+    return v2;
+  };
+  let best = 0, bs = -1;
+  for (let d = -6; d <= 6; d += 0.5) { const v = score(d); if (v > bs) { bs = v; best = d; } }
+  const c0 = best;
+  for (let d = c0 - 0.5; d <= c0 + 0.5; d += 0.1) { const v = score(d); if (v > bs) { bs = v; best = d; } }
+  if (Math.abs(best) < 1) return canvas; // small tilts: OCR copes, resampling costs more
+  const a = best * Math.PI / 180;
+  const W = Math.ceil(Math.abs(canvas.width * Math.cos(a)) + Math.abs(canvas.height * Math.sin(a)));
+  const H = Math.ceil(Math.abs(canvas.width * Math.sin(a)) + Math.abs(canvas.height * Math.cos(a)));
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const o = out.getContext('2d');
+  o.fillStyle = '#fff'; o.fillRect(0, 0, W, H);
+  o.translate(W / 2, H / 2); o.rotate(a); o.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+  return out;
+}
+
 async function ocrPage(page, dpi = 300, kind = 'best') {
   const scale = dpi / 72;
   const vp = page.getViewport({ scale });
@@ -69,7 +107,7 @@ async function ocrPage(page, dpi = 300, kind = 'best') {
   canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
   await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
   const w = await loadTess(kind);
-  const { data } = await w.recognize(canvas, {}, { tsv: true });
+  const { data } = await w.recognize(deskew(canvas), {}, { tsv: true });
   const words = [];
   for (const row of (data.tsv || '').split('\n').slice(1)) {
     const f = row.split('\t');
