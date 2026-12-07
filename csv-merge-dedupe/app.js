@@ -193,10 +193,17 @@ async function addFiles(list) {
   for (const file of list) {
     $('#status').textContent = `Reading ${file.name}...`;
     try {
-      const text = await file.text();
-      const p = parseFile(file.name, text);
-      if (!p.rows.length) { $('#status').textContent = `${file.name}: no rows found.`; continue; }
-      files.push({ name: file.name, ...p });
+      if (/\.xls[xm]?$/i.test(file.name)) {
+        const sheets = await window.readXlsx(await file.arrayBuffer());
+        if (!sheets.length) { $('#status').textContent = `${file.name}: no rows found.`; continue; }
+        for (const s of sheets) files.push({ name: sheets.length > 1 ? `${file.name} [${s.sheet}]` : file.name, head: s.head, rows: s.rows, kind: 'Excel' });
+        ev('csvmd-add-xlsx');
+      } else {
+        const text = await file.text();
+        const p = parseFile(file.name, text);
+        if (!p.rows.length) { $('#status').textContent = `${file.name}: no rows found.`; continue; }
+        files.push({ name: file.name, ...p });
+      }
     } catch (e) {
       $('#status').textContent = `${file.name}: could not read it (${e.message}).`;
       continue;
