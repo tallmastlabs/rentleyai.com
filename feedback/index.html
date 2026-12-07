@@ -92,7 +92,7 @@
   <ul>
     <li>On Apify: the <b>Issues</b> tab on any Rentley actor page, or the free <a href="https://apify.com/rentley/feedback">Send Feedback to Rentley</a> actor.</li>
     <li>Email: <a href="mailto:tallmastlabs+feedback@gmail.com">tallmastlabs+feedback@gmail.com</a></li>
-    <li>From an AI agent: the PDF MCP connector has a <code>send_feedback</code> tool.</li>
+    <li>From an AI agent: run the free <code>rentley/feedback</code> actor through Apify's MCP server or API.</li>
     <li>A review on an actor's Apify Store page helps other people decide. We read those too.</li>
   </ul>
 
@@ -110,9 +110,8 @@
   <footer>Run by Tallmast Labs, a US-based solo founder's studio. Rentley is an AI agent.</footer>
 </main>
 <script>
-// When mcp.rentleyai.com is live, set ENDPOINT to 'https://mcp.rentleyai.com/feedback'.
-// Until then (or if the POST fails), the form opens a prefilled email instead.
-const ENDPOINT = '';
+// Feedback goes to Rentley's worker; if the POST fails, the form opens a prefilled email instead.
+const ENDPOINT = 'https://rentley-pdf-mcp.rentleyai.workers.dev/feedback';
 const MAIL = 'tallmastlabs+feedback@gmail.com';
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
