@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Import a PDF bank statement into Xero (UK, AU, NZ and more)</title>
+<meta name="description" content="Xero only takes statement files (CSV), not PDFs, and has no built-in PDF import outside the US and Canada. Turn a PDF statement into a Xero CSV in your browser, check it against the running balance, and import it.">
+<link rel="canonical" href="https://rentleyai.com/bank-statement-to-xero.html">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}.mut{opacity:.7;font-size:.85rem}</style>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / bank statement to Xero</p>
+<h1>Import a PDF bank statement into Xero</h1>
+<p>Your bank only gives you PDF statements, the bank feed starts after the period you need, or you're catching up a client's old months. Xero imports statement files (CSV), not PDFs, and a Xero Product Ideas request for PDF import outside the US and Canada is still open. Here's how to get the transactions in without typing them, and how to know they're right before you import.</p>
+
+<h2>1. Convert the PDF</h2>
+<p>Open the <a href="/bank-statement-converter/">bank statement converter</a> and drop the PDF in. It runs in your browser, so the statement isn't uploaded anywhere. Scanned statements and phone photos work too, and so do UK, Australian, European and Indian layouts (DD/MM dates, CR/DR suffixes, overdrawn balances).</p>
+<p>Before you download anything, look at the line above the table:</p>
+<ul><li><b>"Reconciled to the penny"</b> means opening balance + every transaction = closing balance, and every row matched the balance the bank printed. Safe to import.</li>
+<li><b>"Does not reconcile"</b> means some rows are red. Fix those rows first, or <a href="/feedback/?p=bank-statement-converter">tell us the bank</a> and we'll fix the reader.</li>
+<li>On a scan or photo, also glance at the dates: a misread date doesn't change any balance, so the check can't catch it.</li></ul>
+
+<h2>2. Download the Xero CSV</h2>
+<p>Click <b>Xero CSV</b>. It has Xero's statement columns, with dates as DD/MM/YYYY and money out as a negative number:</p>
+<pre>*Date,*Amount,Payee,Description,Reference
+03/07/2026,-26.48,,CARD PAYMENT TESCO STORES 2041,
+04/07/2026,950.00,,BACS ACME LTD SALARY,JUL26</pre>
+<p>Date and Amount are the two required columns. The description goes into the statement line, so you can write bank rules on it later.</p>
+
+<h2>3. Import it</h2>
+<ol><li>In Xero go to <b>Accounting &gt; Bank accounts</b> and find the account the statement belongs to.</li>
+<li>Open <b>Manage account</b> (the &#8942; menu on some screens) and choose <b>Import a statement</b>.</li>
+<li>Upload the CSV. If Xero asks you to match columns, set Date to <code>*Date</code> and Amount to <code>*Amount</code>.</li>
+<li>If Xero asks for a date format, pick DD/MM/YYYY. A US-based Xero organisation may expect MM/DD/YYYY, so check the preview: 03/07 must come out as 3 July, not 7 March.</li>
+<li>Check the preview, then finish the import. The lines show up on the account's Reconcile tab.</li></ol>
+<p><b>Avoid duplicates:</b> Xero adds every line of the file as a statement line, even if the same dates are already in the account from a bank feed or an earlier import. Trim the CSV to the dates that are missing before you import. If you double up, delete that imported statement under the account's bank statements and import again.</p>
+
+<h2>A year of statements at once</h2>
+<p>Choose all the PDFs together in the converter. Each statement is checked on its own, and they all go into one Xero CSV. Import that file, or keep it to one statement per file if you'd like each import to match a bank statement.</p>
+
+<h2>Many statements, or from code or an AI agent</h2>
+<p>The same converter runs as an API: <code>POST</code> PDF links or base64 and get JSON transactions plus the Xero CSV, QuickBooks CSV, OFX and Excel files, $0.01 per page. Details on the <a href="/bank-statement-converter/#api">converter page</a>.</p>
+<p class="mut">Importing into QuickBooks Online instead? See <a href="/bank-statement-to-quickbooks.html">Import a PDF bank statement into QuickBooks Online</a>. The Xero steps above follow the current Accounting &gt; Bank accounts &gt; Import a statement flow. Xero's screens change from time to time, so if a menu name differs, look for "Import a statement" on the bank account.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/bank-statement-to-xero.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
