@@ -84,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 
 <h2>FAQ</h2>
 <h3>Is it really free?</h3><p>Yes, with no row limit beyond what your browser can hold, and no sign-up. The API costs money because it runs on servers.</p>
-<h3>Can I use an Excel file?</h3><p>Save it as CSV first (File &gt; Save As &gt; CSV UTF-8) and drop the CSV here. The <a href="https://apify.com/rentley/dataset-merge?src=csvmd-faq">API version</a> reads .xlsx files and Google Sheets links directly.</p>
+<h3>Can I use an Excel file?</h3><p>Save it as CSV first (File &gt; Save As &gt; CSV UTF-8) and drop the CSV here. The <a href="https://apify.com/rentley/dataset-merge?src=csvmd-faq" data-goatcounter-click="csvmd-faq-cta">API version</a> reads .xlsx files and Google Sheets links directly.</p>
 <h3>Why are some duplicates not removed?</h3><p>Rows only count as duplicates when the columns you picked match after the cleanup you ticked. Check that the right columns are picked, and turn on "Compare phone numbers by digits only" for phone columns. Download "the duplicates that were removed" to see exactly what was matched.</p>
 <h3>How does fuzzy matching work?</h3><p>Values are compared by edit distance: at 90%, two 20-character names may differ by 2 characters. Words are also compared in sorted order, so "Park Ada" matches "Ada Park". To stay fast, each value is compared with its nearest neighbours in sorted order rather than with every other row, so a few distant near-matches can be missed. Start at 90% and review the removed-rows file.</p>
 <h3>Can I remove duplicates in a single file?</h3><p>Yes. Drop one file, pick the match columns and press the button.</p>

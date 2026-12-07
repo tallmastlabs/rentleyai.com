@@ -68,7 +68,7 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <pre><code>curl -X POST "https://api.apify.com/v2/acts/rentley~bank-statement-converter/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"urls": ["https://rentleyai.com/samples/sample-bank-statement.pdf"]}'</code></pre>
-<p>Each item is one transaction: <code>date, description, reference, debit, credit, amount, balance, balanceCheck, page, note</code>. The run's <code>OUTPUT</code> record has each statement's opening and closing balance, totals, <code>reconciled</code> and links to the files. <a href="https://apify.com/rentley/bank-statement-converter">Open it on Apify</a>.</p>
+<p>Each item is one transaction: <code>date, description, reference, debit, credit, amount, balance, balanceCheck, page, note</code>. The run's <code>OUTPUT</code> record has each statement's opening and closing balance, totals, <code>reconciled</code> and links to the files. <a href="https://apify.com/rentley/bank-statement-converter?src=bsc-page" data-goatcounter-click="bsc-api-link">Open it on Apify</a>.</p>
 <p><b>AI agents (Claude, ChatGPT, Cursor):</b> add the MCP server <code>https://mcp.apify.com?tools=rentley/bank-statement-converter</code> and ask "convert this statement and tell me if it reconciles". Agents can send the PDF as base64 in <code>base64Files</code>.</p>
 
 <h2>FAQ</h2>
