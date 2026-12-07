@@ -39,6 +39,8 @@ H_DATE = re.compile(r'^(buchungstag|buchungsdatum|datum|date\s*(d[\'’]\s*)?op[
 H_ODATE = re.compile(r'^(valuta|wertstellung|date\s*(de\s*)?valeur|valeur|fecha\s*valor|value\s*(dt|date)\.?|val\.?\s*date)$', re.I)
 H_REF = re.compile(r'^(number|no\.?|check\s*(number|no\.?|#)|chq\.?\s*(no\.?)?|chq\.?/ref\.?\s*no\.?|cheque\s*(number|no\.?)|ref(erence)?\.?\s*(no\.?|number|#)?|check|serial\s*(no\.?)?|doc\.?\s*no\.?)$', re.I)
 H_DESC = re.compile(r'^(verwendungszweck|buchungstext|vorgang|libell[ée]|op[ée]rations?|nature\s*des\s*op[ée]rations|concepto|descripci[óo]n|descrizione|causale|omschrijving|description|details|transaction\s*details|particulars|narrative|narration|remarks|payment\s*type\s*and\s*details|transaction|memo|reference|merchant|merchant\s*name(\s*or\s*transaction\s*description)?|transaction\s*description)$', re.I)
+CHECK_SUMMARY = re.compile(r'summary\s+by\s+check|checks?\s+cleared\s+for\b', re.I)
+NOT_TX = re.compile(r'^\s*balance\s+of\b|\b(avg|average)\s+daily\s+balance\b|\btotal\b.*\bfees\b|\bcredit\s+(limit|available)\b|\bavailable\s+credit\b|\bpayment\s+of\s+\S+\s+is\s+due\b|\byear[-\s]to[-\s]date\b|\bytd\b', re.I)
 CARD_HINT = re.compile(r'credit\s+(card|limit)|minimum\s+payment|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 FOOTER = re.compile(r'^page\s+\d+(\s+of\s+\d+)?$|^\d+\s+of\s+\d+$|^\d{1,3}$', re.I)
 
@@ -232,7 +234,7 @@ def _header_roles(line):
             seg = toks[i:i + n]
             if n > 1 and any(seg[k + 1].x0 - seg[k].x1 > (seg[k].y1 - seg[k].y0) * 1.5 for k in range(n - 1)):
                 continue
-            ph = ' '.join(w.t for w in seg).strip(':')
+            ph = ' '.join(w.t for w in seg).strip(':').rstrip('-')
             ph = re.sub(r'\s*\((\$|€|£|usd|eur|gbp|cad|aud|inr|rs\.?|₹)\)\s*$', '', ph, flags=re.I)
             ph = re.sub(r'\s+(amt\.?|amount)$', '', ph, flags=re.I) if not H_AMOUNT.match(ph) and not H_DEBIT.match(ph) and not H_CREDIT.match(ph) else ph
             ph = re.sub(r'^(closing|ending|ending\s+daily|running)\s+(balance)$', r'\2', ph, flags=re.I)
@@ -269,6 +271,10 @@ def _clean_ocr_line(l):
         if NOISE.match(t):
             continue
         t = re.sub(r'^[|©§~‘’`=]+', '', t)
+        if not out:
+            t = re.sub(r'^[!|\'"`;:,.]+(?=\d)', '', t)        # '!03/13': a speck glued before the date
+            if re.fullmatch(r'[!|\'"`;:,.]+', t):
+                continue                                      # '!' alone before the date
         t = re.sub(r'(?<=[A-Za-z])\.(?=[A-Za-z]{2})', ' ', t)          # POS.PURCHASE -> POS PURCHASE
         if not out and not t[:1].isdigit():
             m = re.match(r'^([A-Za-z]{3,9})[\'.\-]?(\d{1,2})[.,]?$', t)
@@ -340,7 +346,7 @@ def _ocr_close(a, b):
     return sum(1 for p, q in zip(x, y) if p != q) <= 2
 
 
-def parse_pages(pages, page_width=612, ocr_pages=()):
+def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
     all_tokens = [w.t for p in pages for w in p]
     style = number_style(all_tokens)
@@ -348,6 +354,12 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
     is_card = bool(CARD_HINT.search(fulltext))
     page_lines = [[_merge_tokens(_clean_ocr_line(l) if pi in ocr_pages else l, style) for l in lines_of(p)] for pi, p in enumerate(pages)]
     page_lines = [[l for l in pl if l] for pl in page_lines]
+    if is_card:   # a credit union statement can mention a credit limit (loan section) but has Deposit/Withdrawal columns
+        for pl in page_lines:
+            for l in pl:
+                t_ = ' '.join(w.t for w in l)
+                if re.search(r'deposit', t_, re.I) and re.search(r'withdrawal', t_, re.I) and _header_roles(l):
+                    is_card = False
 
     # pass 1: header columns, candidate dates (for day-first detection and year anchors)
     header = None
@@ -372,7 +384,7 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
     elif second > first:
         dayfirst = False
     else:
-        dayfirst = (style == 'eu')
+        dayfirst = ctx[1] if ctx else (style == 'eu')
 
     def mk(dp):
         d, m, y = dp[0], dp[1], dp[2]
@@ -390,7 +402,7 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
         except Exception:
             pass
     anchors = [a for a in anchors if 1990 <= a.year <= 2100]
-    end_anchor = max(anchors) if anchors else None
+    end_anchor = max(anchors) if anchors else (ctx[0] if ctx else None)
 
     def resolve(dp):
         d, m, y = mk(dp)
@@ -417,11 +429,13 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
     section = None
     cur = None
     desc_x = None
+    check_summary = False
     for pi, lines in enumerate(page_lines):
-        prev_y = None
+        prev_y = None; last_cont = None
         for l in _split_multi(lines, style):
             hr = _header_roles(l)
             if hr:
+                check_summary = False
                 cols = hr
                 dx = [c for c in cols if c[0] == 'desc']
                 desc_x = dx[0][1] if dx else desc_x
@@ -429,11 +443,25 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
             text = ' '.join(w.t for w in l)
             if FOOTER.match(text.strip()):
                 continue
+            if NOT_TX.search(text) and not (l and _date_parts(l, 0)):
+                continue        # fee/loan summary lines: 'Total Overdraft Fees $0.00 $20.00', 'Credit Limit $5,800.00'
+            if CHECK_SUMMARY.search(text):
+                check_summary = True; cur = None; continue
+            if check_summary:
+                # 'Summary by Check Number' repeats checks already listed as transactions; it ends at the next dated row,
+                # the next column header or the next balance line
+                dcol = next((c[1] for c in (cols or []) if c[0] == 'date'), None)
+                if (l and _date_parts(l, 0) and (abs(l[0].x0 - dcol) < 15 if dcol is not None else l[0].x0 < page_width * 0.3)) \
+                        or OPEN_BAL.search(text) or CLOSE_BAL.search(text):
+                    check_summary = False
+                else:
+                    continue
             # money tokens on the line (right part)
             monies = []
+            bal_label = bool(OPEN_BAL.search(text) or CLOSE_BAL.search(text))
             for w in l:
                 pm = parse_money(_fix_ocr_num(w.t), style)
-                if pm and (w.x0 > page_width * 0.35 or cols):
+                if pm and (w.x0 > page_width * 0.35 or cols or bal_label):
                     monies.append((w, pm))
             dec_fix = False
             if not monies and pi in ocr_pages and len(l) >= 3 and l[0].x0 < page_width * 0.3 and cols \
@@ -443,7 +471,12 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
                 w = l[-1]; w2 = Word(w.x0, w.y0, w.x1, w.y1, w.t[:-2] + '.' + w.t[-2:])
                 l = l[:-1] + [w2]; monies = [(w2, parse_money(w2.t, 'us'))]; dec_fix = True
             dp = None
-            if l and l[0].x0 < page_width * 0.3:
+            date_col = next((c[1] for c in (cols or []) if c[0] == 'date'), None)
+            if date_col is not None and l and l[0].x0 < date_col - 40 and any(abs(w.x0 - date_col) < 15 for w in l):
+                # text printed left of the table (a margin note) is not part of the row
+                l = [w for w in l if w.x1 > date_col - 5]
+                text = ' '.join(w.t for w in l)
+            if l and (l[0].x0 < page_width * 0.3 or (date_col is not None and abs(l[0].x0 - date_col) < 15)):
                 dp = _date_parts(l, 0)
                 if l[0].x0 == -1 and not dp:
                     continue
@@ -506,6 +539,7 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
                 if cur is not None and l and prev_y is not None and ly - prev_y < (l[0].y1 - l[0].y0) * 2.6 \
                         and (desc_x is None or l[0].x0 >= desc_x - 6) and len(s) < 120:
                     cur['description'] = (cur['description'] + ' ' + s).strip()
+                    last_cont = (cur, s, ly, l[0].y1 - l[0].y0)
                     prev_y = ly
                 elif cur is not None and cur.get('_pending') and len(s) < 120:
                     cur['description'] = (cur['description'] + ' ' + s).strip(); prev_y = ly
@@ -532,6 +566,12 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
                 prev_y = ly; continue
             if d is None:
                 d = txs[-1]['date'] if txs else None
+            if dp and not desc.strip() and last_cont and txs and last_cont[0] is txs[-1] and 0 < ly - last_cont[2] < last_cont[3] * 1.8 \
+                    and txs[-1]['description'].endswith(' ' + last_cont[1]):
+                # description printed on the line above the date/amount line ('DBT CRD ... NY' / '2/22   37.62-' / 'C#0000')
+                txs[-1]['description'] = txs[-1]['description'][:-len(last_cont[1]) - 1].rstrip()
+                desc = last_cont[1]
+            last_cont = None
             cur = {'date': d, 'description': desc, 'page': pi + 1, '_monies': monies, '_section': section, '_cols': cols, 'reference': ref or None}
             if dec_fix:
                 cur['note'] = 'Decimal point missing on the scan; read as cents (please glance at it).'
@@ -699,8 +739,66 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
         summary['reconcileNote'] = 'No opening/closing balance found to check against.'
     elif opening is not None and closing is not None:
         summary['difference'] = round((opening - total if is_card and not has_bal_col else opening + total) - closing, 2)
-    return {'transactions': out, 'summary': summary}
+    return {'transactions': out, 'summary': summary, '_ctx': (end_anchor, dayfirst)}
 
 
 def words_from_pdf_page(page):
     return [Word(w[0], w[1], w[2], w[3], w[4]) for w in page.get_text('words')]
+
+
+def _account_sections(pages):
+    """(page, y) of each opening-balance line that starts a new account section (2nd and later)."""
+    starts = []
+    for pi, p in enumerate(pages):
+        for l in lines_of(p):
+            text = ' '.join(w.t for w in l)
+            if OPEN_BAL.search(text) and not SKIP_BAL.search(text) and any(parse_money(_fix_ocr_num(w.t), 'us') or parse_money(w.t, 'eu') for w in l):
+                y = min(w.y0 for w in l) - 0.5
+                starts.append((pi, y))
+    return starts[1:]
+
+
+def parse_pages(pages, page_width=612, ocr_pages=()):
+    """pages: list of lists of Word. Returns dict(transactions=[...], summary={...}).
+    A statement holding several accounts (checking, savings, loan), each with its own opening and closing
+    balance, is read section by section when reading it as one account does not reconcile."""
+    res = _parse_core(pages, page_width, ocr_pages)
+    ctx = res.pop('_ctx', None)
+    if res['summary'].get('reconciled') is not False:
+        return res
+    cuts = _account_sections(pages)
+    if not cuts:
+        return res
+    bounds = [(0, -1e9)] + cuts + [(len(pages), -1e9)]
+    secs = []
+    for (p0, y0), (p1, y1) in zip(bounds, bounds[1:]):
+        sp = []
+        for pi, p in enumerate(pages):
+            sp.append([w for w in p if (pi, w.y0 + 0.01) >= (p0, y0) and (pi, w.y0 + 0.01) < (p1, y1)])
+        r = _parse_core(sp, page_width, ocr_pages, ctx)
+        r.pop('_ctx', None)
+        if r['transactions']:
+            secs.append(r)
+    if len(secs) < 2:
+        return res
+    ok_split = sum(1 for r in secs if r['summary'].get('reconciled'))
+    if ok_split == 0:
+        return res
+    txs, accts = [], []
+    for k, r in enumerate(secs, 1):
+        for t in r['transactions']:
+            txs.append({**t, 'account': k})
+        accts.append({'account': k, **{key: r['summary'].get(key) for key in (
+            'transactions', 'openingBalance', 'closingBalance', 'totalCredits', 'totalDebits', 'netChange', 'reconciled',
+            'rowsFailingBalanceCheck', 'difference', 'firstDate', 'lastDate')}})
+    sm = dict(secs[0]['summary'])
+    dates = [t['date'] for t in txs if t['date']]
+    sm.update({'transactions': len(txs), 'openingBalance': None, 'closingBalance': None,
+               'totalCredits': round(sum(a['totalCredits'] for a in accts), 2), 'totalDebits': round(sum(a['totalDebits'] for a in accts), 2),
+               'netChange': round(sum(a['netChange'] for a in accts), 2),
+               'reconciled': all(a['reconciled'] for a in accts) if all(a['reconciled'] is not None for a in accts) else (False if any(a['reconciled'] is False for a in accts) else None),
+               'rowsFailingBalanceCheck': sum(a['rowsFailingBalanceCheck'] or 0 for a in accts),
+               'firstDate': min(dates) if dates else None, 'lastDate': max(dates) if dates else None,
+               'accounts': accts, 'reconcileNote': f'{len(accts)} accounts on this statement, each checked against its own opening and closing balance.'})
+    sm.pop('difference', None); sm.pop('printedTotalsCheck', None)
+    return {'transactions': txs, 'summary': sm}

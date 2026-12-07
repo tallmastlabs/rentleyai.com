@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bank statement converter benchmark: method and results</title>
-<meta name="description" content="How we test the Rentley bank statement converter: 92 fictional statements in 23 layouts, text and scanned, scored row by row against ground truth.">
+<meta name="description" content="How we test the Rentley bank statement converter: 96 fictional statements in 24 layouts, text and scanned, scored row by row against ground truth.">
 <link rel="canonical" href="https://rentleyai.com/bank-statement-converter/benchmark.html">
 <style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
 main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:32px 0 10px}a{color:#2f6f4f}
@@ -11,33 +11,49 @@ table{border-collapse:collapse;width:100%;font-size:.9rem;margin:10px 0}th,td{te
 <p>Short version: on our test set, text PDFs came out exactly right, and scans came out about 99% right with nearly every error flagged. Real statements vary more than any test set, so read the limits below.</p>
 
 <h2>Test set</h2>
-<p>We can't test on real people's bank statements, and public sample statements from banks rarely contain a real transaction table. So we generate fictional statements ("Example ... Bank", made-up merchants and amounts) in 23 layouts that copy how real statements are built, and keep the exact truth for each one:</p>
+<p>We can't test on real people's bank statements, and public sample statements from banks rarely contain a real transaction table. So we generate fictional statements ("Example ... Bank", made-up merchants and amounts) in 24 layouts that copy how real statements are built, and keep the exact truth for each one:</p>
 <ul>
 <li>One signed amount column; separate Debit/Credit columns; Deposits and Withdrawals sections; trailing minus; parentheses; CR/DR suffixes.</li>
 <li>Dates printed once per day (UK style), day-first dates, ISO dates, dates without a year across a December to January statement.</li>
 <li>US, EU (1.234,56), French (1 234,56), Indian (1,23,456.78), Canadian and Australian number styles; negatives with the Unicode minus sign.</li>
 <li>German statements with S/H (Soll/Haben) after each amount and German headers; French headers (Libellé, Débit, Crédit); UK statements with overdrawn balances marked OD and two-digit years (03 Jan 26).</li>
 <li>Descriptions that wrap onto 2-3 lines, check tables printed two to a line, reference columns, credit card statements where purchases add to the balance, with or without a summary box (Previous Balance, Payments, Purchases, New Balance); transaction histories with no balances at all, only printed totals.</li>
+<li>Credit union statements with several accounts (checking, savings, a credit line) on one statement, each with its own opening and closing balance, plus fee and loan boxes that are not transactions.</li>
 <li>Statements of 1 to 6 pages (15 to 120 transactions).</li>
 </ul>
-<p>69 text PDFs, plus 23 of them printed to images at 200 dpi, tilted up to 0.8°, with noise and JPEG compression added, to stand in for a scanned or photographed statement.</p>
+<p>72 text PDFs, plus 24 of them printed to images at 200 dpi, tilted up to 0.8°, with noise and JPEG compression added, to stand in for a scanned or photographed statement.</p>
 
 <h2>Scoring</h2>
 <p>A transaction counts as found only if its date and amount (with the right sign) both match the truth. We also check that the description starts with the true description and the running balance matches to the cent. A statement is "perfect" when every transaction is found, nothing extra is found, all descriptions and balances match, and it doesn't fail reconciliation.</p>
 
 <h2>Results (7 Dec 2026)</h2>
 <table><tr><th></th><th class="n">Statements</th><th class="n">Perfect</th><th class="n">Transactions</th><th class="n">Found</th><th class="n">Extra</th><th class="n">Description</th><th class="n">Balance</th></tr>
-<tr><td>Text PDFs</td><td class="n">69</td><td class="n">69</td><td class="n">4,475</td><td class="n">100%</td><td class="n">0</td><td class="n">100%</td><td class="n">100%</td></tr>
-<tr><td>Scans (OCR)</td><td class="n">23</td><td class="n">9</td><td class="n">873</td><td class="n">100%</td><td class="n">0</td><td class="n">97.7%</td><td class="n">99.7%</td></tr></table>
-<p>Opening and closing balances were read correctly on all 69 text statements. Credit card statements are checked against their summary box, and statements that print no balances are checked against their printed totals (Total deposits, Total withdrawals) instead. The in-browser version reads the PDF with pdf.js instead of PyMuPDF; on the first 48 text statements it gave the same 48/48.</p>
+<tr><td>Text PDFs</td><td class="n">72</td><td class="n">72</td><td class="n">4,659</td><td class="n">100%</td><td class="n">0</td><td class="n">100%</td><td class="n">100%</td></tr>
+<tr><td>Scans (OCR)</td><td class="n">24</td><td class="n">9</td><td class="n">907</td><td class="n">100%</td><td class="n">0</td><td class="n">97.6%</td><td class="n">99.7%</td></tr></table>
+<p>Opening and closing balances were read correctly on all 72 text statements. Credit card statements are checked against their summary box, and statements that print no balances are checked against their printed totals (Total deposits, Total withdrawals) instead. The in-browser version reads the PDF with pdf.js instead of PyMuPDF; on the first 48 text statements it gave the same 48/48.</p>
 
 <h2>What the errors on scans were, and whether you'd notice</h2>
-<p>Scans produced no wrong transactions out of 873: every date, amount and sign matched. What was left:</p>
+<p>Scans produced no wrong transactions out of 907: every date, amount and sign matched. What was left:</p>
 <ul>
 <li><b>Running balance misread on 3 rows</b> (the transactions themselves were right).</li>
-<li><b>Description typos</b> (20 rows, like a letter misread in a merchant name): not flagged, since they don't change any number.</li>
+<li><b>Description typos</b> (22 rows, like a letter misread in a merchant name): not flagged, since they don't change any number.</li>
 </ul>
 <p>An earlier run on 7 Dec also had two dates off by one day (a speck of noise before the date, and "19.Oct" with a dot glued on) and a credit card payment read as a purchase ("833:11 CR"). We fixed all three in the reader the same day, along with seven OCR misreads on the five layouts added later that day (a space read in 1 259,33, an em dash read for a minus sign, a dot after the H mark). On the card layout added that evening, a scanned "127.13" that lost its decimal point ("12713") used to drop the row; it is now read as cents and marked for a glance. And when a scanned statement doesn't reconcile, the API now reads the scanned pages again at other resolutions and keeps a reading that does: that fixed a card scan where 55.17 was read as 56.17 and 115.55 as 15.55, and a bank scan with a missed row. The browser version does the same retries. Its OCR (tesseract.js) reads differently from the API's, though: in a spot check of 5 scans it got 4 to reconcile, and on a German scan it missed rows and said so (it could read only one of the two balances). Browser OCR is English-only. The lesson stands: the balance check catches wrong amounts, missed rows and flipped signs when the statement prints balances. It can't catch a wrong date or a typo in a description, or anything on a statement with no balances printed. On scans, look over the dates before you import.</p>
+
+<h2>Real published samples (7 Dec 2026)</h2>
+<p>We also ran the converter on sample statements that banks, credit unions and a city government publish themselves ("how to read your statement" guides). These are real layouts, though the names and numbers on them are made up, and several are pictures or annotated brochures rather than plain statements. We downloaded each from the publisher's own site and checked the file before opening it.</p>
+<table><tr><th>Sample</th><th>Result</th></tr>
+<tr><td>Credit union, checking and savings on one statement</td><td>Reconciled. Each account was split out and checked against its own opening and closing balance.</td></tr>
+<tr><td>Credit union, checking</td><td>Reconciled.</td></tr>
+<tr><td>Large US bank, sample with no activity</td><td>Reconciled (no transactions).</td></tr>
+<tr><td>Community bank, 5-page sample</td><td>All 22 transactions and balances read correctly, including descriptions printed on the line above the amount (fixed on 7 Dec). The sample shows only part of the activity, so it is flagged as not reconciling, which is right.</td></tr>
+<tr><td>City government teaching sample with notes written in the margin</td><td>Flagged as not reconciling: the notes break up the column headings.</td></tr>
+<tr><td>Credit union brochure, statement drawn as a mock-up</td><td>Flagged: the mock-up's own numbers don't add up.</td></tr>
+<tr><td>Credit union brochure, statement shown as a picture</td><td>Partly read by OCR and flagged.</td></tr>
+<tr><td>Credit union guide with a loan section and side notes</td><td>Not read correctly and flagged (see known gaps).</td></tr>
+<tr><td>Bank guide, statement shown as pictures</td><td>No transactions found, so the converter charges nothing.</td></tr>
+<tr><td>Large US bank, layered design brochure</td><td>Not a statement (placeholder text layered over the layout). It picked up 4 stray fee lines and, with no balances printed, had nothing to check them against.</td></tr></table>
+<p><b>Known gaps</b>, from these samples: loan sections (payments split into principal and interest) are not extracted; statements that appear only as a small picture inside a brochure are read poorly; notes printed inside the table confuse the column detection. On the nine that are statements, the output either reconciled, was flagged as not reconciling, or had no transactions.</p>
 
 <h2>Limits</h2>
 <ul>
