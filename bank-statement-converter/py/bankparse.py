@@ -16,26 +16,26 @@ import re, datetime as dt
 MON = {m: i + 1 for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'])}
 MON.update({'sept': 9, 'june': 6, 'july': 7, 'january': 1, 'february': 2, 'march': 3, 'april': 4, 'august': 8,
             'september': 9, 'october': 10, 'november': 11, 'december': 12})
-MONEY_US = re.compile(r'^(?P<pre>[-(+]?)(?P<cur>[$€£¥]|USD|EUR|GBP)?\s?(?P<pre2>-?)(?P<num>\d{1,3}(?:,\d{2})*,\d{3}\.\d{2}|\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2})(?P<post>-|\)|CR|DR|Cr|Dr|cr|dr)?$')
-MONEY_EU = re.compile(r'^(?P<pre>[-(+]?)(?P<cur>[$€£¥]|USD|EUR|GBP)?\s?(?P<pre2>-?)(?P<num>\d{1,3}(?:[.\s]\d{3})*,\d{2}|\d+,\d{2})(?P<post>-|\)|CR|DR|Cr|Dr|cr|dr)?$')
+MONEY_US = re.compile(r'^(?P<pre>[-(+]?)(?P<cur>[$€£¥]|USD|EUR|GBP)?\s?(?P<pre2>-?)(?P<num>\d{1,3}(?:,\d{2})*,\d{3}\.\d{2}|\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2})(?P<post>-|\)|CR|DR|Cr|Dr|cr|dr|OD|od)?$')
+MONEY_EU = re.compile(r'^(?P<pre>[-(+]?)(?P<cur>[$€£¥]|USD|EUR|GBP)?\s?(?P<pre2>-?)(?P<num>\d{1,3}(?:[.\s]\d{3})*,\d{2}|\d+,\d{2})(?P<post>-|\)|CR|DR|Cr|Dr|cr|dr|OD|od|S|H)?$')
 D_NUM = re.compile(r'^(\d{1,2})([/\-])(\d{1,2})(?:\2(\d{2}|\d{4}))?$|^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?$')
 D_ISO = re.compile(r'^(\d{4})-(\d{2})-(\d{2})$')
 D_DMONY = re.compile(r'^(\d{1,2})[-\s]?([A-Za-z]{3,9})\.?(?:[-\s,]+(\d{2}|\d{4}))?$')
 YEAR = re.compile(r'^(19|20)\d{2}$')
 SKIP_BAL = re.compile(r'balance\s+(brought|carried|b/f|c/f)|(brought|carried)\s+forward|^b/?f$|^c/?f$', re.I)
-OPEN_BAL = re.compile(r'\b(opening|beginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous)|\bopening\b', re.I)
-CLOSE_BAL = re.compile(r'\b(closing|ending|new|end|final)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+end|carried forward|c/f)', re.I)
+OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous)|\bopening\b', re.I)
+CLOSE_BAL = re.compile(r'\b(neuer\s+kontostand|endsaldo|nouveau\s+solde|solde\s+(final|au\s+\d)|saldo\s+(final|finale))|\b(closing|ending|new|end|final)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+end|carried forward|c/f)', re.I)
 TOTAL = re.compile(r'^\s*(sub)?totals?\b|\btotal\s+(deposits|withdrawals|credits|debits|checks|fees|payments|purchases|for|of)', re.I)
 CREDIT_SEC = re.compile(r'^(deposits?|credits?(?!\s+(card|limit|line|union))|additions|other credits|payments and( other)? credits|money in|paid in|electronic deposits|deposits and( other)? (additions|credits))\b', re.I)
 DEBIT_SEC = re.compile(r'^(withdrawals?|debits?|subtractions|checks?( paid)?|cheques|fees|service (charges|fees)|purchases|card (purchases|transactions)|atm|electronic (withdrawals|payments)|other (debits|withdrawals)|money out|paid out|withdrawals and( other)? (subtractions|debits))\b', re.I)
-H_DEBIT = re.compile(r'^(debits?|withdrawals?|paid\s*out|money\s*out|payments?|charges?|dr|out|withdrawal\s*amount|debit\s*amount|subtractions)$', re.I)
-H_CREDIT = re.compile(r'^(credits?|deposits?|paid\s*in|money\s*in|receipts?|cr|in|deposit\s*amount|credit\s*amount|additions)$', re.I)
-H_AMOUNT = re.compile(r'^(amount|amounts|transaction\s*amount|value|amount\s*\(\S+\))$', re.I)
-H_BAL = re.compile(r'^(balance|running\s*balance|daily\s*balance|ledger\s*balance|balance\s*\(\S+\))$', re.I)
-H_DATE = re.compile(r'^(date|txn\s*date|tran\.?\s*date|trans\.?\s*date|transaction\s*date|post(ing|ed)?\s*date|booking\s*date|trans|post|date\s*posted|effective\s*date)$', re.I)
-H_ODATE = re.compile(r'^(value\s*(dt|date)\.?|val\.?\s*date)$', re.I)
+H_DEBIT = re.compile(r'^(débits?|soll|belastung|lastschrift|cargos?|addebiti|uscite|debet|debits?|withdrawals?|paid\s*out|money\s*out|payments?|charges?|dr|out|withdrawal\s*amount|debit\s*amount|subtractions)$', re.I)
+H_CREDIT = re.compile(r'^(crédits?|haben|gutschrift|abonos?|accrediti|entrate|credits?|deposits?|paid\s*in|money\s*in|receipts?|cr|in|deposit\s*amount|credit\s*amount|additions)$', re.I)
+H_AMOUNT = re.compile(r'^(betrag|umsatz|montant|importe|importo|bedrag|amount|amounts|transaction\s*amount|value|amount\s*\(\S+\))$', re.I)
+H_BAL = re.compile(r'^(saldo|solde|kontostand|balance|running\s*balance|daily\s*balance|ledger\s*balance|balance\s*\(\S+\))$', re.I)
+H_DATE = re.compile(r'^(buchungstag|buchungsdatum|datum|date\s*(d[\'’]\s*)?op[ée]ration|fecha|date|txn\s*date|tran\.?\s*date|trans\.?\s*date|transaction\s*date|post(ing|ed)?\s*date|booking\s*date|trans|post|date\s*posted|effective\s*date)$', re.I)
+H_ODATE = re.compile(r'^(valuta|wertstellung|date\s*(de\s*)?valeur|valeur|fecha\s*valor|value\s*(dt|date)\.?|val\.?\s*date)$', re.I)
 H_REF = re.compile(r'^(number|no\.?|check\s*(number|no\.?|#)|chq\.?\s*(no\.?)?|chq\.?/ref\.?\s*no\.?|cheque\s*(number|no\.?)|ref(erence)?\.?\s*(no\.?|number|#)?|check|serial\s*(no\.?)?|doc\.?\s*no\.?)$', re.I)
-H_DESC = re.compile(r'^(description|details|transaction\s*details|particulars|narrative|narration|remarks|payment\s*type\s*and\s*details|transaction|memo|reference|merchant)$', re.I)
+H_DESC = re.compile(r'^(verwendungszweck|buchungstext|vorgang|libell[ée]|op[ée]rations?|nature\s*des\s*op[ée]rations|concepto|descripci[óo]n|descrizione|causale|omschrijving|description|details|transaction\s*details|particulars|narrative|narration|remarks|payment\s*type\s*and\s*details|transaction|memo|reference|merchant)$', re.I)
 CARD_HINT = re.compile(r'credit\s+(card|limit)|minimum\s+payment|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 FOOTER = re.compile(r'^page\s+\d+(\s+of\s+\d+)?$|^\d+\s+of\s+\d+$|^\d{1,3}$', re.I)
 
@@ -107,6 +107,8 @@ def _fix_ocr_num(t):
     t = re.sub(r'(\d\.\d\d)\.(CR|DR)?$', r'\1\2', t)
     t = re.sub(r'^([\d,]*\d)-(\d\d)$', r'\1.\2', t)
     t = re.sub(r'(\d)[:;](\d\d)(?=$|[-)]|CR|DR)', r'\1.\2', t)
+    if re.match(r'^-?[\d.,]+,\d\d[SH]$', t) or re.match(r'^-?[\d.,]*\d[.,]\d\d(OD|CR|DR)$', t):   # S/H, OD marks, not OCR'd digits
+        return t
     if sum(ch.isdigit() for ch in t) >= max(2, len(t) // 2):
         t = t.translate(str.maketrans({'O': '0', 'o': '0', 'l': '1', 'I': '1', '|': '1', 'S': '5', 'B': '8'}))
         t = t.replace(',,', ',').replace('..', '.')
@@ -114,7 +116,7 @@ def _fix_ocr_num(t):
 
 
 def parse_money(t, style):
-    t = t.replace('−', '-').replace('–', '-')
+    t = t.replace('−', '-').replace('–', '-').replace('—', '-')
     m = (MONEY_EU if style == 'eu' else MONEY_US).match(t)
     if not m:
         return None
@@ -125,9 +127,11 @@ def parse_money(t, style):
     mark = None
     if '-' in pre or post == '-' or (pre.startswith('(') and post == ')'):
         mark = '-'
-    elif post == 'DR':
+    elif post in ('DR', 'S'):
         mark = 'DR'
-    elif post == 'CR':
+    elif post == 'OD':
+        mark = '-'
+    elif post in ('CR', 'H'):
         mark = 'CR'
     elif pre == '+':
         mark = '+'
@@ -135,6 +139,7 @@ def parse_money(t, style):
 
 
 def number_style(all_text_tokens):
+    all_text_tokens = [t for t in all_text_tokens if not re.match(r'^\d{1,2}\.\d{1,2}\.(\d{2}|\d{4})?$', t)]
     us = sum(1 for t in all_text_tokens if re.search(r'\d,\d{3}\.\d\d\b|^\d+\.\d\d\b', t))
     eu = sum(1 for t in all_text_tokens if re.search(r'\d\.\d{3},\d\d\b|^\d+,\d\d\b', t))
     return 'eu' if eu > us else 'us'
@@ -152,9 +157,11 @@ def _merge_tokens(line, style):
         h = max(w.y1 - w.y0, 4)
         if nxt and t in ('$', '€', '£', '-', '+', '(', '-$') and gap < h * 0.8 and parse_money(t + nxt.t, style):
             nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
-        if nxt and re.match(r'^-?[$€£]?[\d.,:;]*\d\)?$', t) and nxt.t.upper() in ('CR', 'DR', '-') and gap < h * 1.2:
-            out.append(Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t)); i += 2; continue
-        if style == 'eu' and nxt and re.match(r'^\d{1,3}$', t) and re.match(r'^\d{3},\d\d', nxt.t) and gap < h * 0.5:
+        if nxt and re.match(r'^-?[$€£]?[\d.,:;]*\d\)?$', t) and (nxt.t.upper() in ('CR', 'DR', '-', 'OD') or (style == 'eu' and nxt.t.rstrip('.,') in ('S', 'H'))) and gap < h * 1.2:
+            out.append(Word(w.x0, w.y0, nxt.x1, nxt.y1, t + (nxt.t.rstrip('.,') if nxt.t.rstrip('.,') in ('S', 'H') else nxt.t))); i += 2; continue
+        if style == 'eu' and nxt and re.match(r'^-?\d{1,3}$', t) and re.match(r'^\d{3},\d\d', nxt.t) and gap < h * 1.0:
+            nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
+        if nxt and re.match(r'^[-(]?[$€£]?\d{1,3}[,.]$', t) and re.match(r'^\d{3}[.,]\d\d\b', nxt.t) and gap < h * 0.8 and parse_money(t + nxt.t, style):
             nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
         out.append(w); i += 1
     return out
@@ -191,6 +198,11 @@ def _date_parts(tokens, start):
             mon = MON.get(t1, MON.get(t1[:3])); n = 2; y = None
             if start + 2 < len(tokens) and YEAR.match(tokens[start + 2].t.strip(',')):
                 y = int(tokens[start + 2].t.strip(',')); n = 3
+            elif start + 2 < len(tokens) and re.match(r'^\d{2}$', tokens[start + 2].t):   # 03 Jan 26
+                a, b2 = tokens[start + 1], tokens[start + 2]
+                prev_mon = start > 0 and tokens[start - 1].t.strip(',.').lower()[:3] in MON
+                if b2.x0 - a.x1 < (a.y1 - a.y0) * 0.9 and 20 <= int(b2.t) <= 40 and not prev_mon:
+                    y = 2000 + int(b2.t); n = 3
             return int(t0), mon, y, n, 'dmon'
     tl = t0.lower().rstrip('.')
     if (tl in MON or (tl[:3] in MON and tl.isalpha() and len(tl) <= 9)) and start + 1 < len(tokens):
@@ -261,6 +273,9 @@ def _clean_ocr_line(l):
                 half = (w.x0 + w.x1) / 2
                 out.append(Word(w.x0, w.y0, half, w.y1, m.group(1))); out.append(Word(half, w.y0, w.x1, w.y1, m.group(2))); continue
         if not out:
+            m0 = re.match(r'^[-.,:;~]+(\d{1,2}(?:[/.\-]\d{1,2}(?:[/.\-]\d{2,4})?)?)$', t)    # '-.05' speck glued to a day
+            if m0:
+                t = m0.group(1)
             m = re.match(r'^(\d{1,2})[.,\'\-:;](\w{3,9})\.?$', t)
             if m and m.group(2).lower()[:3] in MON:
                 half = (w.x0 + w.x1) / 2
@@ -434,7 +449,7 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
                     c = max(left_of, key=lambda c: c[1]) if left_of else min(tcols, key=lambda c: abs(w.x0 - c[1]))
                     if c[0] == 'ref' and re.search(r'\d', w.t):
                         refs.append(w.t)
-                    elif c[0] == 'odate' and _date_parts([w], 0):
+                    elif c[0] == 'odate' and (_date_parts([w], 0) or re.match(r'^\d{1,2}[.:,]\d{1,2}[.:,]\d{2,4}$', w.t)):
                         pass
                     else:
                         keep.append(w)
