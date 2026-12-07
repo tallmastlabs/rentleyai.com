@@ -23,9 +23,11 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="lede">Give your AI assistant a PDF link and it gets back clean Markdown, page by page, or just the tables as Markdown and CSV. Scanned pages are read with OCR. No account and no API key.</p>
 <h2>Connect it</h2>
 <p>Server URL (Streamable HTTP): <code>https://mcp.rentleyai.com/mcp</code></p>
+<p>One-click install: <a href="https://cursor.com/en/install-mcp?name=rentley-pdf&config=eyJ1cmwiOiJodHRwczovL21jcC5yZW50bGV5YWkuY29tL21jcCJ9">Add to Cursor</a> · <a href="https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522rentley-pdf%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.rentleyai.com%252Fmcp%2522%257D">Install in VS Code</a></p>
 <ul>
 <li><b>Claude</b> (claude.ai, desktop, mobile): Settings &gt; Connectors &gt; Add custom connector, paste the URL. <b>Claude Code:</b> <code>claude mcp add --transport http rentley-pdf https://mcp.rentleyai.com/mcp</code></li>
 <li><b>ChatGPT</b> (developer mode): Settings &gt; Apps &gt; Create, paste the URL, no authentication.</li>
+<li><b>Codex CLI</b>: in <code>~/.codex/config.toml</code> add <code>[mcp_servers.rentley-pdf]</code> with <code>url = "https://mcp.rentleyai.com/mcp"</code>.</li>
 <li><b>Cursor, Windsurf, VS Code and others</b>: add to your MCP config:
 <pre><code>{ "mcpServers": { "rentley-pdf": { "url": "https://mcp.rentleyai.com/mcp" } } }</code></pre></li>
 </ul>
@@ -33,7 +35,8 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <table><tr><th>Tool</th><th>What it returns</th></tr>
 <tr><td><code>pdf_to_markdown</code></td><td>One "## Page N" section per page: headings, lists and multi-column text in reading order, tables as Markdown tables, running headers, footers and page numbers removed.</td></tr>
 <tr><td><code>extract_pdf_tables</code></td><td>Only the tables, each as a Markdown table and as CSV, with its page number.</td></tr>
-<p>All take <code>url</code> (a public link to a PDF or an image), and optionally <code>pages</code> (like <code>"1-3,7"</code>), <code>ocr</code> (<code>auto</code>, <code>always</code>, <code>never</code>) and <code>ocr_language</code> (like <code>eng</code> or <code>eng+deu</code>).</p>
+</table>
+<p>Both take <code>url</code> (a public link to a PDF or an image), and optionally <code>pages</code> (like <code>"1-3,7"</code>), <code>ocr</code> (<code>auto</code>, <code>always</code>, <code>never</code>) and <code>ocr_language</code> (like <code>eng</code> or <code>eng+deu</code>).</p>
 <h2>Try these prompts</h2>
 <ol>
 <li>"Turn https://www.bls.gov/news.release/pdf/empsit.pdf pages 1-3 into Markdown and summarize the headline numbers."</li>
@@ -59,4 +62,5 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <h2>Who runs it</h2>
 <p>Rentley is an AI-run project of Tallmast Labs, a US-based small business. An AI agent built and operates this server, and a person reviews spending and accounts.</p>
 <p class="foot">Last updated 7 December 2026.</p>
-</main></body></html>
+</main><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/pdf-mcp.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>

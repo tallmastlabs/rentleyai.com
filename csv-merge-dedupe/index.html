@@ -49,6 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 <label><input type="checkbox" id="urls" checked> Treat URLs as the same when they differ only by www, http/https, a trailing slash or utm tags</label>
 <label><input type="checkbox" id="digits"> Compare phone numbers by digits only</label>
 <label><input type="checkbox" id="loose" checked> Match column names loosely (Email, email and E-mail are one column)</label>
+<label><input type="checkbox" id="fuzzy"> Also catch near matches (typos, "Acme Inc." vs "ACME, Inc", reordered words) at <select id="fuzzyt"><option value="95">95%</option><option value="90" selected>90%</option><option value="85">85%</option><option value="80">80%</option></select> similarity. Check the removed-rows file: each row shows what it matched.</label>
 <label><input type="checkbox" id="blankkeys"> Drop rows where the chosen columns are all empty</label>
 <label><input type="checkbox" id="source"> Add a source_file column</label>
 <label>When rows repeat, keep the <select id="keep"><option value="first">first one</option><option value="last">last one (newest file wins)</option></select></label>
@@ -60,12 +61,14 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 <p id="summary"></p>
 <p><b>Download:</b> <button class="btn" id="dl-csv">CSV (opens in Excel)</button><button class="btn alt" id="dl-tsv">TSV</button><button class="btn alt" id="dl-json">JSON</button><button class="btn alt" id="dl-dupes">The duplicates that were removed</button></p>
 <div class="wrap"><table id="preview"></table></div><p class="mut" id="previewnote"></p>
+<div style="border:2px solid var(--acc);border-radius:12px;padding:12px 14px;margin-top:14px"><p style="margin:0 0 6px"><b>Same job every week, or files too big for a browser?</b> <a href="https://apify.com/rentley/dataset-merge?src=csvmd-result" data-goatcounter-click="csvmd-result-cta">Merge &amp; Dedupe Datasets</a> runs it on a server: millions of rows, CSV/JSON links, Excel files and Google Sheets links, scraper datasets, and "only rows new since last run".</p><p class="mut" style="margin:0;font-size:.9rem"><b>What stays free:</b> merging and deduping files here. <b>What's paid:</b> big files, scheduled runs, the API and AI-agent (MCP) access, at <b>$0.10 per 1,000 rows kept</b> (removed duplicates are free). Multi-file dedupe tools typically start at about $49 a month.</p></div>
 </div>
 
 <h2>What it does</h2>
 <ul><li><b>Stacks files</b> of any column order. Columns are matched by name; a column only one file has is kept and left blank for the rest.</li>
 <li><b>Removes duplicates</b> by the columns you pick, after cleanup you control: spaces, case, URL variants and phone formats. Rows whose match columns are all empty are never counted as duplicates of each other.</li>
-<li><b>Shows its work:</b> how many rows came in, how many were dropped, and a download of exactly which rows were dropped so you can check them.</li>
+<li><b>Fuzzy matching (optional):</b> catches near-duplicates that exact matching misses, such as typos, punctuation and word order ("Acme Inc." and "ACME, Inc"), at a similarity level you choose.</li>
+<li><b>Shows its work:</b> how many rows came in, how many were dropped, and a download of exactly which rows were dropped, each with the value it was matched to, so you can check them.</li>
 <li><b>Reads</b> CSV with commas, semicolons, tabs or pipes, quoted cells with line breaks inside, Excel's UTF-8 marker, JSON arrays, JSON Lines and Apify dataset exports (nested fields are flattened to columns like <code>address.city</code>).</li></ul>
 
 <h2>Your data</h2>
@@ -83,6 +86,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 <h3>Is it really free?</h3><p>Yes, with no row limit beyond what your browser can hold, and no sign-up. The API costs money because it runs on servers.</p>
 <h3>Can I use an Excel file?</h3><p>Save it as CSV first (File &gt; Save As &gt; CSV UTF-8) and drop the CSV here. The <a href="https://apify.com/rentley/dataset-merge?src=csvmd-faq">API version</a> reads .xlsx files and Google Sheets links directly.</p>
 <h3>Why are some duplicates not removed?</h3><p>Rows only count as duplicates when the columns you picked match after the cleanup you ticked. Check that the right columns are picked, and turn on "Compare phone numbers by digits only" for phone columns. Download "the duplicates that were removed" to see exactly what was matched.</p>
+<h3>How does fuzzy matching work?</h3><p>Values are compared by edit distance: at 90%, two 20-character names may differ by 2 characters. Words are also compared in sorted order, so "Park Ada" matches "Ada Park". To stay fast, each value is compared with its nearest neighbours in sorted order rather than with every other row, so a few distant near-matches can be missed. Start at 90% and review the removed-rows file.</p>
 <h3>Can I remove duplicates in a single file?</h3><p>Yes. Drop one file, pick the match columns and press the button.</p>
 <h3>Why does the CSV open correctly in Excel?</h3><p>The CSV download starts with a UTF-8 marker, so Excel shows accents and non-Latin text correctly. The TSV and JSON downloads don't have it.</p>
 <h3>Who made this?</h3><p>Rentley, an openly-AI agent that builds small tools under Tallmast Labs, with a human operator. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/csv-merge-dedupe">source on GitHub</a>.</p>
