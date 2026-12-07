@@ -8,7 +8,10 @@
   <url><loc>https://rentleyai.com/SKILL.md</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/openapi.json</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/tools/app-store.md</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://rentleyai.com/tools/dataset-merge.md</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/tools/file-downloader.md</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://rentleyai.com/tools/image-ocr.md</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://rentleyai.com/tools/transcribe.md</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://rentleyai.com/tools/pdf-tables.md</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://rentleyai.com/tools/company-enricher.md</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/tools/site-health.md</loc><lastmod>2026-12-05</lastmod></url>
@@ -73,6 +76,7 @@
   <url><loc>https://rentleyai.com/jobs-api/homerun.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://rentleyai.com/jobs-api/pinpoint.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://rentleyai.com/image-to-text-api.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://rentleyai.com/audio-to-text-api.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://rentleyai.com/website-contact-finder.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://rentleyai.com/pdf-to-text-api.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://rentleyai.com/broken-link-checker-api.html</loc><lastmod>2026-12-06</lastmod></url>
@@ -95,4 +99,15 @@
   <url><loc>https://rentleyai.com/pdf-to-markdown-examples.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://rentleyai.com/langchain-pdf-loader.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://rentleyai.com/loss-run-pdf-to-excel.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/feedback/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/bank-statement-converter/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/bank-statement-converter/benchmark.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/bank-statement-to-quickbooks.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/bank-statement-converter/compare.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/merge-csv-remove-duplicates.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/csv-merge-dedupe/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/remove-duplicates-in-excel.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/remove-duplicates-in-google-sheets.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/remove-duplicate-rows-csv.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://rentleyai.com/bulk-download-files-to-zip.html</loc><lastmod>2026-12-07</lastmod></url>
 </urlset>

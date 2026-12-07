@@ -1,0 +1,7 @@
+email,name,company,website,phone,source
+ADA@northwind.example ,Ada Park,Northwind,https://northwind.example,555-010-0001,webinar
+gus@tailspin.example,Gus Hale,Tailspin,https://tailspin.example/,555-010-0007,webinar
+cleo@fabrikam.example,Cleo Diaz,Fabrikam,http://fabrikam.example,(555) 010-0003,trade show
+Dan@Litware.example,Dan Ito,Litware,https://www.litware.example,555-010-0004,trade show
+hal@wingtip.example,Hal Ward,Wingtip,https://wingtip.example,555-010-0008,webinar
+fay@proseware.example,Fay Lund,Proseware,https://proseware.example/,555-010-0006,referral

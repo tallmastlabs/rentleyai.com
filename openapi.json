@@ -181,6 +181,141 @@
           }
         }
       }
+    },
+    "/acts/rentley~dataset-merge/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run-sync-get-dataset-items-rentley-dataset-merge",
+        "x-openai-isConsequential": false,
+        "summary": "Executes an Actor, waits for its completion, and returns Actor's dataset items in response.",
+        "tags": [
+          "Run Actor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dataset_merge_inputSchema"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enter your Apify token here"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/acts/rentley~file-downloader/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run-sync-get-dataset-items-rentley-file-downloader",
+        "x-openai-isConsequential": false,
+        "summary": "Executes an Actor, waits for its completion, and returns Actor's dataset items in response.",
+        "tags": [
+          "Run Actor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/file_downloader_inputSchema"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enter your Apify token here"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/acts/rentley~transcribe/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run-sync-get-dataset-items-rentley-transcribe",
+        "x-openai-isConsequential": false,
+        "summary": "Executes an Actor, waits for its completion, and returns Actor's dataset items in response.",
+        "tags": [
+          "Run Actor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/transcribe_inputSchema"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enter your Apify token here"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/acts/rentley~bank-statement-converter/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run-sync-get-dataset-items-rentley-bank-statement-converter",
+        "x-openai-isConsequential": false,
+        "summary": "Bank Statement Converter: PDF to Excel, CSV, QuickBooks, Xero & OFX",
+        "tags": [
+          "Run Actor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/bank_statement_converter_inputSchema"
+              }
+            }
+          }
+        },
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "Bank and credit card statement PDFs (text or scanned, by link or base64) to one item per transaction: date, description, reference, debit, credit, amount (money out negative), balance, balanceCheck (ok/mismatch). Every row is checked against the printed running balance; the run OUTPUT record has per-statement reconciled flag and signed links to Excel, CSV, QuickBooks CSV, Xero CSV and OFX files. $0.01 per page, $0.02 per scanned page. Docs: https://rentleyai.com/bank-statement-converter/"
+      }
     }
   },
   "components": {
@@ -785,6 +920,419 @@
             "type": "string",
             "description": "Which reviews to read first.",
             "default": "mostrecent"
+          }
+        }
+      },
+      "dataset_merge_inputSchema": {
+        "type": "object",
+        "properties": {
+          "datasetIds": {
+            "title": "Apify datasets",
+            "type": "array",
+            "description": "Dataset IDs or names to merge, in order (for example a scraper run's defaultDatasetId). Rows from earlier datasets win when duplicates are kept 'first'."
+          },
+          "fileUrls": {
+            "title": "CSV or JSON file links",
+            "type": "array",
+            "description": "Public links to CSV, JSON, JSON Lines files (a Google Sheet 'publish to web' CSV link works). Delimiter is detected.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "title": "Rows (JSON)",
+            "type": "array",
+            "description": "Optional rows passed directly, for example from n8n, Make or an AI agent."
+          },
+          "dedupe": {
+            "title": "Remove duplicates",
+            "type": "boolean",
+            "description": "Drop rows whose key fields match a row already kept.",
+            "default": true
+          },
+          "dedupeFields": {
+            "title": "Duplicate key fields",
+            "type": "array",
+            "description": "Fields that identify a duplicate, such as url or email. Nested fields use dots (address.city). Empty = the whole row. Rows where every key field is empty are always kept.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ignoreFields": {
+            "title": "Ignore fields (whole-row mode)",
+            "type": "array",
+            "description": "When comparing whole rows, ignore these fields (for example scrapedAt, position).",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ignoreCase": {
+            "title": "Ignore case",
+            "type": "boolean",
+            "description": "Treat 'ACME Inc' and 'acme inc' as the same.",
+            "default": true
+          },
+          "trimWhitespace": {
+            "title": "Ignore extra spaces",
+            "type": "boolean",
+            "description": "Treat \"Acme  Inc \" and \"Acme Inc\" as the same.",
+            "default": true
+          },
+          "normalizeUrls": {
+            "title": "Normalize URLs",
+            "type": "boolean",
+            "description": "Treat http/https, www, trailing slash, #fragments and utm_/fbclid/gclid tracking parameters as the same URL.",
+            "default": false
+          },
+          "keep": {
+            "title": "Which duplicate to keep",
+            "enum": [
+              "first",
+              "last"
+            ],
+            "type": "string",
+            "description": "Which copy of a duplicate is kept: the first one seen, or the last one (later datasets and files win).",
+            "default": "first"
+          },
+          "onlyNew": {
+            "title": "Only rows new since the last run",
+            "type": "boolean",
+            "description": "Remember row keys between runs (in a store named rentley-dataset-merge-state in your account) and output only rows never seen before. Ideal for scheduled scrapers: get just the new listings, leads or jobs.",
+            "default": false
+          },
+          "stateName": {
+            "title": "Memory name",
+            "type": "string",
+            "description": "Use a different name per pipeline so their memories don't mix.",
+            "default": "default"
+          },
+          "filters": {
+            "title": "Filters",
+            "type": "array",
+            "description": "Keep only rows that match. Each filter: {\"field\": \"price\", \"op\": \"lt\", \"value\": 50}. Ops: eq, neq, contains, notContains, in, gt, gte, lt, lte, exists, notExists, regex, after, before (dates)."
+          },
+          "filterMode": {
+            "title": "Filter logic",
+            "enum": [
+              "all",
+              "any"
+            ],
+            "type": "string",
+            "description": "AND keeps rows matching every filter; OR keeps rows matching at least one.",
+            "default": "all"
+          },
+          "fields": {
+            "title": "Keep only these fields",
+            "type": "array",
+            "description": "Output columns in this order. Nested fields with dots.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "omitFields": {
+            "title": "Drop these fields",
+            "type": "array",
+            "description": "Remove these fields from every row.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rename": {
+            "title": "Rename fields",
+            "type": "object",
+            "description": "{\"oldName\": \"New name\"}"
+          },
+          "flatten": {
+            "title": "Flatten nested JSON for CSV/Excel",
+            "type": "boolean",
+            "description": "{address:{city}} becomes address.city; arrays of plain values become comma-joined text.",
+            "default": false
+          },
+          "addSourceField": {
+            "title": "Add _source column",
+            "type": "boolean",
+            "description": "Record which dataset or file each row came from.",
+            "default": false
+          },
+          "skipHidden": {
+            "title": "Skip hidden fields",
+            "type": "boolean",
+            "description": "Skip fields starting with # in Apify datasets, and empty rows.",
+            "default": true
+          },
+          "maxRows": {
+            "title": "Max output rows",
+            "minimum": 1,
+            "type": "integer",
+            "description": "Stop after this many rows are written."
+          }
+        }
+      },
+      "file_downloader_inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "title": "File URLs",
+            "type": "array",
+            "description": "Direct links to files or images. Duplicates are downloaded once.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "urlsText": {
+            "title": "Or paste links",
+            "type": "string",
+            "description": "Links separated by new lines, spaces or commas."
+          },
+          "datasetIds": {
+            "title": "Datasets with links (from a scraper run)",
+            "type": "array",
+            "description": "Download every link found in these datasets, for example images from a product or real-estate scraper."
+          },
+          "urlFields": {
+            "title": "Dataset fields holding links",
+            "type": "array",
+            "description": "For example imageUrl or images (arrays and nested fields with dots work). Empty = any field whose name contains url, image, photo, file, src, link, media or pdf.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keepRowFields": {
+            "title": "Copy the dataset row into each result",
+            "type": "boolean",
+            "description": "Keeps the product/listing data next to its downloaded file.",
+            "default": false
+          },
+          "zip": {
+            "title": "Bundle into one ZIP",
+            "type": "boolean",
+            "description": "Put all files in files.zip with one download link (up to the ZIP size limit).",
+            "default": false
+          },
+          "alsoStoreFiles": {
+            "title": "Also store files one by one when zipping",
+            "type": "boolean",
+            "description": "Keep individual file links as well as the ZIP.",
+            "default": false
+          },
+          "zipMaxMb": {
+            "title": "ZIP size limit (MB)",
+            "minimum": 1,
+            "maximum": 2000,
+            "type": "integer",
+            "description": "Files beyond this are still listed but left out of the ZIP. Raise run memory for big ZIPs.",
+            "default": 1000
+          },
+          "storeName": {
+            "title": "Save to a named storage",
+            "type": "string",
+            "description": "Optional. Files go to this named key-value store in your account, which is kept until you delete it (default run storage expires with your plan's retention)."
+          },
+          "keyPrefix": {
+            "title": "File name prefix",
+            "type": "string",
+            "description": "Optional prefix added to every stored file name, such as a batch or client name."
+          },
+          "skipDuplicateContent": {
+            "title": "Skip identical files",
+            "type": "boolean",
+            "description": "If two links return the same bytes (same SHA-256), store it once and point both rows at it.",
+            "default": true
+          },
+          "allowedContentTypes": {
+            "title": "Only these content types",
+            "type": "array",
+            "description": "For example image/ or application/pdf. Empty = everything. Skipped files are free.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxFileSizeMb": {
+            "title": "Max file size (MB)",
+            "minimum": 1,
+            "maximum": 2000,
+            "type": "integer",
+            "description": "Bigger files are skipped (free).",
+            "default": 100
+          },
+          "maxFiles": {
+            "title": "Max files",
+            "minimum": 1,
+            "type": "integer",
+            "description": "Stop after this many URLs."
+          },
+          "concurrency": {
+            "title": "Parallel downloads",
+            "minimum": 1,
+            "maximum": 50,
+            "type": "integer",
+            "description": "Lower it for a single small site.",
+            "default": 10
+          },
+          "timeoutSecs": {
+            "title": "Timeout per file (seconds)",
+            "minimum": 5,
+            "maximum": 900,
+            "type": "integer",
+            "description": "Per download attempt.",
+            "default": 120
+          },
+          "maxRetries": {
+            "title": "Retries",
+            "minimum": 0,
+            "maximum": 5,
+            "type": "integer",
+            "description": "Retries for network errors, 429 and 5xx.",
+            "default": 2
+          },
+          "headers": {
+            "title": "Extra HTTP headers",
+            "type": "object",
+            "description": "For example {\"Referer\": \"https://example.com/\"} or an Authorization header for your own server."
+          },
+          "userAgent": {
+            "title": "User-Agent",
+            "type": "string",
+            "description": "Optional override."
+          }
+        }
+      },
+      "transcribe_inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "title": "Media links",
+            "type": "array",
+            "description": "Direct links to audio or video files (MP3, M4A, WAV, FLAC, OGG, OPUS, AAC, MP4, MOV, MKV, WEBM and more), Google Drive / Dropbox / OneDrive share links, podcast RSS feeds, or Apple Podcasts show pages. Only transcribe media you own or have the right to use. YouTube, TikTok, Instagram, Facebook, X and Spotify links are refused (their terms forbid downloading).",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uploadedFile": {
+            "title": "Or upload a file",
+            "type": "string",
+            "description": "Upload one audio or video file from your computer instead of giving a link."
+          },
+          "language": {
+            "title": "Language (optional)",
+            "type": "string",
+            "description": "ISO code (en, es, de, fr, pt, ja...) or name. Leave empty to auto-detect; every result reports the detected language."
+          },
+          "translateTo": {
+            "title": "Translate to (optional)",
+            "type": "string",
+            "description": "Language to translate the transcript and subtitles into, e.g. English, Spanish, de, ja. Leave empty for the original language only. Timings stay the same; the original text is kept in originalText."
+          },
+          "vocabulary": {
+            "title": "Vocabulary hint",
+            "type": "string",
+            "description": "Names, brands and jargon that appear in the audio, e.g. 'Kubernetes, PostgreSQL, Dr. Nguyen'. Improves their spelling."
+          },
+          "maxEpisodes": {
+            "title": "Episodes per podcast feed",
+            "minimum": 1,
+            "maximum": 500,
+            "type": "integer",
+            "description": "How many of the newest episodes to transcribe from each RSS feed or Apple Podcasts link.",
+            "default": 3
+          },
+          "wordTimestamps": {
+            "title": "Word-level timestamps",
+            "type": "boolean",
+            "description": "Add a words[] array with start/end time for every word (for karaoke captions, editors, search).",
+            "default": false
+          },
+          "includeSubtitleText": {
+            "title": "Put SRT/VTT text in each result",
+            "type": "boolean",
+            "description": "SRT and VTT files are always saved with download links. This also puts their text inside each dataset item.",
+            "default": true
+          },
+          "maxMinutesPerFile": {
+            "title": "Max minutes per file",
+            "minimum": 1,
+            "maximum": 1440,
+            "type": "integer",
+            "description": "Longer files are transcribed up to this length and marked truncated. You are billed only for what is transcribed.",
+            "default": 240
+          },
+          "maxFileSizeMb": {
+            "title": "Max file size (MB)",
+            "minimum": 1,
+            "maximum": 8192,
+            "type": "integer",
+            "description": "Downloads above this size are stopped (free). For very large video files raise the run memory too.",
+            "default": 2048
+          },
+          "apiProvider": {
+            "title": "Speech engine",
+            "enum": [
+              "included",
+              "groq",
+              "openai"
+            ],
+            "type": "string",
+            "description": "Included uses our Whisper large-v3 turbo. With your own key you pay the provider directly and we charge a lower per-minute fee.",
+            "default": "included"
+          },
+          "apiKey": {
+            "title": "Your API key (only for your own engine)",
+            "type": "string",
+            "description": "Groq or OpenAI key, stored encrypted by Apify. Not needed for the included engine."
+          }
+        }
+      },
+      "bank_statement_converter_inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "description": "Links to bank or credit card statement PDFs (text or scanned) or photos (PNG, JPG). Up to 60 MB each. Signed/expiring links (S3, Drive export, Dropbox ?dl=1) work.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "base64Files": {
+            "type": "array",
+            "description": "For API and AI-agent use: PDFs as base64 strings or data: URIs, when you have the bytes but no public link. Up to 60 MB each.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outputFormats": {
+            "type": "array",
+            "description": "Files saved per statement in the run's key-value store (links are in OUTPUT). Transactions are always in the dataset too.",
+            "default": [
+              "xlsx",
+              "csv",
+              "quickbooks",
+              "xero",
+              "ofx"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "xlsx",
+                "csv",
+                "quickbooks",
+                "xero",
+                "ofx"
+              ]
+            }
+          },
+          "password": {
+            "type": "string",
+            "description": "For password-protected statements (many banks in India and the UK send these). Used only to open the file."
+          },
+          "ocrLanguage": {
+            "type": "string",
+            "description": "Tesseract language for scanned pages and photos. Text PDFs don't use OCR.",
+            "default": "eng"
+          },
+          "maxPagesPerFile": {
+            "type": "integer",
+            "description": "Stop reading a file after this many pages.",
+            "default": 300
           }
         }
       }

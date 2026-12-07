@@ -1,0 +1,1 @@
+eng.traineddata is the English model from tesseract-ocr/tessdata_fast 4.1.0 (Apache License 2.0, https://github.com/tesseract-ocr/tessdata_fast). The converter page uses it for a second OCR reading when the first one doesn't reconcile; it is the same model the API uses.

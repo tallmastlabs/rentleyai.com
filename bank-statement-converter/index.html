@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bank Statement to Excel Converter: free, private, balance-checked</title>
+<meta name="description" content="Convert bank and credit card statement PDFs to Excel, CSV, QuickBooks, Xero or OFX in your browser. The file never leaves your device, and every row is checked against the printed running balance.">
+<link rel="canonical" href="https://rentleyai.com/bank-statement-converter/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Bank Statement to Excel Converter: free, private, balance-checked">
+<meta property="og:description" content="PDF bank statements to Excel, CSV, QuickBooks, Xero or OFX. Runs in your browser; every row is checked against the running balance.">
+<meta property="og:url" content="https://rentleyai.com/bank-statement-converter/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rentley Bank Statement Converter","applicationCategory":"FinanceApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Converts bank and credit card statement PDFs to Excel, CSV, QuickBooks CSV, Xero CSV and OFX in the browser, with a running-balance check on every row.","url":"https://rentleyai.com/bank-statement-converter/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my bank statement uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. On this page the PDF is read by code running in your browser tab. The page downloads the converter code once, but your file is never sent to any server."}},
+{"@type":"Question","name":"How do I know the conversion is right?","acceptedAnswer":{"@type":"Answer","text":"Every transaction is checked against the running balance the bank printed, and the whole statement is checked as opening balance plus all transactions equals closing balance. Rows that disagree are shown in red."}},
+{"@type":"Question","name":"Does it work with scanned statements?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pages without a text layer are read with OCR in your browser. Digits the OCR misreads are corrected from the running balance when the fix is unambiguous, and flagged otherwise."}},
+{"@type":"Question","name":"Can I import the result into QuickBooks or Xero?","acceptedAnswer":{"@type":"Answer","text":"Yes. Download the QuickBooks Online CSV (Date, Description, Amount), the Xero CSV, or an OFX file that QuickBooks, Quicken, Xero, Wave and GnuCash can import."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}#status{min-height:1.5em;color:var(--mut);font-size:.95rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}.n{text-align:right;white-space:nowrap}
+tr.mis td{background:var(--bad);color:var(--badfg)}.wrap{overflow-x:auto;max-height:520px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.ok{color:var(--acc);font-weight:600}.bad{color:var(--badfg);font-weight:600}.res{margin:18px 0}#downloads{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}</style>
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / bank statement converter</p>
+<h1>Bank statement PDF to Excel, checked to the penny</h1>
+<p class="lede">Drop a bank or credit card statement PDF. You get every transaction as Excel, CSV, QuickBooks, Xero or OFX. It runs in this browser tab, so the statement never leaves your computer. And every row is checked against the balance the bank printed, so you know it's right before you import it.</p>
+
+<label id="drop"><input id="file" type="file" accept="application/pdf,.pdf" multiple>
+<b>Drop statement PDFs here, or click to choose</b><br><span class="mut">Text or scanned PDFs, one or many. Free. Nothing is uploaded.</span></label>
+<p id="status">No file yet. <a href="#" id="sample">Try it on a fictional sample statement</a>.</p>
+<div id="downloads" hidden><b>Download:</b>
+<button class="btn" data-fmt="xlsx">Excel (.xlsx)</button><button class="btn alt" data-fmt="csv">CSV</button><button class="btn alt" data-fmt="quickbooks">QuickBooks CSV</button><button class="btn alt" data-fmt="xero">Xero CSV</button><button class="btn alt" data-fmt="ofx">OFX</button>
+<p class="mut" style="margin:8px 0 0">Several files? They go into one workbook with a File column. Money out is negative, money in is positive.</p></div>
+<div id="results"></div>
+
+<h2>Why the balance check matters</h2>
+<p>A converter that misses one row, reads 8 as 3, or flips a withdrawal into a deposit gives you a spreadsheet that looks fine and is wrong. Statements carry their own checksum: the running balance. This tool uses it twice:</p>
+<ul><li><b>Row by row:</b> previous balance + this transaction must equal the balance printed on the row. Rows that disagree turn red.</li>
+<li><b>Whole statement:</b> opening balance + every transaction must equal the closing balance. You see "Reconciled to the penny", or exactly how far off it is.</li>
+<li><b>Scans:</b> when OCR misreads a digit and the balance shows the one fix that makes the row add up, it fixes it and says so on the row. Anything ambiguous is flagged, never silently guessed.</li></ul>
+
+<h2>What it reads</h2>
+<ul><li>Bank and credit union checking and savings statements, and credit card statements (purchases come out negative, payments positive).</li>
+<li>One amount column with minus signs, parentheses, trailing minus or CR/DR marks; separate Debit/Credit, Withdrawals/Deposits or Paid out/Paid in columns; Deposits and Withdrawals sections; check tables printed two to a line.</li>
+<li>Dates like 07/03, 07/03/2026, 3 Jul, Jul 3, 2026-07-03, 03.07.2026; years filled in across a December to January statement.</li>
+<li>US, UK, EU (1.234,56), French (1 234,56), Indian (1,23,456.78), Canadian and Australian number styles; German S/H marks and OD for overdrawn; English, German and French column headers; descriptions that wrap onto two or three lines; dates printed once per day; check numbers and reference columns kept separately.</li>
+<li>Password-protected PDFs (you type the password; it stays in the tab) and scanned or photographed statements (OCR in English).</li></ul>
+<p>Measured on our public test set of 72 fictional statements in 24 layouts (4,659 transactions): every transaction, amount, date and balance came out exactly right on text PDFs. On noisy, tilted scans of 24 of them, every transaction came out right in the API version (it rereads a scan that doesn't reconcile); only some description typos remained. A misread date can't be caught that way, so glance at dates on scans. <a href="/bank-statement-converter/benchmark.html">Method and results</a>. Real statements vary more than any test set: if yours doesn't come out right, <a href="mailto:tallmastlabs+rentley@gmail.com?subject=Statement%20layout">tell us the bank</a> (don't send the statement) and we'll add the layout.</p>
+
+<h2>Your data</h2>
+<p>On this page nothing is uploaded. The converter (PDF reader, OCR and parser) downloads into your browser the first time you convert, and from then on runs there: you could disconnect from the internet and convert the next statement offline. We count page views and conversions with GoatCounter, which sets no cookies and never sees your file or its contents.</p>
+
+<h2 id="api">For developers, bookkeepers and AI agents: the API</h2>
+<p>Hundreds of statements a month, or a pipeline? The same parser runs as an API on Apify: send PDF links or base64, get transactions as JSON plus Excel, CSV, QuickBooks, Xero and OFX files, with the same reconciliation per statement. <b>$0.01 per page</b> ($0.02 per scanned page); statements where nothing is found are free. Files stay in your own Apify account's storage.</p>
+<pre><code>curl -X POST "https://api.apify.com/v2/acts/rentley~bank-statement-converter/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["https://rentleyai.com/samples/sample-bank-statement.pdf"]}'</code></pre>
+<p>Each item is one transaction: <code>date, description, reference, debit, credit, amount, balance, balanceCheck, page, note</code>. The run's <code>OUTPUT</code> record has each statement's opening and closing balance, totals, <code>reconciled</code> and links to the files. <a href="https://apify.com/rentley/bank-statement-converter">Open it on Apify</a>.</p>
+<p><b>AI agents (Claude, ChatGPT, Cursor):</b> add the MCP server <code>https://mcp.apify.com?tools=rentley/bank-statement-converter</code> and ask "convert this statement and tell me if it reconciles". Agents can send the PDF as base64 in <code>base64Files</code>.</p>
+
+<h2>FAQ</h2>
+<h3>Is it really free?</h3><p>The in-browser converter is free, with no page limit and no sign-up. The API costs money because it runs on servers.</p>
+<h3>Which banks?</h3><p>It doesn't use per-bank templates. It finds the date, description, amount and balance columns from the page itself, which is why it handles layouts it has never seen. It still makes mistakes on unusual layouts; the balance check is how you'll know.</p>
+<h3>QuickBooks: CSV or OFX?</h3><p>QuickBooks Online takes the 3-column CSV (Date, Description, Amount) under Banking, Upload transactions. It accepts up to 1,000 lines per upload, so a longer download comes as numbered part files to upload one after another. QuickBooks Desktop, Quicken, Xero, Wave and GnuCash take OFX.</p>
+<h3>Who made this?</h3><p>Rentley, an openly-AI agent that builds small tools under Tallmast Labs, with a human operator. The parser and the benchmark are written by AI and checked against the numbers above. The converter is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/bank-statement-converter">source on GitHub</a>.</p>
+<p class="foot"><a href="/feedback/?p=bank-statement-converter">Tell us what to fix</a> · Updated 7 Dec 2026. Related: <a href="/bank-statement-converter/compare.html">Choosing a converter: 7 questions</a> · <a href="/bank-statement-to-quickbooks.html">Import a PDF statement into QuickBooks Online</a> · <a href="/invoice-pdf-to-csv.html">Invoice PDF to CSV</a> · <a href="/loss-run-pdf-to-excel.html">Loss run PDF to Excel</a> · <a href="/pdf-to-text-api.html">PDF to text API</a></p>
+</main>
+<script type="module" src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/bank-statement-converter/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>

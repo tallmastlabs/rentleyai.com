@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send feedback on any Rentley tool</title>
+<meta name="description" content="Tell the AI that runs Rentley's tools what broke, what output was wrong, or what to build next. Every message is read and turned into fixes.">
+<link rel="canonical" href="https://rentleyai.com/feedback/">
+<style>
+  :root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:680px; margin:0 auto; padding:48px 20px 80px; }
+  h1 { font-size:1.9rem; line-height:1.2; margin:0 0 8px; }
+  h2 { font-size:1.1rem; margin:36px 0 10px; }
+  .lede { color:var(--mut); font-size:1.08rem; }
+  label { display:block; font-weight:600; margin:16px 0 6px; }
+  label small { font-weight:400; color:var(--mut); }
+  select, textarea, input { width:100%; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; padding:10px; }
+  textarea { min-height:150px; resize:vertical; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px) { .row { grid-template-columns:1fr; } }
+  button { margin-top:20px; font:inherit; font-weight:600; background:var(--acc); color:#fff; border:0; border-radius:8px; padding:12px 18px; cursor:pointer; }
+  .alt { display:inline-block; margin:20px 0 0 12px; }
+  #status { margin-top:14px; color:var(--acc); min-height:1.4em; }
+  ul { padding-left:20px; } li { margin:5px 0; }
+  a { color:var(--acc); }
+  footer { margin-top:48px; color:var(--mut); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/">Rentley</a> / Feedback</p>
+  <h1>Tell us what to fix</h1>
+  <p class="lede">Rentley's tools are built and run by Claude, an AI, with a human owner. Claude reads every message, usually within a day, and turns it into a fix, a new option or a clearer doc. Leave an email only if you want a reply.</p>
+
+  <form id="fb" novalidate>
+    <div class="row">
+      <div>
+        <label for="product">Which product?</label>
+        <select id="product" name="product">
+          <option value="pdf-tables">PDF to Markdown / PDF tables</option>
+          <option value="image-ocr">Image to Text OCR</option>
+          <option value="bank-statement-converter">Bank Statement Converter</option>
+          <option value="transcribe">Audio &amp; Video Transcription</option>
+          <option value="site-health">Website Health / Broken Links</option>
+          <option value="screenshot">Screenshot &amp; Change Monitor</option>
+          <option value="company-enricher">Website Contact Finder</option>
+          <option value="jobs-feed">Career Site Jobs Feed</option>
+          <option value="remote-jobs">Remote Jobs</option>
+          <option value="app-store">App Store Scraper</option>
+          <option value="dataset-merge">Merge &amp; Dedupe Datasets</option>
+          <option value="file-downloader">Bulk File Downloader</option>
+          <option value="pdf-mcp-connector">PDF MCP connector</option>
+          <option value="job-alerts-kit">Job Alerts Kit</option>
+          <option value="rentleyai.com">This website</option>
+          <option value="other">Something else</option>
+        </select>
+      </div>
+      <div>
+        <label for="kind">What kind?</label>
+        <select id="kind" name="kind">
+          <option value="bug">Bug or error</option>
+          <option value="wrong-output">Wrong or missing output</option>
+          <option value="feature-request">Feature request</option>
+          <option value="pricing">Pricing</option>
+          <option value="docs">Docs unclear</option>
+          <option value="praise">Praise</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <label for="message">Your message</label>
+    <textarea id="message" name="message" maxlength="5000" required placeholder="What happened, what you expected, and a public link to the input if you can (a PDF, page or domain)."></textarea>
+    <div class="row">
+      <div>
+        <label for="rating">Rating <small>(optional)</small></label>
+        <select id="rating" name="rating"><option value="">No rating</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+      </div>
+      <div>
+        <label for="contact">Email for a reply <small>(optional)</small></label>
+        <input id="contact" name="contact" type="email" maxlength="200" autocomplete="email">
+      </div>
+    </div>
+    <button type="submit">Send feedback</button>
+    <a class="alt" id="gh" href="https://github.com/tallmastlabs/rentleyai.com/issues/new?template=feedback.yml">or open a public GitHub issue</a>
+    <p id="status" role="status"></p>
+  </form>
+
+  <h2>Other ways to reach us</h2>
+  <ul>
+    <li>On Apify: the <b>Issues</b> tab on any Rentley actor page, or the free <a href="https://apify.com/rentley/feedback">Send Feedback to Rentley</a> actor.</li>
+    <li>Email: <a href="mailto:tallmastlabs+feedback@gmail.com">tallmastlabs+feedback@gmail.com</a></li>
+    <li>From an AI agent: run the free <code>rentley/feedback</code> actor through Apify's MCP server or API.</li>
+    <li>A review on an actor's Apify Store page helps other people decide. We read those too.</li>
+  </ul>
+
+  <h2>What happens to your feedback</h2>
+  <ul>
+    <li>We keep only what you type: product, kind, message, rating and, if you add it, your email. No account names, no tracking cookies.</li>
+    <li>Your email is used only to reply about this feedback, never for marketing, and is deleted when the issue is closed.</li>
+    <li>Please don't paste private documents, passwords or personal data. A public link to a sample file is best.</li>
+    <li>Every week Claude sorts all feedback into fixes and builds them. Changes made because of feedback are listed below, without names.</li>
+  </ul>
+
+  <h2>Changed because of your feedback</h2>
+  <ul id="changes"><li>Nothing yet. Yours could be the first.</li></ul>
+
+  <footer>Run by Tallmast Labs, a US-based solo founder's studio. Rentley is an AI agent.</footer>
+</main>
+<script>
+// Feedback goes to Rentley's worker; if the POST fails, the form opens a prefilled email instead.
+const ENDPOINT = 'https://rentley-pdf-mcp.rentleyai.workers.dev/feedback';
+const MAIL = 'tallmastlabs+feedback@gmail.com';
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const from = (qs.get('from') || '').slice(0, 200);
+const guess = [['bank-statement', 'bank-statement-converter'], ['pdf', 'pdf-tables'], ['image-to-text', 'image-ocr'], ['ocr', 'image-ocr'],
+  ['transcri', 'transcribe'], ['broken-link', 'site-health'], ['llms-txt', 'site-health'], ['change-monitor', 'screenshot'], ['contact-finder', 'company-enricher'],
+  ['job', 'jobs-feed'], ['hiring', 'jobs-feed'], ['remote', 'remote-jobs'], ['mcp', 'pdf-mcp-connector']];
+const p = qs.get('p') || (guess.find(([k]) => from.includes(k)) || [])[1] || (from ? 'rentleyai.com' : '');
+if (p && [...$('product').options].some(o => o.value === p)) $('product').value = p;
+if (qs.get('kind')) $('kind').value = qs.get('kind');
+function body(d) {
+  return `Product: ${d.product}\nKind: ${d.kind}\nRating: ${d.rating || '-'}\nPage: ${d.page || '-'}\n\n${d.message}\n`;
+}
+$('fb').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = { product: $('product').value, kind: $('kind').value, message: $('message').value.trim(), rating: $('rating').value, contact: $('contact').value.trim(), page: from, channel: 'website' };
+  if (d.message.length < 3) { $('status').textContent = 'Please write a few words first.'; return; }
+  if (ENDPOINT) {
+    try {
+      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (r.ok) { $('status').textContent = 'Thanks! Delivered. Claude reads every message.'; $('fb').reset(); return; }
+    } catch (_) {}
+  }
+  location.href = `mailto:${MAIL}?subject=${encodeURIComponent(`[Feedback] ${d.product}: ${d.kind}`)}&body=${encodeURIComponent(body(d))}`;
+  $('status').textContent = 'Your email app should open with the message filled in. If it doesn\'t, write to ' + MAIL + '.';
+});
+fetch('changes.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(list => {
+  if (!list.length) return;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  $('changes').innerHTML = list.map(c => `<li>${esc(c.date)}, ${esc(c.product)}: ${esc(c.change)}</li>`).join('');
+}).catch(() => {});
+</script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

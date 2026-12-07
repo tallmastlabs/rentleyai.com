@@ -28,6 +28,33 @@ Search terms, App Store URLs, numeric ids or bundle ids in; per-country app rows
 - Full docs: https://rentleyai.com/tools/app-store.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/app-store` (tool `rentley--app-store`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/app-store`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
+### Bank Statement Converter (`rentley~bank-statement-converter`)
+
+Bank and credit card statement PDFs (text or scanned) in; one item per transaction (date, description, reference, debit, credit, amount, balance, balanceCheck) out, plus Excel, CSV, QuickBooks Online CSV, Xero CSV and OFX files. The run's `OUTPUT` record has each statement's opening and closing balance and `reconciled` (true when opening + transactions = closing and every printed running balance matched). Money out is negative.
+
+- Example input: `{"urls": ["https://rentleyai.com/samples/sample-bank-statement.pdf"]}` or `{"base64Files": ["<base64 PDF>"], "outputFormats": ["quickbooks"]}`
+- Price: $0.01 per page, $0.02 per scanned page; free when no transactions are found.
+- Docs and free in-browser version: https://rentleyai.com/bank-statement-converter/
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/bank-statement-converter` (tool `rentley--bank-statement-converter`).
+
+### Merge & Dedupe Datasets (`rentley~dataset-merge`)
+
+Apify datasets, CSV/JSON links or inline rows in; one merged, deduplicated, filtered table out (CSV/Excel links in SUMMARY). `onlyNew` returns only rows never seen in earlier runs.
+
+- Example input: `{"items": [{"email": "A@x.com"}, {"email": "a@x.com "}, {"email": "b@y.com"}], "dedupeFields": ["email"]}`
+- Price: $0.0001 per row kept ($0.10 per 1,000); duplicates and filtered rows free.
+- Full docs: https://rentleyai.com/tools/dataset-merge.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/dataset-merge` (tool `rentley--dataset-merge`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/dataset-merge`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
+
+### Bulk File & Image Downloader (`rentley~file-downloader`)
+
+File/image links, or a dataset's link fields, in; each file stored with a signed link (or one ZIP), with type, size and SHA-256 out.
+
+- Example input: `{"urls": ["https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"]}`
+- Price: $0.0005 per file ($0.50 per 1,000), + $0.002 per full 10 MB beyond a file's first 10 MB; failures and duplicates free.
+- Full docs: https://rentleyai.com/tools/file-downloader.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/file-downloader` (tool `rentley--file-downloader`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/file-downloader`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
+
 ### Image to Text OCR API (`rentley~image-ocr`)
 
 Image links in (PNG, JPG, WebP, GIF, BMP, TIFF); plain text and markdown out per image, via Tesseract OCR. No LLM.
@@ -36,6 +63,15 @@ Image links in (PNG, JPG, WebP, GIF, BMP, TIFF); plain text and markdown out per
 - Price: $0.0005 per image with text ($0.50 per 1,000); blank images and failed downloads free.
 - Full docs: https://rentleyai.com/tools/image-ocr.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/image-ocr` (tool `rentley--image-ocr`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/image-ocr`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
+
+### Audio & Video to Text API (`rentley~transcribe`)
+
+Audio or video links in (MP3, M4A, WAV, MP4, MOV, WEBM..., Drive/Dropbox/OneDrive share links, podcast RSS, Apple Podcasts); transcript text, timestamped segments and SRT/VTT subtitles out. Whisper large-v3 turbo, 99 languages auto-detected, optional `translateTo` any language. YouTube/TikTok/Instagram links are refused (their terms).
+
+- Example input: `{"urls": ["https://www.nasa.gov/wp-content/uploads/2015/01/590331main_ringtone_smallStep.mp3"]}`
+- Price: $0.003 per started audio minute ($3 per 1,000 minutes); translation $0.005/min; own Groq/OpenAI key $0.001/min. Silent and failed files free.
+- Full docs: https://rentleyai.com/tools/transcribe.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/transcribe` (tool `rentley--transcribe`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/transcribe`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 

@@ -1,0 +1,214 @@
+// Bank statement converter that runs entirely in the browser.
+// pdf.js reads the PDF, tesseract.js OCRs scanned pages, and the same Python parser the API uses
+// (bankparse.py, export.py) runs in Pyodide. The file is never uploaded anywhere.
+import { pageWords, textChars } from './words.js';
+
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs';
+const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs';
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/';
+const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+
+const $ = (s) => document.querySelector(s);
+const status = (m) => { $('#status').textContent = m; };
+let pdfjs, py, tess, results = [];
+
+async function loadPdfjs() {
+  if (!pdfjs) { pdfjs = await import(PDFJS); pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; }
+  return pdfjs;
+}
+
+function loadScript(src) {
+  return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+}
+
+async function loadPy() {
+  if (py) return py;
+  status('Loading the converter (first time only, about 10 MB, then cached)...');
+  await loadScript(PYODIDE + 'pyodide.js');
+  py = await loadPyodide({ indexURL: PYODIDE });
+  const [a, b] = await Promise.all(['py/bankparse.py', 'py/export.py'].map((f) => fetch(f).then((r) => r.text())));
+  py.FS.mkdirTree('/rentley');
+  py.FS.writeFile('/rentley/bankparse.py', a);
+  py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
+  await py.runPythonAsync(`
+import sys, json; sys.path.insert(0, '/rentley')
+import bankparse, export
+def run(js):
+    d = json.loads(js)
+    pages = [[bankparse.Word(w['x0'], w['y0'], w['x1'], w['y1'], w['t']) for w in p] for p in d['pages']]
+    r = bankparse.parse_pages(pages, d['width'], set(d['ocr']))
+    r['summary']['pages'] = len(pages); r['summary']['ocrPages'] = len(d['ocr'])
+    return json.dumps(r)
+`);
+  return py;
+}
+
+let tessFast = null;
+async function loadTess(kind = 'best') {
+  if (kind === 'fast') {
+    if (tessFast) return tessFast;
+    await loadTess('best');
+    status('Loading a second OCR model (about 4 MB, first time only)...');
+    // a second English model (tessdata_fast, the one the API uses), served from this site: its misreads differ
+    tessFast = await Tesseract.createWorker('eng', 1, { langPath: new URL('./ocr/', import.meta.url).href, gzip: false, cachePath: 'tess-fast' });
+    await tessFast.setParameters({ tessedit_pageseg_mode: '6' });
+    return tessFast;
+  }
+  if (tess) return tess;
+  status('Loading OCR for scanned pages (about 15 MB, first time only)...');
+  await loadScript(TESS);
+  tess = await Tesseract.createWorker('eng');
+  await tess.setParameters({ tessedit_pageseg_mode: '6' });
+  return tess;
+}
+
+async function ocrPage(page, dpi = 300, kind = 'best') {
+  const scale = dpi / 72;
+  const vp = page.getViewport({ scale });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+  const w = await loadTess(kind);
+  const { data } = await w.recognize(canvas, {}, { tsv: true });
+  const words = [];
+  for (const row of (data.tsv || '').split('\n').slice(1)) {
+    const f = row.split('\t');
+    if (f.length < 12 || !f[11].trim() || f[10] === '-1') continue;
+    const [x, y, ww, hh] = f.slice(6, 10).map(Number);
+    words.push({ x0: x / scale, y0: y / scale, x1: (x + ww) / scale, y1: (y + hh) / scale, t: f[11].trim() });
+  }
+  return words;
+}
+
+async function convert(file) {
+  const lib = await loadPdfjs();
+  const data = new Uint8Array(await file.arrayBuffer());
+  const task = lib.getDocument({ data, verbosity: 0 });
+  task.onPassword = (cb, reason) => {
+    const p = prompt(reason === 2 ? 'Wrong password, try again:' : `"${file.name}" is password-protected. Password (used only in this tab):`);
+    if (p === null) task.destroy(); else cb(p);
+  };
+  const doc = await task.promise;
+  const pages = [], ocr = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    status(`${file.name}: reading page ${i} of ${doc.numPages}...`);
+    const page = await doc.getPage(i);
+    let ws = await pageWords(page);
+    if (textChars(ws) < 40) { status(`${file.name}: page ${i} is scanned, running OCR in your browser...`); ws = await ocrPage(page); ocr.push(i - 1); }
+    pages.push(ws);
+  }
+  const width = (await doc.getPage(1)).getViewport({ scale: 1 }).width;
+  const p = await loadPy();
+  status(`${file.name}: finding transactions...`);
+  let r = JSON.parse(p.globals.get('run')(JSON.stringify({ pages, width, ocr })));
+  // a scan that doesn't reconcile: read the scanned pages again at other resolutions, keep a reading that does
+  const unsure = (sm) => sm.reconciled === false || (sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
+  if (ocr.length && unsure(r.summary)) {
+    for (const [dpi, kind] of [[300, 'fast'], [350, 'best'], [350, 'fast'], [200, 'best'], [200, 'fast'], [250, 'best'], [250, 'fast']]) {
+      status(`${file.name}: the scan doesn't add up yet, reading it again (${dpi} dpi${kind === 'fast' ? ', second OCR model' : ''})...`);
+      const alt = pages.slice();
+      for (const i of ocr) alt[i] = await ocrPage(await doc.getPage(i + 1), dpi, kind);
+      const r2 = JSON.parse(p.globals.get('run')(JSON.stringify({ pages: alt, width, ocr })));
+      if (r2.summary.reconciled === true) { r2.summary.ocrRetried = dpi; r = r2; break; }
+    }
+  }
+  return r;
+}
+
+const money = (v) => (v === null || v === undefined ? '' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function render() {
+  const box = $('#results');
+  box.innerHTML = '';
+  for (const { name, r } of results) {
+    const s = r.summary;
+    const badge = s.reconciled === true ? (s.accounts ? `<span class="ok">Each of the ${s.accounts.length || s.accounts} accounts reconciled to the penny</span>` : s.openingBalance == null ? '<span class="ok">Matches the printed totals to the penny</span>' : '<span class="ok">Reconciled to the penny</span>')
+      : s.reconciled === false && !s.rowsFailingBalanceCheck ? `<span class="bad">Does not reconcile: every row matches its printed balance, but the rows don't reach the closing balance${s.difference ? ` (off by ${money(s.difference)})` : ''}. Some transactions are missing, or the statement shows only part of the period.</span>`
+      : s.reconciled === false ? `<span class="bad">Does not reconcile: ${s.rowsFailingBalanceCheck} row(s) disagree with the printed balance${s.difference ? `, off by ${money(s.difference)}` : ''}. Red rows below.</span>`
+      : s.ocrPages && (s.openingBalance == null) !== (s.closingBalance == null) ? '<span class="bad">Could not read both the opening and closing balance on this scan, so the rows could not be checked. Compare them with the statement before importing.</span>'
+      : (s.ocrPages ? '<span class="bad">No balances or totals printed, so the rows from this scan could not be checked. Compare them with the statement before importing.</span>' : '<span class="mut">No opening/closing balance printed, so no total check</span>');
+    const rows = r.transactions.map((t) => `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}</td><td class="n">${money(t.debit)}</td><td class="n">${money(t.credit)}</td><td class="n">${money(t.balance)}</td></tr>`).join('');
+    box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3>
+<p>${s.transactions} transactions, ${esc(s.firstDate || '?')} to ${esc(s.lastDate || '?')}, ${s.pages} page(s)${s.ocrPages ? `, ${s.ocrPages} scanned` : ''}. ${s.openingBalance == null && s.closingBalance == null ? '' : `Opening ${money(s.openingBalance)} · `}in ${money(s.totalCredits)} · out ${money(s.totalDebits)}${s.openingBalance == null && s.closingBalance == null ? '' : ` · closing ${money(s.closingBalance)}`}. ${badge}${s.accounts && s.reconcileNote && /not read/.test(s.reconcileNote) ? ` <span class="mut">${esc(s.reconcileNote.split(". ").slice(1).join(". "))}</span>` : ""}${s.datesToCheck ? ` <span class="bad">${s.datesToCheck} date(s) look out of place next to the rows around them; see the notes.</span>` : ""}</p>
+<div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th><th class="n">Balance</th></tr>${rows}</table></div></section>`);
+  }
+  $('#downloads').hidden = !results.some((x) => x.r.transactions.length);
+}
+
+function save(bytes, name, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+async function download(fmt) {
+  const p = await loadPy();
+  const ok = results.filter((x) => x.r.transactions.length);
+  if (!ok.length) return;
+  if (fmt === 'xlsx' && !p.globals.get('_xl_ready')) {
+    status('Loading the Excel writer (first time only)...');
+    await p.loadPackage('micropip');
+    await p.runPythonAsync("import micropip\nawait micropip.install('openpyxl')\n_xl_ready = True");
+  }
+  const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';
+  p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, x.r])));
+  const call = {
+    xlsx: 'export.to_xlsx([(n, r) for n, r in json.loads(_files)])',
+    csv: "b''.join(export.to_csv(r['transactions']) if i == 0 else export.to_csv(r['transactions']).split(b'\\n', 1)[1] for i, (n, r) in enumerate(json.loads(_files)))",
+    quickbooks: "export.to_quickbooks_csv_parts([t for n, r in json.loads(_files) for t in r['transactions']])",
+    xero: "export.to_xero_csv([t for n, r in json.loads(_files) for t in r['transactions']])",
+    ofx: "export.to_ofx([t for n, r in json.loads(_files) for t in r['transactions']], json.loads(_files)[-1][1]['summary'], json.loads(_files)[0][1]['summary'].get('statementType') == 'credit card')",
+  }[fmt];
+  const out = p.runPython(call).toJs();
+  const ext = { xlsx: '.xlsx', csv: '.csv', quickbooks: '-quickbooks.csv', xero: '-xero.csv', ofx: '.ofx' }[fmt];
+  const type = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ofx: 'application/x-ofx' }[fmt] || 'text/csv';
+  if (fmt === 'quickbooks' && out.length > 1) {
+    // QuickBooks Online takes at most 1,000 lines per upload, so save one file per upload.
+    for (let k = 0; k < out.length; k++) {
+      save(out[k], `${base}-quickbooks-part${k + 1}.csv`, type);
+      await new Promise((ok) => setTimeout(ok, 400));
+    }
+    try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-quickbooks', title: 'quickbooks', event: true }); } catch (e) {}
+    status(`Saved ${out.length} QuickBooks files (QuickBooks Online takes up to 1,000 lines per upload). Upload them one after another. Nothing left your device.`);
+    return;
+  }
+  save(fmt === 'quickbooks' ? out[0] : out, base + ext, type);
+  try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-' + fmt, title: fmt, event: true }); } catch (e) {}
+  status('Saved ' + base + ext + '. Nothing left your device.');
+}
+
+async function handle(files) {
+  results = [];
+  render();
+  for (const f of files) {
+    try {
+      const r = await convert(f);
+      results.push({ name: f.name, r });
+      render();
+    } catch (e) {
+      results.push({ name: f.name, r: { transactions: [], summary: { transactions: 0, pages: 0, ocrPages: 0 } } });
+      status(`${f.name}: ${e.message || e}`);
+      console.error(e);
+      continue;
+    }
+  }
+  const n = results.reduce((k, x) => k + x.r.transactions.length, 0);
+  const ev = (path) => { try { window.goatcounter && window.goatcounter.count({ path, title: path, event: true }); } catch (e) {} };
+  ev(n ? 'bsc-converted' : 'bsc-nothing-found');
+  if (results.some((x) => x.r.summary.reconciled === false)) ev('bsc-not-reconciled');
+  status(n ? `Done: ${n} transactions. Pick a format below.` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
+}
+
+const drop = $('#drop');
+$('#file').addEventListener('change', (e) => handle([...e.target.files]));
+['dragover', 'dragenter'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => handle([...e.dataTransfer.files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name))));
+document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => download(b.dataset.fmt).catch((e) => status('Export failed: ' + e.message))));
+$('#sample').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const b = await fetch('/samples/sample-bank-statement.pdf').then((r) => r.blob());
+  handle([new File([b], 'sample-bank-statement.pdf', { type: 'application/pdf' })]);
+});

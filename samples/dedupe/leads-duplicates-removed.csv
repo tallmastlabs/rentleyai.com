@@ -1,0 +1,6 @@
+﻿Name,Email,Company,Website,Phone,source
+Ben Ruiz,ben@contoso.example,Contoso,https://contoso.example,555-010-0002,
+Ada Park,ADA@northwind.example ,Northwind,https://northwind.example,555-010-0001,webinar
+Cleo Diaz,cleo@fabrikam.example,Fabrikam,http://fabrikam.example,(555) 010-0003,trade show
+Dan Ito,Dan@Litware.example,Litware,https://www.litware.example,555-010-0004,trade show
+Fay Lund,fay@proseware.example,Proseware,https://proseware.example/,555-010-0006,referral
