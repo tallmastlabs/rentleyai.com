@@ -276,7 +276,13 @@ def _clean_ocr_line(l):
             if re.fullmatch(r'[!|\'"`;:,.]+', t):
                 continue                                      # '!' alone before the date
         t = re.sub(r'(?<=[A-Za-z])\.(?=[A-Za-z]{2})', ' ', t)          # POS.PURCHASE -> POS PURCHASE
-        if not out and not t[:1].isdigit():
+        first_or_post = not out or (len(out) == 2 and out[0].t.lower()[:3] in MON and out[1].t.isdigit())
+        if first_or_post and not t[:1].isdigit():
+            mm = re.match(r'^([A-Za-z]{3})([0-9iIl|oO]{2})[.,]?$', t)
+            if mm and mm.group(1).lower() in MON and re.search(r'\d', mm.group(2)):
+                dd = mm.group(2).translate(str.maketrans('iIl|oO', '111100'))
+                if 1 <= int(dd) <= 31:
+                    t = mm.group(1) + dd                          # 'Juni0' -> 'Jun10'
             m = re.match(r'^([A-Za-z]{3,9})[\'.\-]?(\d{1,2})[.,]?$', t)
             if m and m.group(1).lower() in MON or (m and m.group(1).lower()[:3] in MON):
                 half = (w.x0 + w.x1) / 2
@@ -465,11 +471,19 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None):
                     monies.append((w, pm))
             dec_fix = False
             if not monies and pi in ocr_pages and len(l) >= 3 and l[0].x0 < page_width * 0.3 and cols \
-                    and any(c[0] in ('amount', 'debit', 'credit') for c in cols) and re.match(r'^\d{3,7}$', l[-1].t) \
-                    and l[-1].x1 > page_width * 0.6 and l[-1].x0 - l[-2].x1 > (l[-1].y1 - l[-1].y0) * 2 and _date_parts(l, 0):
-                # a dated row whose only amount lost its decimal point on the scan ("12713" for 127.13)
-                w = l[-1]; w2 = Word(w.x0, w.y0, w.x1, w.y1, w.t[:-2] + '.' + w.t[-2:])
-                l = l[:-1] + [w2]; monies = [(w2, parse_money(w2.t, 'us'))]; dec_fix = True
+                    and any(c[0] in ('amount', 'debit', 'credit') for c in cols) and _date_parts(l, 0):
+                # a dated row whose only amount lost its decimal point on the scan ("12713" for 127.13,
+                # "1,23842CR" for 1,238.42CR, "283756" + "CR")
+                k = len(l) - 1
+                suf = ''
+                if k >= 3 and l[k].t.upper() in ('CR', 'DR') and l[k].x0 - l[k - 1].x1 < (l[k].y1 - l[k].y0) * 1.5:
+                    suf = l[k].t.upper(); k -= 1
+                m = re.match(r'^[\'"`‘’.,:;]*(\d{1,3}(?:,\d{3})*,\d{5}|\d{3,7})(CR|DR)?$', l[k].t, re.I)
+                if m and l[k].x1 > page_width * 0.6 and l[k].x0 - l[k - 1].x1 > (l[k].y1 - l[k].y0) * 2:
+                    dg = m.group(1).replace(',', '')
+                    if 3 <= len(dg) <= 7:
+                        w = l[k]; w2 = Word(w.x0, w.y0, l[-1].x1, w.y1, dg[:-2] + '.' + dg[-2:] + (m.group(2) or suf).upper())
+                        l = l[:k] + [w2]; monies = [(w2, parse_money(w2.t, 'us'))]; dec_fix = True
             dp = None
             date_col = next((c[1] for c in (cols or []) if c[0] == 'date'), None)
             if date_col is not None and l and l[0].x0 < date_col - 40 and any(abs(w.x0 - date_col) < 15 for w in l):
