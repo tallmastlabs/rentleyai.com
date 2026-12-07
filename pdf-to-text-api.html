@@ -26,6 +26,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>PDF to text (and Markdown) with one HTTP call</h1>
 <p class="lede">You have PDF links and want their words: as plain text for search, or as Markdown with the headings and tables intact for an LLM or a RAG index. No Python libraries to install and no LLM in the loop, so the same PDF always gives the same output.</p>
+<p class="tryit" style="border-left:4px solid currentColor;padding:8px 12px;margin:16px 0"><b>Try it on your own PDF:</b> <a href="https://apify.com/rentley/pdf-tables?src=pdf-to-text-api" data-goatcounter-click="tryit-pdf-to-text-api">open PDF Text Extractor on Apify</a>. Apify's free plan includes $5 of usage a month, enough for about 2,500 text PDFs.</p>
 <h2>The call</h2>
 <pre><code>curl -s -X POST &quot;https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items&quot; \
   -H &quot;Authorization: Bearer $APIFY_TOKEN&quot; -H &quot;Content-Type: application/json&quot; \

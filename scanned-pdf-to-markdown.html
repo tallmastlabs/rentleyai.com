@@ -26,6 +26,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>Scanned PDF to Markdown, with columns kept apart</h1>
 <p class="lede">The usual failure with scanned PDFs isn't bad letters. It's reading order. OCR that reads straight across the page glues line 1 of the left column to line 1 of the right column, and the text turns to mush that no chunker or LLM can fix. Here is one HTTP call that reads a scanned page column by column, run on 6 December 2026 on a scanned two-page spread of the <i>Education Bulletin</i> of New Jersey, January 1920 (public domain, from AI2's <a href="https://github.com/allenai/olmocr">olmOCR-bench</a> test set, ODC-BY).</p>
+<p class="tryit" style="border-left:4px solid currentColor;padding:8px 12px;margin:16px 0"><b>Try it on your own PDF:</b> <a href="https://apify.com/rentley/pdf-tables?src=scanned-pdf-to-markdown" data-goatcounter-click="tryit-scanned-pdf-to-markdown">open PDF Text Extractor on Apify</a>. Apify's free plan includes $5 of usage a month, enough for about 2,500 text PDFs.</p>
 <h2>1. One call</h2>
 <pre><code>curl -X POST &quot;https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items?token=$APIFY_TOKEN&quot; \
   -H &quot;Content-Type: application/json&quot; \

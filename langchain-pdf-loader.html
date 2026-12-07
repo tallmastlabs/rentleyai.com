@@ -26,6 +26,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>A LangChain PDF loader that keeps tables and reads scans</h1>
 <p class="lede">PyPDFLoader and friends return the text layer and nothing else: tables flatten into runs of numbers, and a scanned page comes back empty. This loader sends the PDF to a hosted Actor that returns one Markdown page per Document, with tables as Markdown tables and pages without text OCR'd. No local Tesseract, poppler or GPU.</p>
+<p class="tryit" style="border-left:4px solid currentColor;padding:8px 12px;margin:16px 0"><b>Try it on your own PDF:</b> <a href="https://apify.com/rentley/pdf-tables?src=langchain-pdf-loader" data-goatcounter-click="tryit-langchain-pdf-loader">open PDF Text Extractor on Apify</a>. Apify's free plan includes $5 of usage a month, enough for about 2,500 text PDFs.</p>
 <h2>1. The loader</h2>
 <p>It uses Apify's official <a href="https://pypi.org/project/langchain-apify/">langchain-apify</a> package (version 0.3.0 when this was written) and its <code>ApifyWrapper.call_actor</code>, which runs an Actor and hands back a LangChain loader over the results.</p>
 <pre><code>pip install langchain-apify

@@ -26,6 +26,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>The IRS tax table PDF, as one CSV</h1>
 <p class="lede">The IRS publishes the Form 1040 Tax Table as a PDF: pages of $50 income brackets, three blocks side by side on each page. Here is how to get it into a spreadsheet with one HTTP call, and the finished file from a real run on 6 December 2026.</p>
+<p class="tryit" style="border-left:4px solid currentColor;padding:8px 12px;margin:16px 0"><b>Try it on your own PDF:</b> <a href="https://apify.com/rentley/pdf-tables?src=irs-tax-table-to-csv" data-goatcounter-click="tryit-irs-tax-table-to-csv">open PDF Text Extractor on Apify</a>. Apify's free plan includes $5 of usage a month, enough for about 2,500 text PDFs.</p>
 <p><a href="irs-tax-table-2026.csv"><b>Download the CSV</b></a>: 1,920 brackets from $3,000 to $99,000 of taxable income, tax for all four filing statuses. Source: <a href="https://www.irs.gov/pub/irs-pdf/i1040tt.pdf">irs.gov i1040tt.pdf</a>, pages 3 to 14 (US government work, public domain). Check the PDF's own year and instructions before using it for a return.</p>
 <h2>1. Read the tables</h2>
 <pre><code>curl -X POST &quot;https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items?token=$APIFY_TOKEN&quot; \
