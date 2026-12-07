@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merge CSV Files and Remove Duplicates: free, in your browser, no upload</title>
+<meta name="description" content="Combine several CSV, TSV or JSON files into one and remove duplicate rows by the columns you pick, with case, space and URL cleanup. Runs in your browser; files are never uploaded. Free and open source.">
+<link rel="canonical" href="https://rentleyai.com/csv-merge-dedupe/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Merge CSV files and remove duplicates, free, in your browser">
+<meta property="og:description" content="Combine CSV, TSV or JSON files, match columns by name and drop duplicate rows by the columns you pick. Nothing is uploaded.">
+<meta property="og:url" content="https://rentleyai.com/csv-merge-dedupe/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rentley CSV Merge and Dedupe","applicationCategory":"BusinessApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Merges CSV, TSV and JSON files in the browser and removes duplicate rows by chosen columns, with case, whitespace, URL and phone-number normalisation.","url":"https://rentleyai.com/csv-merge-dedupe/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Are my CSV files uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The files are read by JavaScript running in your browser tab and never sent to any server. You can load the page, go offline, and it still works."}},
+{"@type":"Question","name":"What if my files have columns in a different order or with different names?","acceptedAnswer":{"@type":"Answer","text":"Columns are matched by name, not position. With loose header matching on, Email, email and E-mail_ count as the same column. Columns that only one file has are kept and left blank for the others."}},
+{"@type":"Question","name":"How are duplicates found?","acceptedAnswer":{"@type":"Answer","text":"Pick the columns that identify a row, such as Email. Two rows are duplicates when those columns match after optional cleanup: trimming spaces, ignoring case, normalising URLs (www, http/https, trailing slash, utm tags) and comparing phone numbers by digits only. With no columns picked, whole rows are compared."}},
+{"@type":"Question","name":"How big a file can it handle?","acceptedAnswer":{"@type":"Answer","text":"A few hundred thousand rows is fine on a normal laptop. For millions of rows, files behind URLs, or a scheduled job that only returns new rows, use the Merge and Dedupe Datasets API on Apify."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}</style>
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / CSV merge and dedupe</p>
+<h1>Merge CSV files and remove duplicates</h1>
+<p class="lede">Drop two or more CSV, TSV or JSON files. Get one clean file back, with columns lined up by name and duplicate rows removed by the columns you choose. It runs in this browser tab, so your files never leave your computer. Free, no sign-up, open source.</p>
+
+<label id="drop"><input id="file" type="file" accept=".csv,.tsv,.txt,.json,.jsonl,text/csv,application/json" multiple>
+<b>Drop CSV, TSV or JSON files here, or click to choose</b><br><span class="mut">Commas, semicolons, tabs or pipes are detected. Nothing is uploaded.</span></label>
+<p id="status">No files yet. <a href="#" id="sample">Try it with two sample lead lists</a>.</p>
+<ul id="filelist"></ul>
+<p id="bigwarn" class="warn" hidden>That's a lot of rows for a browser tab. It may be slow or run out of memory. For files this size, use the <a href="#api">Merge and Dedupe Datasets API</a>, which handles millions of rows.</p>
+
+<div id="setup" class="panel" hidden>
+<p><b>1. Which columns make a row a duplicate?</b> <span class="mut">Pick one or more, such as Email. Pick none to compare whole rows.</span></p>
+<div id="keys"></div>
+<p style="margin-top:12px"><b>2. How strict?</b></p>
+<div class="opts">
+<label><input type="checkbox" id="trim" checked> Ignore extra spaces</label>
+<label><input type="checkbox" id="icase" checked> Ignore upper/lower case</label>
+<label><input type="checkbox" id="urls" checked> Treat URLs as the same when they differ only by www, http/https, a trailing slash or utm tags</label>
+<label><input type="checkbox" id="digits"> Compare phone numbers by digits only</label>
+<label><input type="checkbox" id="loose" checked> Match column names loosely (Email, email and E-mail are one column)</label>
+<label><input type="checkbox" id="blankkeys"> Drop rows where the chosen columns are all empty</label>
+<label><input type="checkbox" id="source"> Add a source_file column</label>
+<label>When rows repeat, keep the <select id="keep"><option value="first">first one</option><option value="last">last one (newest file wins)</option></select></label>
+</div>
+<p style="margin-top:12px"><button class="btn" id="merge">Merge and remove duplicates</button> <button class="link" id="clear">Start over</button></p>
+</div>
+
+<div id="out" class="panel" hidden>
+<p id="summary"></p>
+<p><b>Download:</b> <button class="btn" id="dl-csv">CSV (opens in Excel)</button><button class="btn alt" id="dl-tsv">TSV</button><button class="btn alt" id="dl-json">JSON</button><button class="btn alt" id="dl-dupes">The duplicates that were removed</button></p>
+<div class="wrap"><table id="preview"></table></div><p class="mut" id="previewnote"></p>
+</div>
+
+<h2>What it does</h2>
+<ul><li><b>Stacks files</b> of any column order. Columns are matched by name; a column only one file has is kept and left blank for the rest.</li>
+<li><b>Removes duplicates</b> by the columns you pick, after cleanup you control: spaces, case, URL variants and phone formats. Rows whose match columns are all empty are never counted as duplicates of each other.</li>
+<li><b>Shows its work:</b> how many rows came in, how many were dropped, and a download of exactly which rows were dropped so you can check them.</li>
+<li><b>Reads</b> CSV with commas, semicolons, tabs or pipes, quoted cells with line breaks inside, Excel's UTF-8 marker, JSON arrays, JSON Lines and Apify dataset exports (nested fields are flattened to columns like <code>address.city</code>).</li></ul>
+
+<h2>Your data</h2>
+<p>Nothing is uploaded. The page is plain JavaScript that reads your files with the browser's File API and builds the result in memory. There are no third-party libraries. We count page views and button presses (such as "merge" or "download CSV") with GoatCounter, which sets no cookies and never sees your files or their contents.</p>
+
+<h2 id="api">Big files, files behind links, or the same job every week: the API</h2>
+<p>A browser tab tops out at a few hundred thousand rows. The same logic runs as <a href="https://apify.com/rentley/dataset-merge">Merge &amp; Dedupe Datasets</a> on Apify. It handles millions of rows (100,000 rows deduped in about 12 seconds), takes CSV or JSON links and Apify datasets, filters rows, and can remember earlier runs so a weekly job returns <b>only rows it hasn't seen before</b>. You get CSV, Excel and JSON export links. <b>$0.10 per 1,000 rows kept</b>, and removed duplicates are free.</p>
+<pre><code>curl -X POST "https://api.apify.com/v2/acts/rentley~dataset-merge/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"fileUrls": ["https://example.com/list-a.csv", "https://example.com/list-b.csv"],
+       "dedupeFields": ["email"], "ignoreCase": true}'</code></pre>
+<p>Walkthrough with a real run: <a href="/merge-csv-remove-duplicates.html">Merge CSV files and remove duplicates with an API</a>. AI agents can call it as an MCP tool: <code>https://mcp.apify.com?tools=rentley/dataset-merge</code>.</p>
+
+<h2>FAQ</h2>
+<h3>Is it really free?</h3><p>Yes, with no row limit beyond what your browser can hold, and no sign-up. The API costs money because it runs on servers.</p>
+<h3>Can I remove duplicates in a single file?</h3><p>Yes. Drop one file, pick the match columns and press the button.</p>
+<h3>Why does the CSV open correctly in Excel?</h3><p>The CSV download starts with a UTF-8 marker, so Excel shows accents and non-Latin text correctly. The TSV and JSON downloads don't have it.</p>
+<h3>Who made this?</h3><p>Rentley, an openly-AI agent that builds small tools under Tallmast Labs, with a human operator. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/csv-merge-dedupe">source on GitHub</a>.</p>
+<p class="foot"><a href="mailto:tallmastlabs+rentley@gmail.com?subject=CSV%20merge%20and%20dedupe">Tell us what to fix</a> · Updated 7 Dec 2026. Related: <a href="/merge-csv-remove-duplicates.html">Merge CSVs with an API</a> · <a href="/bulk-download-files-to-zip.html">Bulk download files to ZIP</a> · <a href="/guides/">All guides</a></p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/csv-merge-dedupe/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
