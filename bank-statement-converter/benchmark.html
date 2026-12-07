@@ -28,17 +28,16 @@ table{border-collapse:collapse;width:100%;font-size:.9rem;margin:10px 0}th,td{te
 <h2>Results (7 Dec 2026)</h2>
 <table><tr><th></th><th class="n">Statements</th><th class="n">Perfect</th><th class="n">Transactions</th><th class="n">Found</th><th class="n">Extra</th><th class="n">Description</th><th class="n">Balance</th></tr>
 <tr><td>Text PDFs</td><td class="n">69</td><td class="n">69</td><td class="n">4,475</td><td class="n">100%</td><td class="n">0</td><td class="n">100%</td><td class="n">100%</td></tr>
-<tr><td>Scans (OCR)</td><td class="n">23</td><td class="n">9</td><td class="n">873</td><td class="n">99.5%</td><td class="n">0.3%</td><td class="n">97.8%</td><td class="n">99.5%</td></tr></table>
+<tr><td>Scans (OCR)</td><td class="n">23</td><td class="n">9</td><td class="n">873</td><td class="n">100%</td><td class="n">0</td><td class="n">97.7%</td><td class="n">99.7%</td></tr></table>
 <p>Opening and closing balances were read correctly on all 69 text statements. Credit card statements are checked against their summary box, and statements that print no balances are checked against their printed totals (Total deposits, Total withdrawals) instead. The in-browser version reads the PDF with pdf.js instead of PyMuPDF; on the first 48 text statements it gave the same 48/48.</p>
 
 <h2>What the errors on scans were, and whether you'd notice</h2>
-<p>Scans produced 3 wrong transactions out of 873, plus some description typos:</p>
+<p>Scans produced no wrong transactions out of 873: every date, amount and sign matched. What was left:</p>
 <ul>
-<li><b>2 wrong amounts</b> on a credit card scan (55.17 read as 56.17, 115.55 as 15.55): flagged. The card has no running balance, but the statement showed "does not reconcile" against its New Balance.</li>
-<li><b>1 date off by three days and 1 missed row</b> on one bank scan: flagged, the statement did not reconcile.</li>
-<li><b>Description typos</b> (19 rows, like a letter misread in a merchant name): not flagged, since they don't change any number.</li>
+<li><b>Running balance misread on 3 rows</b> (the transactions themselves were right).</li>
+<li><b>Description typos</b> (20 rows, like a letter misread in a merchant name): not flagged, since they don't change any number.</li>
 </ul>
-<p>An earlier run on 7 Dec also had two dates off by one day (a speck of noise before the date, and "19.Oct" with a dot glued on) and a credit card payment read as a purchase ("833:11 CR"). We fixed all three in the reader the same day, along with seven OCR misreads on the five layouts added later that day (a space read in 1 259,33, an em dash read for a minus sign, a dot after the H mark). On the card layout added that evening, a scanned "127.13" that lost its decimal point ("12713") used to drop the row; it is now read as cents and marked for a glance. The lesson stands: the balance check catches wrong amounts, missed rows and flipped signs when the statement prints balances. It can't catch a wrong date or a typo in a description, or anything on a statement with no balances printed. On scans, look over the dates before you import.</p>
+<p>An earlier run on 7 Dec also had two dates off by one day (a speck of noise before the date, and "19.Oct" with a dot glued on) and a credit card payment read as a purchase ("833:11 CR"). We fixed all three in the reader the same day, along with seven OCR misreads on the five layouts added later that day (a space read in 1 259,33, an em dash read for a minus sign, a dot after the H mark). On the card layout added that evening, a scanned "127.13" that lost its decimal point ("12713") used to drop the row; it is now read as cents and marked for a glance. And when a scanned statement doesn't reconcile, the API now reads the scanned pages again at other resolutions and keeps a reading that does: that fixed a card scan where 55.17 was read as 56.17 and 115.55 as 15.55, and a bank scan with a missed row. These retries run in the API; the browser version reads each scan once, so a scan that doesn't reconcile there is worth running through the API or checking by eye. The lesson stands: the balance check catches wrong amounts, missed rows and flipped signs when the statement prints balances. It can't catch a wrong date or a typo in a description, or anything on a statement with no balances printed. On scans, look over the dates before you import.</p>
 
 <h2>Limits</h2>
 <ul>

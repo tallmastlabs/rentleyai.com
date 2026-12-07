@@ -279,6 +279,9 @@ def _clean_ocr_line(l):
             m0 = re.match(r'^[-.,:;~]+(\d{1,2}(?:[/.\-]\d{1,2}(?:[/.\-]\d{2,4})?)?)$', t)    # '-.05' speck glued to a day
             if m0:
                 t = m0.group(1)
+            m1 = re.match(r'^(\d{1,2})/(\d{1,2})(\d)$', t)       # '7/114': a speck glued after the day
+            if m1 and 1 <= int(m1.group(1)) <= 12 and 1 <= int(m1.group(2)) <= 31 and int(m1.group(2) + m1.group(3)) > 31:
+                t = m1.group(1) + '/' + m1.group(2)
             m = re.match(r'^(\d{1,2})[.,\'\-:;](\w{3,9})\.?$', t)
             if m and m.group(2).lower()[:3] in MON:
                 half = (w.x0 + w.x1) / 2
@@ -603,6 +606,8 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
             if t.get('balance') is not None and prev is not None:
                 t['amount'] = round(t['balance'] - prev, 2); t['_amt'] = abs(t['amount']); t['_s'] = 1 if t['amount'] >= 0 else -1
                 t['note'] = 'Amount unreadable on the scan; worked out from the printed balances.'
+                if t['amount'] == 0:
+                    t['_zero'] = True        # a balance line ("Ending balance on ..."), not a transaction
                 prev = t['balance']
             continue
         b, a = t['balance'], t['_amt']
@@ -660,6 +665,8 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
         reconciled = False
     out = []
     for t in txs:
+        if t.get('_zero'):
+            continue
         a = t['amount']
         out.append({'date': t['date'].isoformat() if t['date'] else None, 'description': t['description'], 'reference': t.get('reference'),
                     'amount': a, 'debit': round(-a, 2) if a is not None and a < 0 else None,
