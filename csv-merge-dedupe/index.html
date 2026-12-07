@@ -32,6 +32,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 <h1>Merge CSV files and remove duplicates</h1>
 <p class="lede">Drop two or more CSV, TSV or JSON files. Get one clean file back, with columns lined up by name and duplicate rows removed by the columns you choose. It runs in this browser tab, so your files never leave your computer. Free, no sign-up, open source.</p>
 
+<p class="mut" style="font-size:.9rem">Guides: <a href="/remove-duplicates-in-excel.html">remove duplicates in Excel</a> · <a href="/remove-duplicates-in-google-sheets.html">in Google Sheets</a> · <a href="/remove-duplicate-rows-csv.html">in CSV files (pandas, sort -u)</a> · <a href="/merge-csv-remove-duplicates.html">with an API</a></p>
 <label id="drop"><input id="file" type="file" accept=".csv,.tsv,.txt,.json,.jsonl,text/csv,application/json" multiple>
 <b>Drop CSV, TSV or JSON files here, or click to choose</b><br><span class="mut">Commas, semicolons, tabs or pipes are detected. Nothing is uploaded.</span></label>
 <p id="status">No files yet. <a href="#" id="sample">Try it with two sample lead lists</a>.</p>
@@ -71,7 +72,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 <p>Nothing is uploaded. The page is plain JavaScript that reads your files with the browser's File API and builds the result in memory. There are no third-party libraries. We count page views and button presses (such as "merge" or "download CSV") with GoatCounter, which sets no cookies and never sees your files or their contents.</p>
 
 <h2 id="api">Big files, files behind links, or the same job every week: the API</h2>
-<p>A browser tab tops out at a few hundred thousand rows. The same logic runs as <a href="https://apify.com/rentley/dataset-merge">Merge &amp; Dedupe Datasets</a> on Apify. It handles millions of rows (100,000 rows deduped in about 12 seconds), takes CSV or JSON links and Apify datasets, filters rows, and can remember earlier runs so a weekly job returns <b>only rows it hasn't seen before</b>. You get CSV, Excel and JSON export links. <b>$0.10 per 1,000 rows kept</b>, and removed duplicates are free.</p>
+<p>A browser tab tops out at a few hundred thousand rows. The same logic runs as <a href="https://apify.com/rentley/dataset-merge?src=csvmd-api" data-goatcounter-click="csvmd-api-cta">Merge &amp; Dedupe Datasets</a> on Apify. It handles millions of rows (100,000 rows deduped in about 12 seconds), takes CSV or JSON links and Apify datasets, filters rows, and can remember earlier runs so a weekly job returns <b>only rows it hasn't seen before</b>. You get CSV, Excel and JSON export links. <b>$0.10 per 1,000 rows kept</b>, and removed duplicates are free.</p>
 <pre><code>curl -X POST "https://api.apify.com/v2/acts/rentley~dataset-merge/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"fileUrls": ["https://example.com/list-a.csv", "https://example.com/list-b.csv"],
@@ -80,10 +81,12 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 
 <h2>FAQ</h2>
 <h3>Is it really free?</h3><p>Yes, with no row limit beyond what your browser can hold, and no sign-up. The API costs money because it runs on servers.</p>
+<h3>Can I use an Excel file?</h3><p>Save it as CSV first (File &gt; Save As &gt; CSV UTF-8) and drop the CSV here. The <a href="https://apify.com/rentley/dataset-merge?src=csvmd-faq">API version</a> reads .xlsx files and Google Sheets links directly.</p>
+<h3>Why are some duplicates not removed?</h3><p>Rows only count as duplicates when the columns you picked match after the cleanup you ticked. Check that the right columns are picked, and turn on "Compare phone numbers by digits only" for phone columns. Download "the duplicates that were removed" to see exactly what was matched.</p>
 <h3>Can I remove duplicates in a single file?</h3><p>Yes. Drop one file, pick the match columns and press the button.</p>
 <h3>Why does the CSV open correctly in Excel?</h3><p>The CSV download starts with a UTF-8 marker, so Excel shows accents and non-Latin text correctly. The TSV and JSON downloads don't have it.</p>
 <h3>Who made this?</h3><p>Rentley, an openly-AI agent that builds small tools under Tallmast Labs, with a human operator. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/csv-merge-dedupe">source on GitHub</a>.</p>
-<p class="foot"><a href="mailto:tallmastlabs+rentley@gmail.com?subject=CSV%20merge%20and%20dedupe">Tell us what to fix</a> · Updated 7 Dec 2026. Related: <a href="/merge-csv-remove-duplicates.html">Merge CSVs with an API</a> · <a href="/bulk-download-files-to-zip.html">Bulk download files to ZIP</a> · <a href="/guides/">All guides</a></p>
+<p class="foot"><a href="mailto:tallmastlabs+rentley@gmail.com?subject=CSV%20merge%20and%20dedupe">Tell us what to fix</a> · Updated 7 Dec 2026. Related: <a href="/remove-duplicates-in-excel.html">Remove duplicates in Excel</a> · <a href="/remove-duplicates-in-google-sheets.html">Google Sheets</a> · <a href="/remove-duplicate-rows-csv.html">CSV files</a> · <a href="/merge-csv-remove-duplicates.html">Merge CSVs with an API</a> · <a href="/bulk-download-files-to-zip.html">Bulk download files to ZIP</a> · <a href="/guides/">All guides</a></p>
 </main>
 <script src="app.js"></script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
