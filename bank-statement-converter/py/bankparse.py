@@ -373,6 +373,9 @@ def _drop_callouts(words):
     return out
 
 
+_NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|changes)\b|\bnotice\s+of\s+(changes|amendment)', re.I)
+
+
 def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
     all_tokens = [w.t for p in pages for w in p]
@@ -387,6 +390,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     pages = [p if pi in ocr_pages else _drop_callouts(p) for pi, p in enumerate(pages)]
     page_lines = [[_merge_tokens(_clean_ocr_line(l) if pi in ocr_pages else l, style) for l in lines_of(p)] for pi, p in enumerate(pages)]
     page_lines = [[l for l in pl if l] for pl in page_lines]
+    # notice pages ('Important Messages - Please Read', fee-change letters) quote dates and $ amounts in prose: skip them
+    for pi, pl in enumerate(page_lines):
+        head = ' '.join(' '.join(w.t for w in l) for l in pl[:6])
+        if _NOTICE_PAGE.search(head) and not any(_header_roles(l) for l in pl):
+            page_lines[pi] = []
     if is_card:   # a credit union statement can mention a credit limit (loan section) but has Deposit/Withdrawal columns
         for pl in page_lines:
             for l in pl:
@@ -893,9 +901,50 @@ def _flag_odd_dates(txs):
     return n
 
 
+_CUR_CODES = ('USD', 'GBP', 'EUR', 'INR', 'CAD', 'AUD', 'NZD', 'CHF', 'ZAR', 'SGD', 'HKD', 'IEP')
+_CUR_SYMS = {'£': 'GBP', '€': 'EUR', '₹': 'INR'}
+
+
+def _currency(pages):
+    """Statement currency from printed ISO codes, else from £/€/₹ symbols; None when unclear."""
+    import collections
+    codes, syms = collections.Counter(), collections.Counter()
+    for ws in pages:
+        for w in ws:
+            for c in re.findall(r'\b([A-Z]{3})\b', w.t):
+                if c in _CUR_CODES:
+                    codes[c] += 1
+            for ch, c in _CUR_SYMS.items():
+                if re.fullmatch(r'[-(]?' + ch + r'\s?\d[\d.,\s]*\d[)]?|\d[\d.,]*\d\s?' + ch, w.t):
+                    syms[c] += 1
+            if re.match(r'^(Rs\.?|INR)\d', w.t):
+                syms['INR'] += 1
+    if not codes and not syms:
+        # weaker hints: an IBAN's country, or Indian lakh grouping (7,80,736.53)
+        euro = {'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'AT', 'IE', 'PT', 'FI', 'LU', 'GR', 'SK', 'SI', 'EE', 'LV', 'LT', 'MT', 'CY', 'HR'}
+        for ws in pages:
+            for i, w in enumerate(ws):
+                if w.t.upper().rstrip(':') == 'IBAN' and i + 1 < len(ws) and re.match(r'[A-Z]{2}\d{2}', ws[i + 1].t):
+                    cc = ws[i + 1].t[:2].upper()
+                    if cc in euro:
+                        syms['EUR'] += 2
+                    elif cc == 'GB':
+                        syms['GBP'] += 2
+                if re.fullmatch(r'\d{1,2},\d{2},\d{2},?\d{3}\.\d{2}|\d{1,2},\d{2},\d{3}\.\d{2}', w.t):
+                    syms['INR'] += 1
+    codes = collections.Counter({k: v for k, v in codes.items() if v >= 2})
+    best = (codes or syms).most_common(2)
+    if not best or (not codes and best[0][1] < 2) or (len(best) > 1 and best[1][1] * 2 > best[0][1]):
+        return None
+    return best[0][0]
+
+
 def parse_pages(pages, page_width=612, ocr_pages=()):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
     res = _parse_accounts(pages, page_width, ocr_pages)
+    cur = _currency(pages)
+    if cur:
+        res['summary']['currency'] = cur
     n = _flag_odd_dates(res['transactions'])
     if n:
         res['summary']['datesToCheck'] = n
