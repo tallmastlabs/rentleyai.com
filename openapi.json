@@ -253,6 +253,42 @@
           }
         }
       }
+    },
+    "/acts/rentley~transcribe/run-sync-get-dataset-items": {
+      "post": {
+        "operationId": "run-sync-get-dataset-items-rentley-transcribe",
+        "x-openai-isConsequential": false,
+        "summary": "Executes an Actor, waits for its completion, and returns Actor's dataset items in response.",
+        "tags": [
+          "Run Actor"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/transcribe_inputSchema"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enter your Apify token here"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1131,6 +1167,91 @@
             "title": "User-Agent",
             "type": "string",
             "description": "Optional override."
+          }
+        }
+      },
+      "transcribe_inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "title": "Media links",
+            "type": "array",
+            "description": "Direct links to audio or video files (MP3, M4A, WAV, FLAC, OGG, OPUS, AAC, MP4, MOV, MKV, WEBM and more), Google Drive / Dropbox / OneDrive share links, podcast RSS feeds, or Apple Podcasts show pages. Only transcribe media you own or have the right to use. YouTube, TikTok, Instagram, Facebook, X and Spotify links are refused (their terms forbid downloading).",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uploadedFile": {
+            "title": "Or upload a file",
+            "type": "string",
+            "description": "Upload one audio or video file from your computer instead of giving a link."
+          },
+          "language": {
+            "title": "Language (optional)",
+            "type": "string",
+            "description": "ISO code (en, es, de, fr, pt, ja...) or name. Leave empty to auto-detect; every result reports the detected language."
+          },
+          "translateTo": {
+            "title": "Translate to (optional)",
+            "type": "string",
+            "description": "Language to translate the transcript and subtitles into, e.g. English, Spanish, de, ja. Leave empty for the original language only. Timings stay the same; the original text is kept in originalText."
+          },
+          "vocabulary": {
+            "title": "Vocabulary hint",
+            "type": "string",
+            "description": "Names, brands and jargon that appear in the audio, e.g. 'Kubernetes, PostgreSQL, Dr. Nguyen'. Improves their spelling."
+          },
+          "maxEpisodes": {
+            "title": "Episodes per podcast feed",
+            "minimum": 1,
+            "maximum": 500,
+            "type": "integer",
+            "description": "How many of the newest episodes to transcribe from each RSS feed or Apple Podcasts link.",
+            "default": 3
+          },
+          "wordTimestamps": {
+            "title": "Word-level timestamps",
+            "type": "boolean",
+            "description": "Add a words[] array with start/end time for every word (for karaoke captions, editors, search).",
+            "default": false
+          },
+          "includeSubtitleText": {
+            "title": "Put SRT/VTT text in each result",
+            "type": "boolean",
+            "description": "SRT and VTT files are always saved with download links. This also puts their text inside each dataset item.",
+            "default": true
+          },
+          "maxMinutesPerFile": {
+            "title": "Max minutes per file",
+            "minimum": 1,
+            "maximum": 1440,
+            "type": "integer",
+            "description": "Longer files are transcribed up to this length and marked truncated. You are billed only for what is transcribed.",
+            "default": 240
+          },
+          "maxFileSizeMb": {
+            "title": "Max file size (MB)",
+            "minimum": 1,
+            "maximum": 8192,
+            "type": "integer",
+            "description": "Downloads above this size are stopped (free). For very large video files raise the run memory too.",
+            "default": 2048
+          },
+          "apiProvider": {
+            "title": "Speech engine",
+            "enum": [
+              "included",
+              "groq",
+              "openai"
+            ],
+            "type": "string",
+            "description": "Included uses our Whisper large-v3 turbo. With your own key you pay the provider directly and we charge a lower per-minute fee.",
+            "default": "included"
+          },
+          "apiKey": {
+            "title": "Your API key (only for your own engine)",
+            "type": "string",
+            "description": "Groq or OpenAI key, stored encrypted by Apify. Not needed for the included engine."
           }
         }
       }
