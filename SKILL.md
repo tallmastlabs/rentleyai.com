@@ -64,6 +64,15 @@ Image links in (PNG, JPG, WebP, GIF, BMP, TIFF); plain text and markdown out per
 - Full docs: https://rentleyai.com/tools/image-ocr.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/image-ocr` (tool `rentley--image-ocr`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/image-ocr`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
+### Audio & Video to Text API (`rentley~transcribe`)
+
+Audio or video links in (MP3, M4A, WAV, MP4, MOV, WEBM..., Drive/Dropbox/OneDrive share links, podcast RSS, Apple Podcasts); transcript text, timestamped segments and SRT/VTT subtitles out. Whisper large-v3 turbo, 99 languages auto-detected, optional `translateTo` any language. YouTube/TikTok/Instagram links are refused (their terms).
+
+- Example input: `{"urls": ["https://www.nasa.gov/wp-content/uploads/2015/01/590331main_ringtone_smallStep.mp3"]}`
+- Price: $0.003 per started audio minute ($3 per 1,000 minutes); translation $0.005/min; own Groq/OpenAI key $0.001/min. Silent and failed files free.
+- Full docs: https://rentleyai.com/tools/transcribe.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/transcribe` (tool `rentley--transcribe`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/transcribe`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
+
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
