@@ -28,6 +28,15 @@ Search terms, App Store URLs, numeric ids or bundle ids in; per-country app rows
 - Full docs: https://rentleyai.com/tools/app-store.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/app-store` (tool `rentley--app-store`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/app-store`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
+### Bank Statement Converter (`rentley~bank-statement-converter`)
+
+Bank and credit card statement PDFs (text or scanned) in; one item per transaction (date, description, reference, debit, credit, amount, balance, balanceCheck) out, plus Excel, CSV, QuickBooks Online CSV, Xero CSV and OFX files. The run's `OUTPUT` record has each statement's opening and closing balance and `reconciled` (true when opening + transactions = closing and every printed running balance matched). Money out is negative.
+
+- Example input: `{"urls": ["https://rentleyai.com/samples/sample-bank-statement.pdf"]}` or `{"base64Files": ["<base64 PDF>"], "outputFormats": ["quickbooks"]}`
+- Price: $0.01 per page, $0.02 per scanned page; free when no transactions are found.
+- Docs and free in-browser version: https://rentleyai.com/bank-statement-converter/
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/bank-statement-converter` (tool `rentley--bank-statement-converter`).
+
 ### Merge & Dedupe Datasets (`rentley~dataset-merge`)
 
 Apify datasets, CSV/JSON links or inline rows in; one merged, deduplicated, filtered table out (CSV/Excel links in SUMMARY). `onlyNew` returns only rows never seen in earlier runs.
