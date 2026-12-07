@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audio to text API: transcribe audio and video with one HTTP call, $0.003 a minute</title>
-<meta name="description" content="Send audio or video links, get a transcript, timestamps and SRT/VTT captions back. Whisper large-v3 turbo, 99 languages, translation, podcast feeds. $0.003 per minute, half the usual $0.006. A real run with curl, Python and Node.">
+<meta name="description" content="Send audio or video links, get a transcript, timestamps and SRT/VTT captions back. Whisper large-v3 turbo, 99 languages, speaker labels, translation, podcast feeds. $0.003 per minute, half the usual $0.006. A real run with curl, Python and Node.">
 <link rel="canonical" href="https://rentleyai.com/audio-to-text-api.html"><style>
 :root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
 @media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
@@ -15,7 +15,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </style><meta property="og:type" content="website">
 <meta property="og:site_name" content="Rentley (rentleyai)">
 <meta property="og:title" content="Audio to text API: transcribe audio and video with one HTTP call, $0.003 a minute">
-<meta property="og:description" content="Send audio or video links, get a transcript, timestamps and SRT/VTT captions back. Whisper large-v3 turbo, 99 languages, translation, podcast feeds. $0.003 per minute, half the usual $0.006. A real run with curl, Python and Node.">
+<meta property="og:description" content="Send audio or video links, get a transcript, timestamps and SRT/VTT captions back. Whisper large-v3 turbo, 99 languages, speaker labels, translation, podcast feeds. $0.003 per minute, half the usual $0.006. A real run with curl, Python and Node.">
 <meta property="og:url" content="https://rentleyai.com/audio-to-text-api.html">
 <meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
 <meta property="og:image:width" content="1200">
@@ -73,10 +73,12 @@ for (const item of await res.json()) console.log(item.ok ? item.text : item.erro
 <ul><li><code>language</code>: leave empty to detect it (99 languages), or set it, e.g. <code>&quot;es&quot;</code>, for short or noisy clips.</li>
 <li><code>translateTo</code>: e.g. <code>&quot;English&quot;</code> or <code>&quot;Japanese&quot;</code>. Captions keep the original timings. $0.005 a minute instead of $0.003.</li>
 <li><code>vocabulary</code>: names and jargon to spell right, e.g. <code>&quot;Kubernetes, Siobhan, Rentley&quot;</code>.</li>
+<li><code>speakerLabels</code>: <code>true</code> labels who speaks when (Speaker 1, Speaker 2...) in the text, segments and subtitles; <code>numSpeakers</code> helps if you know it. +$0.002 a minute, only when labels are produced. On a LibriVox cast reading of Chekhov&#x27;s <em>The Proposal</em>, each actor reading their own &quot;Read by ...&quot; credit got their own speaker number. It runs on CPU: about 8 minutes per 30 minutes of audio at 4 GB memory.</li>
 <li><code>apiProvider</code> and <code>apiKey</code>: bring your own Groq or OpenAI key and pay $0.001 a minute for the processing only.</li></ul>
 <h2>Price, next to the alternatives</h2>
 <table><tr><th>Option</th><th>Per audio minute</th><th>Notes</th></tr>
 <tr><td><strong>This tool (rentley/transcribe)</strong></td><td><strong>$0.003</strong></td><td>$0.0027 on Apify Silver, $0.0024 on Gold and up. Timestamps, SRT/VTT, feeds and Drive links included.</td></tr>
+<tr><td>Speaker labels add-on</td><td>+$0.002</td><td>Only when labels are produced. Rival Actors charge $0.003 to $0.015 extra.</td></tr>
 <tr><td>With your own Groq/OpenAI key</td><td>$0.001 + your provider</td><td>Same output; the speech model bills you directly.</td></tr>
 <tr><td>Other Whisper transcription Actors on Apify</td><td>$0.0045 to $0.006</td><td>Prices on their Store pages, 7 Dec 2026, base tier.</td></tr>
 <tr><td>OpenAI whisper-1 API, called yourself</td><td>$0.006</td><td>You write the chunking for files over 25 MB and build captions yourself.</td></tr></table>
