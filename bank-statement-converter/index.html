@@ -35,6 +35,7 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <p class="crumb"><a href="/">Rentley</a> / bank statement converter</p>
 <h1>Bank statement PDF to Excel, checked to the penny</h1>
 <p class="lede">Drop a bank or credit card statement PDF. You get every transaction as Excel, CSV, QuickBooks, Xero or OFX. It runs in this browser tab, so the statement never leaves your computer. And every row is checked against the balance the bank printed, so you know it's right before you import it.</p>
+<p style="margin:6px 0 0;font-weight:600">Free, no email, no signup, never uploaded. Every row is checked against the printed balance. Excel, CSV, QuickBooks, Xero and OFX.</p>
 
 <label id="drop"><input id="file" type="file" accept="application/pdf,.pdf" multiple>
 <b>Drop statement PDFs here, or click to choose</b><br><span class="mut">Text or scanned PDFs, one or many. Free. Nothing is uploaded.</span></label>
@@ -42,9 +43,22 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <div id="downloads" hidden><b>Download:</b>
 <button class="btn" data-fmt="xlsx">Excel (.xlsx)</button><button class="btn alt" data-fmt="csv">CSV</button><button class="btn alt" data-fmt="quickbooks">QuickBooks CSV</button><button class="btn alt" data-fmt="xero">Xero CSV</button><button class="btn alt" data-fmt="ofx">OFX</button>
 <p class="mut" style="margin:8px 0 0">Several files? They go into one workbook with a File column. Money out is negative, money in is positive.</p>
-<p id="cta" style="margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)">Converting statements every month, or for clients? The same parser runs as an API that your scripts, Zapier/Make flows or AI agents can call, with the same balance check. <a href="https://apify.com/rentley/bank-statement-converter?src=bsc-result" data-goatcounter-click="bsc-cta-api" data-goatcounter-title="API CTA in result" rel="noopener">Use the API on Apify</a> (from $0.01 a page).</p></div>
+<p id="cta" style="margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)">Converting statements every month, or for clients? The same parser runs as an API that your scripts, Zapier/Make flows or AI agents can call, with the same balance check. <a href="https://apify.com/rentley/bank-statement-converter?src=bsc-result" data-goatcounter-click="bsc-cta-api" data-goatcounter-title="API CTA in result" rel="noopener">Use the API on Apify</a> (from $0.01 a page).</p>
+<p class="mut" style="margin:6px 0 0;font-size:.9rem">What stays free: converting statements here. What's paid: the API, for automated or very large batches, and AI-agent (MCP) access, at $0.01 per page. Paid converters typically charge $0.08 to $0.20 per page.</p></div>
 <div id="results"></div>
 <p class="mut" style="font-size:.92rem">Related free tools: <a href="/bank-statement-to-quickbooks.html">PDF statement into QuickBooks Online</a> · <a href="/bank-statement-to-xero.html">PDF statement into Xero</a> · <a href="/invoice-pdf-to-csv.html">Invoice PDF to CSV</a> · <a href="/csv-merge-dedupe/">Merge CSVs and remove duplicates</a> · <a href="/scanned-pdf-to-markdown.html">Scanned PDF to text</a> · <a href="/bank-statement-converter/compare.html">How to choose a converter</a> · <a href="/bank-statement-converter/benchmark.html">Accuracy benchmark</a></p>
+
+<h2>How it compares (checked December 2026)</h2>
+<div class="wrap" style="max-height:none"><table>
+<tr><th></th><th>This page</th><th>Typical free online converters</th><th>Typical paid converters</th></tr>
+<tr><td>Email or account needed</td><td>No</td><td>Often an email before download, or an account</td><td>Account and plan</td></tr>
+<tr><td>Where your statement goes</td><td>Stays in your browser tab</td><td>Uploaded to their server</td><td>Uploaded to their server</td></tr>
+<tr><td>Limits</td><td>None in the browser</td><td>About 20 pages a month, or a few uploads an hour</td><td>Plan quota</td></tr>
+<tr><td>Every row checked against the printed balance</td><td>Yes, rows that disagree are red</td><td>A few do</td><td>Some do</td></tr>
+<tr><td>QuickBooks, Xero and OFX files</td><td>Yes</td><td>Usually Excel or CSV only</td><td>Usually</td></tr>
+<tr><td>Price</td><td>Free (API $0.01 per page)</td><td>Free within the limits</td><td>About $0.08 to $0.20 per page</td></tr>
+</table></div>
+<p class="mut" style="font-size:.85rem">Based on the free and paid converters we tested in December 2026. Plans change, so check before you rely on a limit. More detail: <a href="/bank-statement-converter/compare.html">Choosing a converter: 7 questions</a>.</p>
 
 <h2>Why the balance check matters</h2>
 <p>A converter that misses one row, reads 8 as 3, or flips a withdrawal into a deposit gives you a spreadsheet that looks fine and is wrong. Statements carry their own checksum: the running balance. This tool uses it twice:</p>

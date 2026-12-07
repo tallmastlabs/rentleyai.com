@@ -28,17 +28,32 @@ def _dmy(d):
 
 def to_quickbooks_csv(txs):
     """QuickBooks Online bank upload, 3-column format: Date, Description, Amount (money out negative)."""
-    return _csv([[_mdy(t['date']), t['description'], f"{t['amount']:.2f}" if t['amount'] is not None else ''] for t in txs],
+    # Intuit: leave cells that would only hold a zero blank
+    return _csv([[_mdy(t['date']), t['description'], f"{t['amount']:.2f}" if t['amount'] else ''] for t in txs],
                 ['Date', 'Description', 'Amount'])
 
 
 QBO_MAX_ROWS = 999  # QuickBooks Online takes up to 1,000 lines per upload, header included
 
 
-def to_quickbooks_csv_parts(txs, limit=QBO_MAX_ROWS):
-    """QuickBooks CSV split into files QuickBooks Online accepts in one upload each."""
+QBO_MAX_BYTES = 340 * 1024  # and 350 KB per file
+
+
+def to_quickbooks_csv_parts(txs, limit=QBO_MAX_ROWS, max_bytes=QBO_MAX_BYTES):
+    """QuickBooks CSV split into files QuickBooks Online accepts in one upload each
+    (at most `limit` rows and `max_bytes` per file)."""
     txs = list(txs)
-    return [to_quickbooks_csv(txs[i:i + limit]) for i in range(0, max(len(txs), 1), limit)]
+    parts, i = [], 0
+    while True:
+        n = min(limit, len(txs) - i)
+        out = to_quickbooks_csv(txs[i:i + n])
+        while n > 1 and len(out.encode('utf-8') if isinstance(out, str) else out) > max_bytes:
+            n = n * 3 // 4
+            out = to_quickbooks_csv(txs[i:i + n])
+        parts.append(out)
+        i += n
+        if i >= len(txs):
+            return parts
 
 
 def to_xero_csv(txs):
@@ -62,23 +77,24 @@ def to_ofx(txs, summary, card=False):
             continue
         a = t['amount']
         typ = 'CHECK' if re.match(r'^(check|chq|cheque)\b', t['description'], re.I) else ('CREDIT' if a > 0 else 'DEBIT')
-        body.append('<STMTTRN>\n<TRNTYPE>%s\n<DTPOSTED>%s\n<TRNAMT>%.2f\n<FITID>%s%04d\n%s<NAME>%s\n<MEMO>%s\n</STMTTRN>' % (
+        body.append('<STMTTRN>\n<TRNTYPE>%s\n<DTPOSTED>%s120000\n<TRNAMT>%.2f\n<FITID>%s%04d\n%s<NAME>%s\n<MEMO>%s\n</STMTTRN>' % (
             typ, t['date'].replace('-', ''), a, t['date'].replace('-', ''), i + 1,
             ('<CHECKNUM>%s\n' % _esc(t['reference'])) if t.get('reference') and typ == 'CHECK' else '',
             _esc(t['description'][:32]), _esc(t['description'])))
     bal = summary.get('closingBalance')
-    ledger = '<LEDGERBAL>\n<BALAMT>%.2f\n<DTASOF>%s\n</LEDGERBAL>\n' % (bal if bal is not None else 0.0, d1)
+    cur = summary.get('currency') or 'USD'
+    ledger = '<LEDGERBAL>\n<BALAMT>%.2f\n<DTASOF>%s120000\n</LEDGERBAL>\n' % (bal if bal is not None else 0.0, d1)
     if card:
         acct = '<CCACCTFROM>\n<ACCTID>0000\n</CCACCTFROM>\n'
-        wrap = ('<CREDITCARDMSGSRSV1>\n<CCSTMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<CCSTMTRS>\n<CURDEF>USD\n' + acct,
+        wrap = ('<CREDITCARDMSGSRSV1>\n<CCSTMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<CCSTMTRS>\n<CURDEF>' + cur + '\n' + acct,
                 '</CCSTMTRS>\n</CCSTMTTRNRS>\n</CREDITCARDMSGSRSV1>\n')
     else:
         acct = '<BANKACCTFROM>\n<BANKID>000000000\n<ACCTID>0000\n<ACCTTYPE>CHECKING\n</BANKACCTFROM>\n'
-        wrap = ('<BANKMSGSRSV1>\n<STMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<STMTRS>\n<CURDEF>USD\n' + acct,
+        wrap = ('<BANKMSGSRSV1>\n<STMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<STMTRS>\n<CURDEF>' + cur + '\n' + acct,
                 '</STMTRS>\n</STMTTRNRS>\n</BANKMSGSRSV1>\n')
     head = ('OFXHEADER:100\nDATA:OFXSGML\nVERSION:102\nSECURITY:NONE\nENCODING:USASCII\nCHARSET:1252\nCOMPRESSION:NONE\nOLDFILEUID:NONE\nNEWFILEUID:NONE\n\n'
             '<OFX>\n<SIGNONMSGSRSV1>\n<SONRS>\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<DTSERVER>%s\n<LANGUAGE>ENG\n</SONRS>\n</SIGNONMSGSRSV1>\n' % now)
-    out = head + wrap[0] + '<BANKTRANLIST>\n<DTSTART>%s\n<DTEND>%s\n' % (d0, d1) + '\n'.join(body) + '\n</BANKTRANLIST>\n' + ledger + wrap[1] + '</OFX>\n'
+    out = head + wrap[0] + '<BANKTRANLIST>\n<DTSTART>%s120000\n<DTEND>%s120000\n' % (d0, d1) + '\n'.join(body) + '\n</BANKTRANLIST>\n' + ledger + wrap[1] + '</OFX>\n'
     return out.encode('cp1252', 'replace')
 
 
