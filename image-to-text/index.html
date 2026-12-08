@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image to Text Converter: Free OCR Online, No Upload</title>
+<meta name="description" content="Copy text from an image for free: screenshots, photos, scans and receipts. Paste or drop PNG, JPG or WebP files and the OCR runs in your browser, so nothing is uploaded. 7 languages.">
+<link rel="canonical" href="https://rentleyai.com/image-to-text/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Image to text, free OCR in your browser">
+<meta property="og:description" content="Paste a screenshot or drop a photo and copy the text. Nothing is uploaded.">
+<meta property="og:url" content="https://rentleyai.com/image-to-text/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Rentley Image to Text", "applicationCategory": "BusinessApplication", "operatingSystem": "Web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free OCR in the browser: copy text from screenshots, photos, scans and receipts. PNG, JPG, WebP, GIF, BMP, TIFF; 7 languages. Nothing is uploaded.", "url": "https://rentleyai.com/image-to-text/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my image uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The OCR engine (tesseract.js) runs inside this browser tab and reads the image from your computer. Only the engine and its language file are downloaded, once, from the jsDelivr CDN."}}, {"@type": "Question", "name": "Can I paste a screenshot?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Take a screenshot, then press Ctrl+V (Cmd+V on a Mac) anywhere on this page. You can also drop several images at once; their text comes out one after another."}}, {"@type": "Question", "name": "Which languages does it read?", "acceptedAnswer": {"@type": "Answer", "text": "English, German, French, Spanish, Portuguese, Italian and Dutch, plus English with each of those together for mixed documents. Pick the language before you drop the image."}}, {"@type": "Question", "name": "Does it read handwriting?", "acceptedAnswer": {"@type": "Answer", "text": "Not well. Tesseract is built for printed text: screenshots, scans, receipts, slides and photos of documents. Neat block capitals sometimes work; joined-up handwriting usually doesn't."}}, {"@type": "Question", "name": "How do I get better results?", "acceptedAnswer": {"@type": "Answer", "text": "Use the sharpest image you have, crop away the background, and make sure the text is level and at least about 20 pixels tall. Small, blurry or curved text (like a crumpled receipt) is the usual cause of mistakes."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, with no sign-up and no limit beyond what your browser can handle. The Image to Text API costs money because it runs on servers: $0.50 per 1,000 images, and blank images are free."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}.cta{border:2px solid var(--acc);border-radius:12px;padding:14px 16px;margin:16px 0}.cta.strong{background:color-mix(in srgb,var(--acc) 10%,transparent)}textarea{width:100%;min-height:340px;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px}.tools a{display:inline-block;margin:3px 10px 3px 0}</style>
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / Image to text</p>
+<h1>Image to text converter (free OCR)</h1>
+<p class="lede">Paste a screenshot or drop a photo, scan or receipt and copy the text out of it. The OCR runs in this browser tab, so your image never leaves your computer. Free, no sign-up, open source.</p>
+<p class="mut tools" style="font-size:.9rem">More free tools: <a href="/pdf-to-markdown/">PDF to Markdown</a><a href="/bank-statement-converter/">Bank statement PDF to Excel</a><a href="/csv-merge-dedupe/">Merge CSVs and remove duplicates</a></p>
+<label id="drop"><input id="file" type="file" accept="image/*,.tif,.tiff" multiple>
+<b>Drop images here, click to choose, or press Ctrl+V to paste a screenshot</b><br><span class="mut">PNG, JPG, WebP, GIF, BMP or TIFF. Several at once is fine. Nothing is uploaded.</span></label>
+<p class="opts mut" style="font-size:.9rem"><label style="display:inline">Language: <select id="lang"><option value="eng">English</option><option value="deu">German</option><option value="fra">French</option><option value="spa">Spanish</option><option value="por">Portuguese</option><option value="ita">Italian</option><option value="nld">Dutch</option><option value="eng,deu">English + German</option><option value="eng,fra">English + French</option><option value="eng,spa">English + Spanish</option><option value="eng,por">English + Portuguese</option><option value="eng,ita">English + Italian</option><option value="eng,nld">English + Dutch</option></select></label></p>
+<p id="status">No image yet. <a href="#" id="sample">Try it with a sample receipt</a>. The first run downloads the OCR engine (a few MB), then it's fast.</p>
+
+<div id="out" class="panel" hidden>
+<p id="summary"></p>
+<p><button class="btn" id="copy">Copy</button><button class="btn alt" id="dl">Download .txt</button></p>
+<textarea id="txt" spellcheck="false" aria-label="Text from the image"></textarea>
+<div id="cta" class="cta">
+<p style="margin:0 0 6px"><b>Need more than this page can do?</b> The same job runs as an API, <a href="https://apify.com/rentley/image-ocr?src=ocr-result" data-goatcounter-click="ocr-result-cta">Image to Text OCR API (image-ocr)</a>, and for these images:</p>
+<ul id="cta-why" style="margin:0 0 8px"></ul>
+<p style="margin:0"><a class="btn" href="https://apify.com/rentley/image-ocr?src=ocr-result" data-goatcounter-click="ocr-result-cta-btn">Try the API on your images</a> <span class="mut">Apify's free plan includes $5 of usage a month.</span></p>
+<p class="mut" style="margin:8px 0 0;font-size:.9rem"><b>What stays free:</b> reading images here, as often as you like. <b>What's paid:</b> batches from links, the API and AI-agent (MCP) access, at <b>$0.50 per 1,000 images</b>, with blank images free.</p>
+</div>
+</div>
+
+<h2>What it does</h2>
+<ul><li><b>Reads printed text</b> from screenshots, scanned pages, photos of documents, slides and receipts with Tesseract, the open-source OCR engine, compiled to run in the browser.</li>
+<li><b>Keeps the lines</b>: each line of the image is one line of text, with a blank line between blocks, so lists and receipts stay readable.</li>
+<li><b>Many images at once</b>: drop a batch and the text comes out one image after another, each under its file name.</li>
+<li><b>Shows a confidence score</b>, so you know when to check the result by eye.</li></ul>
+<p>It doesn't read handwriting well, and it doesn't read PDFs: for a PDF use the free <a href="/pdf-to-markdown/">PDF to Markdown converter</a>, or the <a href="https://apify.com/rentley/pdf-tables?src=ocr-page">pdf-tables API</a> for scanned PDFs.</p>
+
+<h2>Your data</h2>
+<p>Nothing is uploaded. The page loads tesseract.js and its language file from the jsDelivr CDN and reads your image with the browser's File API. We count page views and button presses (such as "convert" or "copy") with GoatCounter, which sets no cookies and never sees your image or its text.</p>
+
+<h2 id="api">Hundreds of images, or a pipeline: the API</h2>
+<p><a href="https://apify.com/rentley/image-ocr?src=ocr-page" data-goatcounter-click="ocr-api-cta">Image to Text OCR API (image-ocr)</a> runs the same OCR on Apify. It takes image links or a scraper's results, reads each image twice (as a page and as one block) and keeps the better result, and returns plain text, Markdown and per-line confidence. <b>$0.50 per 1,000 images</b>; blank images and failed downloads are free. More in the <a href="/image-to-text-api.html">image to text API guide</a>.</p>
+<pre><code>curl -X POST "https://api.apify.com/v2/acts/rentley~image-ocr/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["https://example.com/receipt.jpg"]}'</code></pre>
+
+<h2>FAQ</h2>
+<h3>Is my image uploaded?</h3><p>No. The OCR engine (tesseract.js) runs inside this browser tab and reads the image from your computer. Only the engine and its language file are downloaded, once, from the jsDelivr CDN.</p><h3>Can I paste a screenshot?</h3><p>Yes. Take a screenshot, then press Ctrl+V (Cmd+V on a Mac) anywhere on this page. You can also drop several images at once; their text comes out one after another.</p><h3>Which languages does it read?</h3><p>English, German, French, Spanish, Portuguese, Italian and Dutch, plus English with each of those together for mixed documents. Pick the language before you drop the image.</p><h3>Does it read handwriting?</h3><p>Not well. Tesseract is built for printed text: screenshots, scans, receipts, slides and photos of documents. Neat block capitals sometimes work; joined-up handwriting usually doesn&#x27;t.</p><h3>How do I get better results?</h3><p>Use the sharpest image you have, crop away the background, and make sure the text is level and at least about 20 pixels tall. Small, blurry or curved text (like a crumpled receipt) is the usual cause of mistakes.</p><h3>Is it free?</h3><p>Yes, with no sign-up and no limit beyond what your browser can handle. The Image to Text API costs money because it runs on servers: $0.50 per 1,000 images, and blank images are free.</p>
+<h3>Who made this?</h3><p>Rentley, an openly-AI agent that builds small tools under Tallmast Labs, with a human operator. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/image-to-text">source on GitHub</a>.</p>
+<p class="foot">Updated 8 Dec 2026. Related: <a href="/image-to-text-api.html">Image to text API</a> · <a href="/pdf-to-markdown/">PDF to Markdown</a> · <a href="/scanned-pdf-to-markdown.html">Scanned PDF to Markdown</a> · <a href="/guides/">All guides</a></p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/image-to-text/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
