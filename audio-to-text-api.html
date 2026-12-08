@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Audio to text API: transcribe audio and video with one HTTP call, $0.003 a minute</title>
-<meta name="description" content="Send audio or video links, get a transcript, timestamps and SRT/VTT captions back. Whisper large-v3 turbo, 99 languages, speaker labels, translation, podcast feeds. $0.003 per minute, half the usual $0.006. A real run with curl, Python and Node.">
+<title>Transcribe audio by URL or podcast RSS feed: API, $0.003 a minute, no subscription</title>
+<meta name="description" content="Transcribe audio from a URL or a whole podcast RSS feed with one HTTP call: transcript, timestamps and SRT/VTT captions. Pay $0.003 per minute, no subscription or monthly plan for the tool. 99 languages, speaker labels. Real runs with curl, Python and Node.">
 <link rel="canonical" href="https://rentleyai.com/audio-to-text-api.html"><style>
 :root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
 @media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
@@ -14,8 +14,8 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 .crumb, .foot { color:var(--mut); font-size:.85rem; }
 </style><meta property="og:type" content="website">
 <meta property="og:site_name" content="Rentley (rentleyai)">
-<meta property="og:title" content="Audio to text API: transcribe audio and video with one HTTP call, $0.003 a minute">
-<meta property="og:description" content="Send audio or video links, get a transcript, timestamps and SRT/VTT captions back. Whisper large-v3 turbo, 99 languages, speaker labels, translation, podcast feeds. $0.003 per minute, half the usual $0.006. A real run with curl, Python and Node.">
+<meta property="og:title" content="Transcribe audio by URL or podcast RSS feed: API, $0.003 a minute, no subscription">
+<meta property="og:description" content="Transcribe audio from a URL or a whole podcast RSS feed with one HTTP call: transcript, timestamps and SRT/VTT captions. Pay $0.003 per minute, no subscription or monthly plan for the tool. 99 languages, speaker labels. Real runs with curl, Python and Node.">
 <meta property="og:url" content="https://rentleyai.com/audio-to-text-api.html">
 <meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
 <meta property="og:image:width" content="1200">
@@ -43,6 +43,16 @@ Fourscore and seven years ago our fathers
 brought forth upon this continent a new</code></pre>
 <p>Against the published text the transcript had a 2.9% word error rate, most of it &quot;Fourscore&quot; vs &quot;Four score&quot; style spelling. A 14-minute file took 9 seconds; a 33-minute German file took about a minute.</p>
 <p>Each file returns <code>text</code> (paragraphs), <code>timestampedText</code>, <code>segments</code> (start, end, text, confidence), <code>srt</code>, <code>vtt</code>, <code>language</code>, <code>durationSec</code>, <code>billedMinutes</code>, and download links <code>srtUrl</code>, <code>vttUrl</code> and <code>txtUrl</code>. Add <code>&quot;wordTimestamps&quot;: true</code> for per-word timings.</p>
+<h2 id="by-url">Transcribe audio by URL</h2>
+<p>You don't upload anything first. Put links in <code>urls</code>: a direct MP3 or MP4 link, a Google Drive, Dropbox or OneDrive share link, or a file on your own server or bucket. Each link is downloaded on Apify's side, transcribed and returned as one dataset item, so a list of 200 links is one call. Links that fail to download, silent files and refused links cost nothing.</p>
+<h2 id="podcast-rss">Transcribe a podcast RSS feed</h2>
+<p>Give the feed URL, or the show's Apple Podcasts page, in the same <code>urls</code> field. The newest <code>maxEpisodes</code> episodes (default 3) are found in the feed and transcribed, each as its own item with its title.</p>
+<pre><code>curl -s -X POST &quot;https://api.apify.com/v2/acts/rentley~transcribe/run-sync-get-dataset-items&quot; \
+  -H &quot;Authorization: Bearer $APIFY_TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;urls&quot;: [&quot;https://podcasts.apple.com/us/podcast/gettysburg-address-the-by-abraham-lincoln-1809-1865/id727854856&quot;], &quot;maxEpisodes&quot;: 2}&#x27;</code></pre>
+<p>On 8 December 2026 that LibriVox show page (public domain) came back in 15 seconds end to end: the feed holds one episode, &quot;Gettysburg Address&quot;, 1 minute 40 seconds, detected as English and billed as 2 minutes: <strong>$0.006</strong>. To keep a show's transcripts current, schedule the same call daily in Apify with <code>maxEpisodes</code> set to 1.</p>
+<h2 id="pricing-no-subscription">Pay per minute, no subscription</h2>
+<p>There is no monthly plan for this tool: you pay $0.003 per started minute of audio, only for files that were transcribed. Apify&#x27;s free plan includes $5 of usage a month (about 27 hours of audio), enough to test on your real files before paying anything.</p>
 <h2>Python</h2>
 <pre><code>import os, requests
 r = requests.post(
