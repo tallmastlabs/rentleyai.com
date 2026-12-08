@@ -141,6 +141,11 @@ async function convert(file) {
   let r = JSON.parse(p.globals.get('run')(JSON.stringify({ pages, width, ocr })));
   // a scan that doesn't reconcile: read the scanned pages again at other resolutions, keep a reading that does
   const unsure = (sm) => sm.reconciled === false || (sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
+  // a text statement with picture pages (check images): if the text pages reconcile alone, the OCR rows were noise
+  if (ocr.length && ocr.length < pages.length && unsure(r.summary)) {
+    const r2 = JSON.parse(p.globals.get('run')(JSON.stringify({ pages: pages.map((w, i) => (ocr.includes(i) ? [] : w)), width, ocr: [] })));
+    if (r2.summary.reconciled === true && r2.transactions.length) { r2.summary.imagePagesIgnored = ocr.length; return r2; }
+  }
   if (ocr.length && unsure(r.summary)) {
     for (const [dpi, kind] of [[300, 'fast'], [350, 'best'], [350, 'fast'], [200, 'best'], [200, 'fast'], [250, 'best'], [250, 'fast']]) {
       status(`${file.name}: the scan doesn't add up yet, reading it again (${dpi} dpi${kind === 'fast' ? ', second OCR model' : ''})...`);

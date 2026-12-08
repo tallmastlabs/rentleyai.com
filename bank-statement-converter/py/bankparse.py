@@ -382,7 +382,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     style = number_style(all_tokens)
     fulltext = ' '.join(all_tokens)
     is_card = bool(CARD_HINT.search(fulltext))
-    if is_card and re.search(r'beginning\s+balance', fulltext, re.I) and re.search(r'\b(share|checking|savings)\b', fulltext, re.I):
+    if is_card and re.search(r'beginning\s+balance', fulltext, re.I) and re.search(r'\b(share|checking|savings)\b|deposits\s+and\s+other\s+(additions|credits)|withdrawals\s+and\s+other\s+(subtractions|debits)', fulltext, re.I):
         is_card = False   # credit union statement with a credit line or loan section, not a card statement
     # some statements print a '-' after every number, headers included ('Amount-  Balance-'): then it means nothing
     if hdr_minus is None:

@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Import a PDF bank statement into Wave (OFX or CSV)</title>
+<meta name="description" content="Wave imports OFX, QBO, QFX and CSV statement files, not PDFs. Convert a PDF bank or credit card statement in your browser, check it against the running balance, and upload it to Wave as OFX.">
+<link rel="canonical" href="https://rentleyai.com/bank-statement-to-wave.html">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}.mut{opacity:.7;font-size:.85rem}</style>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / bank statement to Wave</p>
+<h1>Import a PDF bank statement into Wave</h1>
+<p>Your bank connection in Wave doesn't reach back far enough, the bank isn't supported, or a client sent you PDF statements. Wave uploads statement <b>files</b> (OFX, QBO, QFX, ASO or CSV), not PDFs. Here's how to turn the PDF into a file Wave reads, and how to know it's right first.</p>
+<h2>1. Convert the PDF</h2>
+<p>Open the <a href="/bank-statement-converter/">bank statement converter</a> and drop the PDF in. No upload: it runs in your browser. Scanned statements and phone photos work too. Check the line above the table: <b>"Reconciled to the penny"</b> means opening balance plus every transaction equals the closing balance. If it says <b>"Does not reconcile"</b>, look at the red rows before importing.</p>
+<h2>2. Download OFX (recommended)</h2>
+<p>Wave's own help says OFX, QBO and QFX files are easier to import than CSV, so click <b>OFX</b>. The file carries each transaction's date, amount (money out negative) and description, and the statement's currency.</p>
+<p>Prefer CSV? Click <b>CSV</b>. It has one Date column, one Description column and one Amount column with money out as a negative number, so Wave picks the columns for you on each step.</p>
+<h2>3. Upload it to Wave</h2>
+<ol><li>If the account doesn't exist yet in Wave, add it as a payment account under <b>Accounting &gt; Chart of Accounts</b>.</li>
+<li>Go to <b>Accounting &gt; Transactions</b>, click <b>More</b> (top right), then <b>Upload transactions</b>.</li>
+<li>Under <b>Statement</b>, choose the OFX (or CSV) file, and pick the <b>Payment Account</b> it belongs to.</li>
+<li>Click <b>Upload</b>. For a CSV, Wave then asks you to confirm the date, amount and description columns. With our file there's one of each.</li>
+<li>Click <b>Upload my statement</b>. The transactions appear on the Transactions page, ready to categorize.</li></ol>
+<p><b>Avoid duplicates:</b> trim the file to dates that aren't already in Wave from a bank connection or an earlier upload. For a <b>credit card</b>, use OFX: it marks charges and payments explicitly, so you don't have to decide which way a CSV amount column points.</p>
+<h2>A year of statements</h2>
+<p>Choose all the PDFs together in the converter. Each statement is checked on its own, and they download as one file.</p>
+<p class="mut">The Wave steps follow Wave's help article "Upload a bank or credit card statement in .csv format" (read December 2026). Wave changes its screens from time to time. Also see <a href="/bank-statement-to-quickbooks.html">QuickBooks Online</a> and <a href="/bank-statement-to-xero.html">Xero</a>. Notes by bank: <a href="/chase-statement-to-excel.html">Chase</a> · <a href="/bank-of-america-statement-to-excel.html">Bank of America</a> · <a href="/wells-fargo-statement-to-excel.html">Wells Fargo</a> · <a href="/citi-statement-to-excel.html">Citi</a> · <a href="/us-bank-statement-to-excel.html">U.S. Bank</a>.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/bank-statement-to-wave.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
