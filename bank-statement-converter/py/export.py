@@ -67,7 +67,7 @@ def _esc(s):
 
 
 def to_ofx(txs, summary, card=False):
-    """OFX 1.02 (SGML). Opens in QuickBooks Desktop/Online (Web Connect), Quicken, Xero, Wave, GnuCash, Moneydance."""
+    """OFX 1.02 (SGML). Imports into Xero, Wave, GnuCash, YNAB, Actual Budget. Quicken/QB Desktop want bank-issued QFX/QBO."""
     now = dt.datetime.utcnow().strftime('%Y%m%d%H%M%S')
     d0 = (summary.get('firstDate') or '').replace('-', '') or now[:8]
     d1 = (summary.get('lastDate') or '').replace('-', '') or now[:8]
