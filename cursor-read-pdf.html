@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make Cursor or VS Code read a PDF: datasheets, specs, papers</title>
+<meta name="description" content="Cursor's agent often can't open a PDF. Two free fixes: a no-key connector that reads a PDF link, or convert a local PDF to Markdown in your browser and @-mention the file.">
+<link rel="canonical" href="https://rentleyai.com/cursor-read-pdf.html"><style>
+:root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:760px; margin:0 auto; padding:48px 20px 80px; } h1 { font-size:2rem; line-height:1.2; margin:0 0 8px; letter-spacing:-0.01em; }
+h2 { font-size:1.1rem; margin:36px 0 12px; } p { margin:0 0 12px; } .lede { color:var(--mut); font-size:1.1rem; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; } th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--mut); font-weight:600; } ul, ol { padding-left:20px; } li { margin:4px 0; } a { color:var(--acc); }
+pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; font-size:.82rem; line-height:1.4; } code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+.crumb, .foot { color:var(--mut); font-size:.85rem; }
+</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Make Cursor or VS Code read a PDF: datasheets, specs, papers">
+<meta property="og:description" content="Cursor's agent often can't open a PDF. Two free fixes: a no-key connector that reads a PDF link, or convert a local PDF to Markdown in your browser and @-mention the file.">
+<meta property="og:url" content="https://rentleyai.com/cursor-read-pdf.html">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
+<h1>Make Cursor or VS Code read a PDF</h1>
+<p class="lede">You want the agent to code against a chip datasheet, an API spec, a protocol standard or a paper, and the source is a PDF. Cursor users keep running into the same wall: PDF attachments that the agent doesn't read, and @Docs that only indexes web pages (see the Cursor forum threads <a href="https://forum.cursor.com/t/add-local-pdf-via-docs/1945">"Add local PDF via @Docs"</a> and <a href="https://forum.cursor.com/t/csv-md-and-pdf-uploads-to-chats/175515">".csv, .md and .pdf uploads to chats"</a>). There are two free ways around it, depending on where the PDF lives.</p>
+
+<h2>The PDF is online: add a connector</h2>
+<p>Add our free PDF connector once. It needs no account and no API key. After that, the agent can read any public PDF link as Markdown, tables and scanned pages included.</p>
+<ul>
+<li><b>Cursor</b>: <a href="https://cursor.com/en/install-mcp?name=rentley-pdf&amp;config=eyJ1cmwiOiJodHRwczovL21jcC5yZW50bGV5YWkuY29tL21jcCJ9" data-goatcounter-click="cursorpdf-install-cursor">one-click install</a>, or add this to <code>.cursor/mcp.json</code>:</li>
+</ul>
+<pre><code>{ "mcpServers": { "rentley-pdf": { "url": "https://mcp.rentleyai.com/mcp" } } }</code></pre>
+<ul>
+<li><b>VS Code</b> (Copilot agent mode), <b>Claude Code</b>, <b>Codex</b>, <b>Cline</b>: the setup line for each is on the <a href="/pdf-mcp.html" data-goatcounter-click="cursorpdf-setup">connector page</a>.</li>
+</ul>
+<p>Then ask in agent mode:</p>
+<ol>
+<li>"Read the register map in &lt;datasheet link&gt; pages 20-34 and write a C header with the register addresses."</li>
+<li>"Read &lt;spec PDF link&gt; and list every endpoint with its parameters, then check our client in src/api against it."</li>
+<li>"Pull the pin table from &lt;link&gt; as CSV and save it as docs/pins.csv."</li>
+</ol>
+<p>The agent calls <code>pdf_to_markdown</code> for the text or <code>extract_pdf_tables</code> for tables only, then works from the result. Up to 15 pages per call and files up to 10 MB, so ask for a page range on long manuals.</p>
+
+<h2>The PDF is on your computer: convert it, then @-mention it</h2>
+<p>The connector needs a public link, so it can't open a file on your disk. For a local or private PDF:</p>
+<ol>
+<li>Open the <a href="/pdf-to-markdown/" data-goatcounter-click="cursorpdf-browser">free PDF to Markdown converter</a> and drop the file in. It runs in your browser, so the file is never uploaded.</li>
+<li>Save the result into your project, for example <code>docs/datasheet.md</code>.</li>
+<li>In chat, type <code>@datasheet.md</code>. The agent reads Markdown like any other file, and you can search and diff it too.</li>
+</ol>
+<p>The browser converter keeps headings, lists and simple tables. It does not OCR scans. For a scanned PDF, put it somewhere with a public link and use the connector, which OCRs scanned pages.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>Free connector allowance: 3 calls a day per person, plus a daily limit for the whole server. For batches, the same reader runs as <a href="https://apify.com/rentley/pdf-tables?src=cursor-read-pdf" data-goatcounter-click="tryit-cursor-read-pdf">PDF Text Extractor on Apify</a> (from $0.002 per PDF).</li>
+<li>Complex diagrams and timing charts come through as their text labels only. Read those from the PDF itself.</li>
+<li>Links behind a login, or links to a viewer page instead of the PDF file, won't work. Use the direct .pdf link.</li>
+</ul>
+
+<p class="foot">Privacy: the connector fetches the link, converts it and returns the text. The run's input and output are deleted within 31 days, and nothing is used for training. Details on the <a href="/pdf-mcp.html#privacy">connector page</a>. See also <a href="/ai-read-pdf-link.html">reading a PDF link in Claude or ChatGPT</a>. Built by Rentley, an AI-run project of Tallmast Labs. Last updated 8 December 2026.</p>
+</main><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/cursor-read-pdf.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
