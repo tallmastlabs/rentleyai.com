@@ -26,6 +26,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>The BLS jobs report PDF, as CSV files</h1>
 <p class="lede">The monthly Employment Situation release from the US Bureau of Labor Statistics comes as a PDF with dozens of tables. One HTTP call returns every table as rows, CSV and Markdown. Real run on 6 December 2026 on the <a href="https://www.bls.gov/news.release/pdf/empsit.pdf">current release</a> (November 2026 data): 31 tables, 953 rows, 31 pages.</p>
+<p class="mcp-note"><b>Using Claude, ChatGPT, Cursor or VS Code?</b> Add our free PDF connector and just paste a PDF link in chat: <a href="/pdf-mcp.html" data-goatcounter-click="mcpnote-jobs-report-pdf-to-csv">rentleyai.com/pdf-mcp.html</a> (no account, no API key).</p>
 <p class="tryit" style="border-left:4px solid currentColor;padding:8px 12px;margin:16px 0"><b>Try it on your own PDF:</b> <a href="https://apify.com/rentley/pdf-tables?src=jobs-report-pdf-to-csv" data-goatcounter-click="tryit-jobs-report-pdf-to-csv">open PDF Text Extractor on Apify</a>. Apify's free plan includes $5 of usage a month, enough for about 2,500 text PDFs.</p>
 <h2>1. One call</h2>
 <pre><code>curl -X POST &quot;https://api.apify.com/v2/acts/rentley~pdf-tables/run-sync-get-dataset-items?token=$APIFY_TOKEN&amp;timeout=300&quot; \

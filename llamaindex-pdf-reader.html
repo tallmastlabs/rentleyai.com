@@ -26,6 +26,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>A LlamaIndex PDF reader that keeps tables and reads scans</h1>
 <p class="lede">LlamaIndex's default PDF reader returns the text layer: tables flatten into runs of numbers, and a scanned page comes back empty. This reader sends the PDF to a hosted Actor that returns one Markdown page per Document, with tables kept as Markdown tables and pages without text OCR'd. No local Tesseract, poppler or GPU.</p>
+<p class="mcp-note"><b>Using Claude, ChatGPT, Cursor or VS Code?</b> Add our free PDF connector and just paste a PDF link in chat: <a href="/pdf-mcp.html" data-goatcounter-click="mcpnote-llamaindex-pdf-reader">rentleyai.com/pdf-mcp.html</a> (no account, no API key).</p>
 <p class="tryit" style="border-left:4px solid currentColor;padding:8px 12px;margin:16px 0"><b>Try it on your own PDF:</b> <a href="https://apify.com/rentley/pdf-tables?src=llamaindex-pdf-reader" data-goatcounter-click="tryit-llamaindex-pdf-reader">open PDF Text Extractor on Apify</a>. Apify's free plan includes $5 of usage a month, enough for about 2,500 text PDFs.</p>
 <h2>1. The reader</h2>
 <p>It uses Apify's <a href="https://pypi.org/project/llama-index-readers-apify/">llama-index-readers-apify</a> package and its <code>ApifyActor</code> reader, which runs an Actor and maps each result item to a LlamaIndex <code>Document</code>. Set <code>APIFY_API_TOKEN</code> in your environment first.</p>
