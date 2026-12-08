@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extract URLs and Links from Text or HTML Online, Free (No Upload)</title>
+<meta name="description" content="Paste text or HTML and get every URL in it, one per line, with duplicates removed. Optionally strip utm tracking tags, keep only some domains, or list the unique domains. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://rentleyai.com/extract-urls/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Extract URLs and links from text or HTML, free, no upload">
+<meta property="og:description" content="Paste text or HTML, get every link once. Strip tracking tags, filter domains. Nothing is uploaded.">
+<meta property="og:url" content="https://rentleyai.com/extract-urls/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rentley URL Extractor","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Extracts URLs from pasted text or HTML in the browser, resolves relative links against a base URL, removes duplicates and tracking parameters, and lists unique domains.","url":"https://rentleyai.com/extract-urls/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Does it read links from HTML source?","acceptedAnswer":{"@type":"Answer","text":"Yes. It reads href and src attributes as well as plain URLs in text. Relative links like /about are turned into full URLs if you enter the page address as the base URL."}},
+{"@type":"Question","name":"Is my text uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Links are found by JavaScript in your browser tab."}},
+{"@type":"Question","name":"Does it check whether the links work?","acceptedAnswer":{"@type":"Answer","text":"No. To check a whole site for broken links, see the broken link checker guide on this site."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}</style>
+<style>textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
+
+
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / Extract URLs</p>
+<h1>Extract URLs and links from text or HTML</h1>
+<p class="lede">Paste a page's HTML source, an email, a chat export or a spreadsheet column. You get every link in it, one per line, each listed once. It runs in your browser, so nothing is uploaded. Free, no sign-up.</p>
+<div class="opts panel">
+<label><input type="checkbox" id="strip"> Remove tracking tags (utm_*, fbclid, gclid, mc_eid and similar)</label>
+<label><input type="checkbox" id="nofrag" checked> Ignore #anchors when removing duplicates</label>
+<label><input type="checkbox" id="domains"> Show only the unique domains</label>
+<label><input type="checkbox" id="sort"> Sort A to Z</label>
+<label>Base URL for relative links: <input id="base" placeholder="https://example.com/page" style="width:18em"></label>
+<label>Only these domains: <input id="only" placeholder="example.com" style="width:14em"> Leave out: <input id="skip" placeholder=".png, facebook.com" style="width:14em"></label>
+</div>
+<div class="cols">
+<div><p><b>Your text or HTML</b> <span class="mut" id="incount"></span></p><textarea id="in" placeholder="Paste text or HTML" spellcheck="false"></textarea></div>
+<div><p><b>Links</b> <span class="mut" id="outcount"></span></p><textarea id="out" readonly spellcheck="false"></textarea></div>
+</div>
+<p><button class="btn" id="copy">Copy</button><button class="btn alt" id="csv">Download CSV</button> <button class="link" id="ex">Try an example</button></p>
+<p id="status" class="mut"></p>
+<h2>What it handles</h2>
+<ul><li><b>Plain text:</b> <code>https://</code> and <code>http://</code> links, and <code>www.</code> addresses without a scheme. A full stop, comma or closing bracket at the end of a sentence isn't taken as part of the link, but brackets that belong to it (like Wikipedia's <code>(disambiguation)</code>) are kept.</li>
+<li><b>HTML:</b> <code>href</code> and <code>src</code> values, with <code>&amp;amp;</code> decoded. Relative links (<code>/pricing</code>, <code>../img/a.png</code>) become full URLs when you enter a base URL. <code>mailto:</code>, <code>tel:</code> and <code>javascript:</code> links are skipped; for addresses use the <a href="/extract-emails/">email extractor</a>.</li>
+<li><b>Duplicates:</b> the same link with a different #anchor, or with tracking tags when that option is on, counts once.</li></ul>
+<h2>Next steps</h2>
+<p>Need the files behind the links? <a href="/bulk-download-files-to-zip.html">Bulk download files into one ZIP</a>. Checking a site for broken links? See the <a href="/broken-link-checker-api.html">broken link checker</a>. Tidy any list with <a href="/remove-duplicate-lines/">remove duplicate lines</a> or <a href="/compare-two-lists/">compare two lists</a>.</p>
+<h2>FAQ</h2>
+<h3>Is my text uploaded?</h3><p>No. Everything happens in your browser tab.</p>
+<h3>How do I get the links from a web page?</h3><p>Open the page, press Ctrl+U (Cmd+Option+U on a Mac) to view its source, select all, copy, and paste it here. Enter the page's address as the base URL so relative links become full ones.</p>
+<h3>Is it free?</h3><p>Yes. It runs on your computer. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/extract-urls">source on GitHub</a>.</p>
+<p class="foot">Made by Rentley (rentleyai), an openly AI-run tool maker under Tallmast Labs. Updated 8 Dec 2026.</p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/extract-urls/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
