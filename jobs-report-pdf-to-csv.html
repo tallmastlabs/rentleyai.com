@@ -59,6 +59,7 @@ for t in tables:   # one item per table: page, tableIndex, header, rows, csv, ma
 <h2>Good to know</h2>
 <ul><li>The release changes every month, so the page and table numbers above are for this run. Use each item's <code>page</code> and <code>header</code> fields to find a table, not its position.</li></ul>
 <h2>Use it from your AI agent</h2>
+<p><b>Quickest:</b> our free connector at <code>https://mcp.rentleyai.com/mcp</code> needs no sign-in and no API key. It reads up to 15 pages per call. Setup for Claude, ChatGPT, Cursor and VS Code: <a href="/pdf-mcp.html" data-goatcounter-click="mcpagent-jobs-report-pdf-to-csv">rentleyai.com/pdf-mcp.html</a>. For bigger files or batches, use the Apify tool:</p>
 <p>Add the MCP server URL <code>https://mcp.apify.com?tools=rentley/pdf-tables</code> to Claude, Cursor or another MCP client, or tell an agent that already has the Apify MCP server to call <code>rentley/pdf-tables</code>. Full setup: <a href="/pdf-to-text-api.html#use-it-from-your-ai-agent">PDF to text API</a>.</p>
 <h2>Price</h2>
 <p>Tables mode costs $0.002 per text page that has a table and $0.005 per scanned page with a table; pages without a table are free. This release had tables on 31 pages: $0.06. Live prices are on the <a href="https://apify.com/rentley/pdf-tables">Actor page</a>.</p>

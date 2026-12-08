@@ -57,6 +57,7 @@ for t in items:                       # one item per table found
 <h2>Scanned invoices and photos</h2>
 <p>For scanned invoices, tables mode runs OCR and table detection on the image, but scan quality decides how clean the grid comes out. If you only need the text and will let an LLM pick out the fields, Markdown mode (the default) returns the page text, with OCR, for $0.001 per text page or $0.003 per OCR page. For receipts sent as photos, use <a href="/image-to-text-api.html">image to text</a>.</p>
 <h2>Use it from your AI agent</h2>
+<p><b>Quickest:</b> our free connector at <code>https://mcp.rentleyai.com/mcp</code> needs no sign-in and no API key. It reads up to 15 pages per call. Setup for Claude, ChatGPT, Cursor and VS Code: <a href="/pdf-mcp.html" data-goatcounter-click="mcpagent-invoice-pdf-to-csv">rentleyai.com/pdf-mcp.html</a>. For bigger files or batches, use the Apify tool:</p>
 <p>Add the MCP server URL <code>https://mcp.apify.com?tools=rentley/pdf-tables</code> to Claude, Cursor or another MCP client, or tell an agent that already has the Apify MCP server to call <code>rentley/pdf-tables</code>. Full setup: <a href="/pdf-to-text-api.html#use-it-from-your-ai-agent">PDF to text API</a>.</p>
 <h2>Price</h2>
 <p>Tables mode costs $0.002 per text page that has a table ($0.005 per scanned page with a table), less on higher Apify plans. These two one-page invoices: $0.004. Pages without a table are free. Live prices are on the <a href="https://apify.com/rentley/pdf-tables">Actor page</a>.</p>
