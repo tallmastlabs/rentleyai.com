@@ -225,13 +225,13 @@ function merge() {
   const skipBlankKeys = $('#blankkeys').checked;
   const columns = addSource ? [...cols, 'source_file'] : cols;
 
-  const all = [];
-  for (const f of files) for (const r of f.rows) {
+  const all = []; const fileOf = [];
+  files.forEach((f, fi) => { for (const r of f.rows) {
     const out = {};
     for (const [k, v] of Object.entries(r)) { const c = canon(k); if (out[c] == null || out[c] === '') out[c] = v; }
     if (addSource) out.source_file = f.name;
-    all.push(out);
-  }
+    all.push(out); fileOf.push(fi);
+  } });
   const keyOf = (r) => {
     const parts = keys.length ? keys.map((k) => norm(r[k], o)) : cols.map((k) => norm(r[k], o));
     if (keys.length && parts.every((p) => p === '')) return null;
@@ -256,7 +256,20 @@ function merge() {
     if (keepLast) { dupes.push({ ...kept[hit.at], duplicate_of: show(r) }); kept[hit.at] = r; hit.raw = raw; }
     else dupes.push({ ...r, duplicate_of: show(kept[hit.at]) });
   });
-  result = { columns, kept, dupes, fuzzyHits };
+  // Compare: the last file against all earlier files, on the same keys.
+  let added = [], gone = [];
+  if (files.length > 1) {
+    const last = files.length - 1; const kOf = (n) => { const raw = rawKeys[n]; return raw == null ? null : (canonKey ? canonKey.get(raw) : raw); };
+    const inLast = new Set(), inEarlier = new Set();
+    all.forEach((r, n) => { const k = kOf(n); if (k != null) (fileOf[n] === last ? inLast : inEarlier).add(k); });
+    const seenA = new Set(), seenG = new Set();
+    all.forEach((r, n) => {
+      const k = kOf(n); if (k == null) return;
+      if (fileOf[n] === last) { if (!inEarlier.has(k) && !seenA.has(k)) { seenA.add(k); added.push(r); } }
+      else if (!inLast.has(k) && !seenG.has(k)) { seenG.add(k); gone.push(r); }
+    });
+  }
+  result = { columns, kept, dupes, fuzzyHits, added, gone };
   const ms = Math.round(performance.now() - t0);
   $('#out').hidden = false;
   $('#summary').innerHTML = '';
@@ -267,6 +280,13 @@ function merge() {
   if (blank) s.append(`${blank.toLocaleString()} rows had empty match columns and were ${skipBlankKeys ? 'dropped' : 'kept as they are'}. `);
   if (fuzzy) s.append(`${fuzzyHits.toLocaleString()} of the removed rows were near matches (${Math.round(threshold * 100)}% similar or more): check them in the removed-rows file. `);
   s.append(`Took ${ms} ms on this device. Matched on ${keys.length ? keys.join(' + ') : 'whole row'}.`);
+  const cmp = $('#compare');
+  if (files.length > 1) {
+    const lastName = files[files.length - 1].name;
+    cmp.hidden = false;
+    $('#cmptext').textContent = `Compared with the earlier file${files.length > 2 ? 's' : ''}, ${lastName} has ${added.length.toLocaleString()} new row${added.length === 1 ? '' : 's'}, and ${gone.length.toLocaleString()} row${gone.length === 1 ? ' is' : 's are'} missing from it (same match columns).`;
+    $('#dl-new').disabled = !added.length; $('#dl-gone').disabled = !gone.length;
+  } else cmp.hidden = true;
   renderPreview();
   $('#dl-dupes').disabled = !dupes.length;
   ev(fuzzy ? 'csvmd-merge-fuzzy' : 'csvmd-merge');
@@ -305,6 +325,8 @@ $('#dl-csv').onclick = () => { download('merged-deduped.csv', '﻿' + toCsv(resu
 $('#dl-tsv').onclick = () => { download('merged-deduped.tsv', toCsv(result.columns, result.kept, '\t'), 'text/tab-separated-values'); ev('csvmd-download-tsv'); };
 $('#dl-json').onclick = () => { download('merged-deduped.json', JSON.stringify(result.kept.map((r) => Object.fromEntries(result.columns.map((c) => [c, r[c] ?? '']))), null, 1), 'application/json'); ev('csvmd-download-json'); };
 $('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCsv([...result.columns, 'duplicate_of'], result.dupes), 'text/csv'); ev('csvmd-download-dupes'); };
+$('#dl-new').onclick = () => { download('new-rows.csv', '\ufeff' + toCsv(result.columns, result.added), 'text/csv'); ev('csvmd-download-new'); };
+$('#dl-gone').onclick = () => { download('missing-rows.csv', '\ufeff' + toCsv(result.columns, result.gone), 'text/csv'); ev('csvmd-download-gone'); };
 $('#merge').onclick = merge;
 $('#loose').onchange = renderKeyPicker;
 $('#clear').onclick = () => { files.length = 0; result = null; $('#status').textContent = 'Cleared.'; renderFiles(); };
@@ -328,6 +350,8 @@ $('#sample').onclick = (e) => {
 // Links from the guides open the tool with that guide's own files: ?sample=leads or ?sample=gmaps
 const SAMPLES = {
   leads: { key: 'Email', files: ['/samples/dedupe/leads-march.csv', '/samples/dedupe/leads-april.csv'] },
+  combine: { key: '', files: ['/samples/combine/orders-jan.csv', '/samples/combine/orders-feb.csv', '/samples/combine/orders-mar.csv'] },
+  compare: { key: 'Email', files: ['/samples/compare/customers-old.csv', '/samples/compare/customers-new.csv'] },
   gmaps: { key: 'placeId', files: ['/samples/recipes/google-maps-coffee-shop.json', '/samples/recipes/google-maps-cafe.json'] },
 };
 (async () => {
