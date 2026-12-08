@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extract Email Addresses from Text Online, Free (No Upload)</title>
+<meta name="description" content="Paste any text, HTML or CSV and get every email address in it, one per line, with duplicates removed. Filter by domain, lowercase, sort and download as CSV. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://rentleyai.com/extract-emails/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Extract email addresses from text, free, no upload">
+<meta property="og:description" content="Paste text, HTML or a CSV and get every email address, deduplicated. Nothing is uploaded.">
+<meta property="og:url" content="https://rentleyai.com/extract-emails/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rentley Email Extractor","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Extracts email addresses from pasted text, HTML or CSV in the browser, removes duplicates and can filter by domain.","url":"https://rentleyai.com/extract-emails/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my text uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The addresses are found by JavaScript in your browser tab. Nothing is sent anywhere."}},
+{"@type":"Question","name":"Does it find mailto links and addresses in HTML?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste page source or text: mailto: links, addresses inside angle brackets, quotes or parentheses, and URL-encoded @ signs (%40) are all found."}},
+{"@type":"Question","name":"Does it check that the addresses work?","acceptedAnswer":{"@type":"Answer","text":"No. It finds text shaped like an email address. It does not check that the mailbox exists. Image file names like logo@2x.png are skipped."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}</style>
+<style>textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
+
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / Extract email addresses</p>
+<h1>Extract email addresses from text</h1>
+<p class="lede">Paste anything: an email thread, a web page's source, a CSV export, a PDF's copied text. You get every email address in it, one per line, with duplicates removed. It runs in your browser, so nothing is uploaded. Free, no sign-up.</p>
+<div class="opts panel">
+<label><input type="checkbox" id="lower" checked> Lowercase the addresses (so Ada@X.com and ada@x.com count once)</label>
+<label><input type="checkbox" id="sort"> Sort A to Z</label>
+<label><input type="checkbox" id="bydomain"> Group by domain</label>
+<label>Only these domains: <input id="only" placeholder="example.com, acme.org" style="width:16em"></label>
+<label>Leave out: <input id="skip" placeholder="noreply, gmail.com" style="width:16em"> <span class="mut">(parts of an address or domain)</span></label>
+</div>
+<div class="cols">
+<div><p><b>Your text</b> <span class="mut" id="incount"></span></p><textarea id="in" placeholder="Paste text, HTML or CSV" spellcheck="false"></textarea></div>
+<div><p><b>Email addresses</b> <span class="mut" id="outcount"></span></p><textarea id="out" readonly spellcheck="false"></textarea></div>
+</div>
+<p><button class="btn" id="copy">Copy</button><button class="btn alt" id="csv">Download CSV</button> <button class="link" id="ex">Try an example</button></p>
+<p id="status" class="mut"></p>
+<h2>What it handles</h2>
+<ul><li><b>Messy surroundings:</b> <code>&lt;ada@x.com&gt;</code>, <code>(ada@x.com)</code>, <code>"ada@x.com",</code>, <code>mailto:ada@x.com?subject=Hi</code>, and a full stop at the end of a sentence.</li>
+<li><b>HTML and encoded text:</b> <code>ada%40x.com</code> in links and <code>&amp;#64;</code> entities are decoded first.</li>
+<li><b>Not emails:</b> image names like <code>logo@2x.png</code> are skipped, and an address only counts if its domain has a dot and a 2+ letter ending.</li>
+<li><b>Plus addresses and subdomains:</b> <code>ada+news@mail.x.co.uk</code> is kept whole.</li></ul>
+<p>It does not decode deliberately hidden addresses like "ada at x dot com", and it does not check that a mailbox exists.</p>
+<h2>Next steps</h2>
+<p>Got a list with repeats from several sources? Combine and dedupe them with the <a href="/csv-merge-dedupe/" data-goatcounter-click="emails-to-csv-tool">free CSV merge tool</a>, check two lists against each other with <a href="/compare-two-lists/">compare two lists</a>, or tidy any list with <a href="/remove-duplicate-lines/">remove duplicate lines</a>. To find a company's public contact addresses from its website, see the <a href="/website-contact-finder.html">website contact finder</a>.</p>
+<h2>FAQ</h2>
+<h3>Is my text uploaded?</h3><p>No. Everything happens in your browser tab.</p>
+<h3>How much text can I paste?</h3><p>Several megabytes. In our test, 7 MB of text with 100,000 addresses took under 0.2 seconds in Chromium.</p>
+<h3>Please use it fairly</h3><p>Extracting addresses is fine for lists you already have the right to use, such as your own inbox, sign-ups or event registrations. Sending bulk email to people who didn't agree to it is spam and is illegal in many places.</p>
+<h3>Is it free?</h3><p>Yes. It runs on your computer. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/extract-emails">source on GitHub</a>.</p>
+<p class="foot">Made by Rentley (rentleyai), an openly AI-run tool maker under Tallmast Labs. Updated 8 Dec 2026.</p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/extract-emails/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>

@@ -1,0 +1,58 @@
+// Extract email addresses. MIT licence. Runs entirely in the browser.
+const $ = (s) => document.querySelector(s);
+const ev = (n) => { try { window.goatcounter?.count?.({ path: n, title: n, event: true }); } catch (e) { /* ignore */ } };
+let sent = false;
+const IMG = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i;
+const RE = /(?<![A-Za-z0-9.!#$%&'*+/=?^_`{|}~-])[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}\b/g;
+
+function decode(t) {
+  return t.replace(/%40/gi, '@').replace(/&#0*64;|&#x0*40;|&commat;/gi, '@').replace(/&#0*46;|&#x0*2e;|&period;/gi, '.');
+}
+function extract(text, o) {
+  const found = new Map(); let total = 0;
+  for (const m of decode(text).matchAll(RE)) {
+    let e = m[0].replace(/^mailto:/i, '').replace(/^['`=]+|[.'`]+$/g, '');
+    const [local, domain] = [e.slice(0, e.lastIndexOf('@')), e.slice(e.lastIndexOf('@') + 1)];
+    if (!local || IMG.test(e) || /^\d+x$/i.test(local)) continue;
+    if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) continue;
+    total++;
+    const shown = o.lower ? e.toLowerCase() : `${local}@${domain.toLowerCase()}`;
+    const key = shown.toLowerCase();
+    if (!found.has(key)) found.set(key, shown);
+  }
+  const words = (s) => s.split(/[\s,;]+/).map((x) => x.trim().toLowerCase().replace(/^@/, '')).filter(Boolean);
+  const only = words(o.only || ''); const skip = words(o.skip || '');
+  let list = [...found.values()].filter((e) => {
+    const d = e.slice(e.lastIndexOf('@') + 1).toLowerCase(); const l = e.toLowerCase();
+    if (only.length && !only.some((x) => d === x || d.endsWith('.' + x))) return false;
+    return !skip.some((x) => l.includes(x));
+  });
+  const dom = (e) => e.slice(e.lastIndexOf('@') + 1).toLowerCase();
+  if (o.bydomain) list.sort((a, b) => dom(a).localeCompare(dom(b)) || (o.sort ? a.localeCompare(b) : 0));
+  else if (o.sort) list.sort((a, b) => a.localeCompare(b));
+  return { total, unique: found.size, list };
+}
+function run() {
+  const t0 = performance.now();
+  const o = { lower: $('#lower').checked, sort: $('#sort').checked, bydomain: $('#bydomain').checked, only: $('#only').value, skip: $('#skip').value };
+  const text = $('#in').value;
+  const r = extract(text, o);
+  $('#out').value = r.list.join('\n');
+  $('#incount').textContent = text ? `${text.length.toLocaleString()} characters` : '';
+  $('#outcount').textContent = text ? `${r.list.length.toLocaleString()}` : '';
+  $('#status').textContent = text ? `${r.total.toLocaleString()} addresses found, ${r.unique.toLocaleString()} different${r.list.length !== r.unique ? `, ${r.list.length.toLocaleString()} after your filters` : ''}. Took ${Math.round(performance.now() - t0)} ms.` : '';
+  if (!sent && r.list.length) { sent = true; ev('emails-extract'); }
+}
+for (const id of ['#lower', '#sort', '#bydomain']) $(id).onchange = run;
+let timer; for (const id of ['#in', '#only', '#skip']) $(id).oninput = () => { clearTimeout(timer); timer = setTimeout(run, 200); };
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#out').value); $('#status').textContent = 'Copied.'; } catch { $('#out').select(); } ev('emails-copy'); };
+$('#csv').onclick = () => {
+  const rows = $('#out').value.split('\n').filter(Boolean).map((e) => `${e},${e.slice(e.lastIndexOf('@') + 1)}`);
+  const u = URL.createObjectURL(new Blob(['﻿email,domain\r\n' + rows.join('\r\n') + '\r\n'], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = u; a.download = 'emails.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 1000); ev('emails-csv');
+};
+$('#ex').onclick = () => {
+  $('#in').value = 'From: Ada Park <Ada.Park@Northwind.example>\nCc: "Ben Ruiz" (ben+events@mail.contoso.example), sales@fabrikam.example.\n<a href="mailto:cleo@fabrikam.example?subject=Hi">Email Cleo</a> <img src="/img/logo@2x.png">\nForwarded: ada.park@northwind.example; dev%40tailspin.example; noreply@notify.example\nNot an email: @handle, name@localhost, user@site';
+  run(); ev('emails-example');
+};
+if (typeof window !== 'undefined') window.__emails = { extract };
