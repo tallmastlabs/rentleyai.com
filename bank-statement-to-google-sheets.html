@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bank statement PDF to Google Sheets (no upload, free)</title>
+<meta name="description" content="Get the transactions from a PDF bank statement into Google Sheets: convert it in your browser, check every row against the printed balance, then import the CSV or open the Excel file in Sheets.">
+<link rel="canonical" href="https://rentleyai.com/bank-statement-to-google-sheets.html">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}.mut{opacity:.7;font-size:.85rem}</style>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / bank statement to Google Sheets</p>
+<h1>Bank statement PDF to Google Sheets</h1>
+<p>Google Sheets can't read the transactions out of a PDF statement: opening the PDF in Drive gives you text, not rows. Convert it first, then import a clean file.</p>
+<h2>1. Convert the PDF</h2>
+<p>Open the <a href="/bank-statement-converter/">bank statement converter</a> and drop the PDF in (several at once is fine). No upload: it runs in your browser. Scans and phone photos work too. Check the line above the table says <b>"Reconciled to the penny"</b> before you use the numbers.</p>
+<h2>2. Download CSV</h2>
+<p>Click <b>CSV</b>. Columns: Date (YYYY-MM-DD), Description, Reference, Debit, Credit, Amount (money out negative), Balance and a balance-check column. Several statements go into one file.</p>
+<h2>3. Import into Sheets</h2>
+<ol><li>In Google Sheets, open a sheet and choose <b>File &gt; Import &gt; Upload</b>, then pick the CSV.</li>
+<li>Choose <b>Insert new sheet(s)</b> (or Replace current sheet) and leave <b>Convert text to numbers, dates, and formulas</b> ticked, so amounts and dates become real numbers you can sum and sort.</li>
+<li>Click <b>Import data</b>.</li></ol>
+<p>Or download <b>Excel (.xlsx)</b> and upload it to Drive, then open it with Google Sheets. The Excel file has a Transactions sheet (with a File column when you convert several statements) and a Summary sheet with each statement's check.</p>
+<h2>Useful formulas once it's in</h2>
+<pre>=SUMIF(F:F,"&lt;0")            total money out (Amount in column F)
+=SUMIF(F:F,"&gt;0")            total money in
+=QUERY(A:F,"select B, sum(F) where F &lt; 0 group by B order by sum(F)")   spend by description</pre>
+<p class="mut">Column letters assume the CSV's default order; adjust if you moved columns. Also see <a href="/bank-statement-to-quickbooks.html">QuickBooks Online</a>, <a href="/bank-statement-to-xero.html">Xero</a> and <a href="/bank-statement-to-wave.html">Wave</a>. Notes by bank: <a href="/chase-statement-to-excel.html">Chase</a> · <a href="/bank-of-america-statement-to-excel.html">Bank of America</a> · <a href="/wells-fargo-statement-to-excel.html">Wells Fargo</a> · <a href="/citi-statement-to-excel.html">Citi</a> · <a href="/us-bank-statement-to-excel.html">U.S. Bank</a>.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/bank-statement-to-google-sheets.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
