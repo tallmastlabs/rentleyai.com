@@ -340,6 +340,34 @@ function zipStore(entries) {
   end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, size, true); end.setUint32(16, off, true);
   return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
 }
+// Minimal .xlsx writer: numbers stay numbers only when Excel would not change them
+// (no leading zero, at most 15 digits); everything else is written as text.
+function xlsxBlob(columns, rows) {
+  const enc = new TextEncoder();
+  const esc = (v) => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const col = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const isNum = (v) => typeof v === 'number' ? Number.isFinite(v) : /^-?(0|[1-9]\d{0,14})(\.\d{1,15})?$/.test(v) && String(v).replace(/[-.]/g, '').length <= 15;
+  const cell = (v, r, c) => {
+    const ref = col(c) + r; if (v == null || v === '') return '';
+    if (typeof v === 'boolean') return `<c r="${ref}" t="b"><v>${v ? 1 : 0}</v></c>`;
+    if (isNum(v)) return `<c r="${ref}"><v>${v}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  };
+  const out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>'];
+  out.push(`<row r="1">${columns.map((h, c) => `<c r="${col(c)}1" t="inlineStr" s="1"><is><t xml:space="preserve">${esc(h)}</t></is></c>`).join('')}</row>`);
+  rows.forEach((r, i) => out.push(`<row r="${i + 2}">${columns.map((h, c) => cell(r[h], i + 2, c)).join('')}</row>`));
+  out.push('</sheetData></worksheet>');
+  const files = {
+    '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+    '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+    'xl/worksheets/sheet1.xml': out.join(''),
+  };
+  const b = zipStore(Object.entries(files).map(([name, t]) => ({ name, data: enc.encode(t) })));
+  return new Blob([b], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
 function splitZip(columns, rows, per) {
   const enc = new TextEncoder(); const n = Math.ceil(rows.length / per); const w = String(n).length; const entries = [];
   for (let i = 0; i < n; i++) entries.push({ name: `part-${String(i + 1).padStart(w, '0')}.csv`, data: enc.encode('﻿' + toCsv(columns, rows.slice(i * per, (i + 1) * per))) });
@@ -358,6 +386,10 @@ $('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCs
 $('#dl-new').onclick = () => { download('new-rows.csv', '\ufeff' + toCsv(result.columns, result.added), 'text/csv'); ev('csvmd-download-new'); };
 $('#dl-gone').onclick = () => { download('missing-rows.csv', '\ufeff' + toCsv(result.columns, result.gone), 'text/csv'); ev('csvmd-download-gone'); };
 $('#merge').onclick = merge;
+$('#dl-xlsx').onclick = () => {
+  const url = URL.createObjectURL(xlsxBlob(result.columns, result.kept)); const el = document.createElement('a'); el.href = url; el.download = 'merged-deduped.xlsx'; document.body.appendChild(el); el.click();
+  setTimeout(() => { URL.revokeObjectURL(url); el.remove(); }, 1000); ev('csvmd-download-xlsx');
+};
 $('#dl-split').onclick = () => {
   const per = Math.max(1, Math.floor(Number($('#splitn').value) || 0));
   const { blob, n } = splitZip(result.columns, result.kept, per);
@@ -399,6 +431,7 @@ const SAMPLES = {
   excel: { key: 'Order ID', files: ['/samples/excel/sales-north.xlsx', '/samples/excel/sales-south.xlsx', '/samples/excel/sales-west.xlsx'] },
   json: { key: '', files: ['/samples/json/orders-api.json'] },
   split: { key: '', files: ['/samples/split/customers-2500.csv'] },
+  excelsafe: { key: '', files: ['/samples/excel-safe/products.csv'] },
   gmaps: { key: 'placeId', files: ['/samples/recipes/google-maps-coffee-shop.json', '/samples/recipes/google-maps-cafe.json'] },
 };
 (async () => {
@@ -415,4 +448,4 @@ const SAMPLES = {
 })();
 
 // Pure functions, exposed for checks in the browser console.
-if (typeof window !== 'undefined') window.__csvmd = { splitZip, crc32, parseCsv, parseFile, normalizeUrl, norm, toCsv, headerKey, fuzzyGroups, similar };
+if (typeof window !== 'undefined') window.__csvmd = { xlsxBlob, splitZip, crc32, parseCsv, parseFile, normalizeUrl, norm, toCsv, headerKey, fuzzyGroups, similar };
