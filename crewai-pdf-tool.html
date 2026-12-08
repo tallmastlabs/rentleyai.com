@@ -26,6 +26,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
 <h1>A CrewAI PDF tool that keeps tables and reads scans</h1>
 <p class="lede">An agent that has to answer from a PDF needs the document as text it can quote, with tables still in rows and scanned pages actually read. CrewAI's Apify tool can run any Apify Actor, so pointing it at a PDF Actor gives your agent one Markdown page per PDF page, with tables as Markdown tables and OCR on pages without text.</p>
+<p class="mcp-note"><b>Using Claude, ChatGPT, Cursor or VS Code?</b> Add our free PDF connector and just paste a PDF link in chat: <a href="/pdf-mcp.html" data-goatcounter-click="mcpnote-crewai-pdf-tool">rentleyai.com/pdf-mcp.html</a> (no account, no API key).</p>
 <p class="tryit" style="border-left:4px solid currentColor;padding:8px 12px;margin:16px 0"><b>Try it on your own PDF:</b> <a href="https://apify.com/rentley/pdf-tables?src=crewai-pdf-tool" data-goatcounter-click="tryit-crewai-pdf-tool">open PDF Text Extractor on Apify</a>. Apify's free plan includes $5 of usage a month, enough for about 2,500 text PDFs.</p>
 <h2>1. The tool</h2>
 <p>It uses CrewAI's <a href="https://docs.crewai.com/en/tools/automation/apifyactorstool">ApifyActorsTool</a>, which reads the Actor's input schema itself, so the agent knows to pass <code>urls</code>. Set <code>APIFY_API_TOKEN</code> in your environment first.</p>
