@@ -8,7 +8,8 @@ const BIG_ROWS = 500000;
 
 // ---------- parsing ----------
 function sniffDelimiter(text) {
-  const lines = text.split(/\r?\n/, 5).filter((l) => l.length);
+  // Blank out quoted cells first so commas, semicolons and line breaks inside quotes don't count.
+  const lines = text.slice(0, 65536).replace(/"(?:[^"]|"")*"/g, '""').split(/\r?\n/, 6).slice(0, 5).filter((l) => l.length);
   let best = ',', bestScore = 0;
   for (const d of [',', ';', '\t', '|']) {
     const counts = lines.map((l) => l.split(d).length - 1);

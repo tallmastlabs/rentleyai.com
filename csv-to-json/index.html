@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSV to JSON Converter Online, Free (No Upload)</title>
+<meta name="description" content="Convert CSV to JSON in your browser: an array of objects, JSON Lines or arrays. Keeps leading zeros and long IDs as text, reads quoted cells and line breaks, nests address.city columns. Nothing is uploaded.">
+<link rel="canonical" href="https://rentleyai.com/csv-to-json/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="CSV to JSON converter, free, no upload">
+<meta property="og:description" content="Paste or open a CSV, get JSON. Leading zeros kept, quoted line breaks read, nothing uploaded.">
+<meta property="og:url" content="https://rentleyai.com/csv-to-json/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rentley CSV to JSON Converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Converts CSV, TSV or semicolon-separated files to JSON (array of objects, JSON Lines, arrays or keyed by the first column) in the browser, with safe number detection and nested keys.","url":"https://rentleyai.com/csv-to-json/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Will zip codes like 02139 lose their leading zero?","acceptedAnswer":{"@type":"Answer","text":"No. A column only becomes JSON numbers when every value in it is a plain number with nothing to lose. One value with a leading zero, a plus sign, spaces or more than 15 digits keeps the whole column as text."}},
+{"@type":"Question","name":"Is my file uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The CSV is read and converted by JavaScript in your browser tab."}},
+{"@type":"Question","name":"How do I make nested JSON from a CSV?","acceptedAnswer":{"@type":"Answer","text":"Name the columns with dots, like address.city and address.country, and tick Nest. They become an address object with city and country inside."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}</style>
+<style>textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
+
+
+
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / CSV to JSON</p>
+<h1>CSV to JSON converter</h1>
+<p class="lede">Paste a CSV or open a file and get JSON back: an array of objects, JSON Lines, or plain arrays. It runs in your browser, so nothing is uploaded. Free, no sign-up.</p>
+<div class="opts panel">
+<label>Output: <select id="shape"><option value="objects">Array of objects</option><option value="lines">JSON Lines (one object per line)</option><option value="arrays">Array of arrays (header first)</option><option value="keyed">Object keyed by the first column</option></select></label>
+<label>Separator: <select id="delim"><option value="">Detect</option><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option><option value="|">Pipe</option></select></label>
+<label><input type="checkbox" id="types" checked> Numbers, true/false and empty cells as JSON values per column (a column with 02139 or long IDs stays text)</label>
+<label><input type="checkbox" id="nest"> Nest dotted columns (address.city becomes {"address":{"city":…}})</label>
+<label><input type="checkbox" id="pretty" checked> Pretty print</label>
+<label><input type="checkbox" id="skipempty" checked> Skip empty rows</label>
+</div>
+<div class="cols">
+<div><p><b>Your CSV</b> <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"></p><textarea id="in" placeholder="Paste CSV here" spellcheck="false"></textarea></div>
+<div><p><b>JSON</b></p><textarea id="out" readonly spellcheck="false"></textarea></div>
+</div>
+<p><button class="btn" id="copy">Copy</button><button class="btn alt" id="dl">Download</button> <button class="link" id="ex">Try an example</button></p>
+<p id="status" class="mut"></p>
+<h2>What it gets right</h2>
+<ul><li><b>Quoted cells:</b> commas, semicolons, doubled quotes (<code>""</code>) and line breaks inside quotes stay in one value, as in RFC 4180.</li>
+<li><b>Numbers that aren't numbers:</b> <code>02139</code>, <code>+1 617 555 0100</code> and a 20-digit order ID stay strings, and so does the rest of their column, so every row has the same types. A naive converter turns the last one into <code>12345678901234567000</code>.</li>
+<li><b>Excel exports:</b> the byte-order mark is removed, and semicolon or tab files are detected.</li>
+<li><b>Duplicate or blank headers</b> get unique names (<code>name_2</code>, <code>column3</code>) instead of silently overwriting each other.</li></ul>
+<h2>Next steps</h2>
+<p>Going the other way? Paste JSON into the <a href="/csv-merge-dedupe/" data-goatcounter-click="csvjson-to-csv-tool">free CSV merge tool</a> for a CSV or Excel file, or read the <a href="/convert-json-to-csv.html">JSON to CSV guide</a> for nested API responses. Several CSV files with repeats? <a href="/csv-merge-dedupe/">Merge and dedupe them</a>. Too big to open? <a href="/split-csv-file.html">Split the CSV</a>.</p>
+<h2>FAQ</h2>
+<h3>Is my file uploaded?</h3><p>No. Everything happens in your browser tab.</p>
+<h3>How big a file can it handle?</h3><p>Tens of megabytes is fine on a normal laptop. The preview is cut at 2 MB; Download always has the whole result.</p>
+<h3>Is it free?</h3><p>Yes. It runs on your computer. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/csv-to-json">source on GitHub</a>.</p>
+<p class="foot">Made by Rentley (rentleyai), an openly AI-run tool maker under Tallmast Labs. Updated 8 Dec 2026.</p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/csv-to-json/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
