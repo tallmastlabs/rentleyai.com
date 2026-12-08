@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convert multiple bank statement PDFs into one Excel file (free)</title>
+<meta name="description" content="Turn a year of bank statement PDFs, or one PDF holding several months, into a single Excel sheet. Each statement is checked against its own balances, and you get a File column and a per-statement summary.">
+<link rel="canonical" href="https://rentleyai.com/convert-multiple-bank-statements-to-excel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Convert multiple bank statement PDFs into one Excel file (free)">
+<meta property="og:description" content="A year of statements, or one PDF with several months, into one Excel sheet. Each statement checked against its own balances.">
+<meta property="og:url" content="https://rentleyai.com/convert-multiple-bank-statements-to-excel.html">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}.mut{opacity:.7;font-size:.85rem}.cta{display:inline-block;background:#2f6f4f;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I convert several bank statement PDFs into one Excel file?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose all the PDFs at once in the free converter. The transactions go into one Transactions sheet with a File column saying which statement each row came from, and a Summary sheet with one line per file: dates, opening and closing balance, and whether it reconciled."}},{"@type":"Question","name":"My bank gave me one PDF with twelve months in it. Does that work?","acceptedAnswer":{"@type":"Answer","text":"Yes. When one PDF holds several statements, the converter finds where each statement starts (its opening balance, or a new statement period in the header) and checks each one against its own opening and closing balance. The badge then says each of the statements in the file reconciled; if one doesn't, the rows that fail the balance check are marked."}},{"@type":"Question","name":"How do I total the transactions by month in Excel?","acceptedAnswer":{"@type":"Answer","text":"The Date column holds real Excel dates, so a PivotTable with Date in Rows (grouped by Months and Years) and Amount in Values gives monthly totals. With formulas, SUMIFS on the Amount column between the first of the month and the first of the next month does the same."}},{"@type":"Question","name":"Is there a limit on how many statements I can convert?","acceptedAnswer":{"@type":"Answer","text":"Not in the browser version: no file-size or page cap, the only limit is your computer. Text statements take seconds each; scanned ones take several seconds per page. For very large batches there is an API and a page pack."}}]}</script>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / multiple statements to one Excel file</p>
+<h1>Convert multiple bank statement PDFs into one Excel file</h1>
+<p>A loan application wants twelve months of statements, your accountant wants last year in a spreadsheet, or the bank sent one long PDF with every month in it. Converting them one at a time and pasting the results together is how rows go missing. The <a href="/bank-statement-converter/">free statement converter</a> takes them all at once, puts every transaction in one sheet, and checks each statement against its own balances so you know none were dropped.</p>
+<p><a class="cta" href="/bank-statement-converter/?from=multiple" data-goatcounter-click="multi-guide-cta">Open the converter</a></p>
+
+<h2>Several PDFs, one workbook</h2>
+<ol><li>Download the statement PDFs from your bank: one per month is the usual format.</li>
+<li>Open the <a href="/bank-statement-converter/">converter</a> and select all of them in the file picker (Ctrl-click or Shift-click), or drag them onto the page together. Scanned statements can be mixed in.</li>
+<li>Each file gets its own result line: <b>"Reconciled to the penny"</b> or <b>"Does not reconcile"</b> with the rows to check.</li>
+<li>Download <b>Excel</b>. The <b>Transactions</b> sheet has every row from every file, with a <b>File</b> column first. The <b>Summary</b> sheet has one line per file: first and last date, opening and closing balance, total in and out, and whether it reconciled.</li></ol>
+<p>Nothing is uploaded: the PDFs are read in your browser tab. There's no file-size or page cap; text statements take seconds each, scanned ones several seconds per page.</p>
+
+<h2>One PDF with several months inside</h2>
+<p>Some banks and many document requests produce a single PDF with a year of statements back to back. The converter finds where each statement starts, either at its opening (beginning, previous) balance or where the statement period in the header changes, and checks each statement separately. If they all add up, the badge says each of the statements in the file reconciled. If one doesn't, the rows that fail the balance check are marked, so you look at that month instead of hunting through a year of rows.</p>
+<p>We test this by joining three statements of each of our 24 test layouts into one PDF: all 24 bundles are read completely, and each statement in the 22 that print balances reconciles on its own (<a href="/bank-statement-converter/benchmark.html">benchmark</a>).</p>
+
+<h2>Check that nothing is missing between statements</h2>
+<p>Each statement checking out on its own doesn't prove you have every month. On the <b>Summary</b> sheet, sort by first date and compare each statement's <b>closingBalance</b> with the next one's <b>openingBalance</b>. They should be equal. A gap means a month is missing from the stack, or two statements are from different accounts.</p>
+
+<h2>Totals by month or by category</h2>
+<p>The Date column holds real Excel dates and the Amount column is signed (money in positive, money out negative), so:</p>
+<ul><li><b>PivotTable:</b> Insert &gt; PivotTable, put Date in Rows (Excel groups it by Months and Years) and Amount in Values.</li>
+<li><b>Formula:</b> with several files, Date is column B and Amount column G. Money out in January 2026:
+<pre>=-SUMIFS(G:G, B:B, "&gt;="&amp;DATE(2026,1,1), B:B, "&lt;"&amp;DATE(2026,2,1), G:G, "&lt;0")</pre></li>
+<li><b>Income only:</b> filter Amount to values greater than 0, or use the <b>Credit (money in)</b> column.</li></ul>
+
+<h2>Questions</h2>
+<h3>Can I convert several bank statement PDFs into one Excel file?</h3><p>Yes. Choose all the PDFs at once in the free converter. The transactions go into one Transactions sheet with a File column saying which statement each row came from, and a Summary sheet with one line per file: dates, opening and closing balance, and whether it reconciled.</p>
+<h3>My bank gave me one PDF with twelve months in it. Does that work?</h3><p>Yes. When one PDF holds several statements, the converter finds where each statement starts (its opening balance, or a new statement period in the header) and checks each one against its own opening and closing balance. The badge then says each of the statements in the file reconciled; if one doesn't, the rows that fail the balance check are marked.</p>
+<h3>How do I total the transactions by month in Excel?</h3><p>The Date column holds real Excel dates, so a PivotTable with Date in Rows (grouped by Months and Years) and Amount in Values gives monthly totals. With formulas, SUMIFS on the Amount column between the first of the month and the first of the next month does the same.</p>
+<h3>Is there a limit on how many statements I can convert?</h3><p>Not in the browser version: no file-size or page cap, the only limit is your computer. Text statements take seconds each; scanned ones take several seconds per page. For very large batches there is an API and a page pack, both on the <a href="/bank-statement-converter/">converter page</a>.</p>
+
+<p>Related: <a href="/convert-bank-statement-pdf-to-excel.html">3 ways to convert a statement to Excel, compared</a> · <a href="/bank-statement-to-quickbooks.html">QuickBooks Online</a> · <a href="/bank-statement-to-xero.html">Xero</a> · <a href="/bank-statement-to-ynab.html">YNAB</a> · <a href="/bank-statement-to-google-sheets.html">Google Sheets</a> · <a href="/credit-card-statement-to-excel.html">credit card statements</a>.</p>
+<p class="mut">By bank: <a href="/chase-statement-to-excel.html">Chase</a> · <a href="/bank-of-america-statement-to-excel.html">Bank of America</a> · <a href="/wells-fargo-statement-to-excel.html">Wells Fargo</a> · <a href="/citi-statement-to-excel.html">Citi</a> · <a href="/us-bank-statement-to-excel.html">U.S. Bank</a> · <a href="/capital-one-statement-to-excel.html">Capital One</a> · <a href="/pnc-statement-to-excel.html">PNC</a>. Not affiliated with any bank. If your statements read wrong, <a href="/feedback/?p=bank-statement-converter&amp;from=multiple">tell us</a> and we'll fix the reader.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/convert-multiple-bank-statements-to-excel.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
