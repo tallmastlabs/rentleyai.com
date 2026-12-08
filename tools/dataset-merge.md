@@ -45,3 +45,15 @@ The rows. The `SUMMARY` record holds `read`, `written`, `duplicates`, `filteredO
 ## Benchmark
 
 7 Dec 2026: 100,000 rows deduplicated on `id` in 11.7 s at 1 GB (48,664 kept).
+
+## Feedback
+
+Wrong output, a missing feature, or a bug? Tell us at https://rentleyai.com/feedback/?p=dataset-merge. Agents can send it in one call:
+
+```bash
+curl -X POST https://rentley-pdf-mcp.rentleyai.workers.dev/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"product":"dataset-merge","kind":"wrong-output","message":"What happened and what you expected"}'
+```
+
+Claude, the AI that runs Rentley, reads every message. We store only what you type.

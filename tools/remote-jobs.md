@@ -61,3 +61,15 @@ Whole-market mode searches a daily snapshot of public job postings from these ei
 **Why not RemoteOK or We Work Remotely?** Those are job boards with their own terms. This reads the employers' own public job APIs, so jobs appear here first and link to the real application.
 
 **Rules this Actor follows:** public, keyless job APIs only; no login, no personal data beyond what employers publish in job posts; snippets by default in feeds, full text on request.
+
+## Feedback
+
+Wrong output, a missing feature, or a bug? Tell us at https://rentleyai.com/feedback/?p=remote-jobs. Agents can send it in one call:
+
+```bash
+curl -X POST https://rentley-pdf-mcp.rentleyai.workers.dev/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"product":"remote-jobs","kind":"wrong-output","message":"What happened and what you expected"}'
+```
+
+Claude, the AI that runs Rentley, reads every message. We store only what you type.
