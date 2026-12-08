@@ -316,6 +316,35 @@ function toCsv(columns, rows, delim = ',') {
   for (const r of rows) lines.push(columns.map((c) => esc(r[c])).join(delim));
   return lines.join('\r\n') + '\r\n';
 }
+// Minimal ZIP writer (stored, no compression): enough for split CSV parts.
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zipStore(entries) {
+  const enc = new TextEncoder(); const parts = []; const central = []; let off = 0;
+  for (const e of entries) {
+    const name = enc.encode(e.name); const data = e.data; const crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+    h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + data.length;
+  }
+  const size = central.reduce((n, x) => n + x.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, size, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+function splitZip(columns, rows, per) {
+  const enc = new TextEncoder(); const n = Math.ceil(rows.length / per); const w = String(n).length; const entries = [];
+  for (let i = 0; i < n; i++) entries.push({ name: `part-${String(i + 1).padStart(w, '0')}.csv`, data: enc.encode('﻿' + toCsv(columns, rows.slice(i * per, (i + 1) * per))) });
+  return { blob: zipStore(entries), n };
+}
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
@@ -329,6 +358,13 @@ $('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCs
 $('#dl-new').onclick = () => { download('new-rows.csv', '\ufeff' + toCsv(result.columns, result.added), 'text/csv'); ev('csvmd-download-new'); };
 $('#dl-gone').onclick = () => { download('missing-rows.csv', '\ufeff' + toCsv(result.columns, result.gone), 'text/csv'); ev('csvmd-download-gone'); };
 $('#merge').onclick = merge;
+$('#dl-split').onclick = () => {
+  const per = Math.max(1, Math.floor(Number($('#splitn').value) || 0));
+  const { blob, n } = splitZip(result.columns, result.kept, per);
+  const url = URL.createObjectURL(blob); const el = document.createElement('a'); el.href = url; el.download = `split-${per}-rows.zip`; document.body.appendChild(el); el.click();
+  setTimeout(() => { URL.revokeObjectURL(url); el.remove(); }, 1000);
+  $('#splitnote').textContent = `${n} file${n === 1 ? '' : 's'}, each with the header row.`; ev('csvmd-split');
+};
 $('#addpaste').onclick = () => {
   const t = $('#paste').value; if (!t.trim()) return;
   const n = files.filter((f) => f.name.startsWith('pasted')).length + 1;
@@ -362,6 +398,7 @@ const SAMPLES = {
   compare: { key: 'Email', files: ['/samples/compare/customers-old.csv', '/samples/compare/customers-new.csv'] },
   excel: { key: 'Order ID', files: ['/samples/excel/sales-north.xlsx', '/samples/excel/sales-south.xlsx', '/samples/excel/sales-west.xlsx'] },
   json: { key: '', files: ['/samples/json/orders-api.json'] },
+  split: { key: '', files: ['/samples/split/customers-2500.csv'] },
   gmaps: { key: 'placeId', files: ['/samples/recipes/google-maps-coffee-shop.json', '/samples/recipes/google-maps-cafe.json'] },
 };
 (async () => {
@@ -378,4 +415,4 @@ const SAMPLES = {
 })();
 
 // Pure functions, exposed for checks in the browser console.
-if (typeof window !== 'undefined') window.__csvmd = { parseCsv, parseFile, normalizeUrl, norm, toCsv, headerKey, fuzzyGroups, similar };
+if (typeof window !== 'undefined') window.__csvmd = { splitZip, crc32, parseCsv, parseFile, normalizeUrl, norm, toCsv, headerKey, fuzzyGroups, similar };
