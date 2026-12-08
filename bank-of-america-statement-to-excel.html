@@ -18,7 +18,7 @@ table{border-collapse:collapse;width:100%;font-size:.85rem;margin:8px 0}th,td{bo
 <h2>What a Bank of America statement looks like to the converter</h2>
 <p>Bank of America checking statements open with an <b>Account summary</b>: beginning balance, deposits and other additions, withdrawals and other subtractions, checks, service fees and ending balance. The transactions follow in sections with the same names, each with date, description and amount, and <b>no running balance on each line</b>. Long sections carry on across pages ("continued on the next page"), a <b>Daily ledger balances</b> table comes near the end, and many statements add an "Important Messages" page about fee changes.</p>
 <p>Because there's no balance per row, the converter adds up every section and checks the result against the Account summary. It skips the Important Messages pages, which quote dates and dollar amounts in sentences that are not transactions.</p>
-<p><b>Tested on a real statement:</b> we ran the converter on a published, redacted Bank of America Adv Plus Banking statement (three months, 20 pages, text PDF). It found 168 transactions, and each month reconciled to the penny against its printed Account summary.</p>
+<p><b>Tested on real statements:</b> we ran the converter on published, redacted Bank of America checking statements (Adv Plus Banking and Core Checking, 7 monthly statements, 329 transactions, some with check images at the end). Every month reconciled to the penny against its printed Account summary.</p>
 
 <h2>Sample output</h2>
 <p>We won&#x27;t reproduce a real person&#x27;s statement, so here is the output for a fictional statement in the same sectioned layout (amounts only, no running balance):</p>
