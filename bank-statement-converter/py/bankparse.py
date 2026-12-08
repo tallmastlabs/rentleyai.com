@@ -475,6 +475,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     desc_x = None
     check_summary = False
     daily_bal = False
+    tbl_closed = False      # after the closing balance / Totals line, undated lines with amounts are summary text, not rows
     for pi, lines in enumerate(page_lines):
         prev_y = None; last_cont = None
         for l in _split_multi(lines, style):
@@ -482,7 +483,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             if hr and (check_summary or daily_bal) and not any(c[0] == 'desc' for c in hr):
                 continue        # 'Number  Date  Amount' / 'Date  Amount': the check summary's or daily balance table's own header
             if hr:
-                check_summary = False; daily_bal = False
+                check_summary = False; daily_bal = False; tbl_closed = False
                 cols = hr
                 dx = [c for c in cols if c[0] == 'desc']
                 desc_x = dx[0][1] if dx else desc_x
@@ -593,6 +594,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     elif CLOSE_BAL.search(seg):
                         if closing is None or txs:
                             closing = val
+                        if txs:
+                            tbl_closed = True
                     elif TOTAL.search(seg):
                         printed_totals.append((seg, v[0]))
                 cur = None
@@ -621,7 +624,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 d = resolve(dp)
                 if d is None:
                     cur = None; continue
-            elif monies and txs and desc and cols is not None and not re.match(r'^[\d\s.,$-]+$', desc):
+            elif monies and txs and desc and cols is not None and not tbl_closed and not re.match(r'^[\d\s.,$-]+$', desc):
                 d = None   # day-grouped: date printed once per day, inherit
             elif monies and cur is not None and cur.get('_pending') and not desc:
                 d = None
