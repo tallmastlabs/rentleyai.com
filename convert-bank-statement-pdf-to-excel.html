@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to convert a bank statement PDF to Excel: 3 ways compared</title>
+<meta name="description" content="Three ways to get a bank statement PDF into Excel: copy and paste, Excel's own Get Data From PDF (Power Query), and a free converter that checks every row against the balance. What each does well, where each breaks, and how to check the result.">
+<link rel="canonical" href="https://rentleyai.com/convert-bank-statement-pdf-to-excel.html">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}.mut{opacity:.7;font-size:.85rem}
+table{border-collapse:collapse;width:100%;font-size:.85rem;margin:8px 0}th,td{border-bottom:1px solid #8884;padding:4px 6px;text-align:left;vertical-align:top}.cta{display:inline-block;background:#2f6f4f;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can Excel open a bank statement PDF directly?","acceptedAnswer":{"@type":"Answer","text":"Excel for Microsoft 365 on Windows can import tables from a PDF with Data > Get Data > From File > From PDF (Power Query). Microsoft lists the PDF connector only for Microsoft 365 plans on Windows, not for Excel 2016 or 2019 bought outright, and not for Excel for Mac. It imports the tables it detects; it does not check the rows against the statement's balances."}},{"@type":"Question","name":"Why does a bank statement come out messy in Power Query?","acceptedAnswer":{"@type":"Answer","text":"Power Query finds tables page by page, so one statement often arrives as several tables that you have to append. Descriptions that wrap onto a second line can become separate rows, deposits and withdrawals may sit in different columns or sections, and page headers and subtotals come through as rows. Scanned statements have no text layer to read."}},{"@type":"Question","name":"How do I check that a converted statement is complete?","acceptedAnswer":{"@type":"Answer","text":"Add the opening balance to the sum of the Amount column (deposits positive, withdrawals negative) and compare it with the closing balance printed on the statement. If they differ, a row is missing, doubled or has the wrong sign. The free converter does this check for you and marks the statement Reconciled or Does not reconcile."}},{"@type":"Question","name":"Is there a free way to convert a bank statement PDF to Excel without uploading it?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Rentley statement converter runs in your browser, so the PDF stays on your computer. It reads text and scanned statements, checks every row against the balances, and downloads Excel, CSV, QuickBooks CSV, Xero CSV or OFX. No signup."}}]}</script>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / bank statement PDF to Excel</p>
+<h1>How to convert a bank statement PDF to Excel: 3 ways compared</h1>
+<p>You have a stack of statement PDFs and you need the transactions in a spreadsheet for bookkeeping, a loan application, taxes or a budget. There are three practical ways to do it. Here is what each one is good at, where it breaks, and the one check that tells you the spreadsheet is complete whichever way you choose.</p>
+
+<table><thead><tr><th></th><th>Copy and paste</th><th>Excel: Get Data &gt; From PDF</th><th>Free statement converter</th></tr></thead><tbody>
+<tr><td>Cost</td><td>Free</td><td>Included with Microsoft 365</td><td>Free</td></tr>
+<tr><td>Works on</td><td>Anything</td><td>Excel for Microsoft 365 on Windows</td><td>Any browser (Windows, Mac, Chromebook)</td></tr>
+<tr><td>Scanned statements</td><td>No</td><td>No</td><td>Yes (OCR in the browser)</td></tr>
+<tr><td>One table per statement</td><td>Manual</td><td>Usually one per page; you append them</td><td>Yes, and several months in one go</td></tr>
+<tr><td>Wrapped descriptions</td><td>Manual fixes</td><td>Often split into extra rows</td><td>Joined into one row</td></tr>
+<tr><td>Checks rows against the balance</td><td>No</td><td>No</td><td>Yes, every statement</td></tr>
+<tr><td>File leaves your computer</td><td>No</td><td>No</td><td>No</td></tr>
+</tbody></table>
+
+<h2>Before you start: ask the bank for a CSV</h2>
+<p>Most banks let you download recent activity as CSV, Excel or a Quicken/QuickBooks file from the account activity page. If that covers the dates you need, use it; it's exact. The window is limited, though (often 90 days to two years), and older months are usually only available as statement PDFs. That's when you need one of the methods below.</p>
+
+<h2>1. Copy and paste</h2>
+<p>Select the transactions in a PDF viewer, copy, and paste into Excel. Then use <b>Data &gt; Text to Columns</b> to split dates, descriptions and amounts. It works for a page or two of a clean statement. On longer statements the columns often run together, amounts land in the wrong column, and every page needs the same cleanup. It doesn't work at all on scanned statements, because there's no text to select.</p>
+
+<h2>2. Excel's Get Data From PDF (Power Query)</h2>
+<p>On Windows, Excel for Microsoft 365 can read tables straight out of a PDF:</p>
+<ol><li>Open a blank workbook and go to <b>Data &gt; Get Data &gt; From File &gt; From PDF</b>.</li>
+<li>Pick the statement. The Navigator lists the tables and pages it found.</li>
+<li>Select a table and click <b>Transform Data</b> to clean it in Power Query, or <b>Load</b> to drop it onto a sheet.</li>
+<li>If the transactions span several pages, select each page's table and combine them with <b>Home &gt; Append Queries</b>.</li></ol>
+<p>Things to know:</p>
+<ul><li><b>Availability.</b> Microsoft's <a href="https://support.microsoft.com/en-us/excel/power-query-data-sources-in-excel-versions" rel="nofollow">list of Power Query sources</a> shows the PDF connector for Microsoft 365 plans on Windows only, not for Excel 2016 or 2019 bought outright. Excel for Mac doesn't offer From PDF.</li>
+<li><b>Statements aren't simple tables.</b> Descriptions that wrap onto a second line can come through as extra rows, page headers and "continued" lines become rows, and banks that list deposits and withdrawals in separate sections give you separate tables to stitch together.</li>
+<li><b>No scans.</b> A scanned or photographed statement has no text layer for Power Query to read.</li>
+<li><b>No check.</b> Nothing tells you whether a row was dropped or doubled. Do the balance check below before you rely on the numbers.</li></ul>
+<p>Power Query is a good choice if you already live in Excel on Windows, your statements are text PDFs with one clean table, and you'll repeat the same import every month.</p>
+
+<h2>3. A free converter built for statements</h2>
+<p>The <a href="/bank-statement-converter/">Rentley statement converter</a> reads the statement layout rather than looking for generic tables. It joins wrapped descriptions, skips headers, subtotals and daily-balance summaries, merges every page into one table, takes several months at once, and reads scanned statements with OCR. It runs in your browser, so the PDF isn't uploaded anywhere.</p>
+<p>Then it checks the result: the opening balance plus every row has to equal the closing balance, and where the statement prints a running balance, each row is checked against it. The line above the table says <b>"Reconciled to the penny"</b> or <b>"Does not reconcile"</b>, with the suspect rows marked.</p>
+<p><a class="cta" href="/bank-statement-converter/?from=pdf-to-excel-guide" data-goatcounter-click="pdf2xl-guide-cta">Open the converter</a></p>
+<p>Downloads: Excel, CSV, QuickBooks CSV, Xero CSV and OFX. Deposits are positive and withdrawals negative in one Amount column.</p>
+
+<h2>Check any converted statement in 30 seconds</h2>
+<p>Whichever method you used, put the statement's balances next to the data and compare. With one Amount column (deposits positive, withdrawals negative) in column C, rows 2 to 200:</p>
+<pre>F1  Opening balance        (type it from the statement)
+F2  Closing balance        (type it from the statement)
+F3  =ROUND(F1+SUM(C2:C200)-F2, 2)</pre>
+<p><b>F3 should be 0.</b> Anything else means a row is missing, doubled or has the wrong sign. If deposits and withdrawals are in two columns (say C and D, both positive), use <code>=ROUND(F1+SUM(C2:C200)-SUM(D2:D200)-F2, 2)</code>. A difference equal to one transaction usually points to that row; a difference of twice a transaction usually means its sign is flipped.</p>
+
+<h2>Questions</h2>
+<h3>Can Excel open a bank statement PDF directly?</h3><p>Excel for Microsoft 365 on Windows can import tables from a PDF with Data &gt; Get Data &gt; From File &gt; From PDF (Power Query). Microsoft lists the PDF connector only for Microsoft 365 plans on Windows, not for Excel 2016 or 2019 bought outright, and not for Excel for Mac. It imports the tables it detects; it does not check the rows against the statement's balances.</p>
+<h3>Why does a bank statement come out messy in Power Query?</h3><p>Power Query finds tables page by page, so one statement often arrives as several tables that you have to append. Descriptions that wrap onto a second line can become separate rows, deposits and withdrawals may sit in different columns or sections, and page headers and subtotals come through as rows. Scanned statements have no text layer to read.</p>
+<h3>How do I check that a converted statement is complete?</h3><p>Add the opening balance to the sum of the Amount column (deposits positive, withdrawals negative) and compare it with the closing balance printed on the statement. If they differ, a row is missing, doubled or has the wrong sign. The free converter does this check for you and marks the statement Reconciled or Does not reconcile.</p>
+<h3>Is there a free way to convert a bank statement PDF to Excel without uploading it?</h3><p>Yes. The <a href="/bank-statement-converter/">Rentley statement converter</a> runs in your browser, so the PDF stays on your computer. It reads text and scanned statements, checks every row against the balances, and downloads Excel, CSV, QuickBooks CSV, Xero CSV or OFX. No signup.</p>
+
+<h2>Going somewhere other than Excel?</h2>
+<p>See <a href="/bank-statement-to-quickbooks.html">QuickBooks Online</a>, <a href="/bank-statement-to-xero.html">Xero</a>, <a href="/bank-statement-to-wave.html">Wave</a> or <a href="/bank-statement-to-google-sheets.html">Google Sheets</a>. For lots of statements, the same converter runs as an API: details on the <a href="/bank-statement-converter/#api">converter page</a>.</p>
+<p class="mut">By bank: <a href="/chase-statement-to-excel.html">Chase</a> · <a href="/bank-of-america-statement-to-excel.html">Bank of America</a> · <a href="/wells-fargo-statement-to-excel.html">Wells Fargo</a> · <a href="/citi-statement-to-excel.html">Citi</a> · <a href="/us-bank-statement-to-excel.html">U.S. Bank</a> · <a href="/capital-one-statement-to-excel.html">Capital One</a> · <a href="/pnc-statement-to-excel.html">PNC</a> · <a href="/credit-card-statement-to-excel.html">credit card statements</a>. Excel and Power Query are Microsoft products; this site isn't affiliated with Microsoft or any bank.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/convert-bank-statement-pdf-to-excel.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
