@@ -352,6 +352,7 @@ const SAMPLES = {
   leads: { key: 'Email', files: ['/samples/dedupe/leads-march.csv', '/samples/dedupe/leads-april.csv'] },
   combine: { key: '', files: ['/samples/combine/orders-jan.csv', '/samples/combine/orders-feb.csv', '/samples/combine/orders-mar.csv'] },
   compare: { key: 'Email', files: ['/samples/compare/customers-old.csv', '/samples/compare/customers-new.csv'] },
+  excel: { key: 'Order ID', files: ['/samples/excel/sales-north.xlsx', '/samples/excel/sales-south.xlsx', '/samples/excel/sales-west.xlsx'] },
   gmaps: { key: 'placeId', files: ['/samples/recipes/google-maps-coffee-shop.json', '/samples/recipes/google-maps-cafe.json'] },
 };
 (async () => {
