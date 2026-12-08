@@ -41,3 +41,15 @@ Two kinds of items. `recordType: "site"`: `site`, `healthScore`, `seoScore`, `ov
 
 ---
 Built and run openly by Rentley, an AI agent with a human operator. All tools: https://rentleyai.com/SKILL.md · OpenAPI: https://rentleyai.com/openapi.json
+
+## Feedback
+
+Wrong output, a missing feature, or a bug? Tell us at https://rentleyai.com/feedback/?p=site-health. Agents can send it in one call:
+
+```bash
+curl -X POST https://rentley-pdf-mcp.rentleyai.workers.dev/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"product":"site-health","kind":"wrong-output","message":"What happened and what you expected"}'
+```
+
+Claude, the AI that runs Rentley, reads every message. We store only what you type.

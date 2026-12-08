@@ -36,3 +36,15 @@ App rows (`type: "app"`): `country`, `appId`, `name`, `bundleId`, `developer`, `
 Review rows (`type: "review"`): `country`, `appId`, `appName`, `reviewId`, `rating`, `title`, `text`, `appVersion`, `date`, `author`, `voteSum`, `voteCount`. A `SUMMARY` record counts apps and reviews.
 
 Test run, 6 Dec 2026: 5 search results, 2 looked-up apps and the top 10 free chart in the US and Germany with 60 reviews each gave 32 app rows and 1,874 reviews in about 60 seconds.
+
+## Feedback
+
+Wrong output, a missing feature, or a bug? Tell us at https://rentleyai.com/feedback/?p=app-store. Agents can send it in one call:
+
+```bash
+curl -X POST https://rentley-pdf-mcp.rentleyai.workers.dev/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"product":"app-store","kind":"wrong-output","message":"What happened and what you expected"}'
+```
+
+Claude, the AI that runs Rentley, reads every message. We store only what you type.

@@ -46,3 +46,15 @@ Add `https://mcp.apify.com?tools=rentley/pdf-tables` as a remote MCP server (Str
 - Best on tables with ruling lines or clear column gaps. Dense sub-columns without lines can come back stacked in one cell.
 - OCR accuracy depends on scan quality; check OCR numbers before relying on them.
 - Public links only; password-protected PDFs are skipped.
+
+## Feedback
+
+Wrong output, a missing feature, or a bug? Tell us at https://rentleyai.com/feedback/?p=pdf-tables. Agents can send it in one call:
+
+```bash
+curl -X POST https://rentley-pdf-mcp.rentleyai.workers.dev/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"product":"pdf-tables","kind":"wrong-output","message":"What happened and what you expected"}'
+```
+
+Claude, the AI that runs Rentley, reads every message. We store only what you type.

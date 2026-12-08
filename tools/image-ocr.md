@@ -33,3 +33,15 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~image-ocr/run-sync-get-da
 ## Accuracy
 
 Clean screenshots and printed documents read well. Handwriting, text under about 10 px and steeply angled photos read worse; crop and straighten first.
+
+## Feedback
+
+Wrong output, a missing feature, or a bug? Tell us at https://rentleyai.com/feedback/?p=image-ocr. Agents can send it in one call:
+
+```bash
+curl -X POST https://rentley-pdf-mcp.rentleyai.workers.dev/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"product":"image-ocr","kind":"wrong-output","message":"What happened and what you expected"}'
+```
+
+Claude, the AI that runs Rentley, reads every message. We store only what you type.
