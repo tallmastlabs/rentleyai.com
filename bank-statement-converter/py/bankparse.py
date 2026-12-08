@@ -834,16 +834,51 @@ def words_from_pdf_page(page):
     return [Word(w[0], w[1], w[2], w[3], w[4]) for w in page.get_text('words')]
 
 
+_DATE_TOK = r'(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Za-z]{3,9}\.?,?\s+\d{4}|[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4})'
+_PERIOD = re.compile(r'(statement|period|from|for)\b.*?' + _DATE_TOK + r'.*?\b(to|through|thru|until|bis|au)\b\W*' + _DATE_TOK, re.I)
+
+
+def _period_starts(pages):
+    """Pages where a new statement period begins: a period header ('Statement From 17/12/2025 To 16/01/2026')
+    whose dates differ from the previous one. Page headers that repeat the same period are not new statements."""
+    out, last = [], None
+    for pi, p in enumerate(pages):
+        for l in lines_of(p):
+            m = _PERIOD.search(' '.join(w.t for w in l))
+            if m:
+                key = (m.group(2), m.group(4))
+                if key != last:
+                    out.append((pi, -1e9))
+                    last = key
+                break
+    return out if len(out) >= 2 else []
+
+
 def _account_sections(pages):
-    """(page, y) of each opening-balance line that starts a new account section (2nd and later)."""
+    """(page, y) of each opening-balance line that starts a new account section (2nd and later),
+    plus pages where a new statement period begins (several monthly statements in one PDF)."""
     starts = []
     for pi, p in enumerate(pages):
         for l in lines_of(p):
             text = ' '.join(w.t for w in l)
             if OPEN_BAL.search(text) and not SKIP_BAL.search(text) and any(parse_money(_fix_ocr_num(w.t), 'us') or parse_money(w.t, 'eu') for w in l):
                 y = min(w.y0 for w in l) - 0.5
+                # a new statement's header (title, period, 'credit card' heading) sits above its opening balance:
+                # when nothing above it on the page is a dated row, the section starts at the top of the page
+                if not any(st[0] == pi for st in starts) and not any(
+                        ll and min(w.y0 for w in ll) < y and _date_parts(ll, 0) for ll in lines_of(p)):
+                    y = -1e9
                 starts.append((pi, y))
-    return starts[1:]
+    period = set(_period_starts(pages))
+    starts = sorted(set(starts) | period)
+    keep = []
+    for st in starts:
+        # a new period's header and the opening balance below it, with no dated row between, are one section
+        if keep and keep[-1] in period and st not in period and keep[-1][0] == st[0] and not any(
+                ll and keep[-1][1] < min(w.y0 for w in ll) < st[1] and _date_parts(ll, 0) for ll in lines_of(pages[st[0]])):
+            continue
+        keep.append(st)
+    return keep[1:]
 
 
 def _parse_accounts(pages, page_width=612, ocr_pages=()):
@@ -885,13 +920,19 @@ def _parse_accounts(pages, page_width=612, ocr_pages=()):
             'rowsFailingBalanceCheck', 'difference', 'firstDate', 'lastDate')}})
     sm = dict(secs[0]['summary'])
     dates = [t['date'] for t in txs if t['date']]
+    # sections one after another in time are monthly statements bundled in one PDF; overlapping ones are accounts
+    rng = [(a['firstDate'], a['lastDate']) for a in accts if a['firstDate'] and a['lastDate']]
+    srt = sorted(rng)
+    kind = 'periods' if len(rng) == len(accts) and all(r1[0] > r0[1] for r0, r1 in zip(srt, srt[1:])) else 'accounts'
     sm.update({'transactions': len(txs), 'openingBalance': None, 'closingBalance': None,
                'totalCredits': round(sum(a['totalCredits'] for a in accts), 2), 'totalDebits': round(sum(a['totalDebits'] for a in accts), 2),
                'netChange': round(sum(a['netChange'] for a in accts), 2),
                'reconciled': all(a['reconciled'] for a in accts) if all(a['reconciled'] is not None for a in accts) else (False if any(a['reconciled'] is False for a in accts) else None),
                'rowsFailingBalanceCheck': sum(a['rowsFailingBalanceCheck'] or 0 for a in accts),
                'firstDate': min(dates) if dates else None, 'lastDate': max(dates) if dates else None,
-               'accounts': accts, 'reconcileNote': f'{len(accts)} accounts on this statement, each checked against its own opening and closing balance.'
+               'accounts': accts, 'sectionKind': kind,
+               'reconcileNote': (f'{len(accts)} statement periods in this file, each checked against its own opening and closing balance.' if kind == 'periods'
+                                 else f'{len(accts)} accounts on this statement, each checked against its own opening and closing balance.')
                + (f' {unread} other section(s) (for example a loan with principal and interest columns) were not read.' if unread else '')})
     sm.pop('difference', None); sm.pop('printedTotalsCheck', None)
     return {'transactions': txs, 'summary': sm}
