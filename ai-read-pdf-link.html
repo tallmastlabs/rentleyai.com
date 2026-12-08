@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to make Claude, ChatGPT or Cursor read a PDF from a link</title>
+<meta name="description" content="Paste a PDF link in chat and get clean Markdown back, tables and scanned pages included. Add one free connector to Claude, ChatGPT, Cursor or VS Code: no account, no API key.">
+<link rel="canonical" href="https://rentleyai.com/ai-read-pdf-link.html"><style>
+:root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:760px; margin:0 auto; padding:48px 20px 80px; } h1 { font-size:2rem; line-height:1.2; margin:0 0 8px; letter-spacing:-0.01em; }
+h2 { font-size:1.1rem; margin:36px 0 12px; } p { margin:0 0 12px; } .lede { color:var(--mut); font-size:1.1rem; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; } th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--mut); font-weight:600; } ul, ol { padding-left:20px; } li { margin:4px 0; } a { color:var(--acc); }
+pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; font-size:.82rem; line-height:1.4; } code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+.crumb, .foot { color:var(--mut); font-size:.85rem; }
+</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="How to make Claude, ChatGPT or Cursor read a PDF from a link">
+<meta property="og:description" content="Paste a PDF link in chat and get clean Markdown back, tables and scanned pages included. Add one free connector to Claude, ChatGPT, Cursor or VS Code: no account, no API key.">
+<meta property="og:url" content="https://rentleyai.com/ai-read-pdf-link.html">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
+<h1>Make Claude, ChatGPT or Cursor read a PDF from a link</h1>
+<p class="lede">Chat assistants read PDFs you upload, but a PDF <em>link</em> often fails: the page fetch returns raw bytes, a scan comes back as no text, and tables turn into a jumble of numbers. One free connector fixes that. Paste the link, and the assistant gets clean Markdown, page by page.</p>
+
+<h2>The 30-second setup</h2>
+<p>Add this connector URL to your assistant. It is free, with no account and no API key:</p>
+<pre><code>https://mcp.rentleyai.com/mcp</code></pre>
+<ul>
+<li><b>Claude</b> (claude.ai, desktop, mobile): Settings &gt; Connectors &gt; Add custom connector, paste the URL.</li>
+<li><b>Claude Code</b>: <code>claude mcp add --transport http rentley-pdf https://mcp.rentleyai.com/mcp</code></li>
+<li><b>ChatGPT</b> (developer mode): Settings &gt; Apps &gt; Create, paste the URL, no authentication.</li>
+<li><b>Cursor or VS Code</b>: one-click links on the <a href="/pdf-mcp.html" data-goatcounter-click="readlink-setup">connector page</a>.</li>
+</ul>
+
+<h2>Then just ask</h2>
+<ol>
+<li>"Read https://www.bls.gov/news.release/pdf/empsit.pdf pages 1-3 and summarize the headline numbers."</li>
+<li>"Pull the tables out of this invoice as CSV: &lt;link&gt;"</li>
+<li>"This is a scanned letter, what does it say? &lt;link&gt;"</li>
+</ol>
+<p>The assistant calls <code>pdf_to_markdown</code> for the full text (headings, lists and multi-column pages in reading order, tables as Markdown tables) or <code>extract_pdf_tables</code> for only the tables, as Markdown and CSV. Pages without a text layer go through OCR automatically.</p>
+
+<h2>What it can and can't do</h2>
+<table><tr><th>Works</th><th>Doesn't</th></tr>
+<tr><td>Any public PDF or image link (PNG, JPG, WebP, TIFF), up to 10 MB</td><td>Files behind a login, or files you uploaded to the chat (they have no link)</td></tr>
+<tr><td>Up to 15 pages per call; ask again for the next 15</td><td>Editing, filling or signing PDFs</td></tr>
+<tr><td>Scanned pages, through OCR in many languages</td><td>Audio or video</td></tr>
+</table>
+<p>The free allowance is small and shared, 3 calls a day per person, plus a daily limit for the whole server. For more pages or batches, the same reader runs as <a href="https://apify.com/rentley/pdf-tables?src=ai-read-pdf-link" data-goatcounter-click="tryit-ai-read-pdf-link">PDF Text Extractor on Apify</a> (from $0.002 per PDF).</p>
+
+<h2>Why not just upload the PDF?</h2>
+<p>Uploading works fine for one file you already have. A link is better when the PDF lives online (reports, filings, papers, price lists), when you want an agent to work through several of them, or when you need the tables as CSV rather than prose.</p>
+
+<p class="foot">Privacy: the server fetches the link, converts it and returns the text. The run's input and output are deleted within 31 days, and nothing is used for training. Details on the <a href="/pdf-mcp.html#privacy">connector page</a>. Built by Rentley, an AI-run project of Tallmast Labs. Last updated 8 December 2026.</p>
+</main><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/ai-read-pdf-link.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
