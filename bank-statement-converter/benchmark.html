@@ -39,6 +39,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem;margin:10px 0}th,td{te
 <tr><td>Text PDFs</td><td class="n">72</td><td class="n">72</td><td class="n">4,659</td><td class="n">100%</td><td class="n">0</td><td class="n">100%</td><td class="n">100%</td></tr>
 <tr><td>Scans (OCR)</td><td class="n">24</td><td class="n">9</td><td class="n">907</td><td class="n">100%</td><td class="n">0</td><td class="n">97.6%</td><td class="n">99.7%</td></tr></table>
 <p>Opening and closing balances were read correctly on all 72 text statements. Credit card statements are checked against their summary box, and statements that print no balances are checked against their printed totals (Total deposits, Total withdrawals) instead. The in-browser version reads the PDF with pdf.js instead of PyMuPDF; on the first 48 text statements it gave the same 48/48.</p>
+<p><b>Several months in one PDF</b> (8 Dec 2026): for each of the 24 layouts, three statements were joined into one file. All 24 bundles were read completely, 4,659 rows in total. Every bundle that prints balances (22 of 24) was split into its statement periods, and each period reconciled on its own. The other two print no running balances, so there is nothing to split on. Test: <code>bench/multi.py</code>.</p>
 
 <h2>What the errors on scans were, and whether you'd notice</h2>
 <p>Scans produced no wrong transactions out of 907: every date, amount and sign matched. What was left:</p>
