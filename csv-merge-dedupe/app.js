@@ -325,5 +325,23 @@ $('#sample').onclick = (e) => {
   ev('csvmd-sample');
 };
 
+// Links from the guides open the tool with that guide's own files: ?sample=leads or ?sample=gmaps
+const SAMPLES = {
+  leads: { key: 'Email', files: ['/samples/dedupe/leads-march.csv', '/samples/dedupe/leads-april.csv'] },
+  gmaps: { key: 'placeId', files: ['/samples/recipes/google-maps-coffee-shop.json', '/samples/recipes/google-maps-cafe.json'] },
+};
+(async () => {
+  const s = SAMPLES[new URLSearchParams(location.search).get('sample')];
+  if (!s) return;
+  try {
+    $('#status').textContent = 'Loading the sample files...';
+    const list = await Promise.all(s.files.map(async (u) => new File([await (await fetch(u)).blob()], u.split('/').pop())));
+    await addFiles(list);
+    for (const i of $('#keys').querySelectorAll('input')) i.checked = i.value === s.key;
+    $('#merge').click();
+    ev('csvmd-sample-link');
+  } catch (e) { $('#status').textContent = `Could not load the sample (${e.message}). Drop your own files instead.`; }
+})();
+
 // Pure functions, exposed for checks in the browser console.
 if (typeof window !== 'undefined') window.__csvmd = { parseCsv, parseFile, normalizeUrl, norm, toCsv, headerKey, fuzzyGroups, similar };

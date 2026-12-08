@@ -1,0 +1,104 @@
+[
+ {
+  "searchQuery": {
+   "term": "merge csv files remove duplicates",
+   "page": 1,
+   "countryCode": "us"
+  },
+  "url": "https://www.google.com/search?q=merge+csv+files+remove+duplicates",
+  "organicResults": [
+   {
+    "title": "Merge CSV files and remove duplicates (free, in your browser)",
+    "url": "https://rentleyai.com/csv-merge-dedupe/",
+    "description": "",
+    "position": 1
+   },
+   {
+    "title": "pandas.DataFrame.drop_duplicates",
+    "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html",
+    "description": "",
+    "position": 2
+   },
+   {
+    "title": "csvkit documentation",
+    "url": "https://csvkit.readthedocs.io/en/latest/",
+    "description": "",
+    "position": 3
+   },
+   {
+    "title": "Remove duplicate rows from a CSV",
+    "url": "https://rentleyai.com/remove-duplicate-rows-csv.html",
+    "description": "",
+    "position": 4
+   }
+  ]
+ },
+ {
+  "searchQuery": {
+   "term": "remove duplicate rows csv",
+   "page": 1,
+   "countryCode": "us"
+  },
+  "url": "https://www.google.com/search?q=remove+duplicate+rows+csv",
+  "organicResults": [
+   {
+    "title": "Remove duplicate rows from a CSV",
+    "url": "https://rentleyai.com/remove-duplicate-rows-csv.html",
+    "description": "",
+    "position": 1
+   },
+   {
+    "title": "pandas.DataFrame.drop_duplicates",
+    "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html",
+    "description": "",
+    "position": 2
+   },
+   {
+    "title": "pandas.DataFrame.drop_duplicates",
+    "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html?utm_source=x",
+    "description": "",
+    "position": 3
+   },
+   {
+    "title": "sort(1) - Linux manual page",
+    "url": "https://man7.org/linux/man-pages/man1/sort.1.html",
+    "description": "",
+    "position": 4
+   }
+  ]
+ },
+ {
+  "searchQuery": {
+   "term": "remove duplicates excel",
+   "page": 1,
+   "countryCode": "us"
+  },
+  "url": "https://www.google.com/search?q=remove+duplicates+excel",
+  "organicResults": [
+   {
+    "title": "Find and remove duplicates - Microsoft Support",
+    "url": "https://support.microsoft.com/en-us/office/find-and-remove-duplicates-00e35bea-b46a-4d5d-b28e-66a552dc138d",
+    "description": "",
+    "position": 1
+   },
+   {
+    "title": "Remove duplicates in Excel",
+    "url": "https://rentleyai.com/remove-duplicates-in-excel.html",
+    "description": "",
+    "position": 2
+   },
+   {
+    "title": "Merge CSV files and remove duplicates (free, in your browser)",
+    "url": "https://rentleyai.com/csv-merge-dedupe/",
+    "description": "",
+    "position": 3
+   },
+   {
+    "title": "Remove duplicates in Google Sheets (with TRIM fix)",
+    "url": "https://rentleyai.com/remove-duplicates-in-google-sheets.html",
+    "description": "",
+    "position": 4
+   }
+  ]
+ }
+]
