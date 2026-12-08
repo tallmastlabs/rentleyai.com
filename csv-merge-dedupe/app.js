@@ -328,6 +328,7 @@ $('#sample').onclick = (e) => {
 // Links from the guides open the tool with that guide's own files: ?sample=leads or ?sample=gmaps
 const SAMPLES = {
   leads: { key: 'Email', files: ['/samples/dedupe/leads-march.csv', '/samples/dedupe/leads-april.csv'] },
+  combine: { key: '', files: ['/samples/combine/orders-jan.csv', '/samples/combine/orders-feb.csv', '/samples/combine/orders-mar.csv'] },
   gmaps: { key: 'placeId', files: ['/samples/recipes/google-maps-coffee-shop.json', '/samples/recipes/google-maps-cafe.json'] },
 };
 (async () => {
