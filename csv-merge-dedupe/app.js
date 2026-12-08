@@ -65,7 +65,8 @@ function parseFile(name, text) {
     let items;
     if (t.startsWith('[')) items = JSON.parse(t);
     else {
-      try { const j = JSON.parse(t); items = Array.isArray(j?.items) ? j.items : Array.isArray(j?.data) ? j.data : [j]; }
+      try { const j = JSON.parse(t); const lists = j && typeof j === 'object' ? Object.values(j).filter((v) => Array.isArray(v) && v.length && v.every((x) => x && typeof x === 'object')) : [];
+        items = Array.isArray(j?.items) ? j.items : Array.isArray(j?.data) ? j.data : lists.length === 1 ? lists[0] : [j]; }
       catch { items = t.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l)); }
     }
     const rows = items.map((x) => (x && typeof x === 'object' ? flatten(x) : { value: x }));
@@ -328,6 +329,13 @@ $('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCs
 $('#dl-new').onclick = () => { download('new-rows.csv', '\ufeff' + toCsv(result.columns, result.added), 'text/csv'); ev('csvmd-download-new'); };
 $('#dl-gone').onclick = () => { download('missing-rows.csv', '\ufeff' + toCsv(result.columns, result.gone), 'text/csv'); ev('csvmd-download-gone'); };
 $('#merge').onclick = merge;
+$('#addpaste').onclick = () => {
+  const t = $('#paste').value; if (!t.trim()) return;
+  const n = files.filter((f) => f.name.startsWith('pasted')).length + 1;
+  const isJson = /^\s*[[{]/.test(t);
+  addFiles([new File([t], `pasted-${n}.${isJson ? 'json' : 'csv'}`)]);
+  $('#paste').value = ''; ev('csvmd-paste');
+};
 $('#loose').onchange = renderKeyPicker;
 $('#clear').onclick = () => { files.length = 0; result = null; $('#status').textContent = 'Cleared.'; renderFiles(); };
 
@@ -353,6 +361,7 @@ const SAMPLES = {
   combine: { key: '', files: ['/samples/combine/orders-jan.csv', '/samples/combine/orders-feb.csv', '/samples/combine/orders-mar.csv'] },
   compare: { key: 'Email', files: ['/samples/compare/customers-old.csv', '/samples/compare/customers-new.csv'] },
   excel: { key: 'Order ID', files: ['/samples/excel/sales-north.xlsx', '/samples/excel/sales-south.xlsx', '/samples/excel/sales-west.xlsx'] },
+  json: { key: '', files: ['/samples/json/orders-api.json'] },
   gmaps: { key: 'placeId', files: ['/samples/recipes/google-maps-coffee-shop.json', '/samples/recipes/google-maps-cafe.json'] },
 };
 (async () => {
