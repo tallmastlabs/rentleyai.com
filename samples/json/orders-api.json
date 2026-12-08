@@ -1,0 +1,8 @@
+{
+  "results": [
+    {"id": 3001, "created": "2026-11-02T09:14:00Z", "customer": {"name": "Ada Park", "email": "ada@northwind.example", "address": {"city": "Boston", "zip": "02139"}}, "tags": ["wholesale", "priority"], "items": [{"sku": "A-100", "qty": 2}, {"sku": "B-220", "qty": 1}], "total": 120.00, "coupon": null},
+    {"id": 3002, "created": "2026-11-03T16:40:00Z", "customer": {"name": "José Núñez", "email": "jose@contoso.example", "address": {"city": "Austin", "zip": "73301"}}, "tags": [], "items": [{"sku": "C-310", "qty": 5}], "total": 64.5, "coupon": "FALL10"},
+    {"id": 3003, "created": "2026-11-05T11:02:00Z", "customer": {"name": "Cleo Diaz", "email": "cleo@fabrikam.example"}, "tags": ["priority"], "items": [], "total": 450.25, "note": "Leave at the door, \"side entrance\""}
+  ],
+  "next": null
+}
