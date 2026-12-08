@@ -44,7 +44,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 |4171_1|0.07|173.9|58.1%|1.6%|2.1%|0.5%|</code></pre>
 <p>The numbers are exact because they come from the PDF's own text layer, not from OCR. The split header ("Percent Fu" / "el Savings") is how the source PDF draws a header that spans two columns; check spanning headers in your own files.</p>
 <h2>What comes back</h2>
-<p>One item per page: <code>page</code>, <code>markdown</code>, <code>text</code>, <code>method</code> (text-layer or ocr), <code>tableCount</code> and <code>wordCount</code>. Join the pages in order for the whole document. Need the tables as rows or CSV instead? Set <code>"outputFormat": "tables"</code>; see <a href="/pdf-tables-guide.html">the tables guide</a>.</p>
+<p>One item per page: <code>page</code>, <code>markdown</code>, <code>text</code>, <code>method</code> (text-layer or ocr), <code>tableCount</code> and <code>wordCount</code>. Join the pages in order for the whole document. Need the tables as rows or CSV instead? Set <code>"outputFormat": "tables"</code>; see <a href="/pdf-tables-guide.html">the tables guide</a>. Insurance loss runs have their own mode, <code>"outputFormat": "lossRuns"</code>, with one row per claim: see <a href="/loss-run-pdf-to-excel.html">loss run PDF to Excel</a>.</p>
 <h2>A whole PDF to one Markdown file in Python</h2>
 <pre><code>import os, requests
 r = requests.post(
