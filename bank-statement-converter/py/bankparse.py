@@ -376,6 +376,9 @@ def _drop_callouts(words):
 _NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|changes)\b|\bnotice\s+of\s+(changes|amendment)', re.I)
 
 
+_DAILY_BAL = re.compile(r'^\s*daily\s+(ending\s+|ledger\s+|closing\s+)?balances?(\s+(detail|summary))?\s*\d?\s*$', re.I)
+
+
 def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
     all_tokens = [w.t for p in pages for w in p]
@@ -471,14 +474,16 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     cur = None
     desc_x = None
     check_summary = False
+    daily_bal = False
+    tbl_closed = False      # after the closing balance / Totals line, undated lines with amounts are summary text, not rows
     for pi, lines in enumerate(page_lines):
         prev_y = None; last_cont = None
         for l in _split_multi(lines, style):
             hr = _header_roles(l)
-            if hr and check_summary and not any(c[0] == 'desc' for c in hr):
-                continue        # 'Number  Date  Amount': the check summary's own header
+            if hr and (check_summary or daily_bal) and not any(c[0] == 'desc' for c in hr):
+                continue        # 'Number  Date  Amount' / 'Date  Amount': the check summary's or daily balance table's own header
             if hr:
-                check_summary = False
+                check_summary = False; daily_bal = False; tbl_closed = False
                 cols = hr
                 dx = [c for c in cols if c[0] == 'desc']
                 desc_x = dx[0][1] if dx else desc_x
@@ -496,6 +501,14 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 continue        # fee/loan summary lines: 'Total Overdraft Fees $0.00 $20.00', 'Credit Limit $5,800.00'
             if CHECK_SUMMARY.search(text):
                 check_summary = True; cur = None; continue
+            if _DAILY_BAL.match(text):
+                # 'DAILY ENDING BALANCE' table (date + balance only): not transactions; it ends at the next table header
+                daily_bal = True; cur = None; continue
+            if daily_bal:
+                if OPEN_BAL.search(text) or CLOSE_BAL.search(text):
+                    daily_bal = False
+                else:
+                    continue
             if check_summary:
                 # 'Summary by Check Number' repeats checks already listed as transactions; it ends at the next dated row,
                 # the next column header or the next balance line
@@ -581,6 +594,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     elif CLOSE_BAL.search(seg):
                         if closing is None or txs:
                             closing = val
+                        if txs:
+                            tbl_closed = True
                     elif TOTAL.search(seg):
                         printed_totals.append((seg, v[0]))
                 cur = None
@@ -609,7 +624,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 d = resolve(dp)
                 if d is None:
                     cur = None; continue
-            elif monies and txs and desc and cols is not None and not re.match(r'^[\d\s.,$-]+$', desc):
+            elif monies and txs and desc and cols is not None and not tbl_closed and not re.match(r'^[\d\s.,$-]+$', desc):
                 d = None   # day-grouped: date printed once per day, inherit
             elif monies and cur is not None and cur.get('_pending') and not desc:
                 d = None
