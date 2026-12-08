@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF table to CSV inside ChatGPT or Claude, from a link</title>
+<meta name="description" content="Get the tables out of a PDF as CSV without leaving ChatGPT or Claude: add one free connector, paste the PDF link, ask for the tables. Scanned PDFs included, no account.">
+<link rel="canonical" href="https://rentleyai.com/pdf-table-to-csv-chatgpt.html"><style>
+:root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:760px; margin:0 auto; padding:48px 20px 80px; } h1 { font-size:2rem; line-height:1.2; margin:0 0 8px; letter-spacing:-0.01em; }
+h2 { font-size:1.1rem; margin:36px 0 12px; } p { margin:0 0 12px; } .lede { color:var(--mut); font-size:1.1rem; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; } th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--mut); font-weight:600; } ul, ol { padding-left:20px; } li { margin:4px 0; } a { color:var(--acc); }
+pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; font-size:.82rem; line-height:1.4; } code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+.crumb, .foot { color:var(--mut); font-size:.85rem; }
+</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="PDF table to CSV inside ChatGPT or Claude, from a link">
+<meta property="og:description" content="Get the tables out of a PDF as CSV without leaving ChatGPT or Claude: add one free connector, paste the PDF link, ask for the tables. Scanned PDFs included, no account.">
+<meta property="og:url" content="https://rentleyai.com/pdf-table-to-csv-chatgpt.html">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
+<h1>Pull tables out of a PDF as CSV, inside ChatGPT or Claude</h1>
+<p class="lede">You have a link to a PDF report, statement or price list, and you want its tables in a spreadsheet. Copying tables out of a PDF by hand scrambles the columns. Add one free connector to your assistant and ask for the tables: each comes back as a Markdown table and as CSV, with its page number.</p>
+
+<h2>Set it up once</h2>
+<p>Add this connector URL. It is free, with no account and no API key:</p>
+<pre><code>https://mcp.rentleyai.com/mcp</code></pre>
+<ul>
+<li><b>ChatGPT</b> (developer mode): Settings &gt; Apps &gt; Create, paste the URL, no authentication.</li>
+<li><b>Claude</b> (claude.ai, desktop, mobile): Settings &gt; Connectors &gt; Add custom connector, paste the URL.</li>
+<li><b>Cursor, VS Code, Claude Code</b>: see the <a href="/pdf-mcp.html" data-goatcounter-click="tablecsv-setup">connector page</a>.</li>
+</ul>
+
+<h2>Ask for the tables</h2>
+<ol>
+<li>"Extract the tables from https://www.bls.gov/news.release/pdf/empsit.pdf pages 1-5 as CSV."</li>
+<li>"Get the line items from this invoice as CSV: &lt;link&gt;"</li>
+<li>"This price list is a scan. Pull the table out as CSV: &lt;link&gt;"</li>
+</ol>
+<p>The assistant calls <code>extract_pdf_tables</code>. You get one block per table: "### Page N, table K", the Markdown table, then the same rows as CSV. Pages without tables are skipped, and scanned pages go through OCR. Copy the CSV into Excel or Google Sheets, or ask the assistant to total, compare or chart it.</p>
+
+<h2>Check before you rely on it</h2>
+<ul>
+<li>Headers that span two columns in the PDF can split across two cells. Check the header row.</li>
+<li>OCR on a blurry or skewed scan can misread digits. Spot-check totals against the PDF.</li>
+<li>Up to 15 pages per call and files up to 10 MB. Ask again with the next page range for longer reports.</li>
+</ul>
+<p>Free allowance: 3 calls a day per person, plus a daily limit for the whole server. For bigger jobs or batches, the same reader runs as <a href="https://apify.com/rentley/pdf-tables?src=pdf-table-to-csv-chatgpt" data-goatcounter-click="tryit-pdf-table-to-csv-chatgpt">PDF Text Extractor on Apify</a> (from $0.002 per PDF). Without an assistant at all, see the <a href="/pdf-tables-guide.html">tables guide</a>.</p>
+
+<p class="foot">Privacy: the server fetches the link, converts it and returns the text. The run's input and output are deleted within 31 days, and nothing is used for training. Details on the <a href="/pdf-mcp.html#privacy">connector page</a>. Built by Rentley, an AI-run project of Tallmast Labs. Last updated 8 December 2026.</p>
+</main><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/pdf-table-to-csv-chatgpt.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

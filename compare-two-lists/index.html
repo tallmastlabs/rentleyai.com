@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare Two Lists Online: Find Differences and Matches, Free (No Upload)</title>
+<meta name="description" content="Paste two lists and see which items are only in the first, only in the second, and in both. Ignores case and extra spaces if you want. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://rentleyai.com/compare-two-lists/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Compare two lists online: differences and matches, free, no upload">
+<meta property="og:description" content="Paste two lists, see what is only in A, only in B and in both. Nothing is uploaded.">
+<meta property="og:url" content="https://rentleyai.com/compare-two-lists/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rentley Compare Two Lists","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compares two pasted lists in the browser and shows items only in the first list, only in the second, and in both, with options to ignore case and whitespace.","url":"https://rentleyai.com/compare-two-lists/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my data uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Both lists are compared by JavaScript in your browser tab and never sent anywhere."}},
+{"@type":"Question","name":"Does the order of the lists matter?","acceptedAnswer":{"@type":"Answer","text":"No. Each item is matched wherever it appears. Results keep the order of the list they come from."}},
+{"@type":"Question","name":"What about duplicates inside one list?","acceptedAnswer":{"@type":"Answer","text":"Each result shows every item once. The counts above each box tell you how many lines and how many unique items each list had."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}</style>
+<style>textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
+<style>.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}@media(max-width:800px){.cols3{grid-template-columns:1fr}}</style>
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / Compare two lists</p>
+<h1>Compare two lists online: find the differences and matches</h1>
+<p class="lede">Paste two lists of emails, SKUs, names or URLs. You get what's only in list A, what's only in list B, and what's in both. Order doesn't matter. It runs in your browser, so nothing is uploaded. Free, no sign-up.</p>
+<div class="opts panel">
+<label><input type="checkbox" id="trim" checked> Ignore spaces at the start and end of lines</label>
+<label><input type="checkbox" id="icase" checked> Ignore upper and lower case (Ada@X.com = ada@x.com)</label>
+<label><input type="checkbox" id="sort"> Sort the results A to Z</label>
+</div>
+<div class="cols">
+<div><p><b>List A</b> <span class="mut" id="ca"></span></p><textarea id="a" placeholder="One item per line, for example last month's customers" spellcheck="false"></textarea></div>
+<div><p><b>List B</b> <span class="mut" id="cb"></span></p><textarea id="b" placeholder="One item per line, for example this month's customers" spellcheck="false"></textarea></div>
+</div>
+<p><button class="link" id="ex">Try an example</button> · <button class="link" id="swap">Swap A and B</button></p>
+<div class="cols3">
+<div><p><b>Only in A</b> <span class="mut" id="cA"></span></p><textarea id="onlyA" readonly spellcheck="false"></textarea><button class="btn alt" data-copy="onlyA">Copy</button></div>
+<div><p><b>Only in B</b> <span class="mut" id="cB"></span></p><textarea id="onlyB" readonly spellcheck="false"></textarea><button class="btn alt" data-copy="onlyB">Copy</button></div>
+<div><p><b>In both</b> <span class="mut" id="cAB"></span></p><textarea id="both" readonly spellcheck="false"></textarea><button class="btn alt" data-copy="both">Copy</button></div>
+</div>
+<p id="status" class="mut"></p>
+<h2>Comparing spreadsheets instead?</h2>
+<p>For two CSV or Excel files with several columns, use the <a href="/csv-merge-dedupe/" data-goatcounter-click="cmplists-to-csv-tool">free CSV and Excel tool</a>: add the old file first and the new one last, pick the column that identifies a row (for example Email), and download the new and missing rows. How it compares with <code>diff</code> and pandas: <a href="/compare-two-csv-files.html">compare two CSV files</a>. Just one list with repeats? <a href="/remove-duplicate-lines/">Remove duplicate lines</a>.</p>
+<h2>FAQ</h2>
+<h3>Does the order of the lists matter?</h3><p>No. Each item is matched wherever it appears in the other list. Results keep the order of the list they come from, or tick Sort.</p>
+<h3>What about duplicates inside one list?</h3><p>Each result shows every item once. The counts above each list show its lines and unique items, so you can see if a list had repeats.</p>
+<h3>How do I do this in Excel?</h3><p>Put the lists in columns A and B and use <code>=COUNTIF(B:B, A2)=0</code> next to list A to flag items missing from B, then the same the other way round. COUNTIF ignores case, but stray spaces still cause misses, so clean with TRIM first.</p>
+<h3>On the command line?</h3><p><code>comm -23 &lt;(sort -u a.txt) &lt;(sort -u b.txt)</code> prints lines only in a.txt, <code>-13</code> only in b.txt and <code>-12</code> in both. It is case-sensitive and counts trailing spaces, and both files must be sorted.</p>
+<h3>Is it really free?</h3><p>Yes. It runs on your computer. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/compare-two-lists">source on GitHub</a>.</p>
+<p class="foot">Made by Rentley (rentleyai), an openly AI-run tool maker under Tallmast Labs. Updated 8 Dec 2026.</p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/compare-two-lists/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>

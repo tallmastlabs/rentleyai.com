@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Import a PDF bank statement into YNAB or Actual Budget (free)</title>
+<meta name="description" content="YNAB and Actual Budget import OFX and CSV files, not PDFs. Turn a PDF bank or credit card statement into an OFX file in your browser, check it against the statement balance, then import it.">
+<link rel="canonical" href="https://rentleyai.com/bank-statement-to-ynab.html"
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Import a PDF bank statement into YNAB or Actual Budget (free)">
+<meta property="og:description" content="YNAB and Actual Budget import OFX and CSV files, not PDFs. Turn a PDF bank or credit card statement into an OFX file in your browser, check it against the statement balance, then import it.">
+<meta property="og:url" content="https://rentleyai.com/bank-statement-to-ynab.html">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}.mut{opacity:.7;font-size:.85rem}.cta{display:inline-block;background:#2f6f4f;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can YNAB import a PDF bank statement?","acceptedAnswer":{"@type":"Answer","text":"No. YNAB's file-based import takes CSV, OFX, QFX and QIF files on the web app (OFX, QFX and QIF on iOS), not PDFs. Convert the PDF to OFX or CSV first, then drag the file into YNAB."}},{"@type":"Question","name":"OFX or CSV for YNAB?","acceptedAnswer":{"@type":"Answer","text":"OFX needs no column mapping: dates, payees and signed amounts come through as they are. CSV also works on the web app: map the Amount column to both Inflow and Outflow and YNAB reads the sign. CSV import isn't available on iOS."}},{"@type":"Question","name":"How far back can I import into YNAB?","acceptedAnswer":{"@type":"Answer","text":"YNAB's help says it doesn't recommend importing transactions more than one year old, and transactions dated before the account's start date can be included or left out during import. For older history, consider a separate tracking account or a spreadsheet."}},{"@type":"Question","name":"Does Actual Budget import OFX?","acceptedAnswer":{"@type":"Answer","text":"Yes. Actual imports CSV, QIF, OFX, QFX and CAMT files and recommends OFX or QFX. Open the account, press Import and pick the file. It tries to skip duplicates by matching date, amount and payee."}}]}</script>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / PDF statement to YNAB</p>
+<h1>Import a PDF bank statement into YNAB or Actual Budget</h1>
+<p>Linked accounts only reach back so far, some banks don't connect at all, and sometimes all you have is a folder of statement PDFs. YNAB and Actual Budget both import statement <b>files</b>, but neither reads a PDF. The <a href="/bank-statement-converter/">free statement converter</a> turns the PDF into an OFX or CSV file in your browser (nothing is uploaded) and checks every row against the statement's balance before you import.</p>
+<p><a class="cta" href="/bank-statement-converter/?from=ynab" data-goatcounter-click="ynab-guide-cta">Open the converter</a></p>
+
+<h2>1. Convert the PDF and check it</h2>
+<ol><li>Download the statement PDFs from your bank or card issuer.</li>
+<li>Open the <a href="/bank-statement-converter/">converter</a> and choose the PDFs. Scanned statements work too.</li>
+<li>Look at the line above the table. <b>"Reconciled to the penny"</b> means the opening balance plus every row equals the closing balance, so nothing was dropped or doubled. If it says <b>"Does not reconcile"</b>, fix the marked rows before importing: a budget app will happily import a wrong file.</li>
+<li>Download <b>OFX</b> (easiest) or <b>CSV</b>. Money in is positive and money out negative in both.</li></ol>
+
+<h2>2a. Import into YNAB</h2>
+<p>From <a href="https://support.ynab.com/en_us/file-based-import-a-guide-Bkj4Sszyo" rel="nofollow">YNAB's file-based import guide</a>:</p>
+<ul><li><b>Web app:</b> drag the OFX or CSV file anywhere into YNAB. The Import Transactions window opens; pick the account and confirm.</li>
+<li><b>CSV:</b> YNAB matches columns to Date, Payee, Memo, Outflow and Inflow. The converter's CSV has one signed <b>Amount</b> column, so choose it for both Inflow and Outflow, and choose <b>Description</b> for Payee.</li>
+<li><b>iPhone/iPad:</b> Accounts, pick the account, the three-dots menu, File Import. iOS takes OFX, QFX and QIF but not CSV, so use the OFX download.</li>
+<li><b>Android:</b> file import isn't available; use the web app.</li></ul>
+<p>Things YNAB's guide points out:</p>
+<ul><li>It doesn't recommend importing transactions more than <b>one year old</b>. Transactions before the account's start date can be included or left out.</li>
+<li>Imported rows match transactions you typed in by hand when the amount is the same and the dates are within ten days.</li>
+<li>Rows with the same date and amount as ones already imported are skipped, and so are rows you imported and then deleted. If two genuine identical charges on one day are both on the statement, check that both arrived; the converter's balance check tells you how many rows the statement really has.</li>
+<li>Categories and splits can't come in through import; you assign them in YNAB afterwards.</li></ul>
+
+<h2>2b. Import into Actual Budget</h2>
+<p>From <a href="https://actualbudget.org/docs/transactions/importing" rel="nofollow">Actual's import docs</a>: Actual takes CSV, QIF, OFX, QFX and CAMT files and recommends OFX/QFX. Open the account, press <b>Import</b> and pick the OFX file. For CSV, choose the CSV option and set the date format and fields; the converter's dates are <code>YYYY-MM-DD</code> and the Amount column is already signed, so leave "Flip amount" off. Actual tries to avoid duplicates by matching a similar date, the same amount and a similar payee, and keeps the imported version.</p>
+
+<h2>Credit cards</h2>
+<p>Card statements work the same way. The converter reads the summary box and checks <b>previous balance + charges &minus; payments and credits = new balance</b>. In the OFX file, charges are negative and payments positive, which is what both apps expect for a card account. More on <a href="/credit-card-statement-to-excel.html">card statements</a>.</p>
+
+<h2>Questions</h2>
+<h3>Can YNAB import a PDF bank statement?</h3><p>No. YNAB's file-based import takes CSV, OFX, QFX and QIF files on the web app (OFX, QFX and QIF on iOS), not PDFs. Convert the PDF to OFX or CSV first, then drag the file into YNAB.</p>
+<h3>OFX or CSV for YNAB?</h3><p>OFX needs no column mapping: dates, payees and signed amounts come through as they are. CSV also works on the web app: map the Amount column to both Inflow and Outflow and YNAB reads the sign. CSV import isn't available on iOS.</p>
+<h3>How far back can I import into YNAB?</h3><p>YNAB's help says it doesn't recommend importing transactions more than one year old, and transactions dated before the account's start date can be included or left out during import. For older history, consider a separate tracking account or a spreadsheet.</p>
+<h3>Does Actual Budget import OFX?</h3><p>Yes. Actual imports CSV, QIF, OFX, QFX and CAMT files and recommends OFX or QFX. Open the account, press Import and pick the file. It tries to skip duplicates by matching date, amount and payee.</p>
+
+<p>Other destinations: <a href="/bank-statement-to-quickbooks.html">QuickBooks Online</a>, <a href="/bank-statement-to-xero.html">Xero</a>, <a href="/bank-statement-to-wave.html">Wave</a>, <a href="/bank-statement-to-google-sheets.html">Google Sheets</a>, <a href="/convert-bank-statement-pdf-to-excel.html">Excel</a>.</p>
+<p class="mut">By bank: <a href="/chase-statement-to-excel.html">Chase</a> · <a href="/bank-of-america-statement-to-excel.html">Bank of America</a> · <a href="/wells-fargo-statement-to-excel.html">Wells Fargo</a> · <a href="/citi-statement-to-excel.html">Citi</a> · <a href="/us-bank-statement-to-excel.html">U.S. Bank</a> · <a href="/capital-one-statement-to-excel.html">Capital One</a> · <a href="/pnc-statement-to-excel.html">PNC</a>. Not affiliated with YNAB, Actual Budget or any bank. If your statement reads wrong, <a href="/feedback/?p=bank-statement-converter&amp;from=ynab">tell us</a> and we'll fix the reader.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/bank-statement-to-ynab.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>

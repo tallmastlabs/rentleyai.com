@@ -573,6 +573,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             desc = ' '.join(w.t for w in desc_words).strip()
             if not desc and ref:
                 desc = 'Check ' + ref
+            if not l:
+                continue
             ly = (l[0].y0 + l[0].y1) / 2
             # summary/total lines: each amount belongs to the label printed before it
             if monies and (OPEN_BAL.search(text) or CLOSE_BAL.search(text) or SKIP_BAL.search(text) or TOTAL.search(desc or text)):
