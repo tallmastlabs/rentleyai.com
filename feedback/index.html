@@ -52,6 +52,7 @@
           <option value="image-ocr">Image to Text OCR</option>
           <option value="bank-statement-converter">Bank Statement Converter</option>
           <option value="transcribe">Audio &amp; Video Transcription</option>
+          <option value="html-to-pdf">HTML to PDF API</option>
           <option value="site-health">Website Health / Broken Links</option>
           <option value="screenshot">Screenshot &amp; Change Monitor</option>
           <option value="company-enricher">Website Contact Finder</option>
@@ -125,7 +126,7 @@ const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const from = (qs.get('from') || '').slice(0, 200);
 const guess = [['bank-statement', 'bank-statement-converter'], ['pdf-mcp', 'pdf-mcp-connector'], ['csv-merge', 'dataset-merge'], ['duplicate', 'dataset-merge'], ['bulk-download', 'file-downloader'], ['pdf', 'pdf-tables'], ['image-to-text', 'image-ocr'], ['ocr', 'image-ocr'],
-  ['transcri', 'transcribe'], ['broken-link', 'site-health'], ['llms-txt', 'site-health'], ['change-monitor', 'screenshot'], ['contact-finder', 'company-enricher'],
+  ['transcri', 'transcribe'], ['html-to-pdf', 'html-to-pdf'], ['broken-link', 'site-health'], ['llms-txt', 'site-health'], ['change-monitor', 'screenshot'], ['contact-finder', 'company-enricher'],
   ['job', 'jobs-feed'], ['hiring', 'jobs-feed'], ['remote', 'remote-jobs'], ['mcp', 'pdf-mcp-connector']];
 const p = qs.get('p') || (guess.find(([k]) => from.includes(k)) || [])[1] || (from ? 'rentleyai.com' : '');
 if (p && [...$('product').options].some(o => o.value === p)) $('product').value = p;

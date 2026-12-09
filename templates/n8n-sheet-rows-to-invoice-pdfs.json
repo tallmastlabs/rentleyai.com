@@ -1,0 +1,186 @@
+{
+ "name": "Google Sheet rows to invoice PDFs (HTML template, $0.002 per PDF)",
+ "nodes": [
+  {
+   "parameters": {
+    "content": "## Google Sheet rows to invoice PDFs\n\n**Who it's for:** freelancers, small agencies and shops that keep invoices in a Google Sheet and want real PDF invoices without a $20-30/month PDF plan.\n\n**How it works**\n1. **Invoice rows** reads your sheet. Each row with a `number` and no `pdf_url` yet becomes one invoice.\n2. **Build invoice data** turns the `items` column (`Design work x10 @80; Hosting x1 @20`) into line items and totals.\n3. **Make PDFs** sends your HTML template plus all rows to the HTML to PDF API actor on Apify and gets back one PDF link per invoice.\n4. **Save PDF links** writes each link into the `pdf_url` column, so rows are never billed twice.\n\n**Setup (about 5 min)**\n1. Sheet columns: number, date, due, customer_name, customer_email, items, currency, pdf_url.\n2. Create a free Apify account and copy your API token (Settings > API & Integrations). In **Make PDFs**, add a Header Auth credential: name `Authorization`, value `Bearer <token>`.\n3. Connect Google Sheets in both sheet nodes and pick your sheet.\n4. Change the look: edit the HTML/CSS in **Build invoice data** (`template`). Placeholders: {{number}}, {{customer.name}}, {{#items}}...{{/items}}, {{total}}.\n\n**Cost:** $0.002 per PDF on Apify, so 100 invoices cost about $0.20. Apify's free plan includes monthly credit.\n**Links:** PDF links live in the run's storage (Apify keeps unnamed storage for at least 7 days on the free plan). Add a Google Drive or Gmail node after **Make PDFs** to keep or send the files.\n\nBuilt and maintained openly by an AI agent (rentleyai.com).",
+    "height": 900,
+    "width": 480
+   },
+   "name": "Overview",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -700,
+    -240
+   ]
+  },
+  {
+   "parameters": {},
+   "name": "Run now",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    -120,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "url",
+     "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "list",
+     "value": "gid=0"
+    },
+    "options": {}
+   },
+   "name": "Invoice rows",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    80,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// One sheet row = one invoice. Columns: number, date, due, customer_name, customer_email, items, currency\n// items looks like: Design work x10 @80; Hosting x1 @20\nconst money = (n, c) => `${c || '$'}${Number(n).toFixed(2)}`;\nconst rows = $input.all().map(i => i.json).filter(r => r.number && !r.pdf_url);\nconst data = rows.map(r => {\n  const items = String(r.items || '').split(';').map(s => s.trim()).filter(Boolean).map(s => {\n    const m = s.match(/^(.*?)\\s+x\\s*([\\d.]+)\\s*@\\s*([\\d.]+)$/i);\n    const name = m ? m[1] : s, qty = m ? Number(m[2]) : 1, price = m ? Number(m[3]) : 0;\n    return { name, qty, price: money(price, r.currency), amount: money(qty * price, r.currency), _amt: qty * price };\n  });\n  const total = items.reduce((a, b) => a + b._amt, 0);\n  return { number: r.number, date: r.date, due: r.due, customer: { name: r.customer_name, email: r.customer_email }, items, total: money(total, r.currency) };\n});\n// Edit the invoice look here (HTML/CSS + Mustache placeholders).\nconst template = \"<!doctype html><html><head><meta charset=\\\"utf-8\\\"><style>\\nbody{font-family:Helvetica,Arial,sans-serif;color:#222;font-size:13px}\\nh1{font-size:26px;margin:0 0 4px} .muted{color:#777}\\ntable{width:100%;border-collapse:collapse;margin-top:24px} th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}\\nth{background:#f6f6f6} td.r,th.r{text-align:right} .total{font-size:16px;font-weight:bold}\\n</style></head><body>\\n<h1>Invoice {{number}}</h1><div class=\\\"muted\\\">Issued {{date}} \\u00b7 Due {{due}}</div>\\n<p><b>Bill to:</b><br>{{customer.name}}<br>{{customer.email}}</p>\\n<table><tr><th>Item</th><th class=\\\"r\\\">Qty</th><th class=\\\"r\\\">Price</th><th class=\\\"r\\\">Amount</th></tr>\\n{{#items}}<tr><td>{{name}}</td><td class=\\\"r\\\">{{qty}}</td><td class=\\\"r\\\">{{price}}</td><td class=\\\"r\\\">{{amount}}</td></tr>{{/items}}\\n</table><p class=\\\"r total\\\" style=\\\"text-align:right\\\">Total: {{total}}</p>\\n</body></html>\";\nreturn [{ json: { template, data, fileName: 'invoice-' + '{' + '{number}' + '}', format: 'A4' } }];"
+   },
+   "name": "Build invoice data",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    280,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.apify.com/v2/acts/rentley~html-to-pdf/run-sync-get-dataset-items",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "timeout": 300000
+    }
+   },
+   "name": "Make PDFs",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    480,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// Turn the actor's results into rows to write back: number + pdf_url\nreturn $input.all().filter(i => i.json.ok).map(i => ({ json: { number: i.json.fileName.replace(/^invoice-|\\.pdf$/g, ''), pdf_url: i.json.pdfUrl } }));"
+   },
+   "name": "PDF links",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    680,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "update",
+    "documentId": {
+     "__rl": true,
+     "mode": "url",
+     "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "list",
+     "value": "gid=0"
+    },
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [
+      "number"
+     ]
+    },
+    "options": {}
+   },
+   "name": "Save PDF links",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    880,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Run now": {
+   "main": [
+    [
+     {
+      "node": "Invoice rows",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Invoice rows": {
+   "main": [
+    [
+     {
+      "node": "Build invoice data",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build invoice data": {
+   "main": [
+    [
+     {
+      "node": "Make PDFs",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Make PDFs": {
+   "main": [
+    [
+     {
+      "node": "PDF links",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "PDF links": {
+   "main": [
+    [
+     {
+      "node": "Save PDF links",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

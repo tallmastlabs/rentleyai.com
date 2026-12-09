@@ -73,6 +73,15 @@ Audio or video links in (MP3, M4A, WAV, MP4, MOV, WEBM..., Drive/Dropbox/OneDriv
 - Full docs: https://rentleyai.com/tools/transcribe.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/transcribe` (tool `rentley--transcribe`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/transcribe`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
+### HTML to PDF API (`rentley~html-to-pdf`)
+
+An HTML template with Mustache placeholders plus an array of JSON rows in; one PDF per row out, each with a `pdfUrl`. Or plain `html`, or public page URLs in `url`. Chromium print, any CSS.
+
+- Example input: `{"template": "<h1>Invoice {{number}}</h1><p>Total: {{total}}</p>", "data": [{"number": "INV-1", "total": "$10"}], "fileName": "invoice-{{number}}"}`
+- Price: $0.002 per PDF; failed pages free.
+- Full docs: https://rentleyai.com/tools/html-to-pdf.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/html-to-pdf` (tool `rentley--html-to-pdf`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/html-to-pdf`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
+
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
