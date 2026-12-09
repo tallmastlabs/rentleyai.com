@@ -272,7 +272,7 @@ if (PACK.buy) {
   $('#pack').hidden = false; $('#packBuy').href = PACK.buy;
   $('#packKey').value = packKey();
   if (packKey() || /[?&]paid=/.test(location.search)) $('#pack').open = true;
-  if (/[?&]paid=/.test(location.search) && !packKey()) $('#packInfo').textContent = 'Thanks! Your BANK- key is in the Polar receipt email. Paste it here.';
+  if (/[?&]paid=/.test(location.search) && !packKey()) $('#packInfo').textContent = 'Thanks! Copy your BANK- key from the Polar order page (or the "Access purchase" link in your receipt email) and paste it here.';
   $('#packKey').addEventListener('change', (e) => { localStorage.setItem('bsc-pack-key', e.target.value.trim()); packBalance(); });
   packBalance();
 }
