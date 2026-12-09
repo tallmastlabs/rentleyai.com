@@ -23,7 +23,7 @@ D_ISO = re.compile(r'^(\d{4})-(\d{2})-(\d{2})$')
 D_DMONY = re.compile(r'^(\d{1,2})[-\s]?([A-Za-z]{3,9})\.?(?:[-\s,]+(\d{2}|\d{4}))?$')
 YEAR = re.compile(r'^(19|20)\d{2}$')
 SKIP_BAL = re.compile(r'balance\s+(brought|carried|b/f|c/f)|(brought|carried)\s+forward|^b/?f$|^c/?f$', re.I)
-OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous)|\bopening\b', re.I)
+OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|b[a-z]ginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous)|\bopening\b', re.I)
 CLOSE_BAL = re.compile(r'\b(neuer\s+kontostand|endsaldo|nouveau\s+solde|solde\s+(final|au\s+\d)|saldo\s+(final|finale))|\b(closing|ending|new|end|final)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+end|carried forward|c/f)', re.I)
 TOTAL = re.compile(r'^\s*(sub)?totals?\b|\btotal\s+(deposits|withdrawals|credits|debits|checks|fees|payments|purchases|for|of)', re.I)
 TOT_CR = re.compile(r'\b(deposits|credits|additions|money in|paid in)\b', re.I)
@@ -39,7 +39,7 @@ H_DATE = re.compile(r'^(buchungstag|buchungsdatum|datum|date\s*(d[\'’]\s*)?op[
 H_ODATE = re.compile(r'^(valuta|wertstellung|date\s*(de\s*)?valeur|valeur|fecha\s*valor|value\s*(dt|date)\.?|val\.?\s*date)$', re.I)
 H_REF = re.compile(r'^(number|no\.?|check\s*(number|no\.?|#)|chq\.?\s*(no\.?)?|chq\.?/ref\.?\s*no\.?|cheque\s*(number|no\.?)|ref(erence)?\.?\s*(no\.?|number|#)?|check|serial\s*(no\.?)?|doc\.?\s*no\.?)$', re.I)
 H_DESC = re.compile(r'^(verwendungszweck|buchungstext|vorgang|libell[ée]|op[ée]rations?|nature\s*des\s*op[ée]rations|concepto|descripci[óo]n|descrizione|causale|omschrijving|description|details|transaction\s*details|particulars|narrative|narration|remarks|payment\s*type\s*and\s*details|transaction|memo|reference|merchant|merchant\s*name(\s*or\s*transaction\s*description)?|transaction\s*description)$', re.I)
-CHECK_SUMMARY = re.compile(r'summary\s+(by|of)\s+checks?\b|checks?\s+cleared\s+for\b', re.I)
+CHECK_SUMMARY = re.compile(r'summary\s+(by|of)\s+((cleared|paid)\s+)?checks?\b|checks?\s+cleared\s+for\b', re.I)
 NOT_TX = re.compile(r'^\s*balance\s+of\b|\b(avg|average)\s+daily\s+balance\b|\btotal\b.*\bfees\b|\bcredit\s+(limit|available)\b|\bavailable\s+credit\b|\bpayment\s+of\s+\S+\s+is\s+due\b|\byear[-\s]to[-\s]date\b|\bytd\b', re.I)
 CARD_HINT = re.compile(r'credit\s+(card|limit)|minimum\s+payment|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 FOOTER = re.compile(r'^page\s+\d+(\s+of\s+\d+)?$|^\d+\s+of\s+\d+$|^\d{1,3}$', re.I)
@@ -110,6 +110,8 @@ def lines_of(words, tol=None):
 
 def _fix_ocr_num(t):
     t = re.sub(r'(\d\.\d\d)\.(CR|DR)?$', r'\1\2', t)
+    if re.fullmatch(r'[-(]?\d{1,3}(\.\d{3})+\.\d\d[-)]?', t):
+        t = t[:t.rfind('.')].replace('.', ',') + t[t.rfind('.'):]   # '-3.017.05': a comma misread as a point
     t = re.sub(r'^([\d,]*\d)-(\d\d)$', r'\1.\2', t)
     t = re.sub(r'(\d)[:;](\d\d)(?=$|[-)]|CR|DR)', r'\1.\2', t)
     if re.match(r'^-?[\d.,]+,\d\d[SH]$', t) or re.match(r'^-?[\d.,]*\d[.,]\d\d(OD|CR|DR)$', t):   # S/H, OD marks, not OCR'd digits
@@ -164,6 +166,9 @@ def _merge_tokens(line, style):
             nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
         if nxt and re.match(r'^-?[$€£]?[\d.,:;]*\d\)?$', t) and (nxt.t.upper() in ('CR', 'DR', '-', 'OD') or (style == 'eu' and nxt.t.rstrip('.,') in ('S', 'H'))) and gap < h * 1.2:
             out.append(Word(w.x0, w.y0, nxt.x1, nxt.y1, t + (nxt.t.rstrip('.,') if nxt.t.rstrip('.,') in ('S', 'H') else nxt.t))); i += 2; continue
+        if style == 'us' and nxt and re.match(r'^-\d{1,3}$', t) and re.fullmatch(r'\d{3}\.\d\d-?', nxt.t) and gap < h * 0.8:
+            # '-1 200.00': a minus sign and a comma lost on a photocopy's text layer
+            nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + ',' + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
         if style == 'eu' and nxt and re.match(r'^-?\d{1,3}$', t) and re.match(r'^\d{3},\d\d', nxt.t) and gap < h * 1.0:
             nxt = Word(w.x0, w.y0, nxt.x1, nxt.y1, t + nxt.t); line = line[:i] + [nxt] + line[i + 2:]; continue
         if nxt and re.match(r'^[-(]?[$€£]?\d{1,3}[,.]$', t) and re.match(r'^\d{3}[.,]\d\d\b', nxt.t) and gap < h * 0.8 and parse_money(t + nxt.t, style):
@@ -530,6 +535,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             for wi, w in enumerate(l):
                 # a leading MM-DD date ('12-12', Navy Federal) is not '12.12'
                 wt = w.t if (wi == 0 and lead_date) else _fix_ocr_num(w.t)
+                if wi > 0 and re.fullmatch(r'\d{1,2}:\d\d', w.t) and (_date_parts(l, wi - 1) or re.fullmatch(r'[\d/.-]{6,10}', l[wi - 1].t)):
+                    continue    # a time after a date ('05/10/2025 09:35'), not an amount
                 if style == 'us' and pi in ocr_pages:
                     # the scan read the decimal point as a comma: '275,00' (a thousands comma is followed by 3 digits)
                     wt = re.sub(r'^(\$?\d{1,3}(?:,\d{3})*),(\d\d)$', r'\1.\2', wt)
@@ -668,6 +675,12 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 cur['note'] = 'Decimal point missing on the scan; read as cents (please glance at it).'
             txs.append(cur); prev_y = ly
     txs = [t for t in txs if t.get('_monies')]
+    bal_pages = sorted(p_ for p_, (_, hr_) in headers.items() if any(c[0] == 'balance' for c in hr_))
+    if bal_pages:
+        # pages before the first table with a Balance column (an application form, a cover letter): a lone
+        # number there with no table header is not a transaction
+        txs = [t for t in txs if not (t['page'] - 1 < bal_pages[0] and len(t['_monies']) < 2
+                                    and not any(c[0] == 'desc' for c in (t['_cols'] or [])))]
 
     # pass 3: assign amounts to columns and decide signs
     def role_of(w, cols_):
