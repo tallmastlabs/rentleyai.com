@@ -300,6 +300,8 @@ async function handle(files) {
   const ev = (path) => { try { window.goatcounter && window.goatcounter.count({ path, title: path, event: true }); } catch (e) {} };
   ev(n ? 'bsc-converted' : 'bsc-nothing-found');
   if (results.some((x) => x.r.summary.reconciled === false)) ev('bsc-not-reconciled');
+  window.rentleyBankResults = results;
+  if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
   status(n ? `Done: ${n} transactions. Pick a format below.` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
 }
 
