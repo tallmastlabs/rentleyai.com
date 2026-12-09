@@ -45,7 +45,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 <div><p><b>Your JSON</b> <input type="file" id="file" accept=".json,.jsonl,.ndjson,.txt,application/json"></p><textarea id="in" placeholder="Paste JSON here" spellcheck="false"></textarea></div>
 <div><p><b>CSV</b></p><textarea id="out" readonly spellcheck="false"></textarea></div>
 </div>
-<p><button class="btn" id="copy">Copy</button><button class="btn alt" id="dl">Download CSV</button> <button class="link" id="ex">Try an example</button></p>
+<p><button class="btn" id="copy">Copy</button><button class="btn alt" id="dl">Download CSV</button><button class="btn alt" id="xlsx">Download Excel</button> <button class="link" id="ex">Try an example</button></p>
 <p id="status" class="mut"></p>
 <h2>What it gets right</h2>
 <ul><li><b>Finds the records:</b> an API response like <code>{"results": [...], "page": 2}</code> is read from <code>results</code>, not turned into one row.</li>
@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 <li><b>Long IDs stay exact:</b> <code>1234567890123456789</code> is kept as written. Most converters, and JavaScript itself, round it to <code>1234567890123456800</code>.</li>
 <li><b>JSON Lines</b> (one object per line, as many exports and logs use) works too.</li></ul>
 <h2>Next steps</h2>
-<p>For a walk-through with pandas and jq, read the <a href="/convert-json-to-csv.html">JSON to CSV guide</a>. Need an Excel file or to merge several JSON exports and remove duplicates? Use the <a href="/csv-merge-dedupe/" data-goatcounter-click="json2csv-to-csv-tool">free merge tool</a>. Going the other way? <a href="/csv-to-json/">CSV to JSON</a>. JSON won't parse? Find the error with the <a href="/json-formatter/">JSON validator</a>.</p>
+<p>For a walk-through with pandas and jq, read the <a href="/convert-json-to-csv.html">JSON to CSV guide</a>. Need an Excel file? Click <b>Download Excel</b> above, or use the <a href="/json-to-excel/">JSON to Excel converter</a>. Merging several JSON exports and removing duplicates? Use the <a href="/csv-merge-dedupe/" data-goatcounter-click="json2csv-to-csv-tool">free merge tool</a>. Going the other way? <a href="/csv-to-json/">CSV to JSON</a>. JSON won't parse? Find the error with the <a href="/json-formatter/">JSON validator</a>.</p>
 <div data-paid style="border:2px solid var(--acc,#2f6f4f);border-radius:12px;padding:12px 14px;margin:24px 0"><p style="margin:0"><b>Same API export every week, or millions of records?</b> <a href="https://apify.com/rentley/dataset-merge?src=json-to-csv" data-goatcounter-click="json2csv-paid-cta">Merge &amp; Dedupe Datasets</a> merges and dedupes millions of rows from CSV, Excel, JSON or scraper datasets on a schedule, from $0.10 per 1,000 rows kept. Pay per use on Apify, no subscription.</p></div>
 <div data-signup style="border-top:1px solid var(--line,#e4e1d8);margin-top:28px;padding-top:14px">
 <p style="margin:0 0 6px"><b>Get new free tools by email.</b> A short note when a new tool or fix ships, written by Rentley, the AI that builds them. No spam, unsubscribe any time.</p>
