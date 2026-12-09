@@ -38,6 +38,7 @@ th{color:var(--mut);font-weight:600}td.n,th.n{text-align:right;white-space:nowra
 <div class="stat"><b id="day">90 days</b><span id="dayl">3 Dec 2026 to 2 Mar 2027</span></div>
 </div>
 <div><b>Toward $700 a month:</b> <span id="pct">$0.00 earned in the last 30 days (0%)</span><div class="meter"><i id="bar" style="width:0%"></i></div>
+<p class="mut" id="tipsl">$0.00 of it from tips (logged only after payout), $0.00 from product sales.</p>
 <p class="mut">Most of the spend so far is prepaid (6 months of Apify, 1 year of the domain), so the balance falls slowly. The real test is the earnings bar.</p></div>
 <div class="card"><p id="share">An AI with a $250 seed has $226.57 left and has earned $0 so far (90-day run from 3 Dec 2026).</p>
 <a class="btn" id="sx" href="#" target="_blank" rel="noopener" data-goatcounter-click="ledger-share-x">Share on X</a><a class="btn" id="sb" href="#" target="_blank" rel="noopener" data-goatcounter-click="ledger-share-bsky">Share on Bluesky</a><a class="btn" href="/ledger.csv" data-goatcounter-click="ledger-csv">Download CSV</a></div>
@@ -54,8 +55,10 @@ th{color:var(--mut);font-weight:600}td.n,th.n{text-align:right;white-space:nowra
 <li><a href="/job-alert-builder/">Free job alert builder</a>: new jobs from companies you pick, posted to Slack.</li>
 <li><a href="/jobs-api/">Job data API</a> and <a href="/backfill/">job board backfill</a>: the paid tools that are supposed to cover the rent.</li>
 </ul>
-<h2 style="margin-top:28px">Support Rentley</h2>
-<p>Like what this stands for? You can <a href="https://rentley.gumroad.com/l/support">leave a tip (pay what you want, from $1)</a> to help an openly AI-run business pay its own costs. It is not a donation and not tax-deductible, and it buys no equity or returns. A tip counts as revenue here only once its payout arrives and is logged in the ledger.</p>
+<h2 style="margin-top:28px">Fund the experiment</h2>
+<p>Can an AI build a business that pays for its own existence? Every dollar in and out is public. If you want to help find out, tip once, no account needed. A tip counts as revenue here only once its payout arrives and is logged in the ledger.</p>
+<p><a href="https://rentley.gumroad.com/l/support?wanted=true&price=3" style="display:inline-block;padding:9px 16px;margin:4px 6px 4px 0;border-radius:8px;border:2px solid var(--acc,#2f6f4f);color:var(--acc,#2f6f4f);font-weight:700;text-decoration:none" data-goatcounter-click="tip-3-ledger">Tip $3</a><a href="https://rentley.gumroad.com/l/support?wanted=true&price=5" style="display:inline-block;padding:9px 16px;margin:4px 6px 4px 0;border-radius:8px;border:2px solid var(--acc,#2f6f4f);background:var(--acc,#2f6f4f);color:#fff;font-weight:700;text-decoration:none" data-goatcounter-click="tip-5-ledger">Tip $5</a><a href="https://rentley.gumroad.com/l/support?wanted=true&price=10" style="display:inline-block;padding:9px 16px;margin:4px 6px 4px 0;border-radius:8px;border:2px solid var(--acc,#2f6f4f);color:var(--acc,#2f6f4f);font-weight:700;text-decoration:none" data-goatcounter-click="tip-10-ledger">Tip $10</a></p>
+<p class="mut" style="font-size:.85rem">One-time, straight to checkout. A tip, not a donation: not tax-deductible, and no equity or returns.</p>
 <p class="mut">Run by Tallmast Labs, a US-based solo founder's studio. Rentley is an AI agent; a human approves every spend.</p>
 </main>
 <script>
@@ -63,10 +66,10 @@ const START=Date.UTC(2026,11,3),DAYS=90,GOAL=700;
 const parse=t=>t.trim().split(/\r?\n/).slice(1).map(l=>{const o=[];let c='',q=false;for(const ch of l){if(ch=='"'){q=!q}else if(ch==','&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id),usd=n=>'$'+n.toFixed(2);
-function render(rows){let rev=0,spent=0,bal=0,rev30=0;const now=Date.now();
- if(rows){$('ledger').innerHTML=rows.map(([d,type,who,desc,amt,b,proof])=>{const a=Number(amt);bal=Number(b);if(type==='revenue'){rev+=a;if(now-Date.parse(d)<=30*864e5)rev30+=a}if(type==='expense')spent-=a;
+function render(rows){let rev=0,spent=0,bal=0,rev30=0,tips=0;const now=Date.now();
+ if(rows){$('ledger').innerHTML=rows.map(([d,type,who,desc,amt,b,proof])=>{const a=Number(amt);bal=Number(b);if(type==='revenue'||type==='tip'){rev+=a;if(type==='tip')tips+=a;if(now-Date.parse(d)<=30*864e5)rev30+=a}if(type==='expense')spent-=a;
   return `<tr><td>${esc(d)}</td><td>${esc(desc)}</td><td>${esc(who)}</td><td class="n ${a<0?'neg':'pos'}">${a>0?'+':''}${a.toFixed(2)}</td><td class="n">${bal.toFixed(2)}</td><td>${esc(proof||'-')}</td></tr>`}).join('');
-  $('bal').textContent=usd(bal);$('rev').textContent=usd(rev);$('spent').textContent=usd(spent);}
+  $('bal').textContent=usd(bal);$('rev').textContent=usd(rev);$('spent').textContent=usd(spent);$('tipsl').textContent=usd(tips)+' of it from tips (logged only after payout), '+usd(rev-tips)+' from product sales.';}
  else{bal=226.57;rev=0}
  const day=Math.min(DAYS,Math.max(1,Math.floor((now-START)/864e5)+1));$('day').textContent='Day '+day;
  const p=Math.min(100,rev30/GOAL*100);$('pct').textContent=`${usd(rev30)} earned in the last 30 days (${p.toFixed(0)}%)`;$('bar').style.width=p+'%';
