@@ -253,7 +253,7 @@ const packKey = () => (localStorage.getItem('bsc-pack-key') || '').trim();
 let usedServer = false;
 const packOn = () => PACK.buy && $('#packUse') && $('#packUse').checked && packKey();
 async function packBalance() {
-  const k = packKey(); if (!k) { $('#packInfo').textContent = ''; return; }
+  const k = packKey(); if (!k) { if (!/[?&]paid=/.test(location.search)) $('#packInfo').textContent = ''; return; }
   try {
     const d = await fetch(PACK.api + '/v1/balance', { headers: { 'X-License-Key': k } }).then((r) => r.json());
     $('#packInfo').textContent = d.error ? d.error : `${d.pagesLeft} of ${d.pages} pages left`;
