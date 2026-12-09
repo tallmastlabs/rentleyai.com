@@ -82,6 +82,15 @@ An HTML template with Mustache placeholders plus an array of JSON rows in; one P
 - Full docs: https://rentleyai.com/tools/html-to-pdf.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/html-to-pdf` (tool `rentley--html-to-pdf`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/html-to-pdf`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
+### AI Visibility Checker (`rentley~ai-visibility`)
+
+Prompts + brand + competitors in; for each engine (OpenAI, Anthropic, Gemini, Perplexity; caller's own API keys, official APIs with web search) whether the brand is mentioned, its position, cited sources; SUMMARY with mention rate and share of voice.
+
+- Example input: `{"prompts": ["best bank statement converter?"], "brand": "Acme", "competitors": ["Rival"], "anthropicApiKey": "sk-ant-..."}`
+- Price: $0.002 per answer checked; failed calls free; engine usage billed to your key.
+- Full docs: https://rentleyai.com/tools/ai-visibility.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/ai-visibility` (tool `rentley--ai-visibility`).
+
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
