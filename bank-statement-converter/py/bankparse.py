@@ -23,7 +23,7 @@ D_ISO = re.compile(r'^(\d{4})-(\d{2})-(\d{2})$')
 D_DMONY = re.compile(r'^(\d{1,2})[-\s]?([A-Za-z]{3,9})\.?(?:[-\s,]+(\d{2}|\d{4}))?$')
 YEAR = re.compile(r'^(19|20)\d{2}$')
 SKIP_BAL = re.compile(r'balance\s+(brought|carried|b/f|c/f)|(brought|carried)\s+forward|^b/?f$|^c/?f$', re.I)
-OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|b[a-z]ginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous)|\bopening\b', re.I)
+OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|b[a-z]ginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous|last statement)|\bopening\b', re.I)
 CLOSE_BAL = re.compile(r'\b(neuer\s+kontostand|endsaldo|nouveau\s+solde|solde\s+(final|au\s+\d)|saldo\s+(final|finale))|\b(closing|ending|new|end|final)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+end|carried forward|c/f)', re.I)
 TOTAL = re.compile(r'^\s*(sub)?totals?\b|\btotal\s+(deposits|withdrawals|credits|debits|checks|fees|payments|purchases|for|of)', re.I)
 TOT_CR = re.compile(r'\b(deposits|credits|additions|money in|paid in)\b', re.I)
@@ -188,6 +188,12 @@ def _date_parts(tokens, start):
     if start >= len(tokens):
         return None
     t0 = tokens[start].t.strip(',')
+    m = re.fullmatch(r'([01]\d)[1Il|/(\[]([0-3]\d)[1Il|/(\[](20\d\d)', t0)
+    if m and t0.count('/') < 2:
+        # a photocopy's text layer read the slashes as 1, I or l ('1010112025', '10I09/2025')
+        mo, dd = int(m.group(1)), int(m.group(2))
+        if 1 <= mo <= 12 and 1 <= dd <= 31:
+            return mo, dd, int(m.group(3)), 1, 'num'
     m = D_ISO.match(t0)
     if m:
         return int(m.group(3)), int(m.group(2)), int(m.group(1)), 1, 'iso'
@@ -789,6 +795,14 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     prev = opening
     mism = 0
     for i, t in enumerate(txs):
+        if t.get('balance') is not None and prev is not None and t['amount'] is not None \
+                and abs(prev + t['amount'] - t['balance']) >= 0.006:
+            a_ = '%.2f' % abs(t['amount'])
+            want = round(t['balance'] - prev, 2)
+            if a_[0] == '5' and len(a_) > 4 and a_[1] != '.' and abs(float(a_[1:]) - abs(want)) < 0.006 and want != 0:
+                # a '$' read as '5' or 'S' ('S700.00', '511,081.55' for $11,081.55): the running balance confirms it
+                t['amount'] = want
+                t['note'] = 'Amount corrected using the printed running balance (a $ sign was misread as 5).'
         if t.get('balance') is not None and prev is not None and t['amount'] is not None and ocr_pages \
                 and (t['page'] - 1) in ocr_pages and abs(prev + t['amount'] - t['balance']) >= 0.006:
             want = round(t['balance'] - prev, 2)
@@ -805,6 +819,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             if not ok:
                 mism += 1
             prev = t['balance']
+        elif prev is None and t.get('balance') is not None:
+            t['balanceCheck'] = None
+            prev = t['balance']     # no opening balance read: check the chain from the first printed balance on
         else:
             t['balanceCheck'] = None
             if prev is not None and t['amount'] is not None:
