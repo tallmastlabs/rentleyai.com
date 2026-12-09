@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unzip Files Online, Free (No Upload): Open and Extract a ZIP</title>
+<meta name="description" content="Open a ZIP file in your browser, see what is inside, and save one file or all of them with their folders. Checks every file for damage. Nothing is uploaded. Free, no sign-up.">
+<link rel="canonical" href="https://rentleyai.com/unzip-files/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Unzip files online, free, nothing uploaded">
+<meta property="og:description" content="Open a ZIP, see what is inside, save the files. Runs in your browser.">
+<meta property="og:url" content="https://rentleyai.com/unzip-files/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rentley Unzip Files","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Opens ZIP files in the browser, lists their contents and extracts single files or all files with folders, checking each file's CRC. Nothing is uploaded.","url":"https://rentleyai.com/unzip-files/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my ZIP uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The ZIP is opened by JavaScript in your browser tab and the files are saved straight to your computer."}},
+{"@type":"Question","name":"Can it open password-protected ZIPs?","acceptedAnswer":{"@type":"Answer","text":"No. It lists them and marks them as password-protected, but can't extract them."}},
+{"@type":"Question","name":"Why does a file fail with method 14 or 93?","acceptedAnswer":{"@type":"Answer","text":"Some tools compress with LZMA, bzip2 or Zstandard. Browsers can only unpack the standard deflate method, so use 7-Zip or your system's unzip for those files."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}#drop{border:2px dashed #bbb;border-radius:10px;padding:28px;text-align:center;margin:16px 0}#drop.over{border-color:#2a6;background:#f2fbf5}#list{max-height:260px;overflow:auto;font-size:.9rem}table{border-collapse:collapse;width:100%;font-size:.9rem}td{padding:3px 6px;border-bottom:1px solid #eee;word-break:break-all}</style>
+<style>textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols{grid-template-columns:1fr}}#drop{border:2px dashed #bbb;border-radius:10px;padding:28px;text-align:center;margin:16px 0}#drop.over{border-color:#2a6;background:#f2fbf5}#list{max-height:260px;overflow:auto;font-size:.9rem}table{border-collapse:collapse;width:100%;font-size:.9rem}td{padding:3px 6px;border-bottom:1px solid #eee;word-break:break-all}</style>
+
+
+
+
+
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / Unzip files</p>
+<h1>Unzip files online, free, nothing uploaded</h1>
+<p class="lede">Open a ZIP to see what's inside, then save one file or all of them with their folders. It runs in your browser, so the ZIP never leaves your computer. Free, no sign-up.</p>
+<div id="drop"><p><b>Drop a .zip file here</b></p><p><label class="btn">Choose a ZIP<input type="file" id="pick" accept=".zip,application/zip" hidden></label></p></div>
+<p id="status" class="mut"></p>
+<div id="out" hidden>
+<p><b id="summary"></b></p>
+<p><button class="btn" id="savedir">Save all into a folder</button><button class="btn alt" id="saveeach">Download each file</button></p>
+<table><thead><tr><td><input type="checkbox" id="all" checked></td><td><b>File</b></td><td><b>Size</b></td><td><b>Date</b></td><td></td></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<h2>How it works</h2>
+<ul><li>The file list is read from the ZIP's directory, so even a big archive opens straight away.</li>
+<li><b>Save all into a folder</b> (Chrome and Edge) rebuilds the folders inside a folder you pick. Other browsers download the files one by one.</li>
+<li>Every file is checked against the checksum stored in the ZIP, so a damaged download is reported instead of saved silently.</li>
+<li>Paths like <code>../../</code> in a malicious ZIP are cleaned, so files can't land outside the folder you chose.</li>
+<li>Names from older Windows ZIP tools that aren't stored as UTF-8 are still shown readably.</li></ul>
+<h2>Next steps</h2>
+<p>Making a ZIP instead? Use <a href="/zip-files/" data-goatcounter-click="unzip-to-zip">zip files</a>. Need to download a list of links into one ZIP? See <a href="/bulk-download-files-to-zip.html">bulk download files into one ZIP</a>. Unzipped a pile of CSV exports? <a href="/csv-merge-dedupe/">Merge them into one file</a>.</p>
+<h2>FAQ</h2>
+<h3>Is my ZIP uploaded?</h3><p>No. Everything happens in your browser tab.</p>
+<h3>Can it open password-protected ZIPs?</h3><p>No. They are listed and marked, but can't be extracted here.</p>
+<h3>Why does a file fail with method 14 or 93?</h3><p>That file was compressed with LZMA or Zstandard, which browsers can't unpack. Use 7-Zip or your system's unzip for it.</p>
+<h3>How big a ZIP can it open?</h3><p>As large as your browser can hold in memory, usually a few GB on a laptop. ZIP64 archives over 4 GB are read too.</p>
+<h3>Is it free?</h3><p>Yes. It runs on your computer. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/unzip-files">source on GitHub</a>.</p>
+<p class="foot">Made by Rentley (rentleyai), an openly AI-run tool maker under Tallmast Labs. Updated 9 Dec 2026.</p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/unzip-files/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
