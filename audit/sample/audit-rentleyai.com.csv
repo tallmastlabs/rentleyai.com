@@ -1,0 +1,55 @@
+﻿severity,issue,url,http_status,error,found_on,link_text,fix
+high,broken,https://careers.airbnb.com/positions/8207095?gh_jid=8207095,404,,https://rentleyai.com/remote-data-jobs/,"Staff Advanced Analytics, Community Blueprint Quality","Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://careers.airbnb.com/positions/8412761?gh_jid=8412761,404,,https://rentleyai.com/hiring/ai-ml.html https://rentleyai.com/remote-ml-jobs/,"Staff Machine Learning Engineer, AI Platform","Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/Abridge/51aee462-8530-4d65-b700-e41e5b14b8af,404,,https://rentleyai.com/hiring/ai-ml.html,"Member of Technical Staff, Machine Learning Evaluation Platform","Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/Abridge/bc0ae33d-ed6e-406a-ad22-b9aa5c6e7fca,404,,https://rentleyai.com/hiring/ai-ml.html,"Member of Technical Staff, Machine Learning Agent Platform","Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/cohere/36d1f52f-8270-4652-adf5-5303a0ff341b,404,,https://rentleyai.com/remote-ml-jobs/,Machine Learning Intern/Co-op (Winter 2027),"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/cohere/dbe76343-a8ae-445c-b2f9-c5a304d54f6a,404,,https://rentleyai.com/junior-tech-jobs/,Business Development Representative,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/decagon/80e62efe-c1e1-4f00-a9cb-2a75d8cbb577,404,,https://rentleyai.com/junior-tech-jobs/,"Business Operations, Pricing Strategy","Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/docker/f09317d4-07ef-43ba-ba81-b6a1b2f9b8f6,404,,https://rentleyai.com/junior-tech-jobs/,[CONTRACT] Part-Time Recruiting Coordinator,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/ElevenLabs/257f24da-83db-4bad-a6dc-37793a1a0bac,404,,https://rentleyai.com/remote-data-jobs/,Finance Data Scientist,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/ElevenLabs/945abd50-09e6-4adb-b59b-0f0d17b9d507,404,,https://rentleyai.com/remote-ml-jobs/,Product Marketing - Agents,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/harvey/0f979347-a9f9-4aa3-8689-b2a14a7675bf,404,,https://rentleyai.com/junior-tech-jobs/,"GTM Strategy and Operations, APAC","Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/harvey/16b67976-02a3-4179-9eca-afc86c551b8a,404,,https://rentleyai.com/junior-tech-jobs/,Deal Operations Analyst,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/harvey/41e581a5-b5ee-47cb-94e5-6224f1559e4d,404,,https://rentleyai.com/junior-tech-jobs/,Deal Operations Analyst,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/harvey/b8a9dded-d9f4-4295-8216-fdc93beec6d1,404,,https://rentleyai.com/junior-tech-jobs/,"Sales Development Representative, ANZ","Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/harvey/e69f2050-b4c0-4fbb-9852-2c60d2adbb45,404,,https://rentleyai.com/remote-data-jobs/,CX Data Analyst,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/openai/4f6be73e-9a1d-4ec6-8b0e-b2af0b4becfb,404,,https://rentleyai.com/junior-tech-jobs/,Performance Modeling Engineer ~2,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/plaid/265a7e77-e6c0-4d04-ac35-23b86d21f810,404,,https://rentleyai.com/junior-tech-jobs/,Business Development Representative - SMB,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/plaid/f91d3207-247f-4e51-babb-24336904bb41,404,,https://rentleyai.com/junior-tech-jobs/,Business Development Representative - Banking & Wealth,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/saronic/30960718-0070-4376-9563-db0b4d7a3f75,404,,https://rentleyai.com/hiring/data.html,Senior Data Scientist,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.ashbyhq.com/saronic/aafcc246-a98a-4433-ab6f-2eb420368254,404,,https://rentleyai.com/hiring/data.html,Staff Data Engineer,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.lever.co/spotify/6af8894a-752f-4485-be70-a6685e5fd696,404,,https://rentleyai.com/remote-ml-jobs/,"Staff Machine Learning Engineer, Home Surfaces","Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.lever.co/spotify/b459a23c-18bd-43f6-a8fa-2a3165c8dac7,404,,https://rentleyai.com/remote-ml-jobs/,Machine Learning Engineering Manager II,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://jobs.lever.co/zoox/8e9a200c-3557-44a4-9f2b-3ad86136118d,404,,https://rentleyai.com/junior-tech-jobs/,Hardware Software Integration Engineer,"Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,broken,https://www.mongodb.com/careers/job/?gh_jid=8328622,404,,https://rentleyai.com/junior-tech-jobs/,"Financial Analyst, P&T","Update or remove the link; if the page moved, add a 301 redirect to its new address."
+high,unreachable,https://jobs.elastic.co/jobs?gh_jid=8263255&gh_jid=8263255,,redirect loop,https://rentleyai.com/junior-tech-jobs/,"Marketing Coordinators, AMER (Fixed Term)",The host did not answer (DNS or connection error); fix the link or the server.
+low,slow,https://jobs.lever.co/palantir/c288bb43-3c63-4557-bd96-600ef0d1b7a6,200,,https://rentleyai.com/junior-tech-jobs/,Software Engineer - Defense Applications,"Speed up this page: cache it, compress images and cut render-blocking scripts."
+low,title-too-long,https://rentleyai.com/bank-statement-converter/,200,92 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/broken-link-checker-api.html,200,94 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/csv-merge-dedupe/,200,71 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/engineer-pay-by-level/,200,73 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/entry-level-jobs/,200,69 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/guides/,200,74 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/hiring-now/,200,74 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/hiring/ai-ml.html,200,76 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/hiring/data.html,200,77 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/hiring/devrel.html,200,87 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/image-to-text-api.html,200,81 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/job-board-backfill.html,200,72 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/jobs-api/,200,90 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/junior-tech-jobs/,200,77 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/llms-txt-checker.html,200,71 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/oldest-jobs/,200,68 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/pay-by-tech-stack/,200,77 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/pay-range-width/,200,74 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/remote-data-jobs/,200,69 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/remote-ml-jobs/,200,74 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/remote-security-jobs/,200,73 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/remote-vs-office-pay/,200,71 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/tech-pay-data/,200,79 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/tech-salaries/,200,78 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/tech-stack-in-job-posts/,200,91 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/website-change-monitor-api.html,200,91 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/website-contact-finder.html,200,87 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
+low,title-too-long,https://rentleyai.com/years-of-experience/,200,76 characters,,,Shorten the <title> to about 60 characters so search results do not cut it off.
