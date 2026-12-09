@@ -109,6 +109,15 @@ Domains, or names plus TLDs, in; available/registered/unknown from registry RDAP
 - Full docs: https://rentleyai.com/tools/domain-check.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/domain-check` (tool `rentley--domain-check`).
 
+### Batch HTTP Request API (`rentley~http-batch`)
+
+Many HTTP calls in one run; one row per request with status, timing, parsed JSON and the input row.
+
+- Example input: `{"urlTemplate": "https://api.zippopotam.us/us/{{zip}}", "rows": [{"zip": "90210"}]}`
+- Price: $0.0005 per request that gets a response; connection failures free.
+- Full docs: https://rentleyai.com/tools/http-batch.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/http-batch` (tool `rentley--http-batch`).
+
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
