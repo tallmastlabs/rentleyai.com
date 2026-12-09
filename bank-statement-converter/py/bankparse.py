@@ -476,6 +476,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     check_summary = False
     daily_bal = False
     tbl_closed = False      # after the closing balance / Totals line, undated lines with amounts are summary text, not rows
+    after_total = False     # after a section's 'Total ...' line, until the next dated row
     for pi, lines in enumerate(page_lines):
         prev_y = None; last_cont = None
         for l in _split_multi(lines, style):
@@ -483,7 +484,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             if hr and (check_summary or daily_bal) and not any(c[0] == 'desc' for c in hr):
                 continue        # 'Number  Date  Amount' / 'Date  Amount': the check summary's or daily balance table's own header
             if hr:
-                check_summary = False; daily_bal = False; tbl_closed = False
+                check_summary = False; daily_bal = False; tbl_closed = False; after_total = False
                 cols = hr
                 dx = [c for c in cols if c[0] == 'desc']
                 desc_x = dx[0][1] if dx else desc_x
@@ -497,6 +498,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     text = ' '.join(w.t for w in l)
             if FOOTER.match(text.strip()):
                 continue
+            if _CHECK_IMG.match(text):
+                continue  # caption under a check image ('CHECK#:117 $250.00'), not a transaction
             if NOT_TX.search(text) and not (l and _date_parts(l, 0)):
                 continue        # fee/loan summary lines: 'Total Overdraft Fees $0.00 $20.00', 'Credit Limit $5,800.00'
             if CHECK_SUMMARY.search(text):
@@ -522,7 +525,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             monies = []
             bal_label = bool(OPEN_BAL.search(text) or CLOSE_BAL.search(text))
             for w in l:
-                pm = parse_money(_fix_ocr_num(w.t), style)
+                wt = _fix_ocr_num(w.t)
+                if style == 'us' and pi in ocr_pages:
+                    # the scan read the decimal point as a comma: '275,00' (a thousands comma is followed by 3 digits)
+                    wt = re.sub(r'^(\$?\d{1,3}(?:,\d{3})*),(\d\d)$', r'\1.\2', wt)
+                pm = parse_money(wt, style)
                 if pm and (w.x0 > page_width * 0.35 or cols or bal_label):
                     monies.append((w, pm))
             dec_fix = False
@@ -600,11 +607,14 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                             tbl_closed = True
                     elif TOTAL.search(seg):
                         printed_totals.append((seg, v[0]))
+                        after_total = True
                 cur = None
                 continue
             if not monies and not dp:
                 # section heading or description continuation
                 s = text.strip()
+                if after_total and len(s.split()) <= 5 and re.fullmatch(r'[A-Z][A-Z &/\-]{3,}', s) and re.search(r'\b(CHECKS?|DEPOSITS?|WITHDRAWALS?|ADDITIONS|DEBITS?|CREDITS?|FEES|TRANSACTIONS?|ACTIVITY|PAYMENTS?|PURCHASES?|TRANSFERS?)\b', s):
+                    after_total = False     # a new section heading ('CHECKS PAID') after the previous section's total
                 if l and (desc_x is None or l[0].x0 < desc_x - 4) and len(l) <= 7 and ':' not in s:
                     if CREDIT_SEC.match(s):
                         section = '+'; cur = None; continue
@@ -623,10 +633,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     cur = None
                 continue
             if dp:
+                after_total = False
                 d = resolve(dp)
                 if d is None:
                     cur = None; continue
-            elif monies and txs and desc and cols is not None and not tbl_closed and not re.match(r'^[\d\s.,$-]+$', desc):
+            elif monies and txs and desc and cols is not None and not tbl_closed and not after_total and not re.match(r'^[\d\s.,$-]+$', desc):
                 d = None   # day-grouped: date printed once per day, inherit
             elif monies and cur is not None and cur.get('_pending') and not desc:
                 d = None
@@ -834,6 +845,7 @@ def words_from_pdf_page(page):
     return [Word(w[0], w[1], w[2], w[3], w[4]) for w in page.get_text('words')]
 
 
+_CHECK_IMG = re.compile(r'^\s*(check|chk|chq)\s*(#|no\.?|number)\s*:\s*\d+\s+(amount\s*:?\s*)?\$?\s?[\d,]+\.\d{2}\s*$', re.I)
 _DATE_TOK = r'(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Za-z]{3,9}\.?,?\s+\d{4}|[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4})'
 _PERIOD = re.compile(r'(statement|period|from|for)\b.*?' + _DATE_TOK + r'.*?\b(to|through|thru|until|bis|au)\b\W*' + _DATE_TOK, re.I)
 
