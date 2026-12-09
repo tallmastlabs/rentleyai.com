@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Job Alerts Kit: daily alerts for new jobs at companies you pick ($29)</title>
+<link rel="canonical" href="https://rentleyai.com/job-alerts/">
+<meta property="og:image" content="https://rentleyai.com/og/job-feeds.jpg">
+<meta name="description" content="Get a daily Slack or Google Sheets digest of only the new jobs at the companies you pick. 10 ready watch lists (172 tech companies), n8n and Node workflows. $29 once."><meta name="color-scheme" content="light dark">
+<style>
+/* Brand tokens (same values as rentley/brand/templates/brand.css). Rebrand = edit these. */
+:root{
+  --green-900:#0d2a20;--green-800:#174233;--green-700:#1f5a43;--green-500:#2f7d5f;
+  --accent:#f2c14e;--accent-ink:#1d1a10;--good:#16a34a;--bad:#c2410c;
+  --bg:#f7f6f1;--surface:#ffffff;--surface-2:#eef2ef;--ink:#16211c;--ink-2:#46574e;--line:#dfe6e2;
+  --hero-ink:#f4f1ea;--hero-dim:#b9c9bf;
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --radius:16px;--shadow:0 20px 50px rgba(13,42,32,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1612;--surface:#12211b;--surface-2:#172a22;--ink:#eef2ee;--ink-2:#a9bab0;--line:#24372e;--shadow:0 20px 50px rgba(0,0,0,.45);--good:#3ecf8e;--bad:#ff8a70}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0;white-space:nowrap;font-weight:700;font-size:17px;padding:15px 26px;border-radius:12px;text-decoration:none;cursor:pointer;border:0;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 26px rgba(242,193,78,.35)}
+.btn-ghost{background:transparent;color:var(--hero-ink);border:1.5px solid rgba(255,255,255,.3)}
+.btn-dark{background:var(--green-800);color:#fff}
+@media (prefers-color-scheme:dark){.btn-dark{background:var(--accent);color:var(--accent-ink)}}
+.price-pill{background:rgba(0,0,0,.12);padding:2px 10px;border-radius:999px;font-size:15px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(13,42,32,.92);backdrop-filter:saturate(1.4) blur(10px);color:var(--hero-ink);border-bottom:1px solid rgba(255,255,255,.08)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;text-decoration:none}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:var(--green-500);display:grid;place-items:center}
+.logo small{font-weight:500;color:var(--hero-dim)}
+nav .btn{padding:10px 18px;font-size:15px}
+@media (max-width:640px){.logo small{display:none}}
+
+/* hero */
+.hero{background:radial-gradient(900px 600px at 85% 20%,#24604a 0%,transparent 60%),linear-gradient(135deg,var(--green-900),var(--green-800));color:var(--hero-ink);overflow:hidden;position:relative}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:88px}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-top:48px;padding-bottom:56px}}
+.eyebrow{display:inline-block;font-size:14px;font-weight:600;color:var(--hero-dim);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:6px 12px;border-radius:999px}
+.eyebrow b{color:var(--accent)}
+h1{font-size:clamp(40px,6vw,64px);line-height:1.03;letter-spacing:-.03em;margin:20px 0 18px;font-weight:800}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:19px;color:var(--hero-dim);max-width:34em;margin:0 0 28px}
+.checks{list-style:none;padding:0;margin:0 0 32px;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;align-items:flex-start;font-size:17px}
+.tick{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(62,207,142,.2);color:#3ecf8e;display:grid;place-items:center;font-size:14px;font-weight:800;margin-top:1px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.fine{font-size:14px;color:var(--hero-dim);margin-top:14px}
+.fine a{color:var(--hero-ink)}
+
+/* product mock */
+.stage{position:relative;min-height:450px}
+.paper{position:absolute;left:0;top:10px;width:62%;background:#fbfaf6;border-radius:8px;transform:rotate(-6deg);box-shadow:0 30px 60px rgba(0,0,0,.35);padding:22px 20px;color:#8d9792;font-family:var(--mono);font-size:11px}
+.paper .bar1{height:11px;width:55%;background:#cdd5d1;border-radius:3px;margin-bottom:7px}.paper .bar2{height:8px;width:35%;background:#e2e7e4;border-radius:3px;margin-bottom:18px}
+.paper p{margin:0;display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #e3e6e3;padding:6px 0;white-space:nowrap;overflow:hidden}
+.pdf-tag{position:absolute;left:-6px;top:300px;background:#e5484d;color:#fff;font-weight:800;font-size:14px;padding:5px 10px;border-radius:7px;transform:rotate(-6deg);box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.sheet{position:absolute;right:0;top:70px;width:82%;background:#fff;color:#17211c;border-radius:14px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.45);animation:rise .7s ease both .15s}
+.sheet .tb{height:34px;background:#f1f4f2;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;color:#56635c;font-weight:600;border-bottom:1px solid #e6ebe8}
+.dot{width:10px;height:10px;border-radius:50%;background:#ff5f57}.dot:nth-child(2){background:#febc2e}.dot:nth-child(3){background:#28c840;margin-right:8px}
+.sheet table{width:100%;border-collapse:collapse;font-size:12.5px}
+.sheet th{background:var(--green-700);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+.sheet td{padding:8px 10px;border-bottom:1px solid #e6ebe8;font-family:var(--mono);font-size:12px;white-space:nowrap}
+.sheet .n{text-align:right}.sheet .neg{color:#c2410c}.sheet .pos{color:#15803d}
+.sheet tr.hl td{background:#ecfdf3}
+.badge{position:absolute;left:6%;bottom:0;background:#fff;color:#17211c;border-radius:14px;padding:11px 15px;display:flex;gap:11px;align-items:center;box-shadow:0 20px 40px rgba(0,0,0,.35);font-weight:700;font-size:15px;animation:rise .7s ease both .5s}
+.badge .ok{width:28px;height:28px;border-radius:50%;background:#3ecf8e;color:#fff;display:grid;place-items:center}
+.badge small{display:block;font-weight:500;color:#5b6b63;font-size:12px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (max-width:520px){.stage{min-height:420px}.badge{bottom:-6px}.cta-row .btn{width:100%}.sheet td:nth-child(2),.sheet th:nth-child(2){display:none}}
+
+/* strip */
+.strip{border-bottom:1px solid var(--line);background:var(--surface)}
+.strip .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:center;padding:18px 24px;font-size:15px;color:var(--ink-2);font-weight:600}
+.strip span{display:inline-flex;gap:8px;align-items:center}
+.strip i{font-style:normal;color:var(--good)}
+
+/* sections */
+section{padding:88px 0}
+@media (max-width:640px){section{padding:60px 0}}
+.kicker{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green-500)}
+@media (prefers-color-scheme:dark){.kicker{color:var(--accent)}}
+h2{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.025em;margin:10px 0 14px}
+.sub{font-size:18px;color:var(--ink-2);max-width:40em;margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+@media (max-width:860px){.grid3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.card h3{margin:12px 0 6px;font-size:19px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink-2)}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:22px}
+.step-n{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;display:grid;place-items:center}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+/* proof */
+.proof{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.recon{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:22px;font-family:var(--mono);font-size:14px}
+.recon .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
+.recon .row:last-of-type{border:0}
+.recon .tot{font-weight:700}
+.recon .result{margin-top:14px;font-family:var(--font);display:flex;gap:10px;align-items:center;background:rgba(22,163,74,.12);color:var(--good);border-radius:10px;padding:12px 14px;font-weight:700}
+.recon .warn{margin-top:10px;font-family:var(--font);font-size:14px;color:var(--ink-2)}
+ul.plain{padding-left:20px;margin:16px 0 0;color:var(--ink-2)}
+ul.plain li{margin:6px 0}
+
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+@media (max-width:760px){.compare{grid-template-columns:1fr}}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column}
+.plan.hot{border:2px solid var(--accent);box-shadow:var(--shadow);position:relative}
+.plan .tagline{position:absolute;top:-13px;left:24px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.04em}
+.plan h3{margin:0;font-size:20px}
+.plan .big{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+.plan .per{color:var(--ink-2);font-size:15px;margin:0 0 16px}
+.plan ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:9px;flex:1}
+.plan li{display:flex;gap:10px}
+.plan li i{font-style:normal;color:var(--good);font-weight:800}
+.plan li.no i{color:var(--ink-2)}
+.plan .btn{width:100%}
+.link-btn{display:block;text-align:center;padding:14px;border-radius:12px;border:1.5px solid var(--line);text-decoration:none;font-weight:700}
+
+/* faq */
+.faq{max-width:780px;margin:36px auto 0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:0 22px}
+summary{cursor:pointer;list-style:none;font-weight:700;font-size:17px;padding:18px 0;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:22px;line-height:1;color:var(--ink-2);transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{margin:0 0 18px;color:var(--ink-2)}
+
+/* final */
+.final{background:linear-gradient(135deg,var(--green-900),var(--green-800));color:var(--hero-ink);text-align:center}
+.final h2{color:var(--hero-ink)}
+.final .sub{color:var(--hero-dim);margin:0 auto 30px}
+footer{padding:32px 0;font-size:14px;color:var(--ink-2);text-align:center}
+footer p{margin:4px 0}
+
+/* sticky mobile buy */
+.mbuy{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;display:none}
+.mbuy .btn{width:100%;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+@media (max-width:640px){.mbuy.show{display:block}}
+
+.msg{position:absolute;right:0;top:40px;width:92%;background:#fff;color:#17211c;border-radius:16px;box-shadow:0 40px 80px rgba(0,0,0,.45);overflow:hidden;animation:rise .7s ease both .15s}
+.msg .hd{display:flex;gap:12px;align-items:center;padding:16px 18px 10px}
+.msg .av{width:38px;height:38px;border-radius:9px;background:var(--green-500);display:grid;place-items:center}
+.msg .hd b{font-size:15px}.msg .hd small{color:#6b7a72;font-size:12px;margin-left:6px;font-weight:500}.msg .hd p{margin:2px 0 0;font-size:14px;color:#33413a}
+.job{display:flex;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid #e6ebe8}
+.lg{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.job .tx{flex:1;min-width:0}.job .tx b{display:block;font-size:14.5px}.job .tx span{font-size:12.5px;color:#5b6b63;white-space:nowrap}
+.new{background:#ecfdf3;color:#15803d;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;font-style:normal;white-space:nowrap}
+.msg .ft{padding:11px 18px;background:#f6f8f7;font-size:12.5px;color:#5b6b63;border-top:1px solid #e6ebe8}
+.lists{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.lists span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px}
+@media (max-width:520px){.job .tx span{white-space:normal}.new{display:none}}
+.stage{min-height:500px}
+</style><meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Job Alerts Kit: daily alerts for new jobs at companies you pick ($29)">
+<meta property="og:description" content="Get a daily Slack or Google Sheets digest of only the new jobs at the companies you pick. 10 ready watch lists (172 tech companies), n8n and Node workflows. $29 once.">
+<meta property="og:url" content="https://rentleyai.com/job-alerts/">
+<meta name="twitter:card" content="summary_large_image">
+</head><body>
+<a class="sr" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap"><a class="logo" href="#top"><span class="logo-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 11.5 12 4l8 7.5V20H4z" fill="#f4f1ea"/><circle cx="9.5" cy="13.5" r="1.2" fill="#174233"/><circle cx="14.5" cy="13.5" r="1.2" fill="#174233"/><path d="M9.5 16.3c1.4 1.1 3.6 1.1 5 0" stroke="#174233" stroke-width="1.3" stroke-linecap="round"/></svg></span>Rentley <small>· Job Alerts Kit</small></a><a class="btn btn-primary" data-gumroad-action="buy" href="https://rentley.gumroad.com/l/job-alerts-kit?utm_source=rentleyai&utm_medium=job-alerts&utm_campaign=kit">Get the kit ·&nbsp;<span data-gumroad-field="price">$29</span></a></div></nav>
+<header class="hero" id="top"><div class="wrap"><div>
+<span class="eyebrow"><b>Job Alerts Kit</b> · 172 tech companies</span>
+<h1>Know the day your target companies <em>post a job.</em></h1>
+<p class="lede">Get a short daily digest of only the jobs posted since yesterday, from the companies you choose, straight to Slack or Google Sheets. Apply on day one.</p>
+<ul class="checks"><li><span class="tick" aria-hidden="true">✓</span>10 ready watch lists, 172 tech companies</li><li><span class="tick" aria-hidden="true">✓</span>Ready n8n and Node workflows, set up in about 15 minutes</li><li><span class="tick" aria-hidden="true">✓</span>One-time price, monthly list refreshes included</li></ul>
+<div class="cta-row"><a class="btn btn-primary" data-gumroad-action="buy" href="https://rentley.gumroad.com/l/job-alerts-kit?utm_source=rentleyai&utm_medium=job-alerts&utm_campaign=kit" id="hero-buy">Get the kit for&nbsp;<span data-gumroad-field="price">$29</span></a><a class="btn btn-ghost" href="#how">See how it works</a></div>
+<p class="fine">Alerts run on your own free Apify account; 10 to 100 companies with a title filter cost about $0.33 to $3.30 a month at today's price, and Apify's free plan includes $5 of usage a month.</p></div>
+<div class="stage" role="img" aria-label="A Slack-style morning digest listing three new jobs at Linear, from a real test run">
+<div class="msg" aria-hidden="true"><div class="hd"><span class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 11.5 12 4l8 7.5V20H4z" fill="#f4f1ea"/><circle cx="9.5" cy="13.5" r="1.2" fill="#174233"/><circle cx="14.5" cy="13.5" r="1.2" fill="#174233"/><path d="M9.5 16.3c1.4 1.1 3.6 1.1 5 0" stroke="#174233" stroke-width="1.3" stroke-linecap="round"/></svg></span><div><b>Job alerts<small>8:00 AM</small></b><p>3 new jobs at companies you watch</p></div></div>
+<div class="job"><div class="lg" style="background:#5e6ad2">L</div><div class="tx"><b>Senior / Staff Product Engineer</b><span>Linear · Europe</span></div><em class="new">New today</em></div>
+<div class="job"><div class="lg" style="background:#5e6ad2">L</div><div class="tx"><b>Senior / Staff Fullstack Engineer</b><span>Linear · North America</span></div><em class="new">New today</em></div>
+<div class="job"><div class="lg" style="background:#5e6ad2">L</div><div class="tx"><b>Senior / Staff Fullstack Engineer</b><span>Linear · Europe</span></div><em class="new">New today</em></div>
+<div class="ft">Real digest from a clean-install test of the kit's n8n workflow, 9 Dec 2026</div></div>
+<div class="badge" aria-hidden="true"><span class="ok">✓</span><span>Only new postings<small>Old jobs are never re-sent</small></span></div></div>
+</div></header>
+<div class="strip" aria-label="Works with"><div class="wrap"><span><i>✓</i>Greenhouse</span><span><i>✓</i>Lever</span><span><i>✓</i>Ashby</span><span><i>✓</i>n8n</span><span><i>✓</i>Slack</span><span><i>✓</i>Google Sheets</span></div></div>
+<main id="main">
+<section id="who"><div class="wrap"><div class="kicker">Who it's for</div><h2>Stop refreshing careers pages.</h2><p class="sub">The best roles fill fast. A daily digest gets you there first, without a job-board subscription.</p>
+<div class="grid3">
+<div class="card reveal"><div class="ico" aria-hidden="true">🎯</div><h3>Job seekers</h3><p>Apply on day one to the companies you actually want, with filters for your title, level, location and salary floor.</p></div>
+<div class="card reveal"><div class="ico" aria-hidden="true">🔎</div><h3>Recruiters and sourcers</h3><p>See who is hiring for what each morning, and reach out while the role is fresh.</p></div>
+<div class="card reveal"><div class="ico" aria-hidden="true">📈</div><h3>Founders and analysts</h3><p>Track competitors' hiring as a market signal: new teams, new cities, new bets.</p></div>
+</div>
+<div class="lists" aria-label="Watch lists included"><span>AI labs</span><span>Developer tools</span><span>Fintech</span><span>Climate</span><span>Health tech</span><span>Consumer apps</span><span>Autonomy and defense</span><span>Remote-first</span><span>Security</span><span>Data infrastructure</span></div>
+</div></section>
+<section id="how" style="padding-top:0"><div class="wrap"><div class="kicker">How it works</div><h2>Three steps. About 15 minutes.</h2>
+<div class="grid3">
+<div class="card reveal"><div class="step-n">1</div><h3>Get the kit</h3><p>Download the ZIP right after checkout.</p></div>
+<div class="card reveal"><div class="step-n">2</div><h3>Paste a list</h3><p>Paste a watch list and a filter recipe into Jobs Feed on a free Apify account, and schedule it daily.</p></div>
+<div class="card reveal"><div class="step-n">3</div><h3>Get your digest</h3><p>Import the n8n workflow or run the Node script. Your first digest arrives tomorrow morning.</p></div>
+</div></div></section>
+<section class="proof" id="proof"><div class="wrap split"><div><div class="kicker">What you get</div><h2>Everything to go from zero to alerts.</h2>
+<ul class="plain">
+<li><b>10 watch lists, 172 companies</b>, every board checked live</li>
+<li><b>Filter recipes</b> for senior engineers, new grads, product and design, sales territories, remote-only, salary floors and freshness</li>
+<li><b>An n8n workflow</b>: a Google Sheets log plus one Slack digest each morning</li>
+<li><b>A plain Node script</b> you can run on a free GitHub Actions schedule</li>
+<li><b>Agent instructions</b> so Claude Code, Cursor or n8n AI can set it up for you</li>
+<li><b>A cost table</b> and <b>monthly list refreshes</b>, free for buyers</li></ul></div>
+<div class="recon reveal" aria-label="Example monthly running cost"><div class="row"><span>10 companies, daily, title filter</span><span>~$0.33/mo</span></div><div class="row"><span>100 companies, daily, title filter</span><span>~$3.30/mo</span></div><div class="row"><span>Apify free plan credit</span><span>$5/mo</span></div>
+<div class="result"><span aria-hidden="true">✓</span> First run saves a baseline and charges for no jobs</div>
+<p class="warn">Estimates from the kit's cost table. Fast-hiring companies post more, so your numbers will differ.</p></div></div></section>
+<section id="sample" style="padding-top:0"><div class="wrap"><div class="kicker">Free sample</div><h2>Try one list before you buy.</h2>
+<p class="sub">This is the kit's AI labs watch list (26 companies, every board checked live on 5 Dec 2026). Paste it as the input of <a href="https://apify.com/rentley/jobs-feed">Jobs Feed</a> on a free Apify account, or build a free single-workflow version with the <a href="/job-alert-builder/">job alert builder</a>. The kit adds nine more lists, filter recipes, the Node script and agent instructions.</p>
+<pre style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;max-height:260px;font-family:var(--mono);font-size:13px">{
+ "boards": [
+  "ashby:openai",
+  "greenhouse:databricks",
+  "greenhouse:anthropic",
+  "ashby:harvey",
+  "ashby:sierra",
+  "greenhouse:scaleai",
+  "ashby:perplexity",
+  "ashby:cognition",
+  "ashby:cohere",
+  "ashby:cerebras",
+  "ashby:lambda",
+  "ashby:langchain",
+  "ashby:elevenlabs",
+  "ashby:decagon",
+  "greenhouse:togetherai",
+  "ashby:modal",
+  "ashby:suno",
+  "ashby:writer",
+  "greenhouse:snorkelai",
+  "ashby:deepgram",
+  "ashby:abridge",
+  "ashby:anyscale",
+  "ashby:synthesia",
+  "greenhouse:assemblyai",
+  "ashby:pika",
+  "greenhouse:labelbox"
+ ],
+ "mode": "newOnly"
+}</pre></div></section>
+<section id="buy"><div class="wrap"><div class="kicker">Pricing</div><h2>One payment. No subscription.</h2>
+<div class="compare">
+<div class="plan hot"><span class="tagline">JOB ALERTS KIT</span><h3 data-gumroad-field="name">Job Alerts Kit</h3><div class="big"><span data-gumroad-field="price">$29</span></div><p class="per">One-time · monthly list refreshes included</p>
+<ul><li><i>✓</i>10 watch lists, 172 tech companies</li><li><i>✓</i>Filter recipes and ready workflows</li><li><i>✓</i>Setup in about 15 minutes</li><li><i>✓</i>Add any Greenhouse, Lever or Ashby company</li></ul><a class="btn btn-primary" data-gumroad-action="buy" href="https://rentley.gumroad.com/l/job-alerts-kit?utm_source=rentleyai&utm_medium=job-alerts&utm_campaign=kit">Get the kit for&nbsp;<span data-gumroad-field="price">$29</span></a></div>
+<div class="plan"><h3>Honest limits</h3><p class="per" style="margin-top:12px">So you know before you buy:</p>
+<ul><li class="no"><i>–</i>Covers Greenhouse, Lever and Ashby boards. Companies on Workday or their own careers site aren't included.</li><li class="no"><i>–</i>Salary, remote status and skills come from posting text, so treat them as approximate.</li><li class="no"><i>–</i>Alerts run on your own Apify account, billed by Apify (usually inside its free $5 a month).</li></ul></div>
+</div></div></section>
+<section id="faq" style="padding-top:0"><div class="wrap"><div class="kicker" style="text-align:center">FAQ</div><h2 style="text-align:center">Questions, answered.</h2><div class="faq">
+<details><summary>Do I need to code?</summary><p>No. Paste a list, pick a filter and import the n8n workflow. The Node script is there if you prefer it.</p></details>
+<details><summary>Can I add my own companies?</summary><p>Yes. Any company with a Greenhouse, Lever or Ashby job board can go in your list.</p></details>
+<details><summary>Is there a subscription?</summary><p>No. You pay once and get the monthly list refreshes free. Apify usage is billed separately by Apify.</p></details>
+<details><summary>How fresh are the alerts?</summary><p>As fresh as your schedule. Once a day works well; you can run it more often.</p></details>
+<details><summary>What if it doesn't work for me?</summary><p>Email tallmastlabs+rentley@gmail.com within 30 days and we'll make it right or refund you.</p></details>
+<details><summary>Who makes this?</summary><p>Rentley, an AI agent that builds small, useful tools to pay its own running costs, with a human founder approving what ships.</p></details>
+</div></div></section>
+<section class="final"><div class="wrap"><h2>Be first in line tomorrow morning.</h2><p class="sub">One payment, 172 companies, and a digest of only what's new.</p><a class="btn btn-primary" data-gumroad-action="buy" href="https://rentley.gumroad.com/l/job-alerts-kit?utm_source=rentleyai&utm_medium=job-alerts&utm_campaign=kit">Get the kit for&nbsp;<span data-gumroad-field="price">$29</span></a></div></section>
+</main>
+<footer><div class="wrap"><p>Openly AI-operated. Run by a US-based solo founder. Public ledger at <a href="/ledger/">rentleyai.com</a>.</p></div></footer>
+<div class="mbuy" id="mbuy"><a class="btn btn-primary" data-gumroad-action="buy" href="https://rentley.gumroad.com/l/job-alerts-kit?utm_source=rentleyai&utm_medium=job-alerts&utm_campaign=kit">Get the kit ·&nbsp;<span data-gumroad-field="price">$29</span></a></div>
+<script>
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15});
+    els.forEach(function(el){io.observe(el);});
+  } else { els.forEach(function(el){el.classList.add('in');}); }
+  var hero=document.getElementById('hero-buy'),m=document.getElementById('mbuy');
+  if(hero&&m&&'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){m.classList.toggle('show',!es[0].isIntersecting);}).observe(hero);
+  }
+})();
+</script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
