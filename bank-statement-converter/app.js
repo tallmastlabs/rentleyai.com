@@ -248,7 +248,7 @@ async function download(fmt) {
 
 
 // ---- Paid page pack (server mode). Off unless the visitor pastes a key and ticks the box. ----
-const PACK = { buy: '', api: 'https://rentley-bsc-pack.rentleyai.workers.dev' };
+const PACK = { buy: 'https://buy.polar.sh/polar_cl_cE24NxhB9QI683cPubQpg1eJszJir8G4EqVA00936hR', api: 'https://rentley-bsc-pack.rentleyai.workers.dev' };
 const packKey = () => (localStorage.getItem('bsc-pack-key') || '').trim();
 let usedServer = false;
 const packOn = () => PACK.buy && $('#packUse') && $('#packUse').checked && packKey();
@@ -271,7 +271,8 @@ async function serverConvert(file) {
 if (PACK.buy) {
   $('#pack').hidden = false; $('#packBuy').href = PACK.buy;
   $('#packKey').value = packKey();
-  if (packKey()) $('#pack').open = true;
+  if (packKey() || /[?&]paid=/.test(location.search)) $('#pack').open = true;
+  if (/[?&]paid=/.test(location.search) && !packKey()) $('#packInfo').textContent = 'Thanks! Your BANK- key is in the Polar receipt email. Paste it here.';
   $('#packKey').addEventListener('change', (e) => { localStorage.setItem('bsc-pack-key', e.target.value.trim()); packBalance(); });
   packBalance();
 }
