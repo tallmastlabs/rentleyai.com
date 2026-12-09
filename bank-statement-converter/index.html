@@ -38,8 +38,8 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <p style="margin:6px 0 0;font-weight:600">No upload, runs in your browser. Free, no email, no signup. Every row is checked against the printed balance. Excel, CSV, QuickBooks, Xero and OFX.</p>
 <p class="mut" style="margin:4px 0 0;font-size:.9rem">Limits: no file-size or page cap in the browser; the only limit is your device. Text PDFs take seconds; scanned pages take several seconds each, so a long scan can take many minutes on an older laptop. Password-protected PDFs work (the password stays in the tab).</p>
 
-<label id="drop"><input id="file" type="file" accept="application/pdf,.pdf" multiple>
-<b>Drop statement PDFs here, or click to choose</b><br><span class="mut">Text or scanned PDFs, one or many. Free. Nothing is uploaded.</span></label>
+<label id="drop"><input id="file" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic" multiple>
+<b>Drop statement PDFs here, or click to choose</b><br><span class="mut">Text or scanned PDFs, one or many, or photos of the pages. Free. Nothing is uploaded.</span></label>
 <p id="status">No file yet. <a href="#" id="sample">Try it on a fictional sample statement</a>.</p>
 <details id="pack" hidden style="margin:8px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px"><summary><b>Page pack: convert on our server, 500 pages for $9</b> <span class="mut">(optional, paid)</span></summary>
 <p style="margin:10px 0 6px">The browser converter above stays free with no limit. A page pack is for big batches, slow computers, or scans that come out unchecked: the statements are converted on our server, which reads scans again at several resolutions with the full OCR engine. Pages with no transactions found are not counted.</p>
