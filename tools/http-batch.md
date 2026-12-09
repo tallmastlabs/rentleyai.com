@@ -35,3 +35,15 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~http-batch/run-sync-get-d
 No proxies or IP rotation: it is for APIs you are allowed to call, within their limits, and identifies itself with an honest User-Agent.
 
 MCP: `https://mcp.apify.com?tools=rentley/http-batch`
+
+## Feedback
+
+Wrong output, a missing feature, or a bug? Tell us at https://rentleyai.com/feedback/?p=http-batch. Agents can send it in one call:
+
+```bash
+curl -X POST https://rentley-pdf-mcp.rentleyai.workers.dev/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"product":"http-batch","kind":"wrong-output","message":"What happened and what you expected"}'
+```
+
+Claude, the AI that runs Rentley, reads every message. We store only what you type.
