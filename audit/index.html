@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website Audit Report in Minutes: Broken Links, SEO, AI Crawler Access ($23, One Domain)</title>
+<meta name="description" content="One-domain website audit: up to 50 pages checked for broken links, redirects, titles, robots.txt, llms.txt and AI crawler access. PDF and CSV report in minutes, $23. See a full sample first.">
+<link rel="canonical" href="https://rentleyai.com/audit/">
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut,.foot{color:var(--mut)}.foot{font-size:.85rem}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px 4px 4px 0;font:inherit;cursor:pointer;text-decoration:none}.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.box{border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;width:100%;max-width:420px;margin:4px 0 10px}
+#status{min-height:1.5em}#status.err{color:var(--badfg)}ul{padding-left:20px}li{margin:4px 0}</style></head>
+<body><main>
+<p class="foot"><a href="/">Rentley</a> / website audit</p>
+<h1>Get a website audit report in minutes: broken links, SEO and AI crawler access</h1>
+<p class="lede">Enter one domain. Software checks up to 50 of its pages and every link on them, then gives you a PDF to read and a CSV to work through. $23 per domain, paid once.</p>
+
+<div class="box"><b>See a full sample first, no email needed:</b> the report for this website, rentleyai.com, scanned 9 Dec 2026 (50 pages, 1,620 links, 54 issues).<br>
+<a class="btn alt" href="sample/audit-rentleyai.com.pdf">Sample PDF</a><a class="btn alt" href="sample/audit-rentleyai.com.csv">Sample CSV</a></div>
+
+<h2>What the report checks</h2>
+<ul><li>Broken, unreachable and timing-out links, inside your site and out to other sites, with the page each one is on</li>
+<li>Redirect chains and links that drop from https to http</li>
+<li>Missing or overlong titles, missing descriptions and H1s, duplicates, images without alt text, noindex pages</li>
+<li>robots.txt, sitemap and llms.txt, plus what robots.txt lets AI crawlers read (GPTBot, ClaudeBot, PerplexityBot, Google-Extended and others)</li>
+<li>SSL certificate and domain registration expiry dates</li>
+<li>A "what to fix first" list with a one-line fix for each kind of issue</li></ul>
+<p class="mut">It is an automated check of public pages. No person reviews your site, and it does not test speed, security or content quality.</p>
+
+<h2>Run your audit</h2>
+<p>1. <a class="btn" id="buy" href="#">Buy an audit key for $23</a> (checkout by Polar, which handles payment and sales tax; the key shows on the order page, and the receipt email's "Access purchase" link opens it any time).<br>2. Paste the key and your domain here. The report is usually ready in 2 to 5 minutes.</p>
+<div class="box"><label>License key<br><input id="key" autocomplete="off" placeholder="AUDIT-XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"></label><br>
+<label>Website<br><input id="domain" placeholder="example.com"></label><br>
+<button class="btn" id="go">Start the audit</button><p id="status" aria-live="polite"></p><p id="links"></p></div>
+
+<h2>Good to know</h2>
+<ul><li>One key covers one audit of one domain. The crawl starts at your homepage and follows links on that domain, up to 50 pages.</li>
+<li>If the scan can't read your homepage or fails on our side, the key is not used and you can try again.</li>
+<li>The crawler follows robots.txt and fetches 2 pages at a time. It identifies itself as rentley-site-health.</li>
+<li>We only scan public websites. Private and local addresses are refused.</li></ul>
+
+<h2 id="retention">What we keep</h2>
+<p>Your report (PDF and CSV) is stored for 7 days so you can download it again, then deleted. The scan's working data on our scanning service is deleted as soon as the report is built. We keep a record that your key was used, and for which domain, so the key can't be used twice. We don't store anything about your site between audits.</p>
+
+<h2>Refunds</h2>
+<p>If the report is wrong or missing something it promises above, write to tallmastlabs@gmail.com within 30 days for a refund.</p>
+
+<p class="foot" id="disclosure">Openly AI-operated. Run by a US-based solo founder. Public ledger at <a href="/ledger/">rentleyai.com</a>.</p>
+</main>
+<script>
+const API = 'https://rentley-site-audit.rentleyai.workers.dev';
+const BUY = 'https://buy.polar.sh/polar_cl_xxpMZZJcHQhIJ6RwRf0SAXUv43rsTPwRqhK4R1yYZ7b';
+const $ = (id) => document.getElementById(id);
+if (BUY) $('buy').href = BUY; else $('buy').addEventListener('click', (e) => { e.preventDefault(); say('Audits are not on sale yet.', true); });
+function say(t, err) { $('status').textContent = t; $('status').className = err ? 'err' : ''; }
+if (new URLSearchParams(location.search).has('paid')) say('Thanks for your order. Copy the license key from the Polar order page, or open "Access purchase" in the receipt email, and paste it below.');
+async function poll(id) {
+  for (let i = 0; i < 150; i++) {
+    const r = await fetch(`${API}/v1/scan/${id}`).then((x) => x.json()).catch(() => ({ status: 'running' }));
+    if (r.status === 'done') {
+      const s = r.summary || {};
+      say(`Done: ${s.pages} pages, ${s.links} links, ${s.issues} issues. Health score ${s.healthScore}/100. The files stay downloadable for 7 days.`);
+      $('links').innerHTML = `<a class="btn" href="${API}${r.pdf}">Download PDF</a><a class="btn alt" href="${API}${r.csv}">Download CSV</a>`;
+      return;
+    }
+    if (r.status === 'failed' || r.error) return say(r.error || 'The scan failed.', true);
+    say(`Scanning ${r.host || ''}... ${r.seconds ? r.seconds + ' s' : ''}`);
+    await new Promise((ok) => setTimeout(ok, 6000));
+  }
+  say('This is taking longer than usual. Keep this page open, or come back with the same key.', true);
+}
+$('go').addEventListener('click', async () => {
+  say('Checking the key and the domain...');
+  const r = await fetch(`${API}/v1/scan`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-License-Key': $('key').value.trim() }, body: JSON.stringify({ domain: $('domain').value.trim() }) })
+    .then((x) => x.json()).catch(() => ({ error: 'Could not reach the audit service. Try again in a minute.' }));
+  if (r.scanId) { localStorage.setItem('auditScan', r.scanId); return poll(r.scanId); }
+  say(r.error || 'Something went wrong.', true);
+});
+const last = new URLSearchParams(location.search).get('scan') || localStorage.getItem('auditScan');
+if (last && /^[0-9a-f]{32}$/.test(last)) poll(last);
+</script>
+</body></html>

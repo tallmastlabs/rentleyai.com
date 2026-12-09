@@ -1,0 +1,241 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R] /Count 4 >>
+endobj
+4 0 obj
+<< /Length 5046 >>
+stream
+BT 0 0 0 rg /F2 18 Tf 54 716.4 Td (Website audit: rentleyai.com) Tj ET
+BT 0.3 0.3 0.3 rg /F1 10 Tf 54 702.9 Td (Scanned 2026-12-09 04:12 UTC. 50 pages crawled, 1620 links checked \(stopped at the 50-page limit\).) Tj ET
+BT 0 0 0 rg /F2 12 Tf 54 682.7 Td (Health score 55 / 100     SEO score 97 / 100     Overall 68 / 100) Tj ET
+0.8 0.8 0.8 RG 54 678.6999999999999 m 558 678.6999999999999 l S
+BT 0 0 0 rg /F2 13 Tf 54 657.1 Td (Site checks) Tj ET
+BT 0 0 0 rg /F1 10 Tf 64 643.6 Td (Homepage: HTTP 200, https, 36 ms) Tj ET
+BT 0 0 0 rg /F1 10 Tf 64 630.1 Td (SSL certificate: trusted, expires 2027-03-04 \(85 days\)) Tj ET
+BT 0 0 0 rg /F1 10 Tf 64 616.6 Td (Domain registration: expires 2027-12-04 \(360 days\)) Tj ET
+BT 0 0 0 rg /F1 10 Tf 64 603.1 Td (robots.txt: found) Tj ET
+BT 0 0 0 rg /F1 10 Tf 64 589.6 Td (Sitemap: found \(122 URLs listed\)) Tj ET
+BT 0 0 0 rg /F1 10 Tf 64 576.1 Td (llms.txt: found) Tj ET
+BT 0 0 0 rg /F2 13 Tf 54 554.6 Td (AI crawler access \(what robots.txt allows on the homepage\)) Tj ET
+BT 0 0 0 rg /F1 10 Tf 64 541.1 Td (All listed AI crawlers may read the homepage.) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 64 529.0 Td (GPTBot: allowed   OAI-SearchBot: allowed   ChatGPT-User: allowed   ClaudeBot: allowed   Claude-SearchBot:) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 64 516.8 Td (allowed   PerplexityBot: allowed   Google-Extended: allowed   CCBot: allowed   Applebot-Extended: allowed  ) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 64 504.7 Td (Bingbot: allowed) Tj ET
+0.8 0.8 0.8 RG 54 500.6500000000001 m 558 500.6500000000001 l S
+BT 0 0 0 rg /F2 13 Tf 54 479.1 Td (What to fix first) Tj ET
+BT 0 0 0 rg /F2 10 Tf 64 465.6 Td (1. Broken links \(404/410\): 24 \(high\)) Tj ET
+BT 0 0 0 rg /F1 10 Tf 78 452.1 Td (Fix: Update or remove the link; if the page moved, add a 301 redirect to its new address.) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 78 440.0 Td (Example: https://jobs.ashbyhq.com/saronic/30960718-0070-4376-9563-db0b4d7a3f75) Tj ET
+BT 0 0 0 rg /F2 10 Tf 64 426.5 Td (2. Unreachable links: 1 \(high\)) Tj ET
+BT 0 0 0 rg /F1 10 Tf 78 413.0 Td (Fix: The host did not answer \(DNS or connection error\); fix the link or the server.) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 78 400.8 Td (Example: https://jobs.elastic.co/jobs?gh_jid=8263255&gh_jid=8263255) Tj ET
+BT 0 0 0 rg /F2 10 Tf 64 387.3 Td (3. Titles over 60 characters: 28 \(low\)) Tj ET
+BT 0 0 0 rg /F1 10 Tf 78 373.8 Td (Fix: Shorten the <title> to about 60 characters so search results do not cut it off.) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 78 361.7 Td (Example: https://rentleyai.com/job-board-backfill.html) Tj ET
+BT 0 0 0 rg /F2 10 Tf 64 348.2 Td (4. Slow pages: 1 \(low\)) Tj ET
+BT 0 0 0 rg /F1 10 Tf 78 334.7 Td (Fix: Speed up this page: cache it, compress images and cut render-blocking scripts.) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 78 322.5 Td (Example: https://jobs.lever.co/palantir/c288bb43-3c63-4557-bd96-600ef0d1b7a6) Tj ET
+0.8 0.8 0.8 RG 54 318.50000000000017 m 558 318.50000000000017 l S
+BT 0 0 0 rg /F2 13 Tf 54 297.0 Td (Every issue \(54\)) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 54 284.8 Td (The CSV file has the same list with the page each link was found on, ready for a spreadsheet.) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 272.7 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 260.5 Td (https://careers.airbnb.com/positions/8207095?gh_jid=8207095) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 249.7 Td (Found on: https://rentleyai.com/remote-data-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 237.6 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 225.4 Td (https://careers.airbnb.com/positions/8412761?gh_jid=8412761) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 214.6 Td (Found on: https://rentleyai.com/hiring/ai-ml.html, https://rentleyai.com/remote-ml-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 202.5 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 190.3 Td (https://jobs.ashbyhq.com/Abridge/51aee462-8530-4d65-b700-e41e5b14b8af) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 179.5 Td (Found on: https://rentleyai.com/hiring/ai-ml.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 167.4 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 155.2 Td (https://jobs.ashbyhq.com/Abridge/bc0ae33d-ed6e-406a-ad22-b9aa5c6e7fca) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 144.4 Td (Found on: https://rentleyai.com/hiring/ai-ml.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 132.3 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 120.1 Td (https://jobs.ashbyhq.com/cohere/36d1f52f-8270-4652-adf5-5303a0ff341b) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 109.3 Td (Found on: https://rentleyai.com/remote-ml-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 97.2 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 85.0 Td (https://jobs.ashbyhq.com/cohere/dbe76343-a8ae-445c-b2f9-c5a304d54f6a) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 74.2 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0.4 0.4 0.4 rg /F1 8 Tf 54 30 Td (Rentley site audit rentleyai.com - sample   Page 1 of 4) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 5566 >>
+stream
+BT 0 0 0 rg /F2 9 Tf 64 725.9 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 713.7 Td (https://jobs.ashbyhq.com/decagon/80e62efe-c1e1-4f00-a9cb-2a75d8cbb577) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 702.9 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 690.8 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 678.6 Td (https://jobs.ashbyhq.com/docker/f09317d4-07ef-43ba-ba81-b6a1b2f9b8f6) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 667.8 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 655.7 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 643.5 Td (https://jobs.ashbyhq.com/ElevenLabs/257f24da-83db-4bad-a6dc-37793a1a0bac) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 632.7 Td (Found on: https://rentleyai.com/remote-data-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 620.6 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 608.4 Td (https://jobs.ashbyhq.com/ElevenLabs/945abd50-09e6-4adb-b59b-0f0d17b9d507) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 597.6 Td (Found on: https://rentleyai.com/remote-ml-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 585.5 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 573.3 Td (https://jobs.ashbyhq.com/harvey/0f979347-a9f9-4aa3-8689-b2a14a7675bf) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 562.5 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 550.4 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 538.2 Td (https://jobs.ashbyhq.com/harvey/16b67976-02a3-4179-9eca-afc86c551b8a) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 527.4 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 515.3 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 503.1 Td (https://jobs.ashbyhq.com/harvey/41e581a5-b5ee-47cb-94e5-6224f1559e4d) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 492.3 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 480.2 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 468.0 Td (https://jobs.ashbyhq.com/harvey/b8a9dded-d9f4-4295-8216-fdc93beec6d1) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 457.2 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 445.1 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 432.9 Td (https://jobs.ashbyhq.com/harvey/e69f2050-b4c0-4fbb-9852-2c60d2adbb45) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 422.1 Td (Found on: https://rentleyai.com/remote-data-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 410.0 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 397.8 Td (https://jobs.ashbyhq.com/openai/4f6be73e-9a1d-4ec6-8b0e-b2af0b4becfb) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 387.0 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 374.9 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 362.7 Td (https://jobs.ashbyhq.com/plaid/265a7e77-e6c0-4d04-ac35-23b86d21f810) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 351.9 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 339.8 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 327.6 Td (https://jobs.ashbyhq.com/plaid/f91d3207-247f-4e51-babb-24336904bb41) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 316.8 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 304.7 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 292.5 Td (https://jobs.ashbyhq.com/saronic/30960718-0070-4376-9563-db0b4d7a3f75) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 281.7 Td (Found on: https://rentleyai.com/hiring/data.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 269.6 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 257.4 Td (https://jobs.ashbyhq.com/saronic/aafcc246-a98a-4433-ab6f-2eb420368254) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 246.6 Td (Found on: https://rentleyai.com/hiring/data.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 234.5 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 222.3 Td (https://jobs.lever.co/spotify/6af8894a-752f-4485-be70-a6685e5fd696) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 211.5 Td (Found on: https://rentleyai.com/remote-ml-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 199.4 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 187.2 Td (https://jobs.lever.co/spotify/b459a23c-18bd-43f6-a8fa-2a3165c8dac7) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 176.4 Td (Found on: https://rentleyai.com/remote-ml-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 164.3 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 152.1 Td (https://jobs.lever.co/zoox/8e9a200c-3557-44a4-9f2b-3ad86136118d) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 141.3 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 129.2 Td ([high] Broken links \(404/410\) \(HTTP 404\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 117.0 Td (https://www.mongodb.com/careers/job/?gh_jid=8328622) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 106.2 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 94.1 Td ([high] Unreachable links) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 81.9 Td (https://jobs.elastic.co/jobs?gh_jid=8263255&gh_jid=8263255) Tj ET
+BT 0.4 0.4 0.4 rg /F1 8 Tf 54 30 Td (Rentley site audit rentleyai.com - sample   Page 2 of 4) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 4669 >>
+stream
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 727.2 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 715.1 Td ([low] Slow pages \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 702.9 Td (https://jobs.lever.co/palantir/c288bb43-3c63-4557-bd96-600ef0d1b7a6) Tj ET
+BT 0.35 0.35 0.35 rg /F1 8 Tf 78 692.1 Td (Found on: https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 680.0 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 667.8 Td (https://rentleyai.com/bank-statement-converter/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 655.7 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 643.5 Td (https://rentleyai.com/broken-link-checker-api.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 631.4 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 619.2 Td (https://rentleyai.com/csv-merge-dedupe/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 607.1 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 594.9 Td (https://rentleyai.com/engineer-pay-by-level/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 582.8 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 570.6 Td (https://rentleyai.com/entry-level-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 558.5 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 546.3 Td (https://rentleyai.com/guides/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 534.2 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 522.0 Td (https://rentleyai.com/hiring-now/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 509.9 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 497.7 Td (https://rentleyai.com/hiring/ai-ml.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 485.6 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 473.4 Td (https://rentleyai.com/hiring/data.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 461.3 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 449.1 Td (https://rentleyai.com/hiring/devrel.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 437.0 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 424.8 Td (https://rentleyai.com/image-to-text-api.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 412.7 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 400.5 Td (https://rentleyai.com/job-board-backfill.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 388.4 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 376.2 Td (https://rentleyai.com/jobs-api/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 364.1 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 351.9 Td (https://rentleyai.com/junior-tech-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 339.8 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 327.6 Td (https://rentleyai.com/llms-txt-checker.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 315.5 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 303.3 Td (https://rentleyai.com/oldest-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 291.2 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 279.0 Td (https://rentleyai.com/pay-by-tech-stack/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 266.9 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 254.7 Td (https://rentleyai.com/pay-range-width/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 242.6 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 230.4 Td (https://rentleyai.com/remote-data-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 218.3 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 206.1 Td (https://rentleyai.com/remote-ml-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 194.0 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 181.8 Td (https://rentleyai.com/remote-security-jobs/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 169.7 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 157.5 Td (https://rentleyai.com/remote-vs-office-pay/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 145.4 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 133.2 Td (https://rentleyai.com/tech-pay-data/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 121.1 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 108.9 Td (https://rentleyai.com/tech-salaries/) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 96.8 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 84.6 Td (https://rentleyai.com/tech-stack-in-job-posts/) Tj ET
+BT 0.4 0.4 0.4 rg /F1 8 Tf 54 30 Td (Rentley site audit rentleyai.com - sample   Page 3 of 4) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 1204 >>
+stream
+BT 0 0 0 rg /F2 9 Tf 64 725.9 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 713.7 Td (https://rentleyai.com/website-change-monitor-api.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 701.6 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 689.4 Td (https://rentleyai.com/website-contact-finder.html) Tj ET
+BT 0 0 0 rg /F2 9 Tf 64 677.3 Td ([low] Titles over 60 characters \(HTTP 200\)) Tj ET
+BT 0 0 0 rg /F1 9 Tf 78 665.1 Td (https://rentleyai.com/years-of-experience/) Tj ET
+0.8 0.8 0.8 RG 54 661.1000000000001 m 558 661.1000000000001 l S
+BT 0 0 0 rg /F2 11 Tf 54 642.3 Td (About this report) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 54 630.1 Td (Made automatically by software \(Rentley site-health\) from public pages only, following robots.txt, at a polite) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 54 618.0 Td (crawl rate. No person reviewed your site. It covers the first 50 pages found by following links from the) Tj ET
+BT 0.3 0.3 0.3 rg /F1 9 Tf 54 605.8 Td (homepage. Openly AI-operated. Run by a US-based solo founder. Public ledger at rentleyai.com.) Tj ET
+BT 0.4 0.4 0.4 rg /F1 8 Tf 54 30 Td (Rentley site audit rentleyai.com - sample   Page 4 of 4) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000009 00000 n 
+0000000106 00000 n 
+0000000208 00000 n 
+0000000284 00000 n 
+0000005382 00000 n 
+0000005518 00000 n 
+0000011136 00000 n 
+0000011272 00000 n 
+0000015993 00000 n 
+0000016129 00000 n 
+0000017386 00000 n 
+0000017524 00000 n 
+trailer
+<< /Size 13 /Root 12 0 R >>
+startxref
+17574
+%%EOF
