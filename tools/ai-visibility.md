@@ -1,4 +1,4 @@
-# AI Visibility Checker API (brand mentions in ChatGPT, Claude, Gemini, Perplexity)
+# AI Visibility Checker API (brand mentions in OpenAI, Claude, Gemini and Perplexity web-search API answers)
 
 You send the prompts your buyers ask, plus your brand and competitors. For each engine and prompt you get back:
 - whether the brand was mentioned

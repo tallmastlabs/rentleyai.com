@@ -91,6 +91,24 @@ Prompts + brand + competitors in; for each engine (OpenAI, Anthropic, Gemini, Pe
 - Full docs: https://rentleyai.com/tools/ai-visibility.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/ai-visibility` (tool `rentley--ai-visibility`).
 
+### Bulk URL Status Checker (`rentley~url-status`)
+
+URLs or sitemaps in; per URL the status code, result class, redirect chain, final URL, response time, title, canonical and meta robots.
+
+- Example input: `{"urls": ["example.com", "http://apify.com"], "sitemapUrls": ["https://rentleyai.com/sitemap.xml"]}`
+- Price: $0.0005 per URL; no start fee.
+- Full docs: https://rentleyai.com/tools/url-status.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/url-status` (tool `rentley--url-status`).
+
+### Domain Availability Checker (`rentley~domain-check`)
+
+Domains, or names plus TLDs, in; available/registered/unknown from registry RDAP, WHOIS or DNS, with registrar, dates and nameservers.
+
+- Example input: `{"names": ["mybrand"], "tlds": ["com", "io", "ai"]}`
+- Price: $0.0005 per domain with a definite answer; unknowns free.
+- Full docs: https://rentleyai.com/tools/domain-check.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/domain-check` (tool `rentley--domain-check`).
+
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
