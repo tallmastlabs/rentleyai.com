@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find large deposits on your bank statements before a mortgage lender does</title>
+<meta name="description" content="List every deposit over your lender's limit (for Fannie Mae loans, 50% of monthly qualifying income) from two months of PDF bank statements, in Excel, in a few minutes. Free, nothing uploaded.">
+<link rel="canonical" href="https://rentleyai.com/find-large-deposits-bank-statements.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Find large deposits on your bank statements before a mortgage lender does">
+<meta property="og:description" content="List every deposit over 50% of your monthly income from PDF bank statements in Excel, before the underwriter asks.">
+<meta property="og:url" content="https://rentleyai.com/find-large-deposits-bank-statements.html">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}.mut{opacity:.7;font-size:.85rem}.cta{display:inline-block;background:#2f6f4f;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What counts as a large deposit for a mortgage?", "acceptedAnswer": {"@type": "Answer", "text": "For loans sold to Fannie Mae, the Selling Guide (B3-4.2-02) defines a large deposit as a single deposit that exceeds 50% of the total monthly qualifying income for the loan. With $6,000 a month of qualifying income, any single deposit over $3,000 counts. Other loan programs and individual lenders can use different rules, so ask your loan officer."}}, {"@type": "Question", "name": "Do I have to explain payroll deposits?", "acceptedAnswer": {"@type": "Answer", "text": "Not under Fannie Mae's guide. When the source is clear from the statement itself, such as a payroll direct deposit, a Social Security payment, an IRS or state tax refund, or a transfer between accounts the lender has already verified, no further explanation or documentation is needed."}}, {"@type": "Question", "name": "How many months of statements does the lender look at?", "acceptedAnswer": {"@type": "Answer", "text": "Fannie Mae's guide says the bank statements used typically cover the most recent two months. Lenders often ask for more, so check the list your lender sent."}}, {"@type": "Question", "name": "Is it safe to put my statements into an online converter?", "acceptedAnswer": {"@type": "Answer", "text": "The converter on this site runs in your browser: the PDF is read on your own computer and never uploaded. That matters for statements that carry your account number and every transaction."}}]}</script>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / large deposits on bank statements</p>
+<h1>Find large deposits on your bank statements before your lender does</h1>
+<p>When you apply for a mortgage, the underwriter reads your recent bank statements line by line and asks you to explain and document any large deposit that isn't plainly payroll. Finding those deposits yourself first, with the paperwork ready, saves a round of back-and-forth late in the process. With the statements in Excel, it takes a filter.</p>
+
+<h2>What counts as "large"</h2>
+<p>For loans sold to Fannie Mae, the <a href="https://selling-guide.fanniemae.com/sel/b3-4.2-02/depository-accounts" rel="nofollow">Selling Guide, section B3-4.2-02</a> says: <i>"A large deposit is defined as a single deposit that exceeds 50% of the total monthly qualifying income for the loan."</i> The same section says statements typically covering the most recent two months are used, and that no explanation is needed when the source is clear from the statement, such as payroll direct deposit, Social Security, an IRS or state tax refund, or a transfer between accounts the lender has verified. Other programs and lenders set their own rules, so treat 50% as the common case and ask your loan officer for theirs.</p>
+
+<h2>1. Put the statements in Excel</h2>
+<p>Download the last two months (or however many your lender asked for) as PDFs, for every account you listed on the application. Drop them all on the <a href="/bank-statement-converter/">free statement converter</a> together. It reads them in your browser, so nothing is uploaded, checks each statement against its own printed balances so no deposit is silently skipped, and gives you one Excel file. Money in is positive in the <b>Amount</b> column, and the <b>Credit (money in)</b> column holds deposits only.</p>
+<p><a class="cta" href="/bank-statement-converter/?from=deposits" data-goatcounter-click="deposits-guide-cta">Open the converter</a></p>
+
+<h2>2. Flag the deposits over the limit</h2>
+<p>Type your total monthly qualifying income in an empty cell, say <code>N1</code>. With several statements converted together, the File column comes first and Amount is column G. In the first empty column, row 2, fill down:</p>
+<pre>=IF(G2 &gt; 0.5*$N$1, "LARGE", "")</pre>
+<p>(With a single statement, Amount is column F: use <code>F2</code>.) Then filter that column on <b>LARGE</b>. In Excel 365 you can list them in one go instead:</p>
+<pre>=FILTER(A2:H1000, G2:G1000 &gt; 0.5*N1, "none")</pre>
+
+<h2>3. Sort them into "explained" and "needs a paper trail"</h2>
+<ul><li><b>Clear from the statement:</b> payroll direct deposits, Social Security, tax refunds, transfers from another account you listed. The description usually says so.</li>
+<li><b>Needs documents:</b> cash deposits, checks from people, sales of a car or other items, gifts, side income. Gather what shows where the money came from: the other account's statement for the same date, a bill of sale, a gift letter, an invoice. Your lender says which they accept.</li>
+<li><b>Transfers between your own accounts:</b> make sure the sending account is one you listed and that its statement shows the matching withdrawal.</li></ul>
+<p>Keep the filtered list with a short note per deposit. If the underwriter asks, you answer the same day.</p>
+
+<h2>Questions</h2>
+<h3>What counts as a large deposit for a mortgage?</h3><p>For loans sold to Fannie Mae, the Selling Guide (B3-4.2-02) defines a large deposit as a single deposit that exceeds 50% of the total monthly qualifying income for the loan. With $6,000 a month of qualifying income, any single deposit over $3,000 counts. Other loan programs and individual lenders can use different rules, so ask your loan officer.</p>
+<h3>Do I have to explain payroll deposits?</h3><p>Not under Fannie Mae&#x27;s guide. When the source is clear from the statement itself, such as a payroll direct deposit, a Social Security payment, an IRS or state tax refund, or a transfer between accounts the lender has already verified, no further explanation or documentation is needed.</p>
+<h3>How many months of statements does the lender look at?</h3><p>Fannie Mae&#x27;s guide says the bank statements used typically cover the most recent two months. Lenders often ask for more, so check the list your lender sent.</p>
+<h3>Is it safe to put my statements into an online converter?</h3><p>The converter on this site runs in your browser: the PDF is read on your own computer and never uploaded. That matters for statements that carry your account number and every transaction.</p>
+
+<p>Related: <a href="/convert-multiple-bank-statements-to-excel.html">several statements into one Excel file</a> · <a href="/scanned-bank-statement-to-excel.html">scanned statements</a> · <a href="/categorize-bank-transactions-in-excel.html">categorize transactions in Excel</a> · <a href="/bank-reconciliation-in-excel.html">bank reconciliation in Excel</a>.</p>
+<p class="mut">Not affiliated with Fannie Mae, any lender or any bank. This is a how-to, not mortgage or legal advice; your lender's requirements decide. Rule quoted from the Selling Guide as published on 8 Dec 2026. Something unclear? <a href="/feedback/?p=bank-statement-converter&amp;from=deposits">Tell us</a>.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/find-large-deposits-bank-statements.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
