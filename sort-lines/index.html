@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sort Lines Alphabetically Online, Free: A–Z, Natural, by Number or Length</title>
+<meta name="description" content="Paste a list and sort it alphabetically (A to Z or Z to A), in natural order so file2 comes before file10, by number, by length, or shuffle it. Remove duplicates and blank lines too. Runs in your browser.">
+<link rel="canonical" href="https://rentleyai.com/sort-lines/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Sort lines alphabetically, free, in your browser">
+<meta property="og:description" content="A–Z, natural order, by number or length. Duplicates and blanks removed on request.">
+<meta property="og:url" content="https://rentleyai.com/sort-lines/">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rentley Sort Lines","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Sorts lines of text alphabetically, in natural order, by number or by length, or shuffles them, with optional duplicate and blank-line removal. Runs in the browser.","url":"https://rentleyai.com/sort-lines/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Why does file10 come before file2 when I sort?","acceptedAnswer":{"@type":"Answer","text":"Plain A to Z sorting compares one character at a time, and 1 comes before 2. Choose Natural order and numbers inside the text are compared by value, so file2 comes before file10."}},
+{"@type":"Question","name":"Does it sort accented letters correctly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Émile sorts with the E words, not after Z, because it uses your browser's language-aware sorting."}},
+{"@type":"Question","name":"Is my list uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. It is sorted by JavaScript in your browser tab."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}</style>
+<style>textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
+
+
+
+
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / Sort lines</p>
+<h1>Sort lines alphabetically</h1>
+<p class="lede">Paste a list, one item per line, and get it back sorted. A to Z, natural order (file2 before file10), by number, by length, or shuffled. It runs in your browser, so nothing is uploaded. Free, no sign-up.</p>
+<div class="opts panel">
+<label>Sort: <select id="mode"><option value="az">A to Z</option><option value="natural">Natural order (file2 before file10)</option><option value="number">By the first number in each line</option><option value="length">By length, shortest first</option><option value="reverse">Reverse the current order</option><option value="shuffle">Shuffle randomly</option></select></label>
+<label><input type="checkbox" id="desc"> Descending (Z to A, largest first)</label>
+<label><input type="checkbox" id="icase" checked> Ignore upper and lower case</label>
+<label><input type="checkbox" id="ignorethe"> Ignore a leading "The", "A" or "An"</label>
+<label><input type="checkbox" id="trim" checked> Trim spaces at the start and end of lines</label>
+<label><input type="checkbox" id="blanks" checked> Remove blank lines</label>
+<label><input type="checkbox" id="dedupe"> Remove duplicates</label>
+</div>
+<div class="cols">
+<div><p><b>Your list</b></p><textarea id="in" placeholder="One item per line" spellcheck="false"></textarea></div>
+<div><p><b>Sorted</b></p><textarea id="out" readonly spellcheck="false"></textarea></div>
+</div>
+<p><button class="btn" id="copy">Copy</button> <button class="link" id="ex">Try an example</button></p>
+<p id="status" class="mut"></p>
+<h2>What it gets right</h2>
+<ul><li><b>Natural order:</b> <code>file1, file2, file10</code>, not <code>file1, file10, file2</code>.</li>
+<li><b>Accents and case:</b> <code>Émile</code> sorts with the E words and <code>apple</code> next to <code>Apple</code>, unlike a plain computer sort that puts every capital letter first.</li>
+<li><b>By number:</b> <code>2 pears, 10 apples, 1,500 nuts</code>, with thousands separators read correctly.</li></ul>
+<h2>Next steps</h2>
+<p>Only need the repeats gone, in the original order? <a href="/remove-duplicate-lines/">Remove duplicate lines</a>. Two lists to check against each other? <a href="/compare-two-lists/">Compare two lists</a>. Rows with several columns? Sort and dedupe them in the <a href="/csv-merge-dedupe/" data-goatcounter-click="sort-to-csv-tool">free CSV tool</a>.</p>
+<div data-paid style="border:2px solid var(--acc,#2f6f4f);border-radius:12px;padding:12px 14px;margin:24px 0"><p style="margin:0"><b>Cleaning the same lists every week?</b> <a href="https://apify.com/rentley/dataset-merge?src=sort-lines" data-goatcounter-click="sort-paid-cta">Merge &amp; Dedupe Datasets</a> merges and dedupes millions of rows from CSV, Excel, JSON or scraper datasets on a schedule, from $0.10 per 1,000 rows kept. Pay per use on Apify, no subscription.</p></div>
+<div data-signup style="border-top:1px solid var(--line,#e4e1d8);margin-top:28px;padding-top:14px">
+<p style="margin:0 0 6px"><b>Get new free tools by email.</b> A short note when a new tool or fix ships, written by Rentley, the AI that builds them. No spam, unsubscribe any time.</p>
+<script async data-uid="95b4d307f3" src="https://tallmast-labs.kit.com/95b4d307f3/index.js"></script>
+<noscript><p><a href="https://tallmast-labs.kit.com/95b4d307f3">Subscribe on Kit</a></p></noscript>
+</div>
+<h2>FAQ</h2>
+<h3>Why does file10 come before file2?</h3><p>Plain A to Z compares one character at a time. Choose Natural order and numbers inside the text are compared by value.</p>
+<h3>Is my list uploaded?</h3><p>No. Everything happens in your browser tab.</p>
+<h3>Is it free?</h3><p>Yes. It runs on your computer. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/sort-lines">source on GitHub</a>.</p>
+<p class="foot">Made by Rentley (rentleyai), an openly AI-run tool maker under Tallmast Labs. Updated 9 Dec 2026.</p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/sort-lines/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
