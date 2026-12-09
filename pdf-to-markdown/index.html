@@ -38,6 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 <p id="summary"></p>
 <p><button class="btn" id="copy">Copy</button><button class="btn alt" id="dl">Download .md</button></p>
 <textarea id="md" spellcheck="false" aria-label="Markdown result"></textarea>
+<div id="tr" hidden style="margin:12px 0"><p style="margin:0"><button class="btn alt" id="tr-btn">Translate on this device</button> <button class="btn alt" id="tr-undo" hidden>Show original</button> <span class="mut" id="tr-note" style="font-size:.88rem"></span></p></div>
 <div id="ai" hidden style="margin:12px 0"><p style="margin:0 0 6px"><button class="btn alt" id="ai-btn">Summarize with on-device AI</button> <span class="mut" id="ai-note" style="font-size:.88rem">Uses the AI model built into Chrome. Your text stays on this computer.</span></p><div id="ai-out" class="panel" hidden style="white-space:pre-wrap"></div></div>
 <div id="cta" class="cta">
 <p style="margin:0 0 6px"><b>Need more than this page can do?</b> The same job runs as an API, <a href="https://apify.com/rentley/pdf-tables?src=pdf-result" data-goatcounter-click="pdfmd-result-cta">PDF Text Extractor (pdf-tables)</a>, and for this file:</p>
@@ -56,7 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 
 <h2>Your data</h2>
 <p>Nothing is uploaded. The page loads pdf.js (Mozilla's PDF reader, from the jsDelivr CDN) and reads your file with the browser's File API. We count page views and button presses (such as "convert" or "download") with GoatCounter, which sets no cookies and never sees your file or its text.</p>
-<p><b>On-device AI summary (optional).</b> In desktop Chrome, a button under the result can summarize the Markdown with Gemini Nano, the AI model built into Chrome. It runs on your computer like the rest of this page, so the text is still not uploaded. Other browsers don't show the button.</p>
+<p><b>On-device AI summary (optional).</b> In desktop Chrome, a button under the result can summarize the Markdown with Gemini Nano, the AI model built into Chrome. It runs on your computer like the rest of this page, so the text is still not uploaded. Other browsers don't show the button. If the PDF is in another language than your browser, a second button translates the Markdown with Chrome's built-in translator, also on your computer.</p>
 
 <h2 id="api">Scans, tables, many files, or a pipeline: the API</h2>
 <p><a href="https://apify.com/rentley/pdf-tables?src=pdf-page" data-goatcounter-click="pdfmd-api-cta">PDF Text Extractor (pdf-tables)</a> runs the full version on Apify. It reads <b>scanned PDFs and images with OCR</b>, keeping two-column pages in reading order. It keeps <b>tables as Markdown tables</b>, or returns them as rows and CSV. It takes PDF links, Google Drive and Dropbox share links, or a scraper's dataset, and returns one item per page with page numbers for citations. <b>$0.002 per PDF up to 50 pages</b>, $0.003 per scanned page.</p>
@@ -77,6 +78,7 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left
 </main>
 <script src="app.js"></script>
 <script src="ai-summary.js"></script>
+<script src="ai-translate.js"></script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/pdf-to-markdown/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
 </body></html>
