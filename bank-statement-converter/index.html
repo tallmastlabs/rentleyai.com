@@ -43,7 +43,7 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <p id="status">No file yet. <a href="#" id="sample">Try it on a fictional sample statement</a>.</p>
 <details id="pack" hidden style="margin:8px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px"><summary><b>Page pack: convert on our server, 500 pages for $9</b> <span class="mut">(optional, paid)</span></summary>
 <p style="margin:10px 0 6px">The browser converter above stays free with no limit. A page pack is for big batches, slow computers, or scans that come out unchecked: the statements are converted on our server, which reads scans again at several resolutions with the full OCR engine. Pages with no transactions found are not counted.</p>
-<p class="mut" style="margin:0 0 8px">With the pack switched on, your PDFs are sent to our converter running on Apify (not used for anything else; run storage there is deleted on Apify's schedule). Leave it off to keep everything in this tab.</p>
+<p class="mut" style="margin:0 0 8px">With the pack switched on, your PDFs are sent to our converter running on Apify (used for nothing else, and the run and its storage are deleted within seconds of the conversion: <a href="#retention">details</a>). Leave it off to keep everything in this tab.</p>
 <p style="margin:0"><a class="btn" id="packBuy" href="#" data-goatcounter-click="bsc-pack-buy" rel="noopener">Buy 500 pages ($9)</a>
 <input id="packKey" placeholder="License key from your receipt" autocomplete="off" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;min-width:280px;background:transparent;color:inherit">
 <label style="white-space:nowrap"><input type="checkbox" id="packUse"> Use my pack for the next files</label> <span id="packInfo" class="mut"></span></p></details>
@@ -84,6 +84,10 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 
 <h2>Your data</h2>
 <p>On this page nothing is uploaded. The converter (PDF reader, OCR and parser) downloads into your browser the first time you convert, and from then on runs there: you could disconnect from the internet and convert the next statement offline. We count page views and conversions with GoatCounter, which sets no cookies and never sees your file or its contents.</p>
+<p id="retention"><b>How long your statement is kept, by way of converting:</b></p>
+<ul><li><b>This page (default):</b> the file never leaves your device. Nothing is stored anywhere but your browser tab, and closing the tab clears it.</li>
+<li><b>Page pack (optional, paid):</b> the PDF is sent to our converter on Apify. As soon as the result is read back, the run is deleted together with its storage: the PDF, its password if you gave one, the transactions and the output files. That takes seconds. If a run fails or times out, it is stopped and deleted the same way. We keep only how many pages each pack key has used (the key itself is stored as a one-way hash) and a daily page total.</li>
+<li><b>API:</b> runs happen in your own Apify account, so the input and output files stay in your Apify storage under your Apify plan's retention, and you can delete them there. We don't get a copy.</li></ul>
 
 <h2 id="api">For developers, bookkeepers and AI agents: the API</h2>
 <p>Hundreds of statements a month, or a pipeline? The same parser runs as an API on Apify: send PDF links or base64, get transactions as JSON plus Excel, CSV, QuickBooks, Xero and OFX files, with the same reconciliation per statement. <b>$0.01 per page</b> ($0.02 per scanned page); statements where nothing is found are free. Files stay in your own Apify account's storage.</p>
