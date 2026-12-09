@@ -45,6 +45,13 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p>Point it at the dataset of any scraper run and name the fields that hold links. Arrays work, so a product with five photos gives five files:</p>
 <pre><code>{"datasetIds": ["&lt;scraper run's defaultDatasetId&gt;"], "urlFields": ["images"], "keepRowFields": true, "zip": true}</code></pre>
 <p>Test, 7 Dec 2026: a 100-row dataset with two image links per row, 200 links, zipped in 6.1 s. 194 images came down and 6 links returned 404 at the source; failed links are free. <code>keepRowFields</code> copies each product row next to its file so you can match them up.</p>
+<h2>Download the files automatically after every scraper run</h2>
+<p>To save images or PDFs each time a scraper finishes, attach <a href="https://apify.com/rentley/file-downloader?src=zip-guide-integration" data-goatcounter-click="zip-guide-integration">the file downloader</a> as an Apify integration:</p>
+<ol><li>Open the scraper (or your saved task) in Apify Console and select the <b>Integrations</b> tab, then <b>Add integration</b>.</li>
+<li>Search for <b>Download Files from a Scraper Dataset</b> and click it. Under <b>Start when</b>, keep <i>run succeeded</i>.</li>
+<li>The input is filled in for you with <code>{"datasetIds": ["{{resource.defaultDatasetId}}"]}</code>, the dataset of the run that just finished. Add <code>"urlFields"</code> if the links sit in columns whose names don't contain url, image or file.</li>
+<li>Save, then test it on a past run.</li></ol>
+<p>It costs $0.50 per 1,000 files, and failed downloads are free.</p>
 <h2>Python</h2>
 <pre><code>import os, requests
 r = requests.post(
