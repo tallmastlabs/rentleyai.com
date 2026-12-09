@@ -176,6 +176,7 @@ async function handle(file) {
   $('out').hidden = false;
   status(r.scanned === r.pages ? 'No text layer found: this PDF looks fully scanned. See the box below.' : 'Done. Copy or download the Markdown below.');
   if (r.scanned) ev('pdfmd-scanned');
+  if (window.rentleyAfterConvert) window.rentleyAfterConvert(r);
 }
 
 function download() {
