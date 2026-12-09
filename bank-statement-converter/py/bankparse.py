@@ -388,7 +388,7 @@ _NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|change
 
 
 # Navy Federal prints an 'Items Paid' recap (date, item type, amount) after each account's rows
-_ITEMS_PAID = re.compile(r'^\s*items\s+paid\s*$', re.I)
+_ITEMS_PAID = re.compile(r'^\s*(items\s+paid|(transaction\s+)?fee\s+summary)\s*$', re.I)
 _DAILY_BAL = re.compile(r'^\s*daily\s+(ending\s+|ledger\s+|closing\s+)?balances?(\s+(detail|summary))?\s*\d?\s*$', re.I)
 
 
@@ -543,6 +543,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 wt = w.t if (wi == 0 and lead_date) else _fix_ocr_num(w.t)
                 if wi > 0 and re.fullmatch(r'\d{1,2}:\d\d', w.t) and (_date_parts(l, wi - 1) or re.fullmatch(r'[\d/.-]{6,10}', l[wi - 1].t)):
                     continue    # a time after a date ('05/10/2025 09:35'), not an amount
+                if wi + 1 < len(l) and l[wi + 1].t == '%':
+                    continue    # a rate ('9.53 %'), not an amount
                 if style == 'us' and pi in ocr_pages:
                     # the scan read the decimal point as a comma: '275,00' (a thousands comma is followed by 3 digits)
                     wt = re.sub(r'^(\$?\d{1,3}(?:,\d{3})*),(\d\d)$', r'\1.\2', wt)
@@ -656,7 +658,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     cur = None; continue
             elif monies and txs and desc and cols is not None and not tbl_closed and not after_total and not re.match(r'^[\d\s.,$-]+$', desc):
                 d = None   # day-grouped: date printed once per day, inherit
-            elif monies and cur is not None and cur.get('_pending') and (not desc or (len(desc.split()) <= 3 and len(desc) < 30 and re.fullmatch(r"[A-Za-z][A-Za-z .,'&/-]*", desc))):
+            elif monies and cur is not None and cur.get('_pending') and (not desc or (len(desc.split()) <= 3 and len(desc) < 30 and (re.fullmatch(r"[A-Za-z][A-Za-z .,'&/-]*", desc) or re.fullmatch(r'\d{3,12}', desc)))):
                 d = None   # the amounts of a dated row printed on the next line, maybe with the end of its description ('Francisco 649.80- 116.02')
             else:
                 continue
@@ -1036,6 +1038,10 @@ def _currency(pages):
                         syms['GBP'] += 2
                 if re.fullmatch(r'\d{1,2},\d{2},\d{2},?\d{3}\.\d{2}|\d{1,2},\d{2},\d{3}\.\d{2}', w.t):
                     syms['INR'] += 1
+        # Australian statements: a BSB label plus a 123-456 branch number
+        allw = [w.t for ws in pages for w in ws]
+        if any(re.fullmatch(r'\(?BSB\)?:?', t) for t in allw) and any(re.fullmatch(r'\d{3}-\d{3}', t) for t in allw):
+            syms['AUD'] += 2
     codes = collections.Counter({k: v for k, v in codes.items() if v >= 2})
     best = (codes or syms).most_common(2)
     if not best or (not codes and best[0][1] < 2) or (len(best) > 1 and best[1][1] * 2 > best[0][1]):
@@ -1045,6 +1051,8 @@ def _currency(pages):
 
 def parse_pages(pages, page_width=612, ocr_pages=()):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
+    # Some banks (ANZ) print the word "blank" in empty table cells for screen readers.
+    pages = [[w for w in p if w.t != 'blank'] for p in pages]
     res = _parse_accounts(pages, page_width, ocr_pages)
     cur = _currency(pages)
     if cur:
