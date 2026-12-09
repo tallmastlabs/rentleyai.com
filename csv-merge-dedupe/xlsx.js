@@ -61,6 +61,7 @@
   const numStr = (n) => (Number.isInteger(n) ? String(n) : String(Number(n.toPrecision(15))));
 
   // Returns [{ sheet, head, rows }] for every visible sheet that has data.
+  // opts.typed (with raw): number cells come back as JS numbers and TRUE/FALSE as booleans; text cells stay strings.
   // opts.raw: return every sheet as {sheet, grid} (rows of cells, empty rows kept between filled ones), no header guessing.
   async function readXlsx(buf, opts = {}) {
     const u8 = new Uint8Array(buf);
@@ -94,9 +95,9 @@
           let val = '';
           if (t === 's') val = shared[Number(v)] ?? '';
           else if (t === 'inlineStr') val = texts(body);
-          else if (t === 'b') val = v === '1' ? 'TRUE' : 'FALSE';
+          else if (t === 'b') val = opts.typed ? v === '1' : (v === '1' ? 'TRUE' : 'FALSE');
           else if (t === 'str' || t === 'e') val = v != null ? decode(v) : '';
-          else if (v != null && v !== '') { const n = Number(v); val = Number.isFinite(n) ? (isDate[si] ? serialToIso(n, d1904) : numStr(n)) : decode(v); }
+          else if (v != null && v !== '') { const n = Number(v); val = Number.isFinite(n) ? (isDate[si] ? serialToIso(n, d1904) : opts.typed ? Number(numStr(n)) : numStr(n)) : decode(v); }
           cells[idx] = val;
         }
         grid[Number(attr(`<row ${rm[1]}>`, 'r') ?? grid.length + 1) - 1] = cells;

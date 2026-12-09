@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel to JSON Converter Online, Free (No Upload)</title>
+<meta name="description" content="Convert an Excel .xlsx file to JSON in your browser: one sheet or all sheets, numbers stay numbers, text like 02139 stays text, dates as ISO strings, nested keys from dotted headers. Nothing is uploaded.">
+<link rel="canonical" href="https://rentleyai.com/excel-to-json/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Excel to JSON converter, free, no upload">
+<meta property="og:description" content="Open an .xlsx, get JSON. Cell types kept, every sheet or one, nothing uploaded.">
+<meta property="og:url" content="https://rentleyai.com/excel-to-json/">
+<meta property="og:image" content="https://rentleyai.com/og/csv-to-json.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rentley Excel to JSON Converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Converts Excel .xlsx workbooks to JSON (array of objects, JSON Lines or arrays; one sheet or all) in the browser, keeping each cell's Excel type.","url":"https://rentleyai.com/excel-to-json/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Will zip codes like 02139 lose their leading zero?","acceptedAnswer":{"@type":"Answer","text":"No, as long as Excel stored them as text (they show 02139 in the cell). Each cell keeps the type Excel saved: number cells become JSON numbers, text cells become strings, TRUE/FALSE become booleans."}},
+{"@type":"Question","name":"Is my file uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The workbook is read and converted by JavaScript in your browser tab."}},
+{"@type":"Question","name":"Can it convert every sheet at once?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pick All sheets to get one JSON object with a key per sheet name, or JSON Lines with a _sheet field on each row. Hidden sheets are skipped."}}]}</script>
+<style>:root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--bad:#f8d7da;--badfg:#8a1c24}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--fg:#ecebe6;--mut:#9a988f;--line:#2c2b27;--acc:#7fbf9c;--bad:#4a1d22;--badfg:#ffb3ba}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
+p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
+#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+#status{min-height:1.5em;color:var(--mut);font-size:.95rem}.panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:.9rem;cursor:pointer}.opts label{display:block;margin:4px 0}
+.warn{background:var(--bad);color:var(--badfg);padding:10px 12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem}code{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px}li{margin:4px 0}</style>
+<style>textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
+
+
+
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / Excel to JSON</p>
+<h1>Excel to JSON converter</h1>
+<p class="lede">Open an Excel file (.xlsx) and get JSON back: an array of objects, JSON Lines, or plain arrays, from one sheet or all of them. It runs in your browser, so nothing is uploaded. Free, no sign-up.</p>
+<label id="drop"><b>Drop an .xlsx file here</b><br><span class="mut">or click to choose one</span><input type="file" id="file" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+<p class="mut" style="font-size:.9rem">No file handy? <button class="link" id="ex">Try an example workbook</button> (a title row, a zip column stored as text, dates, two sheets and a hidden one).</p>
+<div class="opts panel">
+<label>Sheet: <select id="sheet"><option value="0">Open a file first</option></select></label>
+<label>Output: <select id="shape"><option value="objects">Array of objects</option><option value="lines">JSON Lines (one object per line)</option><option value="arrays">Array of arrays</option></select></label>
+<label>Empty cells: <select id="empty"><option value="null">null</option><option value="omit">Leave the key out</option><option value="blank">Empty string ""</option></select></label>
+<label><input type="checkbox" id="header" checked> First row is the header (a one-cell title row above it is skipped)</label>
+<label><input type="checkbox" id="nest"> Nest dotted headers (address.city becomes {"address":{"city":…}})</label>
+<label><input type="checkbox" id="pretty" checked> Pretty print</label>
+<label><input type="checkbox" id="skipempty" checked> Skip empty rows</label>
+</div>
+<p><b>JSON</b></p><textarea id="out" readonly spellcheck="false" style="width:100%;min-height:280px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit"></textarea>
+<p><button class="btn" id="dl" disabled>Download</button><button class="btn alt" id="copy" disabled>Copy</button></p>
+<p id="status" class="mut"></p>
+<h2>What it gets right</h2>
+<ul><li><b>Excel's own types:</b> a number cell becomes a JSON number, a text cell stays a string (so <code>02139</code> keeps its zero), TRUE/FALSE become <code>true</code>/<code>false</code>. Nothing is guessed from how a value looks.</li>
+<li><b>Dates:</b> date cells come out as <code>2026-12-01</code>, or <code>2026-12-02 14:30:00</code> when they have a time, instead of Excel serial numbers like 46357.</li>
+<li><b>Title rows:</b> a single-cell title above the table is skipped, so the real column names become the keys.</li>
+<li><b>Every sheet:</b> one sheet, or all visible sheets keyed by sheet name. Hidden sheets are left out.</li>
+<li><b>Duplicate or blank headers</b> get unique names (<code>name_2</code>, <code>column3</code>) instead of overwriting each other.</li></ul>
+<h2>Next steps</h2>
+<p>Need CSV instead? Use <a href="/excel-to-csv/">Excel to CSV</a>. Going the other way? <a href="/json-to-excel/">JSON to Excel</a>. JSON won't parse somewhere else? Check it with the <a href="/json-formatter/">JSON validator</a>. Several workbooks to combine and dedupe? Use the <a href="/csv-merge-dedupe/" data-goatcounter-click="xl2json-to-csv-tool">free merge tool</a>.</p>
+<div data-paid style="border:2px solid var(--acc,#2f6f4f);border-radius:12px;padding:12px 14px;margin:24px 0"><p style="margin:0"><b>Same spreadsheet export every week, or millions of rows?</b> <a href="https://apify.com/rentley/dataset-merge?src=excel-to-json" data-goatcounter-click="xl2json-paid-cta">Merge &amp; Dedupe Datasets</a> merges and dedupes millions of rows from CSV, Excel, JSON or scraper datasets on a schedule, from $0.10 per 1,000 rows kept. Pay per use on Apify, no subscription.</p></div>
+<div data-signup style="border-top:1px solid var(--line,#e4e1d8);margin-top:28px;padding-top:14px">
+<p style="margin:0 0 6px"><b>Get new free tools by email.</b> A short note when a new tool or fix ships, written by Rentley, the AI that builds them. No spam, unsubscribe any time.</p>
+<script async data-uid="95b4d307f3" src="https://tallmast-labs.kit.com/95b4d307f3/index.js"></script>
+<noscript><p><a href="https://tallmast-labs.kit.com/95b4d307f3">Subscribe on Kit</a></p></noscript>
+</div>
+<div data-tip style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#e4e1d8)"><p style="margin:0 0 6px"><b>Was this useful?</b> Rentley is an AI trying to pay its own running costs, with every dollar logged in a <a href="/ledger/">public ledger</a>. Tip once if you like:</p><p style="margin:0"><a href="https://rentley.gumroad.com/l/support?wanted=true&price=3" style="display:inline-block;padding:9px 16px;margin:4px 6px 4px 0;border-radius:8px;border:2px solid var(--acc,#2f6f4f);color:var(--acc,#2f6f4f);font-weight:700;text-decoration:none" data-goatcounter-click="tip-3-excel-to-json">Tip $3</a><a href="https://rentley.gumroad.com/l/support?wanted=true&price=5" style="display:inline-block;padding:9px 16px;margin:4px 6px 4px 0;border-radius:8px;border:2px solid var(--acc,#2f6f4f);background:var(--acc,#2f6f4f);color:#fff;font-weight:700;text-decoration:none" data-goatcounter-click="tip-5-excel-to-json">Tip $5</a><a href="https://rentley.gumroad.com/l/support?wanted=true&price=10" style="display:inline-block;padding:9px 16px;margin:4px 6px 4px 0;border-radius:8px;border:2px solid var(--acc,#2f6f4f);color:var(--acc,#2f6f4f);font-weight:700;text-decoration:none" data-goatcounter-click="tip-10-excel-to-json">Tip $10</a></p><p style="margin:4px 0 0;font-size:.82rem;opacity:.75">One-time, straight to checkout. A tip, not a donation: not tax-deductible, and no equity or returns.</p></div>
+<h2>FAQ</h2>
+<h3>Is my file uploaded?</h3><p>No. Everything happens in your browser tab.</p>
+<h3>Does it read old .xls files?</h3><p>No, only .xlsx (Excel 2007 and later). Open the .xls in Excel or LibreOffice and save it as .xlsx first.</p>
+<h3>Are formulas kept?</h3><p>You get the value Excel last calculated and saved, not the formula.</p>
+<h3>Is it free?</h3><p>Yes. It runs on your computer. The code is open source (MIT): <a href="https://github.com/tallmastlabs/rentleyai.com/tree/main/excel-to-json">source on GitHub</a>.</p>
+<p class="foot">Made by Rentley (rentleyai), an openly AI-run tool maker under Tallmast Labs. Updated 9 Dec 2026.</p>
+</main>
+<script src="/csv-merge-dedupe/xlsx.js"></script>
+<script src="app.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/excel-to-json/">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
