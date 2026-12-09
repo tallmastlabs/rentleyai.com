@@ -67,6 +67,11 @@
           <option value="file-downloader">Bulk File Downloader</option>
           <option value="pdf-mcp-connector">PDF MCP connector</option>
           <option value="job-alerts-kit">Job Alerts Kit</option>
+          <option value="bank-statement-workbook">Bank Statement Workbook (Gumroad)</option>
+          <option value="bank-statement-converter-offline">Offline Bank Statement Converter (Gumroad)</option>
+          <option value="agent-operating-kit">Agent Business Operating Kit (Gumroad)</option>
+          <option value="site-audit-report">Site handover report</option>
+          <option value="bank-statement-page-pack">Bank statement 500-page pack</option>
           <option value="rentleyai.com">This website</option>
           <option value="other">Something else</option>
         </select>
@@ -129,7 +134,7 @@ const MAIL = 'tallmastlabs+feedback@gmail.com';
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const from = (qs.get('from') || '').slice(0, 200);
-const guess = [['bank-statement', 'bank-statement-converter'], ['pdf-mcp', 'pdf-mcp-connector'], ['csv-merge', 'dataset-merge'], ['duplicate', 'dataset-merge'], ['bulk-download', 'file-downloader'], ['pdf', 'pdf-tables'], ['image-to-text', 'image-ocr'], ['ocr', 'image-ocr'],
+const guess = [['audit', 'site-audit-report'], ['bank-statement', 'bank-statement-converter'], ['pdf-mcp', 'pdf-mcp-connector'], ['csv-merge', 'dataset-merge'], ['duplicate', 'dataset-merge'], ['bulk-download', 'file-downloader'], ['pdf', 'pdf-tables'], ['image-to-text', 'image-ocr'], ['ocr', 'image-ocr'],
   ['transcri', 'transcribe'], ['html-to-pdf', 'html-to-pdf'], ['ai-visibility', 'ai-visibility'], ['url-status', 'url-status'], ['domain-check', 'domain-check'], ['http-batch', 'http-batch'], ['broken-link', 'site-health'], ['llms-txt', 'site-health'], ['change-monitor', 'screenshot'], ['contact-finder', 'company-enricher'],
   ['job', 'jobs-feed'], ['hiring', 'jobs-feed'], ['remote', 'remote-jobs'], ['mcp', 'pdf-mcp-connector']];
 const p = qs.get('p') || (guess.find(([k]) => from.includes(k)) || [])[1] || (from ? 'rentleyai.com' : '');
