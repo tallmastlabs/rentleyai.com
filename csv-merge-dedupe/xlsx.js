@@ -61,7 +61,8 @@
   const numStr = (n) => (Number.isInteger(n) ? String(n) : String(Number(n.toPrecision(15))));
 
   // Returns [{ sheet, head, rows }] for every visible sheet that has data.
-  async function readXlsx(buf) {
+  // opts.raw: return every sheet as {sheet, grid} (rows of cells, empty rows kept between filled ones), no header guessing.
+  async function readXlsx(buf, opts = {}) {
     const u8 = new Uint8Array(buf);
     if (!isZip(u8)) throw new Error('old .xls files are not supported: save as .xlsx or CSV');
     const files = unzip(u8);
@@ -101,6 +102,13 @@
         grid[Number(attr(`<row ${rm[1]}>`, 'r') ?? grid.length + 1) - 1] = cells;
       }
       const ne = (c) => c !== '' && c != null;
+      if (opts.raw) {
+        let last = grid.length; while (last > 0 && !(grid[last - 1] && grid[last - 1].some(ne))) last--;
+        const g = Array.from({ length: last }, (_, i) => grid[i] || []);
+        const w = Math.max(0, ...g.map((r) => { let x = 0; r.forEach((c, i) => { if (ne(c)) x = i + 1; }); return x; }));
+        out.push({ sheet: s.name, grid: g.map((r) => Array.from({ length: w }, (_, i) => r[i] ?? '')) });
+        continue;
+      }
       let filled = grid.filter((r) => r && r.some(ne));
       if (!filled.length) continue;
       const width = Math.max(...filled.map((r) => { let w = 0; r.forEach((c, i) => { if (ne(c)) w = i + 1; }); return w; }));
