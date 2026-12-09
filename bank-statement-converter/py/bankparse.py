@@ -376,6 +376,8 @@ def _drop_callouts(words):
 _NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|changes)\b|\bnotice\s+of\s+(changes|amendment)', re.I)
 
 
+# Navy Federal prints an 'Items Paid' recap (date, item type, amount) after each account's rows
+_ITEMS_PAID = re.compile(r'^\s*items\s+paid\s*$', re.I)
 _DAILY_BAL = re.compile(r'^\s*daily\s+(ending\s+|ledger\s+|closing\s+)?balances?(\s+(detail|summary))?\s*\d?\s*$', re.I)
 
 
@@ -504,7 +506,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 continue        # fee/loan summary lines: 'Total Overdraft Fees $0.00 $20.00', 'Credit Limit $5,800.00'
             if CHECK_SUMMARY.search(text):
                 check_summary = True; cur = None; continue
-            if _DAILY_BAL.match(text):
+            if _DAILY_BAL.match(text) or _ITEMS_PAID.match(text):
                 # 'DAILY ENDING BALANCE' table (date + balance only): not transactions; it ends at the next table header
                 daily_bal = True; cur = None; continue
             if daily_bal:
@@ -524,8 +526,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             # money tokens on the line (right part)
             monies = []
             bal_label = bool(OPEN_BAL.search(text) or CLOSE_BAL.search(text))
-            for w in l:
-                wt = _fix_ocr_num(w.t)
+            lead_date = bool(l and _date_parts(l, 0))
+            for wi, w in enumerate(l):
+                # a leading MM-DD date ('12-12', Navy Federal) is not '12.12'
+                wt = w.t if (wi == 0 and lead_date) else _fix_ocr_num(w.t)
                 if style == 'us' and pi in ocr_pages:
                     # the scan read the decimal point as a comma: '275,00' (a thousands comma is followed by 3 digits)
                     wt = re.sub(r'^(\$?\d{1,3}(?:,\d{3})*),(\d\d)$', r'\1.\2', wt)
@@ -639,8 +643,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     cur = None; continue
             elif monies and txs and desc and cols is not None and not tbl_closed and not after_total and not re.match(r'^[\d\s.,$-]+$', desc):
                 d = None   # day-grouped: date printed once per day, inherit
-            elif monies and cur is not None and cur.get('_pending') and not desc:
-                d = None
+            elif monies and cur is not None and cur.get('_pending') and (not desc or (len(desc.split()) <= 3 and len(desc) < 30 and re.fullmatch(r"[A-Za-z][A-Za-z .,'&/-]*", desc))):
+                d = None   # the amounts of a dated row printed on the next line, maybe with the end of its description ('Francisco 649.80- 116.02')
             else:
                 continue
             if dp and not monies:
