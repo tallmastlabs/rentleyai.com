@@ -28,7 +28,7 @@ p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mu
 <p class="mut">It is an automated check of public pages. No person reviews your site, and it does not test speed, security or content quality.</p>
 
 <h2>Run your audit</h2>
-<p>1. <a class="btn" id="buy" href="#">Buy an audit key for $23</a> (checkout by Polar, which handles payment and sales tax; the key is on the order page and in the receipt email).<br>2. Paste the key and your domain here. The report is usually ready in 2 to 5 minutes.</p>
+<p>1. <a class="btn" id="buy" href="#">Buy an audit key for $23</a> (checkout by Polar, which handles payment and sales tax; the key shows on the order page, and the receipt email's "Access purchase" link opens it any time).<br>2. Paste the key and your domain here. The report is usually ready in 2 to 5 minutes.</p>
 <div class="box"><label>License key<br><input id="key" autocomplete="off" placeholder="AUDIT-XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"></label><br>
 <label>Website<br><input id="domain" placeholder="example.com"></label><br>
 <button class="btn" id="go">Start the audit</button><p id="status" aria-live="polite"></p><p id="links"></p></div>
@@ -53,7 +53,7 @@ const BUY = 'https://buy.polar.sh/polar_cl_xxpMZZJcHQhIJ6RwRf0SAXUv43rsTPwRqhK4R
 const $ = (id) => document.getElementById(id);
 if (BUY) $('buy').href = BUY; else $('buy').addEventListener('click', (e) => { e.preventDefault(); say('Audits are not on sale yet.', true); });
 function say(t, err) { $('status').textContent = t; $('status').className = err ? 'err' : ''; }
-if (new URLSearchParams(location.search).has('paid')) say('Thanks for your order. Copy the license key from your receipt email (or the Polar order page) into the box below.');
+if (new URLSearchParams(location.search).has('paid')) say('Thanks for your order. Copy the license key from the Polar order page, or open "Access purchase" in the receipt email, and paste it below.');
 async function poll(id) {
   for (let i = 0; i < 150; i++) {
     const r = await fetch(`${API}/v1/scan/${id}`).then((x) => x.json()).catch(() => ({ status: 'running' }));
