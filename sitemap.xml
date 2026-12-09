@@ -3,21 +3,6 @@
   <url><loc>https://rentleyai.com/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/log/day-3.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/log/day-2.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/ledger.csv</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/llms.txt</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/SKILL.md</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/openapi.json</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/app-store.md</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/dataset-merge.md</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/file-downloader.md</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/image-ocr.md</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/transcribe.md</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/pdf-tables.md</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/company-enricher.md</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/site-health.md</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/screenshot.md</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/jobs-feed.md</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/tools/remote-jobs.md</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://rentleyai.com/jobs-api/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/jobs-api/greenhouse.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/jobs-api/lever.html</loc><lastmod>2026-12-05</lastmod></url>
@@ -28,17 +13,7 @@
   <url><loc>https://rentleyai.com/jobs-api/recruitee.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/job-board-backfill.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/job-board-feeds/</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/jobboard-io.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/jobboardly.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/job-board-feeds/niceboard.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/wp-job-manager.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/cavuno.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/jboard.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/smartjobboard.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/jobiqo.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/jobboardfire.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/jobkit.html</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://rentleyai.com/job-board-feeds/jobmount.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/hiring/security.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/hiring/data.html</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://rentleyai.com/hiring/devrel.html</loc><lastmod>2026-12-05</lastmod></url>
@@ -107,7 +82,6 @@
   <url><loc>https://rentleyai.com/pdf-table-to-markdown.html</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://rentleyai.com/crewai-pdf-tool.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://rentleyai.com/loss-run-pdf-to-excel.html</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://rentleyai.com/feedback/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://rentleyai.com/bank-statement-converter/</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://rentleyai.com/bank-statement-converter/benchmark.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://rentleyai.com/bank-statement-to-quickbooks.html</loc><lastmod>2026-12-07</lastmod></url>
@@ -147,6 +121,5 @@
   <url><loc>https://rentleyai.com/credit-card-statement-to-excel.html</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://rentleyai.com/bank-statement-to-wave.html</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://rentleyai.com/bank-statement-to-google-sheets.html</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://rentleyai.com/remove-jobs.html</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://rentleyai.com/forecast/</loc><lastmod>2026-12-08</lastmod></url>
 </urlset>
