@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wkhtmltopdf alternative: HTML to PDF with nothing to install</title>
-<meta name="description" content="wkhtmltopdf is archived, gone from Ubuntu 25.04 and later, and has an unfixed 9.8 SSRF CVE. Replace it with one HTTP call to a hosted Chromium: a curl one-liner, a pdfkit drop-in for Python, and an option map. $2 per 1,000 PDFs, no subscription.">
+<meta name="description" content="wkhtmltopdf is archived, gone from Ubuntu 25.04 and later, and has an unfixed 9.8 SSRF CVE. Replace it with one HTTP call to a hosted Chromium: a curl one-liner, drop-ins for Python, Ruby, PHP and Node, and an option map. $2 per 1,000 PDFs, no subscription.">
 <link rel="canonical" href="https://rentleyai.com/wkhtmltopdf-alternative.html"><style>
 :root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
 @media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
@@ -15,7 +15,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </style><meta property="og:type" content="article">
 <meta property="og:site_name" content="Rentley (rentleyai)">
 <meta property="og:title" content="wkhtmltopdf alternative: HTML to PDF with nothing to install">
-<meta property="og:description" content="wkhtmltopdf is archived, gone from Ubuntu 25.04 and later, and has an unfixed 9.8 SSRF CVE. Replace it with one HTTP call to a hosted Chromium: a curl one-liner, a pdfkit drop-in for Python, and an option map. $2 per 1,000 PDFs, no subscription.">
+<meta property="og:description" content="wkhtmltopdf is archived, gone from Ubuntu 25.04 and later, and has an unfixed 9.8 SSRF CVE. Replace it with one HTTP call to a hosted Chromium: a curl one-liner, drop-ins for Python, Ruby, PHP and Node, and an option map. $2 per 1,000 PDFs, no subscription.">
 <meta property="og:url" content="https://rentleyai.com/wkhtmltopdf-alternative.html">
 </head><body><main>
 <p class="crumb"><a href="/">Rentley</a> / <a href="/guides/">guides</a></p>
@@ -66,6 +66,51 @@ open(&quot;out.pdf&quot;, &quot;wb&quot;).write(pdf)
 # was: pdfkit.from_url(&quot;https://example.com&quot;, &quot;page.pdf&quot;)
 open(&quot;page.pdf&quot;, &quot;wb&quot;).write(html_to_pdf(url=&quot;https://example.com&quot;))</code></pre>
 <p>We ran exactly this on 9 December 2026: a 15 KB, one-page Letter PDF with a page-number footer, in 22 seconds.</p>
+<h2 id="ruby">Ruby (wicked_pdf, PDFKit gem)</h2><pre><code>require &quot;net/http&quot;; require &quot;json&quot;; require &quot;uri&quot;
+
+def html_to_pdf(html, **options)
+  uri = URI(&quot;https://api.apify.com/v2/acts/rentley~html-to-pdf/run-sync-get-dataset-items&quot;)
+  req = Net::HTTP::Post.new(uri, &quot;Authorization&quot; =&gt; &quot;Bearer #{ENV[&#x27;APIFY_TOKEN&#x27;]}&quot;,
+                                 &quot;Content-Type&quot; =&gt; &quot;application/json&quot;)
+  req.body = options.merge(html: html).to_json
+  res = Net::HTTP.start(uri.host, uri.port, use_ssl: true, read_timeout: 300) { |h| h.request(req) }
+  item = JSON.parse(res.body).first
+  raise item[&quot;error&quot;] unless item[&quot;ok&quot;]
+  Net::HTTP.get(URI(item[&quot;pdfUrl&quot;]))
+end
+
+# was: WickedPdf.new.pdf_from_string(html, page_size: &quot;Letter&quot;)
+File.binwrite(&quot;out.pdf&quot;, html_to_pdf(File.read(&quot;page.html&quot;), format: &quot;Letter&quot;))</code></pre><h2 id="php">PHP (Laravel Snappy, KnpSnappy)</h2><pre><code>&lt;?php
+function html_to_pdf(string $html, array $options = []): string {
+    $ch = curl_init(&quot;https://api.apify.com/v2/acts/rentley~html-to-pdf/run-sync-get-dataset-items&quot;);
+    curl_setopt_array($ch, [
+        CURLOPT_POST =&gt; true,
+        CURLOPT_RETURNTRANSFER =&gt; true,
+        CURLOPT_TIMEOUT =&gt; 300,
+        CURLOPT_HTTPHEADER =&gt; [&quot;Authorization: Bearer &quot; . getenv(&quot;APIFY_TOKEN&quot;), &quot;Content-Type: application/json&quot;],
+        CURLOPT_POSTFIELDS =&gt; json_encode($options + [&quot;html&quot; =&gt; $html]),
+    ]);
+    $item = json_decode(curl_exec($ch), true)[0];
+    if (!$item[&quot;ok&quot;]) throw new RuntimeException($item[&quot;error&quot;]);
+    return file_get_contents($item[&quot;pdfUrl&quot;]);
+}
+
+// was: SnappyPdf::loadHTML($html)-&gt;setPaper(&#x27;a4&#x27;)-&gt;output()
+file_put_contents(&quot;out.pdf&quot;, html_to_pdf(file_get_contents(&quot;page.html&quot;), [&quot;format&quot; =&gt; &quot;A4&quot;]));</code></pre><h2 id="node">Node.js (wkhtmltopdf package)</h2><p>Node 18 or later, no dependencies.</p><pre><code>import { readFileSync, writeFileSync } from &quot;node:fs&quot;;
+
+async function htmlToPdf(html, options = {}) {
+  const res = await fetch(&quot;https://api.apify.com/v2/acts/rentley~html-to-pdf/run-sync-get-dataset-items&quot;, {
+    method: &quot;POST&quot;,
+    headers: { Authorization: `Bearer ${process.env.APIFY_TOKEN}`, &quot;Content-Type&quot;: &quot;application/json&quot; },
+    body: JSON.stringify({ ...options, html }),
+  });
+  const [item] = await res.json();
+  if (!item.ok) throw new Error(item.error);
+  return Buffer.from(await (await fetch(item.pdfUrl)).arrayBuffer());
+}
+
+// was: wkhtmltopdf(html, { pageSize: &quot;A4&quot; }).pipe(fs.createWriteStream(&quot;out.pdf&quot;))
+writeFileSync(&quot;out.pdf&quot;, await htmlToPdf(readFileSync(&quot;page.html&quot;, &quot;utf8&quot;), { format: &quot;A4&quot; }));</code></pre><p>We ran the Ruby 3.3, PHP 8.3 and Node 22 versions above on 9 December 2026, and each wrote a valid PDF.</p>
 <h2>wkhtmltopdf flags, mapped</h2>
 <table><tr><th>wkhtmltopdf flag</th><th>JSON field</th></tr><tr><td><code>--page-size Letter</code></td><td>format: "Letter" (A4 default, also Legal, A3, A5, Tabloid)</td></tr><tr><td><code>-O Landscape</code></td><td>landscape: true</td></tr><tr><td><code>-T / -R / -B / -L 15mm</code></td><td>marginTop, marginRight, marginBottom, marginLeft: "15mm"</td></tr><tr><td><code>--footer-center &quot;[page]/[topage]&quot;</code></td><td>pageNumbers: true, or footerHtml with &lt;span class="pageNumber"&gt; and &lt;span class="totalPages"&gt;</td></tr><tr><td><code>--header-html header.html</code></td><td>headerHtml: "..." (inline HTML)</td></tr><tr><td><code>--print-media-type</code></td><td>mediaType: "print" (the default)</td></tr><tr><td><code>--no-background</code></td><td>printBackground: false</td></tr><tr><td><code>--javascript-delay 2000</code></td><td>delayMs: 2000</td></tr><tr><td><code>--user-style-sheet x.css</code></td><td>css: "..."</td></tr></table>
 <p>All fields are listed in the <a href="/tools/html-to-pdf.md">API reference</a>.</p>
