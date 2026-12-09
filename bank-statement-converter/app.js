@@ -118,15 +118,39 @@ async function ocrPage(page, dpi = 300, kind = 'best') {
   return words;
 }
 
-async function convert(file) {
-  const lib = await loadPdfjs();
-  const data = new Uint8Array(await file.arrayBuffer());
-  const task = lib.getDocument({ data, verbosity: 0 });
-  task.onPassword = (cb, reason) => {
-    const p = prompt(reason === 2 ? 'Wrong password, try again:' : `"${file.name}" is password-protected. Password (used only in this tab):`);
-    if (p === null) task.destroy(); else cb(p);
+// Photos (JPG, PNG, WebP): each image becomes one page, 612 points (US Letter) wide, read with OCR.
+const isImage = (f) => /^image\//i.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+async function imageDoc(files) {
+  const bmps = [];
+  for (const f of files) {
+    try { bmps.push(await createImageBitmap(f)); } catch (e) { throw new Error(`${f.name}: this browser can't open that image. Save it as JPG or PNG, or as a PDF from your phone's document scanner.`); }
+  }
+  return {
+    numPages: bmps.length,
+    async getPage(i) {
+      const b = bmps[i - 1], W = 612, H = 612 * b.height / b.width;
+      return {
+        getViewport: ({ scale }) => ({ width: W * scale, height: H * scale, convertToViewportPoint: (x, y) => [x * scale, y * scale] }),
+        getTextContent: async () => ({ items: [] }),
+        render: ({ canvasContext, viewport }) => ({ promise: (async () => { canvasContext.fillStyle = '#fff'; canvasContext.fillRect(0, 0, viewport.width, viewport.height); canvasContext.drawImage(b, 0, 0, viewport.width, viewport.height); })() }),
+      };
+    },
   };
-  const doc = await task.promise;
+}
+
+async function convert(file) {
+  let doc;
+  if (file.images) doc = await imageDoc(file.images);
+  else {
+    const lib = await loadPdfjs();
+    const data = new Uint8Array(await file.arrayBuffer());
+    const task = lib.getDocument({ data, verbosity: 0 });
+    task.onPassword = (cb, reason) => {
+      const p = prompt(reason === 2 ? 'Wrong password, try again:' : `"${file.name}" is password-protected. Password (used only in this tab):`);
+      if (p === null) task.destroy(); else cb(p);
+    };
+    doc = await task.promise;
+  }
   const pages = [], ocr = [];
   for (let i = 1; i <= doc.numPages; i++) {
     status(`${file.name}: reading page ${i} of ${doc.numPages}...`);
@@ -253,12 +277,16 @@ if (PACK.buy) {
 }
 
 async function handle(files) {
+  // photos chosen together are pages of one statement, in file-name order
+  const imgs = files.filter(isImage).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  files = files.filter((f) => !isImage(f));
+  if (imgs.length) files.push({ name: imgs.length === 1 ? imgs[0].name : `${imgs.length} photos (${imgs[0].name} to ${imgs[imgs.length - 1].name})`, images: imgs });
   results = [];
   usedServer = !!packOn();
   render();
   for (const f of files) {
     try {
-      const r = packOn() ? await serverConvert(f) : await convert(f);
+      const r = packOn() && !f.images ? await serverConvert(f) : await convert(f);
       results.push({ name: f.name, r });
       render();
     } catch (e) {
@@ -279,7 +307,7 @@ const drop = $('#drop');
 $('#file').addEventListener('change', (e) => handle([...e.target.files]));
 ['dragover', 'dragenter'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', (e) => handle([...e.dataTransfer.files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name))));
+drop.addEventListener('drop', (e) => handle([...e.dataTransfer.files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || isImage(f))));
 document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => download(b.dataset.fmt).catch((e) => status('Export failed: ' + e.message))));
 $('#sample').addEventListener('click', async (e) => {
   e.preventDefault();
