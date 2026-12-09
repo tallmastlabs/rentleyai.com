@@ -72,6 +72,31 @@
     return { rows: out, count: out.length, columns: head };
   }
 
+  function compareTwoLists({ listA, listB, ignoreCase = true, trim = true }) {
+    const norm = (l) => { let v = trim ? l.trim() : l; return ignoreCase ? v.toLowerCase() : v; };
+    const build = (t) => { const m = new Map(); for (const l of lines(t)) { const k = norm(l); if (k && !m.has(k)) m.set(k, trim ? l.trim() : l); } return m; };
+    const a = build(listA), b = build(listB);
+    const onlyA = [...a].filter(([k]) => !b.has(k)).map(([, v]) => v);
+    const onlyB = [...b].filter(([k]) => !a.has(k)).map(([, v]) => v);
+    const both = [...a].filter(([k]) => b.has(k)).map(([, v]) => v);
+    return { onlyInA: onlyA, onlyInB: onlyB, inBoth: both, counts: { a: a.size, b: b.size, onlyInA: onlyA.length, onlyInB: onlyB.length, inBoth: both.length } };
+  }
+
+  function diffText({ left, right, ignoreWhitespace = false }) {
+    const A = lines(left), B = lines(right);
+    if (A.length * B.length > 4e6) return { error: 'Texts too long for this tool (limit about 2,000 x 2,000 lines). Use the page instead.' };
+    const k = (l) => (ignoreWhitespace ? l.replace(/\s+/g, ' ').trim() : l);
+    const n = A.length, m = B.length; const L = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = k(A[i]) === k(B[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const out = []; let i = 0, j = 0, add = 0, del = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && k(A[i]) === k(B[j])) { out.push('  ' + A[i]); i++; j++; }
+      else if (i < n && (j >= m || L[i + 1][j] >= L[i][j + 1])) { out.push('- ' + A[i]); i++; del++; }
+      else { out.push('+ ' + B[j]); j++; add++; }
+    }
+    return { identical: add === 0 && del === 0, added: add, removed: del, diff: out.join('\n') };
+  }
+
   const str = (d) => ({ type: 'string', description: d });
   const bool = (d) => ({ type: 'boolean', description: d });
   const RO = { readOnlyHint: true };
@@ -107,9 +132,19 @@
       inputSchema: { type: 'object', properties: { csv: str('The CSV text including the header row.'), delimiter: str('Optional separator; detected from the header row if left out.') }, required: ['csv'] },
       run: csvToJson,
     },
+    compare_two_lists: {
+      description: 'Compare two lists (one item per line) and return the items only in list A, only in list B, and in both. Ignores case and surrounding spaces by default. Runs locally in the page.',
+      inputSchema: { type: 'object', properties: { listA: str('First list, one item per line.'), listB: str('Second list, one item per line.'), ignoreCase: bool('Treat items that differ only in case as the same (default true).'), trim: bool('Ignore spaces around items (default true).') }, required: ['listA', 'listB'] },
+      run: compareTwoLists,
+    },
+    diff_text: {
+      description: 'Compare two texts line by line and return a unified-style diff ("- " removed, "+ " added, "  " unchanged) with counts. Runs locally in the page.',
+      inputSchema: { type: 'object', properties: { left: str('The original text.'), right: str('The changed text.'), ignoreWhitespace: bool('Treat lines that differ only in spacing as equal.') }, required: ['left', 'right'] },
+      run: diffText,
+    },
   };
 
-  if (typeof module !== 'undefined') { module.exports = { TOOLS, removeDuplicateLines, sortLines, extractEmails, extractUrls, formatJson, csvToJson, parseCsv }; return; }
+  if (typeof module !== 'undefined') { module.exports = { TOOLS, compareTwoLists, diffText, removeDuplicateLines, sortLines, extractEmails, extractUrls, formatJson, csvToJson, parseCsv }; return; }
 
   const script = document.currentScript;
   const mc = document.modelContext || navigator.modelContext;

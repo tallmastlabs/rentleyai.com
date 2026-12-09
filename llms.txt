@@ -10,6 +10,9 @@ Every tool is one POST to the Apify API with an Apify API token; the response is
 - [OpenAPI spec](https://rentleyai.com/openapi.json): all four endpoints and their input schemas.
 - [MCP server](https://github.com/tallmastlabs/rentley-mcp): all four tools for MCP clients (Claude, Cursor): `npx -y github:tallmastlabs/rentley-mcp` with APIFY_TOKEN set. MIT.
 
+## For browser agents (WebMCP)
+The free text tools on rentleyai.com register WebMCP tools (document.modelContext) so a browser agent can call them on the page instead of clicking: remove_duplicate_lines, sort_lines, extract_emails, extract_urls, format_json, csv_to_json, compare_two_lists, diff_text. All read-only and local to the tab. Source: [webmcp.js](https://rentleyai.com/webmcp.js).
+
 ## Tools
 - [Website Contact Finder (Company Website Enricher)](https://rentleyai.com/tools/company-enricher.md) (`rentley~company-enricher`): company domains in; a best email (MX-checked) and best phone (E.164) per company, plus all public emails, phones, LinkedIn/X/Facebook/Instagram links, founders and managing directors named on team and imprint pages, description, tech stack and hiring data (careers page, job-board platform, open job count) out. Respects robots.txt. $0.001 per site ($1 per 1,000).
 - [Website contact finder how-to](https://rentleyai.com/website-contact-finder.html): find a company's public contact email, phone and socials from its domain with one call; curl and Python examples with a real result.
