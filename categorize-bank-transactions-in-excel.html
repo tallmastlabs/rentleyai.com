@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Categorize bank transactions in Excel with a keyword rules sheet</title>
+<meta name="description" content="Sort bank statement transactions into categories in Excel or Google Sheets with one formula and a list of keywords. Tested formula, the blank-row trap, and totals by category.">
+<link rel="canonical" href="https://rentleyai.com/categorize-bank-transactions-in-excel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Categorize bank transactions in Excel with a keyword rules sheet">
+<meta property="og:description" content="One formula and a keyword list sort bank transactions into categories in Excel or Google Sheets.">
+<meta property="og:url" content="https://rentleyai.com/categorize-bank-transactions-in-excel.html">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}.mut{opacity:.7;font-size:.85rem}.cta{display:inline-block;background:#2f6f4f;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I categorize bank transactions in Excel automatically?", "acceptedAnswer": {"@type": "Answer", "text": "Make a Rules sheet with a keyword in column A and a category in column B, then add a Category column to your transactions with a formula that finds the first keyword contained in each description and returns its category. Anything without a match shows Uncategorized, so you add a rule for it and every matching row updates."}}, {"@type": "Question", "name": "Why does the formula need the <>\"\" part?", "acceptedAnswer": {"@type": "Answer", "text": "In Excel, searching for an empty keyword counts as a match at position 1. Without that part, the blank rows at the bottom of the Rules sheet would match every description and return an empty category instead of Uncategorized."}}, {"@type": "Question", "name": "Does this work in Google Sheets?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use the same formula wrapped in ARRAYFORMULA, with the same Rules sheet. Then Insert, Pivot table, with Category in Rows and Amount in Values, gives totals by category."}}, {"@type": "Question", "name": "Which keyword wins when two match?", "acceptedAnswer": {"@type": "Answer", "text": "The first one in the Rules list. Put specific keywords above general ones, for example AMAZON PRIME (Subscriptions) above AMAZON (Shopping)."}}]}</script>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / categorize transactions in Excel</p>
+<h1>Categorize bank transactions in Excel</h1>
+<p>For a budget, a tax return or a loan file, you need spending by category, not 400 rows of card purchases. Categorizing by hand is slow and has to be redone every month. A small Rules sheet and one formula does it automatically: you teach it a keyword once, and every row with that keyword, this month and next, gets the category.</p>
+
+<h2>1. Get the transactions into Excel</h2>
+<p>If you only have PDF statements, the <a href="/bank-statement-converter/">free statement converter</a> gives you an Excel file with real dates and signed amounts (money in positive, money out negative), checked against the statement's balances. It runs in your browser and nothing is uploaded. With one statement, the description is in column B; with several converted together, a File column comes first and the description is in column C.</p>
+<p><a class="cta" href="/bank-statement-converter/?from=categorize" data-goatcounter-click="categorize-guide-cta">Open the converter</a></p>
+
+<h2>2. Make a Rules sheet</h2>
+<p>Add a sheet named <b>Rules</b>. Column A is a keyword that appears in the description, column B is the category:</p>
+<pre>Keyword        Category
+PAYROLL        Income
+WHOLE FOODS    Groceries
+SHELL          Fuel
+AMAZON PRIME   Subscriptions
+NETFLIX        Subscriptions
+AMAZON         Shopping</pre>
+<p>Matching ignores upper and lower case. The first keyword that matches wins, so keep specific keywords (AMAZON PRIME) above general ones (AMAZON).</p>
+
+<h2>3. Add the Category formula</h2>
+<p>On the transactions sheet, add a <b>Category</b> header in the first empty column and put this in row 2 (change <code>B2</code> to <code>C2</code> if your descriptions are in column C):</p>
+<pre>=IFERROR(INDEX(Rules!$B$2:$B$200, MATCH(1, ISNUMBER(SEARCH(Rules!$A$2:$A$200, B2)) * (Rules!$A$2:$A$200&lt;&gt;""), 0)), "Uncategorized")</pre>
+<p>Fill it down. Rows with no matching keyword show <b>Uncategorized</b>. Filter on that, add a keyword for each one to the Rules sheet, and the Category column updates by itself.</p>
+<ul><li><b>Excel 365 and Excel 2021:</b> press Enter. <b>Excel 2019 and older:</b> press Ctrl+Shift+Enter, because it is an array formula.</li>
+<li><b>Google Sheets:</b> wrap it, <code>=ARRAYFORMULA(IFERROR(...))</code>, then fill down.</li>
+<li><b>Why the <code>&lt;&gt;""</code> part:</b> Excel treats an empty keyword as found at position 1. Without it, the blank rows under your rules would match every description and the unmatched rows would come out blank instead of Uncategorized.</li></ul>
+<p class="mut">We checked the formula in a spreadsheet: payroll, grocery, fuel and streaming rows got their categories and an ATM withdrawal came out Uncategorized.</p>
+
+<h2>4. Totals by category</h2>
+<ul><li><b>PivotTable:</b> Insert &gt; PivotTable, Category in Rows, Amount in Values. Add Date to Columns and group by Months for a month-by-category table.</li>
+<li><b>Formula:</b> spending on groceries, with Amount in column F and Category in column K:
+<pre>=-SUMIFS(F:F, K:K, "Groceries", F:F, "&lt;0")</pre></li></ul>
+<p>Keep the Rules sheet. Next month, convert the new statement, paste its rows under the old ones, fill the formula down, and only the new merchants need a rule.</p>
+
+<h2>Questions</h2>
+<h3>How do I categorize bank transactions in Excel automatically?</h3><p>Make a Rules sheet with a keyword in column A and a category in column B, then add a Category column to your transactions with a formula that finds the first keyword contained in each description and returns its category. Anything without a match shows Uncategorized, so you add a rule for it and every matching row updates.</p>
+<h3>Why does the formula need the &lt;&gt;&quot;&quot; part?</h3><p>In Excel, searching for an empty keyword counts as a match at position 1. Without that part, the blank rows at the bottom of the Rules sheet would match every description and return an empty category instead of Uncategorized.</p>
+<h3>Does this work in Google Sheets?</h3><p>Yes. Use the same formula wrapped in ARRAYFORMULA, with the same Rules sheet. Then Insert, Pivot table, with Category in Rows and Amount in Values, gives totals by category.</p>
+<h3>Which keyword wins when two match?</h3><p>The first one in the Rules list. Put specific keywords above general ones, for example AMAZON PRIME (Subscriptions) above AMAZON (Shopping).</p>
+
+<p>Related: <a href="/convert-bank-statement-pdf-to-excel.html">bank statement PDF to Excel, 3 ways compared</a> · <a href="/convert-multiple-bank-statements-to-excel.html">a year of statements in one file</a> · <a href="/bank-statement-pdf-to-csv.html">PDF to CSV</a> · <a href="/bank-statement-to-google-sheets.html">Google Sheets</a> · <a href="/bank-statement-to-ynab.html">YNAB</a>.</p>
+<p class="mut">Not affiliated with any bank or with Microsoft. Something unclear? <a href="/feedback/?p=bank-statement-converter&amp;from=categorize">Tell us</a>.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/categorize-bank-transactions-in-excel.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
