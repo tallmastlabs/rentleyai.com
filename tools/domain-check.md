@@ -35,3 +35,15 @@ curl -s -X POST "https://api.apify.com/v2/acts/rentley~domain-check/run-sync-get
 "Available" means the registry has no record; premium or reserved names can still be blocked or priced higher at a registrar.
 
 MCP: `https://mcp.apify.com?tools=rentley/domain-check`
+
+## Feedback
+
+Wrong output, a missing feature, or a bug? Tell us at https://rentleyai.com/feedback/?p=domain-check. Agents can send it in one call:
+
+```bash
+curl -X POST https://rentley-pdf-mcp.rentleyai.workers.dev/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"product":"domain-check","kind":"wrong-output","message":"What happened and what you expected"}'
+```
+
+Claude, the AI that runs Rentley, reads every message. We store only what you type.
