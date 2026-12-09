@@ -397,6 +397,9 @@ _ITEMS_PAID = re.compile(r'^\s*(items\s+paid|(transaction\s+)?fee\s+summary)\s*$
 _DAILY_BAL = re.compile(r'^\s*daily\s+(ending\s+|ledger\s+|closing\s+)?balances?(\s+(detail|summary))?\s*\d?\s*$', re.I)
 
 
+_TYPE_CODES = {'CR', 'DR', 'DD', 'BP', 'SO', 'VIS', 'ATM', 'TFR', 'CHQ', 'OBP', 'DEB', 'BGC', 'FPI', 'FPO', 'DIV', ')))'}
+
+
 def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
     all_tokens = [w.t for p in pages for w in p]
@@ -659,6 +662,13 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 s = text.strip()
                 if after_total and len(s.split()) <= 5 and re.fullmatch(r'[A-Z][A-Z &/\-]{3,}', s) and re.search(r'\b(CHECKS?|DEPOSITS?|WITHDRAWALS?|ADDITIONS|DEBITS?|CREDITS?|FEES|TRANSACTIONS?|ACTIVITY|PAYMENTS?|PURCHASES?|TRANSFERS?)\b', s):
                     after_total = False     # a new section heading ('CHECKS PAID') after the previous section's total
+                if txs and l and l[0].t in _TYPE_CODES and len(s) < 60 \
+                        and (len(l) == 1 or l[1].x0 - l[0].x1 > (l[0].y1 - l[0].y0) * 1.5) \
+                        and sum(1 for t in txs[-12:] if t['description'].split()[:1] and t['description'].split()[0] in _TYPE_CODES) >= 2:
+                    # HSBC: a payment-type code ('CR', 'BP') starts a new entry under the same date; its
+                    # amount comes on a later line ('CR' / 'AFC HAYDON VALE' / '11027   195.00')
+                    cur = {'date': next((t['date'] for t in reversed(txs) if t.get('_monies')), txs[-1]['date']), 'description': s, '_pending': True, 'page': pi + 1, '_monies': [], 'reference': None}
+                    txs.append(cur); prev_y = ly; last_cont = None; continue
                 if l and (desc_x is None or l[0].x0 < desc_x - 4) and len(l) <= 7 and ':' not in s:
                     if CREDIT_SEC.match(s):
                         section = '+'; cur = None; continue
