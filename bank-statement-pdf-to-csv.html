@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bank statement PDF to CSV: free, checked against the balance</title>
+<meta name="description" content="Convert a bank statement PDF to CSV for free in your browser. Signed amounts, ISO dates, a balance-check column, and separate QuickBooks and Xero CSV formats. Nothing is uploaded.">
+<link rel="canonical" href="https://rentleyai.com/bank-statement-pdf-to-csv.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Bank statement PDF to CSV: free, checked against the balance">
+<meta property="og:description" content="Bank statement PDF to CSV in your browser: signed amounts, ISO dates and a balance-check column. Nothing uploaded.">
+<meta property="og:url" content="https://rentleyai.com/bank-statement-pdf-to-csv.html">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}.mut{opacity:.7;font-size:.85rem}.cta{display:inline-block;background:#2f6f4f;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I convert a bank statement PDF to CSV for free?", "acceptedAnswer": {"@type": "Answer", "text": "Open the free converter, drop the statement PDF in and click CSV. It runs in your browser, so the file is never uploaded. Each row is checked against the statement's running balance first, and the badge tells you whether the rows add up to the printed closing balance."}}, {"@type": "Question", "name": "What columns does the CSV have?", "acceptedAnswer": {"@type": "Answer", "text": "Date, Description, Reference, Debit (money out), Credit (money in), Amount, Balance, Balance check, Page and Note. Amount is signed: money in is positive and money out is negative. Dates are written as YYYY-MM-DD."}}, {"@type": "Question", "name": "Why do the dates show as YYYY-MM-DD?", "acceptedAnswer": {"@type": "Answer", "text": "It is the one date format that every spreadsheet and database reads the same way, whatever your country setting, and it sorts correctly as text. Excel and Google Sheets open it as a real date. QuickBooks and Xero want MM/DD/YYYY or DD/MM/YYYY, so those exports are separate files in the format each one asks for."}}, {"@type": "Question", "name": "The accents in descriptions look broken in Excel. What do I do?", "acceptedAnswer": {"@type": "Answer", "text": "The CSV is UTF-8 with a byte order mark, which current Excel versions open correctly by double-click. If an older Excel still shows broken characters, use Data, From Text/CSV and pick 65001: Unicode (UTF-8) as the file origin, or download the Excel file instead."}}]}</script>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / bank statement PDF to CSV</p>
+<h1>Convert a bank statement PDF to CSV</h1>
+<p>CSV is what budgeting apps, databases, scripts and most accounting tools import. Banks often give you only a PDF for older months or closed accounts. The <a href="/bank-statement-converter/">free statement converter</a> turns the PDF into a clean CSV in your browser, and checks every row against the statement's running balance first, so a dropped or misread row shows up before it reaches your books.</p>
+<p><a class="cta" href="/bank-statement-converter/?from=csv" data-goatcounter-click="csv-guide-cta">Open the converter</a></p>
+
+<h2>Steps</h2>
+<ol><li>Download the statement PDF from your bank's website. A scanned PDF works too; it is read with OCR in the tab (<a href="/scanned-bank-statement-to-excel.html">scanned statements</a>).</li>
+<li>Drop it on the <a href="/bank-statement-converter/">converter</a>. You can choose several PDFs at once; their rows go into one CSV, in the order you picked them.</li>
+<li>Check the badge: <b>"Reconciled to the penny"</b> means opening balance plus every row equals the printed closing balance.</li>
+<li>Click <b>CSV</b>. For an accounting import, pick the <b>QuickBooks</b> or <b>Xero</b> CSV instead (below).</li></ol>
+
+<h2>What's in the CSV</h2>
+<pre>Date,Description,Reference,Debit (money out),Credit (money in),Amount,Balance,Balance check,Page,Note
+2026-01-03,PAYROLL ACME CORP,,,2500.00,2500.00,3100.00,ok,1,
+2026-01-05,CARD PURCHASE GROCERY,,64.18,,-64.18,3035.82,ok,1,</pre>
+<p class="mut">Example rows from a fictional statement.</p>
+<ul><li><b>Amount</b> is signed: money in positive, money out negative. <b>Debit</b> and <b>Credit</b> hold the same number split into two columns, for tools that want them apart.</li>
+<li><b>Date</b> is YYYY-MM-DD, which Excel, Google Sheets, databases and pandas all read as a date whatever your region setting.</li>
+<li><b>Balance check</b> is <code>ok</code> when the row moves the running balance to the balance printed beside it, <code>mismatch</code> when it doesn't, and empty when the statement prints no balance on that line. Filter on <code>mismatch</code> to see what to look at.</li>
+<li><b>Page</b> is the PDF page the row came from, so you can find it on the statement.</li>
+<li>The file is UTF-8 with a byte order mark, so accented names open correctly in Excel.</li></ul>
+
+<h2>Which CSV to pick</h2>
+<ul><li><b>CSV</b>: all the columns above. For spreadsheets, budgeting apps, databases and scripts.</li>
+<li><b>QuickBooks CSV</b>: the three-column Date, Description, Amount format QuickBooks Online uploads, with MM/DD/YYYY dates. Split into files of at most 999 rows when needed, because QuickBooks takes up to 1,000 lines per upload (<a href="/bank-statement-to-quickbooks.html">QuickBooks guide</a>).</li>
+<li><b>Xero CSV</b>: Xero's statement import columns with DD/MM/YYYY dates (<a href="/bank-statement-to-xero.html">Xero guide</a>).</li>
+<li><b>OFX</b>: for apps that prefer a bank file to a CSV, such as Wave, GnuCash, YNAB and Actual Budget (<a href="/bank-statement-to-ynab.html">YNAB guide</a>).</li></ul>
+
+<h2>Read it in Python</h2>
+<pre>import pandas as pd
+df = pd.read_csv("statement.csv", parse_dates=["Date"])
+print(df.groupby(df["Date"].dt.to_period("M"))["Amount"].sum())
+print(df[df["Balance check"] == "mismatch"])</pre>
+<p>For hundreds of statements, the same parser runs as an API that returns the rows as JSON plus the same CSV files (details on the <a href="/bank-statement-converter/">converter page</a>).</p>
+
+<h2>Questions</h2>
+<h3>How do I convert a bank statement PDF to CSV for free?</h3><p>Open the free converter, drop the statement PDF in and click CSV. It runs in your browser, so the file is never uploaded. Each row is checked against the statement&#x27;s running balance first, and the badge tells you whether the rows add up to the printed closing balance.</p>
+<h3>What columns does the CSV have?</h3><p>Date, Description, Reference, Debit (money out), Credit (money in), Amount, Balance, Balance check, Page and Note. Amount is signed: money in is positive and money out is negative. Dates are written as YYYY-MM-DD.</p>
+<h3>Why do the dates show as YYYY-MM-DD?</h3><p>It is the one date format that every spreadsheet and database reads the same way, whatever your country setting, and it sorts correctly as text. Excel and Google Sheets open it as a real date. QuickBooks and Xero want MM/DD/YYYY or DD/MM/YYYY, so those exports are separate files in the format each one asks for.</p>
+<h3>The accents in descriptions look broken in Excel. What do I do?</h3><p>The CSV is UTF-8 with a byte order mark, which current Excel versions open correctly by double-click. If an older Excel still shows broken characters, use Data, From Text/CSV and pick 65001: Unicode (UTF-8) as the file origin, or download the Excel file instead.</p>
+
+<p>Related: <a href="/convert-bank-statement-pdf-to-excel.html">bank statement PDF to Excel, 3 ways compared</a> · <a href="/convert-multiple-bank-statements-to-excel.html">multiple statements into one file</a> · <a href="/bank-statement-to-google-sheets.html">Google Sheets</a> · <a href="/credit-card-statement-to-excel.html">credit card statements</a> · <a href="/combine-csv-files.html">combine CSV files</a>.</p>
+<p class="mut">Not affiliated with any bank. If your statement reads wrong, <a href="/feedback/?p=bank-statement-converter&amp;from=csv">tell us</a> and we'll fix the reader.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/bank-statement-pdf-to-csv.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
