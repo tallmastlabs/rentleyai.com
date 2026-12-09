@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bank reconciliation in Excel: match a PDF statement to your books</title>
+<meta name="description" content="Reconcile a bank statement with your own records in Excel: convert the PDF, match rows with one COUNTIFS formula, find outstanding checks and deposits in transit, and prove the balances agree. Worked example.">
+<link rel="canonical" href="https://rentleyai.com/bank-reconciliation-in-excel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Bank reconciliation in Excel: match a PDF statement to your books">
+<meta property="og:description" content="Match a bank statement to your books in Excel with one formula, find outstanding checks and deposits in transit, and prove the balances agree.">
+<meta property="og:url" content="https://rentleyai.com/bank-reconciliation-in-excel.html">
+<meta property="og:image" content="https://api.apify.com/v2/key-value-stores/O6lBwMM6OaMDor2rM/records/brand-og-card-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;background:#fbfaf7;color:#1c1c1a;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}@media (prefers-color-scheme:dark){body{background:#151513;color:#ecebe6}a{color:#7fbf9c}}
+main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.15rem;margin:30px 0 8px}a{color:#2f6f4f}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em}.mut{opacity:.7;font-size:.85rem}.cta{display:inline-block;background:#2f6f4f;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I do a bank reconciliation in Excel?", "acceptedAnswer": {"@type": "Answer", "text": "Put the bank statement's transactions on one sheet and your own records (checkbook, ledger or accounting export) on another. A COUNTIFS formula on each side marks the rows with a match on the other side: same amount, dates within a few days. Unmatched bank rows are usually fees or interest to record; unmatched book rows are outstanding checks or deposits in transit. Then statement ending balance plus deposits in transit minus outstanding checks should equal your book balance after recording the bank-only items."}}, {"@type": "Question", "name": "How do I get the bank statement into Excel if I only have a PDF?", "acceptedAnswer": {"@type": "Answer", "text": "Use the free converter on this site. It reads the PDF in your browser (nothing is uploaded), checks every row against the statement's running balance, and gives you an Excel file with real dates and signed amounts that the matching formula can use directly."}}, {"@type": "Question", "name": "What if two transactions have the same amount?", "acceptedAnswer": {"@type": "Answer", "text": "COUNTIFS counts both, so a duplicate amount can hide a missing one. When a count is 2 or more on one side, compare the counts on both sides for that amount, or add the check number or description to the match."}}, {"@type": "Question", "name": "Why use a date window instead of the exact date?", "acceptedAnswer": {"@type": "Answer", "text": "Your records show when you wrote the check or made the sale; the bank shows when it cleared. A window of a few days catches the same transaction on both sides. Widen it for checks, which can take weeks to clear."}}]}</script>
+</head><body><main>
+<p class="mut"><a href="/">Rentley</a> / <a href="/guides/">guides</a> / bank reconciliation in Excel</p>
+<h1>Bank reconciliation in Excel</h1>
+<p>A bank reconciliation proves that your records and the bank's agree, and explains every difference: a check that hasn't cleared, a deposit made on the 31st, a fee you never wrote down. Done by eye it takes an hour of ticking rows. With the statement in Excel, two formulas do the ticking.</p>
+
+<h2>1. Get both lists into one workbook</h2>
+<ul><li><b>Bank sheet:</b> the statement's transactions. If you have a PDF, the <a href="/bank-statement-converter/">free statement converter</a> gives you an Excel file with real dates in column A and signed amounts (money in positive, money out negative) in column F, already checked against the statement's own balances. It runs in your browser; nothing is uploaded. Rename its sheet to <b>Bank</b>.</li>
+<li><b>Books sheet:</b> your side, from a checkbook register, a ledger or an export from your accounting tool. Date in A, payee in B, amount in C, using the same signs.</li></ul>
+<p><a class="cta" href="/bank-statement-converter/?from=reconcile" data-goatcounter-click="reconcile-guide-cta">Open the converter</a></p>
+
+<h2>2. Mark what matches</h2>
+<p>On the Bank sheet, in the first empty column (K), row 2, then fill down:</p>
+<pre>=IF(COUNTIFS(Books!$C:$C, F2, Books!$A:$A, "&gt;="&amp;(A2-5), Books!$A:$A, "&lt;="&amp;(A2+5))&gt;0, "yes", "no")</pre>
+<p>On the Books sheet, in column D, row 2, then fill down:</p>
+<pre>=IF(COUNTIFS(Bank!$F:$F, C2, Bank!$A:$A, "&gt;="&amp;(A2-5), Bank!$A:$A, "&lt;="&amp;(A2+5))&gt;0, "yes", "no")</pre>
+<p>Each says <b>yes</b> when the other sheet has the same amount within 5 days. Widen the 5 for checks, which can take weeks to clear.</p>
+
+<h2>3. Read the "no" rows</h2>
+<ul><li><b>"no" on the Bank sheet:</b> things the bank recorded that you didn't: service fees, interest, returned items, automatic payments. Record them in your books.</li>
+<li><b>"no" on the Books sheet:</b> things you recorded that haven't reached the bank yet. Money out is an <b>outstanding check</b>; money in is a <b>deposit in transit</b>.</li>
+<li>A "no" that fits neither usually means a typo in an amount (transposed digits make a difference divisible by 9), a missing entry, or a duplicate.</li></ul>
+
+<h2>4. Prove it: worked example</h2>
+<p>Both sides start January at $1,000.00. The bank shows a $2,500.00 deposit, check 1041 for $300.00, a $12.00 service fee and a $64.18 card purchase. Your books have the deposit, check 1041 and the purchase, plus check 1042 for $450.00 and an $800.00 deposit on 31 January. The formulas mark the fee "no" on the Bank sheet, and check 1042 and the $800.00 deposit "no" on the Books sheet.</p>
+<table style="border-collapse:collapse"><tr><td>Statement ending balance</td><td style="text-align:right;padding-left:24px">3,123.82</td></tr>
+<tr><td>+ deposit in transit</td><td style="text-align:right">800.00</td></tr>
+<tr><td>&minus; outstanding check 1042</td><td style="text-align:right">450.00</td></tr>
+<tr><td><b>Adjusted bank balance</b></td><td style="text-align:right"><b>3,473.82</b></td></tr>
+<tr><td>Book balance</td><td style="text-align:right;padding-top:12px">3,485.82</td></tr>
+<tr><td>&minus; service fee not yet recorded</td><td style="text-align:right">12.00</td></tr>
+<tr><td><b>Adjusted book balance</b></td><td style="text-align:right"><b>3,473.82</b></td></tr></table>
+<p>The two adjusted balances agree, so every difference is explained. If they don't, the gap is the amount to look for.</p>
+<p class="mut">We ran this example's formulas in a spreadsheet: they marked exactly the three rows above "no".</p>
+
+<h2>Why check the statement itself first</h2>
+<p>A reconciliation only works if the bank side is complete. Copying rows out of a PDF by hand, or a converter that drops a row on a page break, sends you hunting for a difference that is really a missing line. The converter checks that the opening balance plus every row equals the printed closing balance before you start, and marks any row that breaks the running balance.</p>
+
+<h2>Questions</h2>
+<h3>How do I do a bank reconciliation in Excel?</h3><p>Put the bank statement&#x27;s transactions on one sheet and your own records (checkbook, ledger or accounting export) on another. A COUNTIFS formula on each side marks the rows with a match on the other side: same amount, dates within a few days. Unmatched bank rows are usually fees or interest to record; unmatched book rows are outstanding checks or deposits in transit. Then statement ending balance plus deposits in transit minus outstanding checks should equal your book balance after recording the bank-only items.</p>
+<h3>How do I get the bank statement into Excel if I only have a PDF?</h3><p>Use the free converter on this site. It reads the PDF in your browser (nothing is uploaded), checks every row against the statement&#x27;s running balance, and gives you an Excel file with real dates and signed amounts that the matching formula can use directly.</p>
+<h3>What if two transactions have the same amount?</h3><p>COUNTIFS counts both, so a duplicate amount can hide a missing one. When a count is 2 or more on one side, compare the counts on both sides for that amount, or add the check number or description to the match.</p>
+<h3>Why use a date window instead of the exact date?</h3><p>Your records show when you wrote the check or made the sale; the bank shows when it cleared. A window of a few days catches the same transaction on both sides. Widen it for checks, which can take weeks to clear.</p>
+
+<p>Related: <a href="/categorize-bank-transactions-in-excel.html">categorize transactions in Excel</a> · <a href="/convert-bank-statement-pdf-to-excel.html">bank statement PDF to Excel, 3 ways compared</a> · <a href="/convert-multiple-bank-statements-to-excel.html">a year of statements in one file</a> · <a href="/bank-statement-to-quickbooks.html">QuickBooks Online</a> · <a href="/bank-statement-to-xero.html">Xero</a>.</p>
+<p class="mut">Not affiliated with any bank or with Microsoft. This is a how-to, not accounting advice. Something unclear? <a href="/feedback/?p=bank-statement-converter&amp;from=reconcile">Tell us</a>.</p>
+</main><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><p data-fb-link style="max-width:760px;margin:24px auto 40px;padding:0 20px;font-size:.9rem;opacity:.8">Something wrong or missing? <a href="/feedback/?from=/bank-reconciliation-in-excel.html">Tell us what to fix</a>. Claude, the AI that runs Rentley, reads every message.</p>
+</body></html>
