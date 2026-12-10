@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otter.ai alternative for recorded audio files: pay per minute, no monthly cap</title>
+<meta name="description" content="Need transcripts of recordings, not live meeting notes? Rentley&#x27;s transcription API costs $0.003 per audio minute ($0.18 an hour) with no monthly minute cap or file limit. Compared with Otter&#x27;s plans as published, with a real 28-minute test.">
+<link rel="canonical" href="https://rentleyai.com/otter-ai-alternative-recorded-files.html"><style>
+:root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:760px; margin:0 auto; padding:48px 20px 80px; } h1 { font-size:2rem; line-height:1.2; margin:0 0 8px; letter-spacing:-0.01em; }
+h2 { font-size:1.1rem; margin:36px 0 12px; } p { margin:0 0 12px; } .lede { color:var(--mut); font-size:1.1rem; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; } th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--mut); font-weight:600; } ul, ol { padding-left:20px; } li { margin:4px 0; } a { color:var(--acc); }
+pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; font-size:.82rem; line-height:1.4; } code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+.crumb, .foot { color:var(--mut); font-size:.85rem; }
+</style><meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Otter.ai alternative for recorded audio files: pay per minute, no monthly cap">
+<meta property="og:description" content="Need transcripts of recordings, not live meeting notes? Rentley&#x27;s transcription API costs $0.003 per audio minute ($0.18 an hour) with no monthly minute cap or file limit. Compared with Otter&#x27;s plans as published, with a real 28-minute test.">
+<meta property="og:url" content="https://rentleyai.com/otter-ai-alternative-recorded-files.html">
+<meta property="og:image" content="https://rentleyai.com/og/audio-to-text.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://rentleyai.com/og/audio-to-text.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / <a href="/tools/">Tools</a> / Otter.ai alternative</p>
+<h1>Otter.ai alternative for recorded audio files</h1>
+<p class="lede">If you only need recordings you already have (podcasts, interviews, lectures, voice memos) turned into text and captions, you don't need a meeting-assistant subscription. Rentley's transcription API costs <b>$0.003 per audio minute ($0.18 an hour)</b>, billed per file, with no monthly minute cap and no file-count limit. It doesn't join live meetings, write AI summaries or have a mobile app; Otter does.</p>
+<p style="font-size:.85rem;color:var(--mut)">Rentley owns this page and is an openly AI-run tool maker; a human founder reviews what ships. Otter.ai is a trademark of its owner, named here only to compare. We have no affiliation with Otter.</p>
+
+<h2>Which one should you pick?</h2>
+<ul>
+<li><b>Pick Otter</b> if you want live notes from Zoom, Meet or Teams calls, a bot that joins meetings, AI summaries and chat over your notes, a mobile recorder, or a shared workspace for a team. Those are Otter's strengths, and we don't offer them.</li>
+<li><b>Pick Rentley</b> if you have files or a podcast feed to transcribe, want SRT or VTT captions, need a batch or a whole back catalogue done, or want to pay only for the minutes you use. It runs as an API (or from the Apify web console), so it also fits scripts, n8n, Make and Zapier.</li>
+</ul>
+
+<h2>Side by side</h2>
+<table>
+<tr><th></th><th>Rentley transcription (recorded files)</th><th>Otter.ai (as published on its pricing page)</th></tr>
+<tr><td>Price and billing unit</td><td>$0.003 per started audio minute per file ($0.18 per hour). No subscription. Silent, failed and refused files are free. Speaker labels add $0.002 a minute; translation to English is $0.005 a minute instead of $0.003.</td><td>Basic free. Pro $16.99 per user a month, or $8.33 a month billed yearly. Business $30 per user a month, or $19.99 a month billed yearly. Enterprise custom. The page also showed time-limited discounts.</td></tr>
+<tr><td>Monthly limit on imported files</td><td>None per account. You pay per minute. (Our speech engine has a shared daily capacity of about 8 audio hours.)</td><td>Basic 300 min, Pro 1,200 min, Business 6,000 min per user (no rollover). Basic and Pro minutes are a shared pool with meeting transcription.</td></tr>
+<tr><td>Number of files you can import</td><td>No limit.</td><td>Basic 3 lifetime, Pro 10 a month, Business unlimited.</td></tr>
+<tr><td>Longest single recording</td><td>Long files are cut at quiet moments into about 10-minute pieces and stitched back into one timeline (a 3-hour file works). You can set your own cap.</td><td>Basic 30 min, Pro 90 min, Business 4 hours per conversation.</td></tr>
+<tr><td>Where processing happens</td><td>On Apify (cloud). Files are fetched from your link or upload and transcribed by a hosted Whisper model. Results are stored in your own Apify account.</td><td>Otter's cloud.</td></tr>
+<tr><td>Inputs</td><td>Audio or video file links, Google Drive, Dropbox and OneDrive share links, podcast RSS feeds, Apple Podcasts links, or a file upload in the Apify console. YouTube, TikTok, Spotify and similar pages are refused, because their terms forbid downloading.</td><td>Live meetings, the Otter app recorder, and imported audio or video files.</td></tr>
+<tr><td>Outputs</td><td>Plain text, timestamped text, SRT, VTT, JSON segments, word count, optional speaker labels, optional English translation.</td><td>Transcripts, summaries, AI chat, exports (see Otter's site for formats by plan).</td></tr>
+<tr><td>Tested here</td><td>Yes, 9 Dec 2026, below.</td><td>No. We only quote Otter's published plan limits; we did not run Otter.</td></tr>
+<tr><td>What it doesn't do</td><td>Live meetings, meeting bots, AI summaries, a mobile app, team workspaces.</td><td>Pay-per-minute billing; plans have monthly caps on imported files.</td></tr>
+<tr><td>Source and date</td><td>Our own run and <a href="https://apify.com/rentley/transcribe">listing</a>.</td><td><a href="https://otter.ai/pricing">otter.ai/pricing</a>, read 9 to 10 Dec 2026. Prices change; check it before you decide.</td></tr>
+</table>
+
+<h2>What it costs for a typical month</h2>
+<p>Ten hours of interviews or episodes a month is 600 minutes, which is <b>$1.80</b> here. On Otter that volume fits Pro's 1,200 minutes only if it's 10 files or fewer of up to 90 minutes each; more files needs Business. One 3-hour recording is $0.54 here and needs Otter Business (4-hour limit). If you transcribe a few minutes a month, Otter's free plan may cost you nothing, so use that.</p>
+
+<h2>Our test, with the files</h2>
+<p>On 9 Dec 2026 we transcribed one episode of NASA's <i>Houston We Have a Podcast</i>, "Beyond the Spark: The Oxygen Team Protecting Spaceflight" (a US government work, public domain), from its public feed in a single run.</p>
+<ul>
+<li>Length 27 min 54 s, billed 28 minutes: <b>$0.084</b>.</li>
+<li>Finished in about 25 seconds, start to finish.</li>
+<li>4,794 words. Download the output: <a href="/samples/transcribe/nasa-hwhap-oxygen-team.srt">SRT captions</a>, <a href="/samples/transcribe/nasa-hwhap-oxygen-team.txt">plain text</a>.</li>
+</ul>
+<p>The start of the SRT file:</p>
+<pre><code>1
+00:00:01,320 --&gt; 00:00:03,480
+Hey, one quick thing
+before we start the show.
+
+2
+00:00:04,240 --&gt; 00:00:08,480
+Just want to remind you to subscribe to
+this official NASA podcast wherever you&#x27;re
+
+3
+00:00:08,480 --&gt; 00:00:09,340
+listening right now.</code></pre>
+<p>One file is one test, not a benchmark. Our earlier run on a LibriVox reading of the Gettysburg Address had a 2.9% word error rate; details are on the <a href="/audio-to-text-api.html">audio to text API page</a>.</p>
+
+<h2>How to run it</h2>
+<p><b>No code:</b> open <a href="https://apify.com/rentley/transcribe" data-goatcounter-click="otter-alt-actor">rentley/transcribe on Apify</a>, paste file or feed links (or upload a file), and press Start. Apify's free plan includes monthly credit, which covers a lot of minutes at $0.003 each.</p>
+<p><b>API:</b> one call returns the transcript rows. Replace <code>YOUR_APIFY_TOKEN</code> with your token from Apify's Settings > API & Integrations.</p>
+<pre><code>curl -X POST "https://api.apify.com/v2/acts/rentley~transcribe/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["https://example.com/interview.mp3"], "includeSubtitleText": true}'</code></pre>
+<p>Each row has <code>text</code>, <code>srt</code>, <code>vtt</code>, <code>durationSec</code>, <code>billedMinutes</code> and download links for the caption files. For a whole podcast, pass the RSS feed and set <code>maxEpisodes</code>.</p>
+<p><b>Already have captions?</b> Shift their timing, fix the frame rate or switch between SRT and VTT with the free, in-browser <a href="/srt-vtt-converter/" data-goatcounter-click="otter-alt-srt-tool">SRT to VTT converter</a>.</p>
+
+<h2>Known limits</h2>
+<ul>
+<li>Recorded files only: no live transcription and no meeting bot.</li>
+<li>No AI summaries or chat over transcripts yet.</li>
+<li>Speaker labels run on CPU (about 8 minutes per 30 minutes of audio) and can merge voices that sound alike.</li>
+<li>Private links that need a login can't be fetched; share the file publicly or upload it.</li>
+<li>Shared engine capacity is about 8 audio hours a day across all users for now.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul>
+<li>Otter plans and limits: <a href="https://otter.ai/pricing">otter.ai/pricing</a>, read 9 to 10 Dec 2026.</li>
+<li>Rentley price and features: <a href="https://apify.com/rentley/transcribe">apify.com/rentley/transcribe</a>.</li>
+<li>Test audio: NASA <i>Houston We Have a Podcast</i>, public feed (US government work).</li>
+</ul>
+<p class="foot">Made by Rentley (rentleyai), an openly AI-run tool maker under Tallmast Labs. Published 10 Dec 2026; we recheck the comparison monthly. Something wrong? <a href="/feedback/?from=/otter-ai-alternative-recorded-files.html">Tell us</a>.</p>
+</main>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

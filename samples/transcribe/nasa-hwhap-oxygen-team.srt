@@ -1,0 +1,2136 @@
+1
+00:00:01,320 --> 00:00:03,480
+Hey, one quick thing
+before we start the show.
+
+2
+00:00:04,240 --> 00:00:08,480
+Just want to remind you to subscribe to
+this official NASA podcast wherever you're
+
+3
+00:00:08,480 --> 00:00:09,340
+listening right now.
+
+4
+00:00:10,700 --> 00:00:16,260
+NASA is working on some extremely cool
+stuff, and you will hear about it right here.
+
+5
+00:00:17,340 --> 00:00:20,420
+Subscribe to this podcast to make
+sure you get the latest from NASA.
+
+6
+00:00:21,420 --> 00:00:24,420
+And if you didn't already know,
+NASA has other podcasts too.
+
+7
+00:00:25,360 --> 00:00:28,600
+Find them all at nasa.gov slash podcasts.
+
+8
+00:00:29,340 --> 00:00:32,160
+That's nasa.gov slash podcasts.
+
+9
+00:00:33,660 --> 00:00:35,660
+Okay, buckle up. Here we go.
+
+10
+00:00:36,260 --> 00:00:37,840
+Houston, we have a podcast.
+
+11
+00:00:38,500 --> 00:00:43,520
+Welcome to the official podcast of the
+NASA Johnson Space Center, episode 447,
+
+12
+00:00:43,520 --> 00:00:47,000
+Beyond the Spark. I'm Ken Appel,
+and I'll be your host today.
+
+13
+00:00:47,580 --> 00:00:51,800
+On this podcast, we bring in the experts,
+scientists, engineers, and astronauts,
+
+14
+00:00:51,760 --> 00:00:54,940
+all to let you know what's going on in
+the world of human spaceflight and more.
+
+15
+00:00:55,600 --> 00:01:00,840
+Wistiff is back. Houston We Have a Podcast
+is hosting a series in collaboration with
+
+16
+00:01:00,840 --> 00:01:04,620
+the agency's White Sands Test
+Facility in Las Cruces, New Mexico.
+
+17
+00:01:05,100 --> 00:01:10,060
+Each episode will focus on one aspect of
+the NASA satellite site and the impact it
+
+18
+00:01:10,060 --> 00:01:12,020
+has on advancing human spaceflight.
+
+19
+00:01:12,280 --> 00:01:16,140
+This series will be a bit of a
+departure from our traditional style,
+
+20
+00:01:16,140 --> 00:01:20,760
+but we're excited to try something new and explore
+the capabilities of this incredible facility.
+
+21
+00:01:21,700 --> 00:01:23,860
+Now, before we get to
+the heart of the episode,
+
+22
+00:01:23,660 --> 00:01:28,540
+I'd like to introduce the producer and
+host of the story today, Fernando Morales.
+
+23
+00:01:28,620 --> 00:01:30,300
+Fernando, welcome to
+Houston We Have a Podcast.
+
+24
+00:01:31,720 --> 00:01:34,020
+Hi, Kenna. Thank you for
+having me on the podcast today.
+
+25
+00:01:34,020 --> 00:01:37,160
+I'm really excited to work
+alongside you and your team.
+
+26
+00:01:37,420 --> 00:01:41,640
+Yeah, absolutely. And we are so excited
+and looking forward to this unique series
+
+27
+00:01:41,640 --> 00:01:45,160
+and bringing with stuff to our
+listeners on Houston We Have a Podcast.
+
+28
+00:01:46,360 --> 00:01:50,340
+So let's kick it off. Why don't you tell
+our listeners a little bit about yourself,
+
+29
+00:01:50,340 --> 00:01:51,960
+your background, and your current role?
+
+30
+00:01:53,300 --> 00:01:58,260
+Sure. So I am the multimedia specialist
+and videographer here at the White Sands
+
+31
+00:01:58,260 --> 00:02:03,620
+Test Facility or WISTF. My job is to
+support WISTF through video production
+
+32
+00:02:04,080 --> 00:02:05,840
+and multimedia storytelling.
+
+33
+00:02:06,680 --> 00:02:08,820
+I've always been a storyteller at heart.
+
+34
+00:02:08,820 --> 00:02:12,920
+I've spent 14 years as a local
+church pastor, which meant
+
+35
+00:02:13,780 --> 00:02:17,360
+for many years, I've developed
+weekly sermons and talks.
+
+36
+00:02:17,360 --> 00:02:21,920
+And part of my job or muscle that's grown
+throughout the years is my ability to
+
+37
+00:02:21,920 --> 00:02:26,940
+listen deeply and to interact with people
+from all sorts of backgrounds and places.
+
+38
+00:02:27,720 --> 00:02:31,420
+And I've learned to break
+down these really maybe
+
+39
+00:02:32,220 --> 00:02:38,080
+abstract, maybe complicated ideas into
+ways that people can connect with or
+
+40
+00:02:38,080 --> 00:02:43,820
+understand. And so this life experience
+has helped me communicate with clarity and
+
+41
+00:02:43,820 --> 00:02:48,600
+empathy. Also, throughout the last 12 years,
+I've been a professional videographer,
+
+42
+00:02:48,600 --> 00:02:50,620
+photographer all throughout the state.
+
+43
+00:02:50,880 --> 00:02:56,580
+And that visual storytelling part of me
+has been a bigger part of my life for
+
+44
+00:02:56,580 --> 00:03:00,900
+such a long time. So that's actually helped
+me naturally complement the work that I
+
+45
+00:03:00,900 --> 00:03:05,520
+do here at Wistuff, which is to communicate
+these stories that might seem a little
+
+46
+00:03:06,340 --> 00:03:10,660
+grand or abstract into like concrete
+ways that people can understand.
+
+47
+00:03:10,660 --> 00:03:12,780
+So that's kind of a little bit
+about me and what I do here.
+
+48
+00:03:13,300 --> 00:03:14,780
+Hey, thanks for sharing that.
+
+49
+00:03:14,780 --> 00:03:17,140
+And that's exactly what
+we try to do on Houston.
+
+50
+00:03:17,140 --> 00:03:21,500
+We have a podcast, right, is take these
+really complex ideas or research science or
+
+51
+00:03:21,500 --> 00:03:24,500
+what we do here in human spaceflight
+and kind of break it down and, you know,
+
+52
+00:03:24,500 --> 00:03:26,620
+make it make sense to our listeners here.
+
+53
+00:03:26,620 --> 00:03:31,800
+Speaking of our listeners, this is the
+second episode in this new series with White
+
+54
+00:03:31,800 --> 00:03:35,060
+Sands Test Facility. And so
+can you give our listeners,
+
+55
+00:03:35,060 --> 00:03:37,800
+if maybe this is the first episode in
+the series that you're listening to,
+
+56
+00:03:38,040 --> 00:03:42,500
+you're based at White Sands, just geographically,
+where is it located in New Mexico?
+
+57
+00:03:42,500 --> 00:03:45,300
+And can you Describe the
+site, maybe the scenery.
+
+58
+00:03:46,900 --> 00:03:51,640
+Yes, I can. So we are in the tiny
+corner of the state of New Mexico.
+
+59
+00:03:52,400 --> 00:03:57,940
+We're tucked in between the Oregon Mountains
+and basically endless desert landscape.
+
+60
+00:03:58,580 --> 00:04:01,580
+And we're right outside the
+city of Las Cruces, New Mexico.
+
+61
+00:04:02,540 --> 00:04:05,620
+The facility itself is a pretty remote.
+
+62
+00:04:06,580 --> 00:04:08,960
+You have to drive out a
+little bit to get there,
+
+63
+00:04:08,960 --> 00:04:12,000
+which really adds to the magic
+and the mystery of this place.
+
+64
+00:04:13,220 --> 00:04:17,800
+In fact, one of my favorite things to do
+is to drive to work every morning because I
+
+65
+00:04:17,800 --> 00:04:23,200
+come in so early. I get to watch the sunrise
+right over the Oregon Mountains every
+
+66
+00:04:23,200 --> 00:04:28,880
+morning. And I get to see the sky kind of
+shift colors and really kind of paint this
+
+67
+00:04:28,880 --> 00:04:34,380
+picture of this clash between this beautiful
+sunrise and this facility that's all
+
+68
+00:04:34,380 --> 00:04:38,300
+high tech and where a ton of
+tests and innovation happens.
+
+69
+00:04:38,180 --> 00:04:39,540
+So it's a pretty cool place.
+
+70
+00:04:40,540 --> 00:04:42,400
+I love that you had mentioned, you know,
+
+71
+00:04:42,400 --> 00:04:44,040
+one of your favorite things
+is the drive to work.
+
+72
+00:04:43,740 --> 00:04:47,430
+And like I was saying is I love Houston,
+but I don't know if I would say the same.
+
+73
+00:04:47,430 --> 00:04:48,290
+The traffic is crazy.
+
+74
+00:04:49,510 --> 00:04:50,850
+But other than that, so
+
+75
+00:04:51,990 --> 00:04:57,470
+cool, really high tech facility there, kind
+of surrounded by this beautiful scenery.
+
+76
+00:04:57,750 --> 00:05:02,690
+Can you give us just an overview of what
+does White Sands specialize in and some of
+
+77
+00:05:02,690 --> 00:05:08,470
+its capabilities? Sure. So
+White Sands was founded in 1963.
+
+78
+00:05:09,710 --> 00:05:16,130
+White Sands Test Facility essentially exists
+to test and analyze potentially hazardous
+
+79
+00:05:17,110 --> 00:05:19,590
+materials, components, and systems.
+
+80
+00:05:20,090 --> 00:05:24,030
+And so these are some of the capabilities
+that we actually work on here on site.
+
+81
+00:05:24,410 --> 00:05:27,910
+We work with composite overwrapped
+pressure vessels, or COPV,
+
+82
+00:05:28,310 --> 00:05:31,330
+which we're actually currently
+working on an episode right now.
+
+83
+00:05:31,830 --> 00:05:36,750
+We work with hypervelocity impact, which
+is part of our first episode that we did
+
+84
+00:05:36,750 --> 00:05:42,230
+with you. We're working with oxygen
+systems, which this entire episode is about.
+
+85
+00:05:42,750 --> 00:05:46,150
+We also work on material flight
+systems or flight acceptance,
+
+86
+00:05:46,150 --> 00:05:49,290
+propellants and aerospace
+fluids testing and analysis.
+
+87
+00:05:49,910 --> 00:05:51,750
+We do rocket propulsion testing.
+
+88
+00:05:51,970 --> 00:05:54,170
+We do flight acceptance, standard testing,
+
+89
+00:05:54,610 --> 00:05:57,830
+and as well as spaceflight
+component services.
+
+90
+00:05:57,770 --> 00:06:01,690
+So those are some of the capabilities
+that we have here at Wistiff.
+
+91
+00:06:02,350 --> 00:06:05,830
+Some of the many, and we're so
+excited to be able to use Houston.
+
+92
+00:06:05,690 --> 00:06:09,330
+And we have a podcast as a vehicle or
+platform to just share more about all that you
+
+93
+00:06:09,330 --> 00:06:13,310
+do. And speaking of that, this
+episode is called Beyond the Spark,
+
+94
+00:06:13,310 --> 00:06:15,650
+the Oxygen Team Protecting Spaceflight.
+
+95
+00:06:16,350 --> 00:06:19,950
+What does this team do and why did you
+choose to feature them specifically?
+
+96
+00:06:21,670 --> 00:06:25,210
+This is a really cool group. I mean,
+all of the groups here are amazing.
+
+97
+00:06:25,910 --> 00:06:31,070
+But the Oxygen team basically
+specializes in something called oxygen
+
+98
+00:06:31,070 --> 00:06:36,390
+compatibility, which basically means
+figuring out how different materials and
+
+99
+00:06:36,390 --> 00:06:41,450
+systems behave when it comes to having
+or coming in contact with pure oxygen.
+
+100
+00:06:42,170 --> 00:06:47,090
+And that matters a lot because
+oxygen can be super reactive.
+
+101
+00:06:47,350 --> 00:06:50,830
+It can cause things to
+burn faster, break down,
+
+102
+00:06:50,830 --> 00:06:53,970
+or act in really
+unexpected ways sometimes.
+
+103
+00:06:53,970 --> 00:06:58,450
+As you'll listen later in the podcast,
+it violently accelerates flammability.
+
+104
+00:06:59,250 --> 00:07:04,930
+So the The engineering team studies
+how to make oxygen systems safer and
+
+105
+00:07:04,930 --> 00:07:08,610
+reliable for all kinds
+of applications and uses.
+
+106
+00:07:08,730 --> 00:07:14,350
+We find out not only spacecraft,
+aircraft, but also medical equipment,
+
+107
+00:07:14,350 --> 00:07:20,130
+etc. They've done it for so long and at
+such a high level that they're known around
+
+108
+00:07:20,130 --> 00:07:23,630
+the world as experts in this field.
+
+109
+00:07:25,230 --> 00:07:27,190
+If I can sum this up in simple terms,
+
+110
+00:07:27,190 --> 00:07:31,830
+their whole job is to make sure that
+oxygen doesn't cause problems where it
+
+111
+00:07:31,830 --> 00:07:35,370
+shouldn't, especially
+when lives depend on it.
+
+112
+00:07:35,370 --> 00:07:38,470
+And that's really what
+this episode is all about.
+
+113
+00:07:38,470 --> 00:07:44,010
+Beyond the Spark is all about
+the oxygen team going way
+
+114
+00:07:44,010 --> 00:07:46,610
+past just preventing a spark.
+
+115
+00:07:46,610 --> 00:07:51,010
+They're protecting spaceflight by making
+sure that the systems that the astronauts
+
+116
+00:07:51,010 --> 00:07:55,790
+rely on stay safe, stable, and
+honestly ready for anything.
+
+117
+00:07:57,490 --> 00:08:00,890
+That was such a great intro into
+looking forward to this episode.
+
+118
+00:08:00,890 --> 00:08:04,910
+I know I am after that just very high
+level overview of what we're about to learn
+
+119
+00:08:04,910 --> 00:08:10,530
+about. And speaking of that, as that was
+just showing showcasing how much of a great
+
+120
+00:08:10,530 --> 00:08:15,410
+storyteller you are, can you tell us a
+little bit and you you touched on this about
+
+121
+00:08:15,410 --> 00:08:18,330
+your approach to storytelling? Yeah, so
+
+122
+00:08:19,230 --> 00:08:23,930
+my personal approach to storytelling really
+comes from a mix of being an avid reader
+
+123
+00:08:24,150 --> 00:08:27,710
+as a kid, and then all
+up into my adulthood,
+
+124
+00:08:27,970 --> 00:08:33,590
+and also spending years communicating
+with people in the church as a clergy
+
+125
+00:08:33,590 --> 00:08:37,290
+and also working professionally
+with people with photo and video.
+
+126
+00:08:37,290 --> 00:08:39,430
+So it's a mix of all those things.
+
+127
+00:08:39,430 --> 00:08:44,770
+Reading has always stretched my
+imagination as it has for many people.
+
+128
+00:08:45,030 --> 00:08:50,370
+And I can remember, man, countless times
+as a young kid getting lost in books in my
+
+129
+00:08:50,410 --> 00:08:52,350
+little library in my little town.
+
+130
+00:08:52,690 --> 00:08:57,410
+And this eventually helped me understand
+how good stories are structured,
+
+131
+00:08:58,170 --> 00:09:02,350
+how to build tension, how to create
+connection with the reader or the listener,
+
+132
+00:09:02,930 --> 00:09:05,550
+and really to make big ideas stick.
+
+133
+00:09:06,510 --> 00:09:11,810
+Again, as a local clergy, I learned to
+communicate with all sorts of people every
+
+134
+00:09:11,810 --> 00:09:14,530
+week. And that's taught
+me how to listen first,
+
+135
+00:09:14,750 --> 00:09:19,150
+then shape a message in a way that
+speaks to where people actually are.
+
+136
+00:09:19,150 --> 00:09:20,630
+And so, as I went around the facility,
+
+137
+00:09:21,530 --> 00:09:24,570
+my biggest assignment It was
+just to listen, to listen.
+
+138
+00:09:24,550 --> 00:09:29,410
+And the story really comes alive by itself
+as people kind of share what they do.
+
+139
+00:09:29,370 --> 00:09:32,130
+And it's really exciting
+because people are excited.
+
+140
+00:09:32,030 --> 00:09:37,010
+These engineers, these innovators, these
+scientists are excited to share their work.
+
+141
+00:09:37,410 --> 00:09:41,210
+And the story just kind of,
+comes alive out of that.
+
+142
+00:09:41,210 --> 00:09:44,670
+And so on a creative side, this has helped
+me kind of make sure that we find the
+
+143
+00:09:44,670 --> 00:09:49,970
+moment or the emotion or the angle
+that makes that story come alive.
+
+144
+00:09:50,230 --> 00:09:54,890
+So again, for me, storytelling is
+this blend of listening to people,
+
+145
+00:09:56,050 --> 00:10:02,050
+listening to their ideas and helping
+communicate that in ways that reaches people's
+
+146
+00:10:02,310 --> 00:10:04,090
+minds and also their hearts.
+
+147
+00:10:04,750 --> 00:10:08,770
+Fernando, thank you so much for
+helping to kick off this episode.
+
+148
+00:10:08,690 --> 00:10:12,430
+And this is the second episode of our
+White Sands series, Beyond the Spark,
+
+149
+00:10:12,430 --> 00:10:14,950
+the oxygen team protecting spaceflight.
+
+150
+00:10:23,670 --> 00:10:25,710
+Enjoy. T-minus five seconds in counting.
+
+151
+00:10:26,730 --> 00:10:29,690
+Mark. Mission start. T-zero.
+
+152
+00:10:29,390 --> 00:10:30,630
+Once commit light circle.
+
+153
+00:10:30,750 --> 00:10:34,770
+There she goes. We have a podcast.
+
+154
+00:10:38,230 --> 00:10:41,810
+Fire needs three things.
+Heat, fuel, and oxygen.
+
+155
+00:10:42,130 --> 00:10:44,350
+Yeah, so actually oxygen was
+invented by the pilgrims.
+
+156
+00:10:44,290 --> 00:10:45,030
+Little known facts.
+
+157
+00:10:45,990 --> 00:10:50,330
+That's D'Angelo Maestas, a test engineer
+with the White Sands Test Facilities Oxygen
+
+158
+00:10:50,330 --> 00:10:51,670
+Systems Engineering Group.
+
+159
+00:10:51,810 --> 00:10:53,650
+What if you could just throw
+a little humor in there too?
+
+160
+00:10:53,750 --> 00:10:57,010
+And if this group has a spark,
+D'Angelo is definitely it.
+
+161
+00:10:57,290 --> 00:10:59,930
+Yeah, I just tell people I'm like,
+I get paid to start fires all day.
+
+162
+00:10:59,830 --> 00:11:02,570
+So I tell everyone that it's like I
+get to live the dream, essentially.
+
+163
+00:11:03,290 --> 00:11:06,490
+D'Angelo came to White
+Sands as an intern in 2023.
+
+164
+00:11:06,950 --> 00:11:09,590
+I've been working ever since,
+so they couldn't get rid of me.
+
+165
+00:11:10,670 --> 00:11:13,850
+At first glance, D'Angelo
+seems a little chaotic.
+
+166
+00:11:14,850 --> 00:11:17,850
+Yeah, so I definitely have
+like the messiest desk here.
+
+167
+00:11:17,950 --> 00:11:19,570
+I have like those like
+
+168
+00:11:20,490 --> 00:11:23,790
+forever bubble wrap things where they're
+like the rubber like little pushers.
+
+169
+00:11:24,250 --> 00:11:25,550
+I have a bunch of like stress balls.
+
+170
+00:11:25,730 --> 00:11:27,730
+Yeah, I got blinker fluid on my desk.
+
+171
+00:11:27,770 --> 00:11:30,790
+I got all kinds of different
+just toys and knickknacks.
+
+172
+00:11:31,030 --> 00:11:32,610
+But there's a method to his madness.
+
+173
+00:11:32,930 --> 00:11:36,670
+My area and my like approach with the work
+is lighthearted as possible while still
+
+174
+00:11:36,670 --> 00:11:38,890
+keeping that safe and
+like, you know, mentality.
+
+175
+00:11:38,470 --> 00:11:39,330
+You're keeping the work light.
+
+176
+00:11:39,330 --> 00:11:40,170
+You're under pressure, right?
+
+177
+00:11:39,950 --> 00:11:43,050
+One of John's favorite sayings is I can
+trust you can walk and chew gum at the same
+
+178
+00:11:43,050 --> 00:11:46,270
+time. And I don't think I've ever gotten
+an answer past that on how do we want to
+
+179
+00:11:46,270 --> 00:11:49,870
+shift the priority. Under pressure
+isn't just a figure of speech.
+
+180
+00:11:50,030 --> 00:11:54,230
+Here at White Sands, the O2 group recreates
+the extreme conditions where heat,
+
+181
+00:11:54,230 --> 00:11:56,930
+fuel and oxygen come together
+inside of a spacecraft.
+
+182
+00:11:57,610 --> 00:12:00,050
+When you have high pressure,
+high concentration oxygen,
+
+183
+00:12:00,050 --> 00:12:03,510
+it makes things very flammable and
+it's very easy to ignite things.
+
+184
+00:12:03,710 --> 00:12:07,510
+That's Steve Mathy, the Oxygen
+Hazards and Testing Group lead.
+
+185
+00:12:07,510 --> 00:12:10,540
+For 10 years, it's been his job
+to help answer one question.
+
+186
+00:12:10,540 --> 00:12:13,220
+Where might you have problems
+with the fire hazard?
+
+187
+00:12:13,380 --> 00:12:14,840
+Before they get to the fun part,
+
+188
+00:12:14,840 --> 00:12:18,180
+who doesn't like burning things and
+things like that, they start on paper.
+
+189
+00:12:18,320 --> 00:12:20,580
+So people will bring us
+their system schematics,
+
+190
+00:12:20,580 --> 00:12:22,240
+the parts they're using in their system,
+
+191
+00:12:22,240 --> 00:12:24,260
+and we'll dig into that and
+we'll look through them.
+
+192
+00:12:24,260 --> 00:12:26,660
+They call that an oxygen
+compatibility assessment.
+
+193
+00:12:26,980 --> 00:12:29,900
+And then they come to us when
+they have questions about, hey,
+
+194
+00:12:29,900 --> 00:12:33,740
+can we actually do this without without
+burning the whole thing down but it's more
+
+195
+00:12:33,740 --> 00:12:38,440
+complicated than that so many times people
+are like is my system safe yes or no and
+
+196
+00:12:38,440 --> 00:12:42,400
+it feels like every answer we ever
+give is it depends it depends a lot on
+
+197
+00:12:42,400 --> 00:12:45,140
+understanding what oxygen actually does
+
+198
+00:12:45,980 --> 00:12:50,300
+a lot of times people think that oxygen
+itself is flammable that's a it's a major
+
+199
+00:12:50,300 --> 00:12:55,540
+misconception about about oxygen oxygen is
+not flammable but it vigorously supports
+
+200
+00:12:55,540 --> 00:13:01,360
+the combustion of fuels that's john tilka
+he's an oxygen flight systems engineer
+
+201
+00:13:01,360 --> 00:13:04,980
+who's worked at the White
+Sands test facility since 2013.
+
+202
+00:13:08,840 --> 00:13:11,140
+Today he's walking us
+through the 250 area,
+
+203
+00:13:11,140 --> 00:13:13,900
+home to the group's high
+flow oxygen test system.
+
+204
+00:13:14,240 --> 00:13:18,220
+We even use it in sometimes
+some creative ways that like for
+
+205
+00:13:19,520 --> 00:13:23,580
+like pneumatic impact testing, like using our
+giant heat exchanger as an accumulator and doing
+
+206
+00:13:24,640 --> 00:13:29,440
+kind of weird stuff with We're the only
+ones that I know of that do like flowing,
+
+207
+00:13:29,440 --> 00:13:33,520
+heated, promoted combustion and all
+these different types of things.
+
+208
+00:13:34,040 --> 00:13:35,280
+One of the things that's so cool about
+
+209
+00:13:36,340 --> 00:13:40,680
+this facility is that we have been doing
+like highly instrumented particle impact
+
+210
+00:13:40,680 --> 00:13:43,560
+testing where we can put
+high speed video cameras,
+
+211
+00:13:44,120 --> 00:13:49,280
+put very large sapphire windows that are
+structural so we can get the pressure and
+
+212
+00:13:49,280 --> 00:13:52,020
+the flow and see all of
+the particles flowing.
+
+213
+00:13:52,440 --> 00:13:57,120
+Outside, a maze of pipes connects to a
+massive pressurized tank called a Dewar.
+
+214
+00:13:57,820 --> 00:14:00,220
+So we got a 9,000-gallon
+liquid oxygen Dewar here.
+
+215
+00:14:00,740 --> 00:14:03,900
+We've got a bunch of liquid
+flowing through our pipes.
+
+216
+00:14:03,760 --> 00:14:07,680
+We're all chilled in. You can see the
+very pretty light blue color of the liquid
+
+217
+00:14:07,680 --> 00:14:10,840
+oxygen from the bypass.
+The liquid oxygen, or LOX,
+
+218
+00:14:10,840 --> 00:14:13,380
+starts at nearly 300 degrees below zero.
+
+219
+00:14:14,020 --> 00:14:17,840
+By the end of the system, temperatures
+can reach around 1,200 degrees Fahrenheit.
+
+220
+00:14:18,220 --> 00:14:23,080
+And so right now we're flowing pyrogenic
+liquid through the pump to make sure that
+
+221
+00:14:23,080 --> 00:14:28,840
+it has enough prime so that we can
+start pumping into this large vaporizer,
+
+222
+00:14:28,840 --> 00:14:33,460
+these large aluminum fins, to
+build up gaseous oxygen pressure.
+
+223
+00:14:36,880 --> 00:14:39,610
+A storm is brewing over white sands.
+
+224
+00:14:41,110 --> 00:14:41,950
+That thing running okay?
+
+225
+00:14:43,750 --> 00:14:44,850
+What's the pressure at now?
+
+226
+00:14:47,470 --> 00:14:50,210
+And as the system builds,
+so does the weather.
+
+227
+00:14:51,350 --> 00:14:52,630
+I'm a little bit concerned if we lose
+
+228
+00:14:53,530 --> 00:14:55,530
+power from this big
+storm that's coming in,
+
+229
+00:14:55,450 --> 00:14:57,590
+we're going to activate
+the pressure release.
+
+230
+00:14:57,530 --> 00:15:00,650
+Like if we press up tonight, how much
+risk do you think we're taking on the gas
+
+231
+00:15:00,650 --> 00:15:03,650
+supply? Calculating
+risk is part of the job.
+
+232
+00:15:04,270 --> 00:15:09,890
+One of the major things is just how easy
+it is for these systems to go wrong.
+
+233
+00:15:09,830 --> 00:15:13,790
+A lot of these are really operating
+at the limits of what's possible.
+
+234
+00:15:14,090 --> 00:15:19,330
+Very small mistakes in material
+selection and operations can
+
+235
+00:15:19,330 --> 00:15:21,010
+catastrophically fail a system.
+
+236
+00:15:21,250 --> 00:15:24,570
+And failure has inevitably
+shaped the history of that work.
+
+237
+00:15:25,150 --> 00:15:28,530
+Some of its hardest lessons have
+come from crewed spaceflight.
+
+238
+00:15:29,230 --> 00:15:33,050
+So way back at the beginning, they
+were operating with 100% oxygen.
+
+239
+00:15:32,950 --> 00:15:35,310
+That was actually viewed
+as being the safer option.
+
+240
+00:15:35,570 --> 00:15:38,930
+Fire hazard is very real. It
+wasn't recognized at the time.
+
+241
+00:15:40,050 --> 00:15:42,730
+And then we had the Apollo 1 fire.
+
+242
+00:15:42,490 --> 00:15:48,030
+And that really opened a lot of people's
+eyes to the issues or the potential issues
+
+243
+00:15:48,030 --> 00:15:49,450
+that they have with oxygen.
+
+244
+00:15:49,850 --> 00:15:54,230
+All three astronauts on board
+Apollo 1, Gus Grissom, Edward H.
+
+245
+00:15:54,230 --> 00:15:57,150
+White, and Roger B. Shaffee,
+were killed in the fire.
+
+246
+00:15:57,470 --> 00:16:00,630
+Investigators never conclusively
+identified the ignition source,
+
+247
+00:16:01,170 --> 00:16:05,550
+but the review board determined the most
+likely initiator was an electrical arc.
+
+248
+00:16:05,750 --> 00:16:10,890
+Today, D'Angelo specializes in that hazard,
+figuring out how far oxygen systems can
+
+249
+00:16:10,890 --> 00:16:15,230
+be pushed safely. With a lot of
+that electrical arc research,
+
+250
+00:16:15,230 --> 00:16:19,310
+part of it was finding some of those
+thresholds on the flammability and ignitability
+
+251
+00:16:19,310 --> 00:16:23,950
+side of the house of what's a meaningful
+pressure and oxygen concentration.
+
+252
+00:16:23,610 --> 00:16:26,810
+I think it's really exciting how much
+research, even though it's only two things,
+
+253
+00:16:26,930 --> 00:16:30,250
+but it derives so many problems
+from just that one question.
+
+254
+00:16:30,930 --> 00:16:32,690
+Often, these scenarios
+don't have precedent.
+
+255
+00:16:33,330 --> 00:16:34,730
+They simply don't exist yet.
+
+256
+00:16:35,150 --> 00:16:37,470
+There's so many times where
+people come up and say,
+
+257
+00:16:37,230 --> 00:16:39,830
+can we do this for the first
+time and how do we get there?
+
+258
+00:16:40,230 --> 00:16:42,230
+One of those first-time projects is HPOP,
+
+259
+00:16:42,210 --> 00:16:46,030
+a high-pressure oxygen panel that D'Angelo
+is helping to test for upcoming deep
+
+260
+00:16:46,030 --> 00:16:50,590
+space missions. DHPOP's specialized hardware
+will support astronauts preparing for
+
+261
+00:16:50,590 --> 00:16:54,590
+spacewalks, including suit
+charging and pre-breath operations.
+
+262
+00:16:55,590 --> 00:16:58,430
+They want to try and use it
+for an on-orbit demonstration,
+
+263
+00:16:58,430 --> 00:17:01,270
+but we've been going back and forth with
+this thing for a while just because it's
+
+264
+00:17:01,270 --> 00:17:02,870
+had some of its own unique failures.
+
+265
+00:17:03,330 --> 00:17:07,450
+When D'Angelo took on the HPOP, he started
+looking for ways to simplify procedures.
+
+266
+00:17:07,770 --> 00:17:10,430
+We needed to remotely
+actuate those valves.
+
+267
+00:17:10,430 --> 00:17:13,810
+Asking John, I'm like, why can't we just
+get strings and pulleys and have me stand
+
+268
+00:17:13,810 --> 00:17:14,970
+behind the corner, right?
+
+269
+00:17:14,970 --> 00:17:17,350
+Like, why do we got to make
+this system so complex?
+
+270
+00:17:17,350 --> 00:17:19,870
+And we ultimately got it pushed through
+essentially just doing strings and pulleys.
+
+271
+00:17:19,870 --> 00:17:24,130
+We just got like throttle cable and
+attached it to the hardware like that.
+
+272
+00:17:24,130 --> 00:17:27,570
+And so I think to me that like kind
+of exemplifies what happens here.
+
+273
+00:17:27,910 --> 00:17:30,330
+It's a straightforward
+solution to a modern problem.
+
+274
+00:17:30,830 --> 00:17:34,770
+Steve explains that that kind of ingenuity
+matters as spaceflight starts pushing
+
+275
+00:17:34,770 --> 00:17:37,810
+into new territory. As you're
+pushing the boundaries,
+
+276
+00:17:37,810 --> 00:17:40,090
+you find new ways that things fail.
+
+277
+00:17:40,250 --> 00:17:46,070
+Things we have assumed were okay in the
+past, as we push further up, we discover,
+
+278
+00:17:45,710 --> 00:17:48,950
+hey, there's actually a limit in
+here of where it's not okay anymore.
+
+279
+00:17:49,310 --> 00:17:52,430
+So you've got to be able to strip back
+those margins to get as much performance out
+
+280
+00:17:52,430 --> 00:17:54,690
+of the vehicle as you can.
+But when you're doing that,
+
+281
+00:17:54,690 --> 00:17:58,430
+you really have to understand,
+one, how it's being used, and two,
+
+282
+00:17:58,430 --> 00:18:03,610
+where the limit is. So that you can ultimately
+get to a point that it's still safe,
+
+283
+00:18:03,610 --> 00:18:06,670
+but without unnecessary margin.
+
+284
+00:18:07,010 --> 00:18:08,890
+By nature, Steve is measured.
+
+285
+00:18:09,110 --> 00:18:11,170
+Yeah, I am definitely
+very much an introvert.
+
+286
+00:18:12,030 --> 00:18:14,110
+Whenever I do the personality test,
+
+287
+00:18:14,110 --> 00:18:17,730
+I'm always almost effectively pegged
+the introvert side of that scale.
+
+288
+00:18:18,070 --> 00:18:19,850
+Which is why it surprises me to learn.
+
+289
+00:18:20,210 --> 00:18:23,150
+Yeah, so for a few years there,
+I was actually a race car driver.
+
+290
+00:18:23,810 --> 00:18:27,370
+What? Yeah, only two real, kind
+of real bad crashes, but...
+
+291
+00:18:27,650 --> 00:18:30,370
+An undercover adrenaline
+junkie, apparently.
+
+292
+00:18:31,070 --> 00:18:33,250
+Yeah, so we go out to,
+we got a dirt track here.
+
+293
+00:18:33,190 --> 00:18:36,590
+Did two years in the, they called
+it the claimer class at the time,
+
+294
+00:18:36,510 --> 00:18:39,710
+which is basically just find something
+in the junkyard, knock the windows out,
+
+295
+00:18:39,710 --> 00:18:41,390
+strip the interior, throw
+in a cage and go racing.
+
+296
+00:18:41,670 --> 00:18:46,270
+And then I moved into a legend car for
+two years, 1930s cars, motorcycle engines.
+
+297
+00:18:46,390 --> 00:18:49,170
+He talks about racing the
+same way he talks about work.
+
+298
+00:18:49,470 --> 00:18:51,410
+But similar to working
+with our oxygen systems,
+
+299
+00:18:51,510 --> 00:18:56,290
+the racing can be a high-risk activity,
+but there are ways to deal with that.
+
+300
+00:18:56,290 --> 00:18:58,870
+You do a lot of things on it
+to manage the consequences of
+
+301
+00:18:59,870 --> 00:19:01,690
+any situation you might find yourself in.
+
+302
+00:19:01,690 --> 00:19:04,610
+Back at the 250 area,
+consequences are permanent.
+
+303
+00:19:04,910 --> 00:19:08,390
+The facility is covered in the
+battle scars of past tests.
+
+304
+00:19:09,630 --> 00:19:13,990
+Yeah, so this is the business end
+of the entire high flow system.
+
+305
+00:19:13,990 --> 00:19:17,030
+You can see on the ground,
+and we've got a huge amount of
+
+306
+00:19:17,970 --> 00:19:21,290
+slag and evidence of field components.
+
+307
+00:19:20,910 --> 00:19:25,270
+When you combine that with the high
+flow, it sort of like blows all of this,
+
+308
+00:19:24,950 --> 00:19:28,270
+these like molten burning
+balls of metal everywhere.
+
+309
+00:19:27,850 --> 00:19:33,450
+Sometimes it'll blow all of the lights
+off the ceiling and shoot them into the
+
+310
+00:19:33,810 --> 00:19:37,940
+desert. In high-pressure oxygen, materials
+that are difficult to ignite in normal
+
+311
+00:19:37,940 --> 00:19:40,180
+air can burn. Even metals.
+
+312
+00:19:40,920 --> 00:19:45,160
+Steve tells me that titanium, aluminum,
+and zirconium are among the most volatile.
+
+313
+00:19:45,000 --> 00:19:47,580
+There are some things that
+we're looking at in the eye.
+
+314
+00:19:47,460 --> 00:19:49,520
+We're pretty sure something's
+going to go wrong here.
+
+315
+00:19:49,440 --> 00:19:53,500
+And it's just a matter of time how many
+tests we need to run before it explodes.
+
+316
+00:19:54,340 --> 00:19:57,200
+And sometimes when it does,
+it ends up on display.
+
+317
+00:19:57,960 --> 00:19:59,780
+This is the Hall of Flame.
+
+318
+00:19:59,680 --> 00:20:01,200
+It's a bunch of failed components,
+
+319
+00:20:01,200 --> 00:20:06,220
+intentionally and unintentionally failed
+components from a really wide range of
+
+320
+00:20:06,220 --> 00:20:11,260
+different applications. Oddly enough, John seems
+proud of this museum for mangled materials.
+
+321
+00:20:12,240 --> 00:20:15,760
+A good day at Wistiff is a bad day for a
+customer because a lot of times we're doing
+
+322
+00:20:15,760 --> 00:20:18,060
+these repetitive tests that
+can get kind of tedious
+
+323
+00:20:19,540 --> 00:20:21,900
+until it's not and
+there's a big explosion.
+
+324
+00:20:22,980 --> 00:20:25,960
+And whenever that happens,
+that's a great day.
+
+325
+00:20:25,960 --> 00:20:29,860
+So when we get a reaction, we're really
+excited because that's what we are here for,
+
+326
+00:20:29,860 --> 00:20:32,460
+you know, to make sure we screen these
+failures from happening on the vehicle.
+
+327
+00:20:33,040 --> 00:20:37,540
+The White Sands High Blast facility
+can withstand up to 500 pounds of TNT.
+
+328
+00:20:38,200 --> 00:20:40,220
+Steve appropriately
+puts it into car terms.
+
+329
+00:20:40,760 --> 00:20:43,420
+So pounded TNT equivalent,
+you're definitely, definitely,
+
+330
+00:20:44,480 --> 00:20:45,860
+the glass is gone for sure.
+
+331
+00:20:45,760 --> 00:20:49,100
+And you're pulling body panels off at
+that point, but there's still a car left.
+
+332
+00:20:49,640 --> 00:20:52,920
+Yeah, by 500 pounds of TNT, the car is,
+there's, the car is gone at that point.
+
+333
+00:20:52,700 --> 00:20:55,600
+It's just shredded. Like the only thing
+that's left at that point is the engine
+
+334
+00:20:55,600 --> 00:20:58,880
+block. The 250 area, in a
+sense, is built for failure.
+
+335
+00:20:59,360 --> 00:21:04,220
+A test article can be so violent that
+it'll send burning metal in every direction
+
+336
+00:21:04,700 --> 00:21:08,820
+and also fill this entire
+building with smoke.
+
+337
+00:21:09,940 --> 00:21:12,340
+And so that's why we have so
+much ventilation down here.
+
+338
+00:21:12,460 --> 00:21:16,880
+And then we have these big roll-up
+doors that look out into the desert,
+
+339
+00:21:17,200 --> 00:21:20,760
+and you can actually see the Oregon
+Mountain Desert Peaks National Monument.
+
+340
+00:21:21,400 --> 00:21:24,300
+John knows these mountains
+well, and not just from here.
+
+341
+00:21:24,840 --> 00:21:28,800
+One of the things I really enjoy is
+participating in the Oregon Mountain Technical
+
+342
+00:21:28,800 --> 00:21:33,820
+Rescue Squad. So I'm on the volunteer
+search and rescue team for the
+
+343
+00:21:34,860 --> 00:21:38,580
+county. It's around 9,000 feet
+of altitude at the very top.
+
+344
+00:21:38,950 --> 00:21:41,870
+And there's these incredible
+rock faces up there.
+
+345
+00:21:42,290 --> 00:21:46,690
+Some of them are 1,800 feet long, which
+is almost two-thirds of El Capi Canyon,
+
+346
+00:21:46,690 --> 00:21:49,690
+Yosemite. We do a lot of
+rope rescue in particular.
+
+347
+00:21:49,830 --> 00:21:53,970
+So I specialize in trying to help people
+get off of cliffs and stuff when they're
+
+348
+00:21:57,830 --> 00:22:01,730
+stuck. By early afternoon, a thick,
+soupy wall of gray has crept in,
+
+349
+00:22:02,630 --> 00:22:04,230
+covering those cliffs completely.
+
+350
+00:22:05,490 --> 00:22:08,170
+The storm clouds are a direct
+result from Hurricane Polo,
+
+351
+00:22:08,730 --> 00:22:13,070
+a monster Pacific cyclone whose deep
+tropical moisture is streaming straight into
+
+352
+00:22:13,070 --> 00:22:14,470
+the American Southwest.
+
+353
+00:22:15,790 --> 00:22:17,910
+And this could mean
+trouble for the O2 team.
+
+354
+00:22:18,430 --> 00:22:21,750
+But John has never met a problem
+he didn't at least try to solve.
+
+355
+00:22:23,130 --> 00:22:27,710
+Yeah, when I was a little kid, I always
+liked to watch the movie Apollo 13.
+
+356
+00:22:28,530 --> 00:22:33,810
+and I would turn off all the lights
+in my room and I would play with Legos
+
+357
+00:22:34,550 --> 00:22:39,370
+and kind of pretend I was trying to fit the
+CO2 scrubber from the round one into the
+
+358
+00:22:39,370 --> 00:22:42,450
+square one and have to work all that out.
+
+359
+00:22:42,650 --> 00:22:46,470
+Like Apollo 1, the disaster in Apollo
+13 was caused by an electrical arc.
+
+360
+00:22:46,790 --> 00:22:50,090
+This time, the stray spark was
+hidden inside oxygen tank number 2,
+
+361
+00:22:50,550 --> 00:22:54,210
+the aftermath of a voltage mismatch
+that had cooked the wiring.
+
+362
+00:22:55,130 --> 00:23:00,530
+I ended up getting to work with one of the
+guys in an NESC assessment, Hank Rotter,
+
+363
+00:23:00,530 --> 00:23:02,070
+that was portrayed in Apollo 13.
+
+364
+00:23:02,350 --> 00:23:04,430
+So this whole thing has come full circle.
+
+365
+00:23:07,590 --> 00:23:10,210
+We've got to decide in a little
+bit if we're going to go or not go.
+
+366
+00:23:13,730 --> 00:23:17,570
+With the site now on Floodwatch,
+the O2 team weighs the odds.
+
+367
+00:23:18,550 --> 00:23:20,810
+I think there's like a non-zero
+chance we're going to lose power.
+
+368
+00:23:21,050 --> 00:23:24,110
+And if it lasts longer
+than the backup system,
+
+369
+00:23:23,710 --> 00:23:25,310
+then we're going to vent all that gas.
+
+370
+00:23:25,010 --> 00:23:29,650
+And that's going to take like four trailers
+of locks to fill up again and three
+
+371
+00:23:29,650 --> 00:23:32,070
+weeks. The stakes are too high.
+
+372
+00:23:32,410 --> 00:23:33,410
+Testing can wait.
+
+373
+00:23:34,310 --> 00:23:36,090
+Yeah, I mean, that's number one.
+
+374
+00:23:35,850 --> 00:23:36,910
+We don't compromise
+
+375
+00:23:37,770 --> 00:23:40,670
+on personnel safety, period.
+
+376
+00:23:41,230 --> 00:23:45,460
+Yeah. If the test isn't ready to
+do, then the test isn't ready to do.
+
+377
+00:23:45,440 --> 00:23:48,580
+If we generate garbage test
+results because we rush it,
+
+378
+00:23:48,520 --> 00:23:51,580
+then that's not valuable to the customer.
+
+379
+00:23:51,580 --> 00:23:54,620
+The right decision can pay off big time.
+
+380
+00:23:55,280 --> 00:23:57,340
+As for the people who
+make those decisions...
+
+381
+00:23:57,640 --> 00:23:59,240
+We're just kind of like the unsung heroes.
+
+382
+00:23:59,120 --> 00:24:02,400
+It's not a lot of times that you
+see us getting the big old rewards.
+
+383
+00:24:02,600 --> 00:24:05,800
+We're at some shack parked
+in the desert, right?
+
+384
+00:24:06,860 --> 00:24:10,460
+Of course, the data that comes
+out of that shack goes a long way.
+
+385
+00:24:10,460 --> 00:24:16,100
+Every crewed spacecraft since the space
+shuttle has flown using flight rationale
+
+386
+00:24:15,680 --> 00:24:17,800
+generated by this test system.
+
+387
+00:24:17,800 --> 00:24:22,880
+Every single crewed vehicle flies on
+data that's either made special for it or
+
+388
+00:24:22,880 --> 00:24:25,940
+historically that's been
+generated in this facility.
+
+389
+00:24:26,360 --> 00:24:30,540
+They know that legacy didn't
+start with them. I'll remember
+
+390
+00:24:31,520 --> 00:24:37,440
+papers that I read from back in the day
+that people don't remember existed and
+
+391
+00:24:37,440 --> 00:24:38,560
+we can reference those.
+
+392
+00:24:38,880 --> 00:24:41,160
+There's a lot of like, we're
+standing on the shoulders of giants.
+
+393
+00:24:42,040 --> 00:24:43,800
+And getting credit isn't really the point.
+
+394
+00:24:44,020 --> 00:24:47,320
+Some of the credit isn't always there,
+but we get to see our work going,
+
+395
+00:24:47,220 --> 00:24:48,560
+so that makes it incredibly rewarding.
+
+396
+00:24:49,660 --> 00:24:53,600
+Heat, fuel, oxygen. A fire
+doesn't start without all three.
+
+397
+00:24:53,760 --> 00:24:55,700
+D'Angelo says the group
+works the same way.
+
+398
+00:24:56,480 --> 00:24:59,440
+But if someone's not here,
+it's quite a tremendous hit.
+
+399
+00:24:59,400 --> 00:25:03,180
+Each of us are so unique in our own
+methods and our own backgrounds.
+
+400
+00:25:03,500 --> 00:25:05,480
+So they step up for each other.
+
+401
+00:25:06,180 --> 00:25:11,840
+None of us will shy away from making
+sure someone else will succeed at maybe
+
+402
+00:25:12,300 --> 00:25:13,640
+a small cost to ourselves.
+
+403
+00:25:13,540 --> 00:25:15,940
+Everyone lends a hand because they
+know they're going to need a hand.
+
+404
+00:25:16,480 --> 00:25:18,640
+And for John, that's what it's all about.
+
+405
+00:25:19,340 --> 00:25:23,420
+Yeah, absolutely. I love helping people
+and I love working with other people.
+
+406
+00:25:23,780 --> 00:25:28,480
+And I think it's just so beautiful
+what people can accomplish together.
+
+407
+00:25:29,920 --> 00:25:31,740
+So as I head back to the main building,
+
+408
+00:25:32,040 --> 00:25:36,700
+I carry with me a deeper appreciation
+for the oxygen group at White Sands Test
+
+409
+00:25:36,700 --> 00:25:39,880
+Facility, how they
+prepare, how they adapt,
+
+410
+00:25:39,880 --> 00:25:42,340
+and how their work keeps so
+much else moving forward.
+
+411
+00:25:44,880 --> 00:25:46,630
+I feel a drop of water on my face.
+
+412
+00:25:48,810 --> 00:25:50,110
+Then I hear the sound.
+
+413
+00:25:54,270 --> 00:25:55,610
+The test may be called off today,
+
+414
+00:25:56,650 --> 00:25:58,710
+but I know that their mission is not.
+
+415
+00:26:02,550 --> 00:26:04,610
+I used to go ahead. Stop
+of the space shuttle.
+
+416
+00:26:04,670 --> 00:26:06,710
+Roger, zero G and I feel...
+
+417
+00:26:06,250 --> 00:26:07,850
+Subtle has cleared the dial.
+
+418
+00:26:07,630 --> 00:26:09,850
+Became in peace for all mankind.
+
+419
+00:26:09,610 --> 00:26:12,690
+Actually, it's a huge honor
+to bring a record like this.
+
+420
+00:26:12,150 --> 00:26:15,330
+Not because they are easy. Thanks
+
+421
+00:26:18,310 --> 00:26:21,650
+for sticking around. I hope you enjoyed
+the second episode from our team at White
+
+422
+00:26:21,650 --> 00:26:23,710
+Sands. And there's more to
+come in the White Sands series.
+
+423
+00:26:23,910 --> 00:26:26,110
+Our first episode, The
+Gunslingers of White Sands,
+
+424
+00:26:26,110 --> 00:26:29,910
+is already available as episode
+444 of Houston We Have a Podcast.
+
+425
+00:26:29,910 --> 00:26:33,690
+And stay tuned for our third episode
+coming out next month, January 2027.
+
+426
+00:26:34,030 --> 00:26:37,470
+In the meantime, you can explore more
+capabilities and stories about Whitesands at
+
+427
+00:26:37,470 --> 00:26:40,290
+nasa.gov forward slash
+Whitesands Test Facility.
+
+428
+00:26:40,310 --> 00:26:43,530
+The full collection of Houston We Have
+a podcast episodes and all of the other
+
+429
+00:26:43,530 --> 00:26:47,730
+wonderful NASA podcasts can be found
+at nasa.gov forward slash podcast.
+
+430
+00:26:47,730 --> 00:26:51,630
+You can check out the NASA Johnson Space
+Center on Facebook, X, and Instagram.
+
+431
+00:26:51,850 --> 00:26:54,870
+If you have any questions or
+suggestions for future episodes,
+
+432
+00:26:54,870 --> 00:26:58,190
+email nasahoustonpodcast at mail.nasa.gov.
+
+433
+00:26:58,570 --> 00:27:02,630
+The interview that started this episode
+was recorded on October 29th, 2026.
+
+434
+00:27:02,630 --> 00:27:06,250
+The narrative portion was recorded
+and produced in October of 2026.
+
+435
+00:27:06,490 --> 00:27:10,150
+This episode of the White Sand Series was
+produced by technical editor and writer
+
+436
+00:27:10,150 --> 00:27:13,690
+Catherine Martinez and hosted
+by me, Fernando Morales.
+
+437
+00:27:14,130 --> 00:27:16,630
+Recording and audio engineering
+was also done by me.
+
+438
+00:27:16,830 --> 00:27:20,490
+A very special thanks to Laura Lozada
+and Anthony Quiterio from the White Sands
+
+439
+00:27:20,490 --> 00:27:22,530
+Publications team for
+all of their support.
+
+440
+00:27:22,890 --> 00:27:25,250
+Houston We Have a Podcast
+is produced by Dane Turner.
+
+441
+00:27:25,250 --> 00:27:27,350
+Audio engineers are Will
+Flato and Daniel Toll.
+
+442
+00:27:27,350 --> 00:27:30,530
+Social media is managed by Leah
+Sheshire and Kelsey Howard.
+
+443
+00:27:30,530 --> 00:27:33,990
+Houston We Have a Podcast was created
+and is supervised by Gary Jordan.
+
+444
+00:27:33,990 --> 00:27:36,830
+Let the team know what you think of
+their podcast by giving them a rating and
+
+445
+00:27:36,830 --> 00:27:38,830
+feedback on whatever
+platform you're listening on.
+
+446
+00:27:38,830 --> 00:27:40,370
+Houston, we have a podcast.
+
+447
+00:27:40,270 --> 00:27:41,390
+We'll be back next week.
+
+448
+00:27:41,390 --> 00:27:47,790
+Three, two, one. This is
+an official NASA podcast.
