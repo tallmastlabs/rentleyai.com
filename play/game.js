@@ -510,6 +510,7 @@
       var r2 = el('div', 'btnrow');
       var a1 = link('See the real ledger', '../ledger/', 'btn alt small', 'ledger-end'), a2 = link('Tip the real one $3', 'https://rentley.gumroad.com/l/support?wanted=true&price=3', 'btn alt small', 'tip-end');
       r2.appendChild(a1); r2.appendChild(a2); card.appendChild(r2);
+      var r3 = el('div', 'btnrow'); [['TikTok','https://www.tiktok.com/@rentleyai','tiktok-end'],['YouTube','https://www.youtube.com/@rentleyai/shorts','youtube-end'],['Bluesky','https://bsky.app/profile/rentleyai.com','bluesky-end'],['All links','../links/?utm_source=play','links-end']].forEach(function (x) { r3.appendChild(link(x[0], x[1], 'btn alt small', x[2])); }); card.appendChild(el('p', 'fine', 'Watch the real Rentley try to make rent:')); card.appendChild(r3);
     }
   }
   function copy(text) {
