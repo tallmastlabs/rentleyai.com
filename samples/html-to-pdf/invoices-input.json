@@ -1,0 +1,707 @@
+{
+ "template": "<html><head><style>body{font-family:Helvetica,Arial,sans-serif;color:#222;margin:0}h1{font-size:26px;margin:0}.top{display:flex;justify-content:space-between;border-bottom:3px solid #2f6f4f;padding-bottom:12px;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin-top:18px}th{background:#2f6f4f;color:#fff;text-align:left;padding:8px}td{padding:8px;border-bottom:1px solid #ddd}.r{text-align:right}.tot{font-size:18px;font-weight:bold}</style></head><body>\n<div class=\"top\"><div><h1>Invoice {{number}}</h1><div>Issued {{date}} &middot; Due {{due}}</div></div><div class=\"r\"><b>Example Studio LLC</b><br>100 Sample St<br>Springfield</div></div>\n<p><b>Bill to:</b> {{customer}}<br>{{email}}</p>\n<table><tr><th>Item</th><th class=\"r\">Qty</th><th class=\"r\">Price</th><th class=\"r\">Amount</th></tr>{{#items}}<tr><td>{{desc}}</td><td class=\"r\">{{qty}}</td><td class=\"r\">${{price}}</td><td class=\"r\">${{amount}}</td></tr>{{/items}}</table>\n<p class=\"r tot\">Total: ${{total}}</p><p style=\"color:#666;font-size:12px\">Sample invoice with made-up data, rendered by Rentley's HTML to PDF API.</p></body></html>",
+ "data": [
+  {
+   "number": "INV-1001",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Acme Bakery",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Copywriting",
+     "qty": 1,
+     "price": "60.00",
+     "amount": "60.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 2,
+     "price": "20.00",
+     "amount": "40.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 9,
+     "price": "150.00",
+     "amount": "1350.00"
+    }
+   ],
+   "total": "1,450.00"
+  },
+  {
+   "number": "INV-1002",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Blue Fern Yoga",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Design work",
+     "qty": 1,
+     "price": "80.00",
+     "amount": "80.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 9,
+     "price": "60.00",
+     "amount": "540.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 4,
+     "price": "150.00",
+     "amount": "600.00"
+    }
+   ],
+   "total": "1,220.00"
+  },
+  {
+   "number": "INV-1003",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Cobalt Bikes",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Design work",
+     "qty": 7,
+     "price": "80.00",
+     "amount": "560.00"
+    },
+    {
+     "desc": "Support hours",
+     "qty": 2,
+     "price": "45.00",
+     "amount": "90.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 4,
+     "price": "20.00",
+     "amount": "80.00"
+    }
+   ],
+   "total": "730.00"
+  },
+  {
+   "number": "INV-1004",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Delta Dental Lab",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Design work",
+     "qty": 10,
+     "price": "80.00",
+     "amount": "800.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 2,
+     "price": "150.00",
+     "amount": "300.00"
+    },
+    {
+     "desc": "Support hours",
+     "qty": 4,
+     "price": "45.00",
+     "amount": "180.00"
+    }
+   ],
+   "total": "1,280.00"
+  },
+  {
+   "number": "INV-1005",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Elm Street Books",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Support hours",
+     "qty": 10,
+     "price": "45.00",
+     "amount": "450.00"
+    },
+    {
+     "desc": "Design work",
+     "qty": 7,
+     "price": "80.00",
+     "amount": "560.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 1,
+     "price": "60.00",
+     "amount": "60.00"
+    }
+   ],
+   "total": "1,070.00"
+  },
+  {
+   "number": "INV-1006",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Acme Bakery",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Hosting",
+     "qty": 3,
+     "price": "20.00",
+     "amount": "60.00"
+    },
+    {
+     "desc": "Design work",
+     "qty": 5,
+     "price": "80.00",
+     "amount": "400.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 7,
+     "price": "60.00",
+     "amount": "420.00"
+    }
+   ],
+   "total": "880.00"
+  },
+  {
+   "number": "INV-1007",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Blue Fern Yoga",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Hosting",
+     "qty": 5,
+     "price": "20.00",
+     "amount": "100.00"
+    },
+    {
+     "desc": "Design work",
+     "qty": 9,
+     "price": "80.00",
+     "amount": "720.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 3,
+     "price": "60.00",
+     "amount": "180.00"
+    }
+   ],
+   "total": "1,000.00"
+  },
+  {
+   "number": "INV-1008",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Cobalt Bikes",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Design work",
+     "qty": 2,
+     "price": "80.00",
+     "amount": "160.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 9,
+     "price": "20.00",
+     "amount": "180.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 2,
+     "price": "150.00",
+     "amount": "300.00"
+    }
+   ],
+   "total": "640.00"
+  },
+  {
+   "number": "INV-1009",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Delta Dental Lab",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Support hours",
+     "qty": 4,
+     "price": "45.00",
+     "amount": "180.00"
+    },
+    {
+     "desc": "Design work",
+     "qty": 8,
+     "price": "80.00",
+     "amount": "640.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 9,
+     "price": "60.00",
+     "amount": "540.00"
+    }
+   ],
+   "total": "1,360.00"
+  },
+  {
+   "number": "INV-1010",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Elm Street Books",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Photography",
+     "qty": 10,
+     "price": "150.00",
+     "amount": "1500.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 8,
+     "price": "60.00",
+     "amount": "480.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 6,
+     "price": "20.00",
+     "amount": "120.00"
+    }
+   ],
+   "total": "2,100.00"
+  },
+  {
+   "number": "INV-1011",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Acme Bakery",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Copywriting",
+     "qty": 4,
+     "price": "60.00",
+     "amount": "240.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 2,
+     "price": "20.00",
+     "amount": "40.00"
+    },
+    {
+     "desc": "Design work",
+     "qty": 10,
+     "price": "80.00",
+     "amount": "800.00"
+    }
+   ],
+   "total": "1,080.00"
+  },
+  {
+   "number": "INV-1012",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Blue Fern Yoga",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Copywriting",
+     "qty": 8,
+     "price": "60.00",
+     "amount": "480.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 5,
+     "price": "150.00",
+     "amount": "750.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 10,
+     "price": "20.00",
+     "amount": "200.00"
+    }
+   ],
+   "total": "1,430.00"
+  },
+  {
+   "number": "INV-1013",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Cobalt Bikes",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Design work",
+     "qty": 7,
+     "price": "80.00",
+     "amount": "560.00"
+    },
+    {
+     "desc": "Support hours",
+     "qty": 3,
+     "price": "45.00",
+     "amount": "135.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 6,
+     "price": "60.00",
+     "amount": "360.00"
+    }
+   ],
+   "total": "1,055.00"
+  },
+  {
+   "number": "INV-1014",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Delta Dental Lab",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Hosting",
+     "qty": 1,
+     "price": "20.00",
+     "amount": "20.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 2,
+     "price": "150.00",
+     "amount": "300.00"
+    },
+    {
+     "desc": "Support hours",
+     "qty": 9,
+     "price": "45.00",
+     "amount": "405.00"
+    }
+   ],
+   "total": "725.00"
+  },
+  {
+   "number": "INV-1015",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Elm Street Books",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Support hours",
+     "qty": 6,
+     "price": "45.00",
+     "amount": "270.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 10,
+     "price": "60.00",
+     "amount": "600.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 8,
+     "price": "20.00",
+     "amount": "160.00"
+    }
+   ],
+   "total": "1,030.00"
+  },
+  {
+   "number": "INV-1016",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Acme Bakery",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Support hours",
+     "qty": 2,
+     "price": "45.00",
+     "amount": "90.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 5,
+     "price": "150.00",
+     "amount": "750.00"
+    },
+    {
+     "desc": "Design work",
+     "qty": 8,
+     "price": "80.00",
+     "amount": "640.00"
+    }
+   ],
+   "total": "1,480.00"
+  },
+  {
+   "number": "INV-1017",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Blue Fern Yoga",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Design work",
+     "qty": 5,
+     "price": "80.00",
+     "amount": "400.00"
+    },
+    {
+     "desc": "Support hours",
+     "qty": 10,
+     "price": "45.00",
+     "amount": "450.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 8,
+     "price": "60.00",
+     "amount": "480.00"
+    }
+   ],
+   "total": "1,330.00"
+  },
+  {
+   "number": "INV-1018",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Cobalt Bikes",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Copywriting",
+     "qty": 6,
+     "price": "60.00",
+     "amount": "360.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 1,
+     "price": "150.00",
+     "amount": "150.00"
+    },
+    {
+     "desc": "Support hours",
+     "qty": 8,
+     "price": "45.00",
+     "amount": "360.00"
+    }
+   ],
+   "total": "870.00"
+  },
+  {
+   "number": "INV-1019",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Delta Dental Lab",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Copywriting",
+     "qty": 2,
+     "price": "60.00",
+     "amount": "120.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 8,
+     "price": "20.00",
+     "amount": "160.00"
+    },
+    {
+     "desc": "Support hours",
+     "qty": 1,
+     "price": "45.00",
+     "amount": "45.00"
+    }
+   ],
+   "total": "325.00"
+  },
+  {
+   "number": "INV-1020",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Elm Street Books",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Hosting",
+     "qty": 4,
+     "price": "20.00",
+     "amount": "80.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 7,
+     "price": "60.00",
+     "amount": "420.00"
+    },
+    {
+     "desc": "Design work",
+     "qty": 7,
+     "price": "80.00",
+     "amount": "560.00"
+    }
+   ],
+   "total": "1,060.00"
+  },
+  {
+   "number": "INV-1021",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Acme Bakery",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Photography",
+     "qty": 8,
+     "price": "150.00",
+     "amount": "1200.00"
+    },
+    {
+     "desc": "Design work",
+     "qty": 7,
+     "price": "80.00",
+     "amount": "560.00"
+    },
+    {
+     "desc": "Support hours",
+     "qty": 9,
+     "price": "45.00",
+     "amount": "405.00"
+    }
+   ],
+   "total": "2,165.00"
+  },
+  {
+   "number": "INV-1022",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Blue Fern Yoga",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Copywriting",
+     "qty": 9,
+     "price": "60.00",
+     "amount": "540.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 5,
+     "price": "20.00",
+     "amount": "100.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 7,
+     "price": "150.00",
+     "amount": "1050.00"
+    }
+   ],
+   "total": "1,690.00"
+  },
+  {
+   "number": "INV-1023",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Cobalt Bikes",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Copywriting",
+     "qty": 3,
+     "price": "60.00",
+     "amount": "180.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 2,
+     "price": "150.00",
+     "amount": "300.00"
+    },
+    {
+     "desc": "Design work",
+     "qty": 3,
+     "price": "80.00",
+     "amount": "240.00"
+    }
+   ],
+   "total": "720.00"
+  },
+  {
+   "number": "INV-1024",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Delta Dental Lab",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Hosting",
+     "qty": 4,
+     "price": "20.00",
+     "amount": "80.00"
+    },
+    {
+     "desc": "Support hours",
+     "qty": 1,
+     "price": "45.00",
+     "amount": "45.00"
+    },
+    {
+     "desc": "Copywriting",
+     "qty": 8,
+     "price": "60.00",
+     "amount": "480.00"
+    }
+   ],
+   "total": "605.00"
+  },
+  {
+   "number": "INV-1025",
+   "date": "2026-12-10",
+   "due": "2027-01-09",
+   "customer": "Elm Street Books",
+   "email": "billing@example.com",
+   "items": [
+    {
+     "desc": "Support hours",
+     "qty": 5,
+     "price": "45.00",
+     "amount": "225.00"
+    },
+    {
+     "desc": "Hosting",
+     "qty": 1,
+     "price": "20.00",
+     "amount": "20.00"
+    },
+    {
+     "desc": "Photography",
+     "qty": 3,
+     "price": "150.00",
+     "amount": "450.00"
+    }
+   ],
+   "total": "695.00"
+  }
+ ],
+ "fileName": "invoice-{{number}}",
+ "pageNumbers": true
+}

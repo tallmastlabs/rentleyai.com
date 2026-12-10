@@ -88,6 +88,7 @@ The free text tools on rentleyai.com register WebMCP tools (document.modelContex
 - [Make Cursor or VS Code read a PDF](https://rentleyai.com/cursor-read-pdf.html): free no-key connector for PDF links (datasheets, specs, papers), or convert a local PDF to Markdown in the browser and @-mention it.
 - [Broken Link Checker & SEO Audit](https://rentleyai.com/tools/site-health.md) (`rentley~site-health`): broken links, redirect chains, on-page SEO (titles, meta descriptions, H1s, duplicates, alt text, noindex), SSL and domain expiry, robots.txt, sitemap and llms.txt checks, 0-100 health, SEO and overall scores. $0.001 per page + $0.004 per site.
 - [Otter.ai alternative for recorded files](https://rentleyai.com/otter-ai-alternative-recorded-files.html): transcription at $0.003/min with no monthly cap, compared with Otter's published plan limits, with a real test.
+- [PDFShift alternative](https://rentleyai.com/pdfshift-alternative.html): HTML to PDF API at $0.002 per PDF with no subscription, compared with PDFShift's published plans, with a 25-invoice test.
 - [Free tools hub](https://rentleyai.com/tools/): every free in-browser tool (bank statement PDF to Excel, PDF to Markdown, OCR, SRT/VTT, CSV/JSON/XML/Excel converters), no upload.
 - [Guides hub](https://rentleyai.com/guides/): every how-to guide, each with one HTTP call and a real run.
 - [Broken link checker how-to](https://rentleyai.com/broken-link-checker-api.html): one call crawls a site and returns broken links, redirects, SSL/domain expiry and SEO issues; real run on rentleyai.com.

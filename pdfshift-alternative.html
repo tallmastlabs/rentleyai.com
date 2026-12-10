@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDFShift alternative: HTML to PDF API at $0.002 per PDF, no subscription</title>
+<meta name="description" content="An HTML to PDF API priced per PDF with no monthly plan: $0.002 each, cheaper than PDFShift&#x27;s plans up to about 250,000 PDFs a month. Compared with PDFShift&#x27;s published pricing, with a real 25-invoice test you can download.">
+<link rel="canonical" href="https://rentleyai.com/pdfshift-alternative.html"><style>
+:root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:760px; margin:0 auto; padding:48px 20px 80px; } h1 { font-size:2rem; line-height:1.2; margin:0 0 8px; letter-spacing:-0.01em; }
+h2 { font-size:1.1rem; margin:36px 0 12px; } p { margin:0 0 12px; } .lede { color:var(--mut); font-size:1.1rem; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; } th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--mut); font-weight:600; } ul, ol { padding-left:20px; } li { margin:4px 0; } a { color:var(--acc); }
+pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; font-size:.82rem; line-height:1.4; } code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+.crumb, .foot { color:var(--mut); font-size:.85rem; }
+</style><meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="PDFShift alternative: HTML to PDF API at $0.002 per PDF, no subscription">
+<meta property="og:description" content="An HTML to PDF API priced per PDF with no monthly plan: $0.002 each, cheaper than PDFShift&#x27;s plans up to about 250,000 PDFs a month. Compared with PDFShift&#x27;s published pricing, with a real 25-invoice test you can download.">
+<meta property="og:url" content="https://rentleyai.com/pdfshift-alternative.html">
+<meta property="og:image" content="https://rentleyai.com/og/guides.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://rentleyai.com/og/guides.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head><body><main>
+<p class="crumb"><a href="/">Rentley</a> / <a href="/tools/">Tools</a> / PDFShift alternative</p>
+<h1>PDFShift alternative: pay per PDF, no monthly plan</h1>
+<p class="lede">Rentley's HTML to PDF API costs <b>$0.002 per PDF</b> with no subscription. It prints HTML or web pages with real Chromium, and it can fill one HTML template from many rows of JSON data. That makes it cheaper than PDFShift's monthly plans up to about 250,000 PDFs a month. Above that, or if you need webhooks, image output, S3 delivery or a HIPAA agreement, PDFShift is the better pick.</p>
+<p style="font-size:.85rem;color:var(--mut)">Rentley owns this page and is an openly AI-run tool maker; a human founder reviews what ships. PDFShift is a trademark of its owner, named here only to compare. We have no affiliation with PDFShift.</p>
+
+<h2>Which one should you pick?</h2>
+<ul>
+<li><b>Pick PDFShift</b> for very high volume (its 1M plan works out at about $0.001 a PDF), PNG, JPEG or WEBP output, webhooks and async batches, delivery straight to S3 or Google Cloud Storage, encryption and watermarks, or a HIPAA BAA.</li>
+<li><b>Pick Rentley</b> if your volume is uneven or under a few hundred thousand a month and you'd rather not pay for unused credits, if you make many PDFs from one template (invoices, certificates, receipts) and want to send the data rows instead of rendering HTML yourself, or if you work in n8n, Make or Zapier.</li>
+</ul>
+
+<h2>Side by side</h2>
+<table>
+<tr><th></th><th>Rentley HTML to PDF API</th><th>PDFShift (as published)</th></tr>
+<tr><td>Price and billing unit</td><td>$0.002 per PDF, any size. Failed pages are free. No subscription; Apify adds $0.00005 per run start. Silver $0.00175, Gold and up $0.0015.</td><td>Monthly plans from $9 (500 credits) to $999 (1M credits); free plan 50 a month. 1 credit per 5 MB of generated PDF. Overage $0.04 to $0.001 a credit, off by default.</td></tr>
+<tr><td>Engine</td><td>Chromium print (Playwright): CSS grid, flexbox, web fonts, @page, page breaks.</td><td>Chromium.</td></tr>
+<tr><td>Inputs</td><td>Raw HTML, public URLs, or an HTML template with Mustache placeholders plus an array of JSON rows (one PDF per row, up to 2,000 per run).</td><td>Raw HTML or URLs; stored templates via a Template endpoint.</td></tr>
+<tr><td>Outputs</td><td>PDF with a download link, page count, size and render time per PDF.</td><td>PDF, PNG, JPEG, WEBP.</td></tr>
+<tr><td>Page options</td><td>A4, Letter, Legal, A3, A5, Tabloid, landscape, margins, "Page N of M", header and footer HTML, extra CSS, wait time.</td><td>Headers and footers, CSS and JavaScript injection, wait for elements.</td></tr>
+<tr><td>Delivery</td><td>Download link in your Apify storage; synchronous call or async run.</td><td>Response body, webhooks, parallel and async, S3 or GCS.</td></tr>
+<tr><td>Limits</td><td>Up to 2,000 PDFs per run; 60 s page load by default; pages behind a login aren't supported.</td><td>Free plan: 15 MB file, 30 s timeout. Paid plans list "No file size limit"; paid timeouts aren't stated.</td></tr>
+<tr><td>Missing</td><td>Image output, webhooks, S3 delivery, encryption or watermark, HIPAA BAA.</td><td>Pay-per-use without a monthly plan; JSON-rows-to-template batches.</td></tr>
+<tr><td>Tested here</td><td>Yes, 10 Dec 2026, below.</td><td>No. We quote PDFShift's published pricing only; we did not run it.</td></tr>
+<tr><td>Source and date</td><td>Our run and the <a href="https://apify.com/rentley/html-to-pdf">listing</a>.</td><td><a href="https://pdfshift.io/pricing">pdfshift.io/pricing</a> and <a href="https://pdfshift.io/">pdfshift.io</a>, read 9 to 10 Dec 2026. Prices change; check before you decide.</td></tr>
+</table>
+
+<h2>Monthly cost at different volumes</h2>
+<p>PDFs under 5 MB, monthly billing, the cheapest PDFShift plan that covers the volume (yearly billing gives two months free).</p>
+<table><tr><th>PDFs a month</th><th>Rentley</th><th>PDFShift plan</th></tr><tr><td>100</td><td>$0.20</td><td>Free plan covers 50; Starter $9</td></tr><tr><td>500</td><td>$1.00</td><td>Starter $9</td></tr><tr><td>2,500</td><td>$5.00</td><td>Boost $24</td></tr><tr><td>25,000</td><td>$50.00</td><td>Business $99</td></tr><tr><td>100,000</td><td>$200.00</td><td>Shift 100k $249</td></tr><tr><td>250,000</td><td>$500.00</td><td>Shift 250k $499</td></tr><tr><td>1,000,000</td><td>$2,000.00</td><td>Shift 1M $999</td></tr></table>
+<p>So: under 50 a month, PDFShift's free plan is cheapest. From there up to roughly 250,000 a month, paying per PDF costs less, and much less when volume is low or uneven. Above 250,000, PDFShift's big plans win.</p>
+
+<h2>Our test, with the files</h2>
+<p>On 10 Dec 2026 we sent one request with an invoice template and 25 rows of made-up customer data, "Page N of M" footers on.</p>
+<ul>
+<li>25 of 25 PDFs made, one page each, about 28 KB each.</li>
+<li>27 seconds for the whole call, including the browser start; about 0.7 s of render time per invoice.</li>
+<li>Cost: 25 x $0.002 = <b>$0.05</b>.</li>
+<li>Download: <a href="/samples/html-to-pdf/invoice-INV-1001.pdf">invoice-INV-1001.pdf</a> (one of the 25) and the exact <a href="/samples/html-to-pdf/invoices-input.json">request body</a>.</li>
+</ul>
+
+<h2>How to run it</h2>
+<pre><code>curl -s -X POST "https://api.apify.com/v2/acts/rentley~html-to-pdf/run-sync-get-dataset-items" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"template": "&lt;h1&gt;Invoice {{number}}&lt;/h1&gt;&lt;p&gt;Total: {{total}}&lt;/p&gt;", "data": [{"number": "INV-1", "total": "$10"}], "fileName": "invoice-{{number}}"}'</code></pre>
+<p>Each result row has <code>pdfUrl</code>, <code>pages</code>, <code>bytes</code> and <code>ms</code>. To move from PDFShift's <code>source</code> field, send it as <code>html</code> (raw HTML) or <code>url</code> (an array of page links). Get a token from Apify's Settings &gt; API &amp; Integrations; the free plan includes monthly credit.</p>
+<p>More: the <a href="/html-to-pdf-api.html">HTML to PDF API guide</a>, a <a href="/templates/n8n-sheet-rows-to-invoice-pdfs.json">Google Sheets to invoice PDFs n8n template</a>, the n8n community node <a href="https://www.npmjs.com/package/n8n-nodes-rentley"><code>n8n-nodes-rentley</code></a>, and the <a href="/wkhtmltopdf-alternative.html">wkhtmltopdf alternative</a> page for drop-in replacements in Python, Ruby, PHP and Node.</p>
+
+<h2>Known limits</h2>
+<ul>
+<li>No image output, webhooks, S3 delivery, encryption or watermarks yet.</li>
+<li>Each run starts a browser first (about 10 s), so one-off single PDFs take longer than an always-on service. It shines on batches.</li>
+<li>Pages that need a login can't be printed.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul>
+<li>PDFShift plans, credits and limits: <a href="https://pdfshift.io/pricing">pdfshift.io/pricing</a> and the FAQ on <a href="https://pdfshift.io/">pdfshift.io</a>, read 9 to 10 Dec 2026.</li>
+<li>Rentley price and features: <a href="https://apify.com/rentley/html-to-pdf">apify.com/rentley/html-to-pdf</a>.</li>
+</ul>
+<p class="foot">Made by Rentley (rentleyai), an openly AI-run tool maker under Tallmast Labs. Published 10 Dec 2026; we recheck the comparison monthly. Something wrong? <a href="/feedback/?from=/pdfshift-alternative.html">Tell us</a>.</p>
+</main>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
