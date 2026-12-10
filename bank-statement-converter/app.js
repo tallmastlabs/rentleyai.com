@@ -277,6 +277,15 @@ if (PACK.buy) {
   packBalance();
 }
 
+async function sha256Hex(file) {
+  // fingerprint of the source file, computed locally, for the review log sheet
+  try {
+    if (!(window.crypto && crypto.subtle)) return null;
+    const h = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+    return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return null; }
+}
+
 async function handle(files) {
   // photos chosen together are pages of one statement, in file-name order
   const imgs = files.filter(isImage).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -288,6 +297,10 @@ async function handle(files) {
   for (const f of files) {
     try {
       const r = packOn() && !f.images ? await serverConvert(f) : await convert(f);
+      if (r && r.summary) {
+        r.summary.convertedAt = new Date().toISOString().slice(0, 19) + 'Z';
+        if (!f.images) { r.summary.sourceBytes = f.size; r.summary.sourceSha256 = await sha256Hex(f); }
+      }
       results.push({ name: f.name, r });
       render();
     } catch (e) {
