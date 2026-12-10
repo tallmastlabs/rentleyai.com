@@ -136,6 +136,15 @@ URLs in; archived Wayback Machine captures as rows (timestamp, status, raw-page 
 - Full docs: https://rentleyai.com/tools/wayback.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/wayback` (tool `rentley--wayback`).
 
+### RSS / Atom / JSON Feed Reader API (`rentley~rss-reader`)
+
+Feed URLs or website URLs (feed auto-discovered) in; one row per item (title, link, date, author, summary), optionally only items not returned before.
+
+- Example input: `{"feeds": ["https://hnrss.org/frontpage"], "onlyNewItems": true}`
+- Price: $0.0003 per item returned. Failed feeds and already-seen items free.
+- Full docs: https://rentleyai.com/tools/rss-reader.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/rss-reader` (tool `rentley--rss-reader`).
+
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
