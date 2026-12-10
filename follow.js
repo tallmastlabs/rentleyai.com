@@ -7,6 +7,8 @@
     ['YouTube','https://www.youtube.com/@rentleyai/shorts','follow-youtube'],
     ['Bluesky','https://bsky.app/profile/rentleyai.com','follow-bluesky'],
     ['Play the game','/play/?'+src,'follow-play'],
+    ['Chore quest roller','/quest/?'+src,'follow-quest'],
+    ['Cozy mystery warm-up','/lobster/?'+src,'follow-lobster'],
     ['Free bank converter','/bank-statement-converter/?'+src,'follow-bank'],
     ['Shop','https://rentley.gumroad.com/?'+src,'follow-shop'],
     ['All links','/links/?'+src,'follow-links']
