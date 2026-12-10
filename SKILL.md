@@ -118,6 +118,15 @@ Many HTTP calls in one run; one row per request with status, timing, parsed JSON
 - Full docs: https://rentleyai.com/tools/http-batch.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/http-batch` (tool `rentley--http-batch`).
 
+### FFmpeg Media Converter API (`rentley~media-convert`)
+
+Media file URLs plus an operation (convert, compress, trim, mp3, gif, thumbnail) in; one download link per file with format, size, duration and codecs.
+
+- Example input: `{"urls": ["https://example.com/clip.mp4"], "operation": "gif"}`
+- Price: audio $0.0015 per output minute; video $0.005/min up to 720p; GIF $0.008; thumbnail $0.001. Failed files free.
+- Full docs: https://rentleyai.com/tools/media-convert.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/media-convert` (tool `rentley--media-convert`).
+
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
