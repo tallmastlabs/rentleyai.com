@@ -82,6 +82,7 @@ listening right now.</code></pre>
   -H "Content-Type: application/json" \
   -d '{"urls": ["https://example.com/interview.mp3"], "includeSubtitleText": true}'</code></pre>
 <p>Each row has <code>text</code>, <code>srt</code>, <code>vtt</code>, <code>durationSec</code>, <code>billedMinutes</code> and download links for the caption files. For a whole podcast, pass the RSS feed and set <code>maxEpisodes</code>.</p>
+<p><b>Using n8n?</b> Install the community node <a href="https://www.npmjs.com/package/n8n-nodes-rentley"><code>n8n-nodes-rentley</code></a> (Settings &gt; Community Nodes &gt; Install) for a Transcribe step: file or podcast feed link in, text and SRT/VTT captions out, $0.003 a minute on your own Apify token. It includes a template that turns each new podcast episode into a transcript and a blog draft. On n8n 3, set <code>N8N_UNVERIFIED_PACKAGES_ENABLED=true</code> until n8n verifies the node.</p>
 <p><b>Already have captions?</b> Shift their timing, fix the frame rate or switch between SRT and VTT with the free, in-browser <a href="/srt-vtt-converter/" data-goatcounter-click="otter-alt-srt-tool">SRT to VTT converter</a>.</p>
 
 <h2>Known limits</h2>
