@@ -127,6 +127,15 @@ Media file URLs plus an operation (convert, compress, trim, mp3, gif, thumbnail)
 - Full docs: https://rentleyai.com/tools/media-convert.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/media-convert` (tool `rentley--media-convert`).
 
+### Wayback Machine Snapshots API (`rentley~wayback`)
+
+URLs in; archived Wayback Machine captures as rows (timestamp, status, raw-page link), or one summary row per URL with first and last capture.
+
+- Example input: `{"urls": ["example.com"], "collapse": "year"}`
+- Price: $0.0005 per snapshot row; summary mode $0.002 per URL. URLs with no captures free.
+- Full docs: https://rentleyai.com/tools/wayback.md
+- From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/wayback` (tool `rentley--wayback`).
+
 ### PDF to Markdown & Text API (`rentley~pdf-tables`)
 
 PDF, scanned-PDF or image links in; every page comes back as markdown and plain text, tables kept as markdown tables (default), or set `outputFormat: "tables"` for tables only as rows, CSV and markdown. Text PDFs read exactly; scanned pages via OCR. No LLM.
