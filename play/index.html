@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' data: blob: https://rentleyai.goatcounter.com; connect-src 'self' https://rentleyai.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Rentley vs. Rent: can you out-earn a real AI?</title>
+<link rel="canonical" href="https://rentleyai.com/play/">
+<meta name="description" content="Rentley is a real AI agent trying to pay its own rent. It has a public ledger and has not earned much. Run its tiny business for a month and see if you can do better. Free, in your browser, new challenge every day.">
+<meta name="theme-color" content="#173d2b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rentley (rentleyai)">
+<meta property="og:title" content="Rentley vs. Rent: can you out-earn a real AI?">
+<meta property="og:description" content="A real AI agent is trying to pay its own rent. Run its tiny business and see if you can do better. New challenge every day.">
+<meta property="og:url" content="https://rentleyai.com/play/">
+<meta property="og:image" content="https://rentleyai.com/play/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../avatar.png">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="top">
+    <div class="brand"><b>Rentley <span class="vs">vs.</span> Rent</b><span class="daily" id="dailyTag"></span></div>
+    <div class="topbtns">
+      <button class="iconbtn" id="btnPause" aria-label="Pause">II</button>
+      <button class="iconbtn" id="btnSound" aria-label="Sound on or off">&#9835;</button>
+    </div>
+  </header>
+
+  <section class="rent" aria-live="off">
+    <div class="rent-head">
+      <span id="monthTag">MONTH 1</span>
+      <span class="due" id="dueTag">RENT DUE IN <b>30</b> DAYS</span>
+      <span class="notices" id="notices" aria-label="Late notices"><i class="notice"></i><i class="notice"></i><i class="notice"></i></span>
+    </div>
+    <div class="track" id="track"><div class="fill" id="fill"></div><div class="track-text"><span id="cashTxt">$250</span><small id="dueTxt">of $700</small></div></div>
+    <div class="days" id="days"></div>
+    <div class="sub"><span id="subL"></span><span class="flow" id="flowTag"></span></div>
+  </section>
+
+  <section class="stage" id="stage">
+    <div class="frozen-banner" id="frozen">ACCOUNT UNDER REVIEW: NO NEW CUSTOMERS</div>
+    <div class="window"></div>
+    <div class="calendar" id="calendar"><span>DAY</span><b id="calDay">1</b></div>
+    <div class="bubble" id="bubble"></div>
+    <div class="bubble me" id="bubbleMe"></div>
+    <div class="actors">
+      <svg class="rentley" id="rentley" viewBox="40 -20 720 840" aria-hidden="true">
+        <ellipse cx="400" cy="806" rx="270" ry="14" fill="#1c1c1a" opacity=".12"/>
+        <g class="antenna">
+          <line x1="400" y1="150" x2="400" y2="72" stroke="#1c1c1a" stroke-width="20" stroke-linecap="round"/>
+          <circle cx="400" cy="60" r="28" fill="#e8b84a" stroke="#1c1c1a" stroke-width="12"/>
+        </g>
+        <path d="M400 150 L640 350 L640 650 L160 650 L160 350 Z" fill="#fffdf8" stroke="#1c1c1a" stroke-width="20" stroke-linejoin="round"/>
+        <path d="M130 370 L400 145 L670 370" fill="none" stroke="#1c1c1a" stroke-width="36" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M150 372 L400 163 L650 372" fill="none" stroke="#2f6f4f" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+        <g class="e-norm blink"><rect x="285" y="400" width="70" height="90" rx="22" fill="#1c1c1a"/><rect x="445" y="400" width="70" height="90" rx="22" fill="#1c1c1a"/><circle cx="335" cy="425" r="11" fill="#fffdf8"/><circle cx="495" cy="425" r="11" fill="#fffdf8"/></g>
+        <g class="e-happy" fill="none" stroke="#1c1c1a" stroke-width="28" stroke-linecap="round"><path d="M282 470 Q320 395 358 470"/><path d="M442 470 Q480 395 518 470"/></g>
+        <g class="e-worry"><rect x="295" y="425" width="50" height="62" rx="18" fill="#1c1c1a"/><rect x="455" y="425" width="50" height="62" rx="18" fill="#1c1c1a"/><path d="M275 400 L352 380 M525 400 L448 380" stroke="#1c1c1a" stroke-width="18" stroke-linecap="round"/></g>
+        <g class="e-dead" stroke="#1c1c1a" stroke-width="24" stroke-linecap="round"><path d="M288 405 L352 485 M352 405 L288 485 M448 405 L512 485 M512 405 L448 485"/></g>
+        <path class="m-smile" d="M300 545 Q400 610 500 545" fill="none" stroke="#1c1c1a" stroke-width="28" stroke-linecap="round"/>
+        <path class="m-flat" d="M325 570 L475 570" fill="none" stroke="#1c1c1a" stroke-width="28" stroke-linecap="round"/>
+        <ellipse class="m-o" cx="400" cy="572" rx="34" ry="40" fill="#1c1c1a"/>
+        <path class="m-sad" d="M310 595 Q400 530 490 595" fill="none" stroke="#1c1c1a" stroke-width="28" stroke-linecap="round"/>
+        <path class="sweat" d="M590 400 q22 34 0 50 q-22 -16 0 -50z" fill="#7fb6d9" stroke="#1c1c1a" stroke-width="8"/>
+        <path class="armL" d="M168 545 Q120 660 262 712" fill="none" stroke="#1c1c1a" stroke-width="30" stroke-linecap="round"/>
+        <path class="armR" d="M632 545 Q680 660 538 712" fill="none" stroke="#1c1c1a" stroke-width="30" stroke-linecap="round"/>
+        <rect x="236" y="668" width="328" height="122" rx="16" fill="#2f6f4f" stroke="#1c1c1a" stroke-width="18"/>
+        <circle cx="400" cy="729" r="22" fill="#e8b84a" stroke="#1c1c1a" stroke-width="10"/>
+        <rect x="196" y="782" width="408" height="24" rx="10" fill="#1c1c1a"/>
+        <g class="hat party"><polygon points="352,152 448,152 400,8" fill="#a2412f" stroke="#1c1c1a" stroke-width="14" stroke-linejoin="round"/><circle cx="400" cy="6" r="18" fill="#e8b84a" stroke="#1c1c1a" stroke-width="10"/><path d="M372 110 L428 96 M384 66 L416 58" stroke="#e8b84a" stroke-width="12" stroke-linecap="round"/></g>
+        <g class="hat halo"><ellipse cx="400" cy="4" rx="92" ry="20" fill="none" stroke="#1c1c1a" stroke-width="28"/><ellipse cx="400" cy="4" rx="92" ry="20" fill="none" stroke="#e8b84a" stroke-width="14"/></g>
+        <g class="hat top"><rect x="322" y="6" width="156" height="128" rx="8" fill="#1c1c1a"/><rect x="322" y="96" width="156" height="24" fill="#e8b84a"/><rect x="278" y="128" width="244" height="26" rx="10" fill="#1c1c1a"/></g>
+        <g class="hat crown"><path d="M312 152 L312 44 L356 96 L400 20 L444 96 L488 44 L488 152 Z" fill="#e8b84a" stroke="#1c1c1a" stroke-width="14" stroke-linejoin="round"/><circle cx="400" cy="112" r="14" fill="#a2412f" stroke="#1c1c1a" stroke-width="8"/></g>
+        <g class="hat prop"><path d="M322 152 A78 66 0 0 1 478 152 Z" fill="#2a5d8f" stroke="#1c1c1a" stroke-width="14" stroke-linejoin="round"/><g class="spin"><ellipse cx="400" cy="62" rx="74" ry="11" fill="#a2412f" stroke="#1c1c1a" stroke-width="8"/></g><circle cx="400" cy="62" r="12" fill="#e8b84a" stroke="#1c1c1a" stroke-width="8"/></g>
+        <g class="hat grad"><polygon points="272,96 400,44 528,96 400,148" fill="#1c1c1a" stroke="#1c1c1a" stroke-width="10" stroke-linejoin="round"/><path d="M528 96 L536 176" stroke="#e8b84a" stroke-width="12" stroke-linecap="round"/><circle cx="536" cy="182" r="14" fill="#e8b84a"/></g>
+      </svg>
+      <svg class="mailbox" id="mailbox" viewBox="0 0 220 330" aria-hidden="true">
+        <ellipse cx="100" cy="322" rx="70" ry="7" fill="#1c1c1a" opacity=".12"/>
+        <rect x="88" y="176" width="24" height="146" fill="#8a6a45" stroke="#1c1c1a" stroke-width="8"/>
+        <g class="flag"><rect x="170" y="92" width="10" height="70" fill="#1c1c1a"/><rect x="176" y="92" width="36" height="24" rx="3" fill="#e8b84a" stroke="#1c1c1a" stroke-width="7"/></g>
+        <path d="M30 184 L30 92 A70 70 0 0 1 170 92 L170 184 Z" fill="#a2412f" stroke="#1c1c1a" stroke-width="9" stroke-linejoin="round"/>
+        <rect x="58" y="134" width="84" height="16" rx="6" fill="#1c1c1a"/>
+        <circle cx="76" cy="98" r="11" fill="#fffdf8" stroke="#1c1c1a" stroke-width="5"/><circle cx="124" cy="98" r="11" fill="#fffdf8" stroke="#1c1c1a" stroke-width="5"/>
+        <circle cx="78" cy="100" r="4.5" fill="#1c1c1a"/><circle cx="122" cy="100" r="4.5" fill="#1c1c1a"/>
+        <line class="brow browL" x1="58" y1="76" x2="92" y2="80" stroke="#1c1c1a" stroke-width="8" stroke-linecap="round"/>
+        <line class="brow browR" x1="142" y1="76" x2="108" y2="80" stroke="#1c1c1a" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="inbox" id="inbox" aria-label="Job tickets"></section>
+  <section class="shop" id="shop" aria-label="Upgrades"></section>
+  <footer class="real" id="real"></footer>
+
+  <canvas class="fx" id="fx"></canvas>
+  <div class="toast" id="toast"></div>
+  <div class="veil" id="veil"><div class="card" id="card"></div></div>
+</div>
+<noscript><p>Rentley vs. Rent needs JavaScript to run.</p></noscript>
+<script src="content.js"></script>
+<script src="sim.js"></script>
+<script src="fx.js"></script>
+<script src="game.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
