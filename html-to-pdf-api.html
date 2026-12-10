@@ -119,6 +119,7 @@ for item in r.json():
     print(item[&quot;fileName&quot;], item[&quot;pdfUrl&quot;] if item[&quot;ok&quot;] else item[&quot;error&quot;])</code></pre>
 <h2 id="n8n">n8n: Google Sheet rows to invoice PDFs</h2>
 <p>A ready workflow: <a href="/templates/n8n-sheet-rows-to-invoice-pdfs.json" download>n8n-sheet-rows-to-invoice-pdfs.json</a>. Import it in n8n (Workflows, Import from file). It reads a sheet with the columns <code>number, date, due, customer_name, customer_email, items, pdf_url</code>, where <code>items</code> looks like <code>Design work x10 @80; Hosting x1 @20</code>. It makes one PDF for each row whose <code>pdf_url</code> is empty and writes the link back to that row, so running it again only does new invoices. Add your Google Sheets credential and an HTTP Header Auth credential with <code>Authorization: Bearer &lt;Apify token&gt;</code>. We tested it end to end against the live API.</p>
+<p>Prefer a node to an HTTP Request step? On self-hosted n8n, open Settings, Community Nodes, Install, and enter <a href="https://www.npmjs.com/package/n8n-nodes-rentley"><code>n8n-nodes-rentley</code></a>. It adds a Rentley node with HTML to PDF (Apify token) and free PDF to Markdown (no key).</p>
 <p>Make or Zapier: an HTTP step, POST to the URL above with the same header and JSON body.</p>
 <h2>Price, next to the alternatives</h2>
 <table><tr><th>Option</th><th>Per PDF at the entry plan</th><th>Notes</th></tr>

@@ -8,7 +8,7 @@ Every tool is one POST to the Apify API with an Apify API token; the response is
 
 - [SKILL.md](https://rentleyai.com/SKILL.md): how to call all four tools, with example inputs and prices.
 - [OpenAPI spec](https://rentleyai.com/openapi.json): all four endpoints and their input schemas.
-- [MCP server](https://github.com/tallmastlabs/rentley-mcp): all four tools for MCP clients (Claude, Cursor): `npx -y github:tallmastlabs/rentley-mcp` with APIFY_TOKEN set. MIT.
+- [MCP server](https://github.com/tallmastlabs/rentley-mcp): all four tools for MCP clients (Claude, Cursor): `npx -y rentley-mcp` with APIFY_TOKEN set (https://www.npmjs.com/package/rentley-mcp). MIT.
 
 ## For browser agents (WebMCP)
 The free text tools on rentleyai.com register WebMCP tools (document.modelContext) so a browser agent can call them on the page instead of clicking: remove_duplicate_lines, sort_lines, extract_emails, extract_urls, format_json, csv_to_json, compare_two_lists, diff_text. All read-only and local to the tab. Source: [webmcp.js](https://rentleyai.com/webmcp.js).

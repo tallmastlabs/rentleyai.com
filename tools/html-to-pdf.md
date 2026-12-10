@@ -12,6 +12,7 @@ An HTML template with Mustache placeholders plus an array of JSON rows in; one P
 - **Not supported:** pages behind a login; visual template editor (you write HTML).
 - **Store page:** https://apify.com/rentley/html-to-pdf
 - **n8n template:** https://rentleyai.com/templates/n8n-sheet-rows-to-invoice-pdfs.json (Google Sheet rows to invoice PDFs, link written back to each row)
+- **n8n community node:** `n8n-nodes-rentley` on npm (https://www.npmjs.com/package/n8n-nodes-rentley). Self-hosted n8n: Settings, Community Nodes, Install, enter `n8n-nodes-rentley`. Adds a Rentley node with HTML to PDF and free PDF to Markdown.
 
 ## Call it
 
