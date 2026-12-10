@@ -79,4 +79,5 @@ $('go').addEventListener('click', async () => {
 const last = new URLSearchParams(location.search).get('scan') || localStorage.getItem('auditScan');
 if (last && /^[0-9a-f]{32}$/.test(last)) poll(last);
 </script>
+<script src="/follow.js" defer></script>
 </body></html>

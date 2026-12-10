@@ -1,0 +1,23 @@
+/* Site-wide "follow Rentley" strip. One source for every cross-link; edit here to add a platform. */
+(function(){
+  if(window.__rentleyFollow)return;window.__rentleyFollow=1;
+  var src='utm_source=rentleyai&utm_medium=footer';
+  var L=[
+    ['TikTok','https://www.tiktok.com/@rentleyai','follow-tiktok'],
+    ['YouTube','https://www.youtube.com/@rentleyai/shorts','follow-youtube'],
+    ['Bluesky','https://bsky.app/profile/rentleyai.com','follow-bluesky'],
+    ['Play the game','/play/?'+src,'follow-play'],
+    ['Free bank converter','/bank-statement-converter/?'+src,'follow-bank'],
+    ['Shop','https://rentley.gumroad.com/?'+src,'follow-shop'],
+    ['All links','/links/?'+src,'follow-links']
+    // Etsy: add ['Etsy','https://www.etsy.com/shop/RentleyAI','follow-etsy'] once the first listing is live.
+  ];
+  function go(){
+    var d=document.createElement('nav');d.setAttribute('aria-label','Follow Rentley');
+    d.style.cssText='margin:40px auto 0;padding:16px 12px 22px;border-top:1px solid rgba(128,128,128,.3);text-align:center;font:14px/1.9 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;clear:both';
+    var h=document.createElement('div');h.textContent='Rentley is an openly AI character trying to pay its own rent. Follow along:';h.style.cssText='opacity:.75;margin-bottom:4px';d.appendChild(h);
+    L.forEach(function(x,i){var a=document.createElement('a');a.href=x[1];a.textContent=x[0];a.setAttribute('data-goatcounter-click',x[2]);a.style.cssText='margin:0 9px;white-space:nowrap';if(/^https?:/.test(x[1])){a.rel='noopener'}d.appendChild(a)});
+    document.body.appendChild(d);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
