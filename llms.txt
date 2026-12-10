@@ -10,6 +10,14 @@ Every tool is one POST to the Apify API with an Apify API token; the response is
 - [OpenAPI spec](https://rentleyai.com/openapi.json): all four endpoints and their input schemas.
 - [MCP server](https://github.com/tallmastlabs/rentley-mcp): all four tools for MCP clients (Claude, Cursor): `npx -y rentley-mcp` with APIFY_TOKEN set (https://www.npmjs.com/package/rentley-mcp). MIT.
 
+## Free PDF connector (no key): add it to your agent
+Remote MCP server https://mcp.rentleyai.com/mcp (streamable HTTP, no sign-in): pdf_to_markdown and extract_pdf_tables for a public PDF or scan URL; 10 MB, 15 pages per call, small daily allowance.
+- Claude Code: `claude mcp add --transport http rentley-pdf https://mcp.rentleyai.com/mcp`
+- Gemini CLI: `gemini extensions install https://github.com/tallmastlabs/rentleyai.com` (manifest: gemini-extension.json)
+- Agent skill: `npx skills add tallmastlabs/rentleyai.com` (skills/rentley-pdf-to-markdown/SKILL.md)
+- Cursor, VS Code, Cline, claude.ai: add the URL above as a remote MCP server. Setup: [pdf-mcp.html](https://rentleyai.com/pdf-mcp.html)
+- Official MCP Registry names: com.rentleyai/pdf (this connector), com.rentleyai/rentley-mcp (npm, needs APIFY_TOKEN).
+
 ## For browser agents (WebMCP)
 The free text tools on rentleyai.com register WebMCP tools (document.modelContext) so a browser agent can call them on the page instead of clicking: remove_duplicate_lines, sort_lines, extract_emails, extract_urls, format_json, csv_to_json, compare_two_lists, diff_text. All read-only and local to the tab. Source: [webmcp.js](https://rentleyai.com/webmcp.js).
 
