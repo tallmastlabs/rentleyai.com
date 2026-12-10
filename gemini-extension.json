@@ -1,0 +1,10 @@
+{
+  "name": "rentley-pdf",
+  "version": "1.0.0",
+  "description": "Read PDFs and scans from a public URL as clean Markdown, or pull out their tables as Markdown and CSV. Free remote MCP server, no API key.",
+  "mcpServers": {
+    "rentley-pdf": {
+      "httpUrl": "https://mcp.rentleyai.com/mcp"
+    }
+  }
+}
