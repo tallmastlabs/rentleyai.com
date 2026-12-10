@@ -78,7 +78,7 @@ function toMarkdown(pages, opts) {
   pages.forEach((p, pi) => {
     if (opts.pageMarks) out.push(`<!-- page ${pi + 1} -->`, '');
     if (!p.lines.length) { out.push(p.scanned ? `_[Page ${pi + 1} has no text layer. It's probably a scan; this free tool doesn't run OCR.]_` : '', ''); return; }
-    let para = null, prev = null;
+    let para = null, prev = null, head = null;
     const flush = () => { if (para) { out.push(para, ''); para = null; } };
     const L = p.lines;
     for (let li = 0; li < L.length; li++) {
@@ -101,7 +101,12 @@ function toMarkdown(pages, opts) {
       const h = level(l);
       const bullet = l.text.match(/^([•◦▪●○■\-–*]|\d{1,2}[.)]|[a-z][.)])\s+(.*)$/);
       const gap = prev ? Math.abs(prev.y - l.y) : 0;
-      if (h) { flush(); out.push('#'.repeat(h) + ' ' + l.text, ''); prev = l; continue; }
+      if (h) {
+        flush();
+        // A title that wraps onto a second line stays one heading: same level, the very next line, normal line spacing.
+        if (head && head.line === prev && head.h === h && gap > 0.1 && gap <= l.size * 1.6) { out[head.at] += ' ' + l.text; head.line = l; prev = l; continue; }
+        out.push('#'.repeat(h) + ' ' + l.text, ''); head = { h, at: out.length - 2, line: l }; prev = l; continue;
+      }
       if (bullet && bullet[2]) {
         flush();
         const marker = /^\d|^[a-z][.)]/.test(bullet[1]) ? bullet[1].replace(')', '.') : '-';
