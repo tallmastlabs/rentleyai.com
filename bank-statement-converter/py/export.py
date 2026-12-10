@@ -142,5 +142,22 @@ def to_xlsx(files):
     s.append(['reconciled = opening balance + every transaction = closing balance, and every printed running balance matches. '
               'Rows that fail the check are highlighted red on the Transactions sheet.'])
     s.column_dimensions['A'].width = 30
+    lg = wb.create_sheet('Review log')
+    lg.append(['File', 'SHA-256 of source file', 'Size (bytes)', 'Pages', 'Transactions', 'Rows failing balance check',
+               'Balance check', 'Converted (UTC)', 'Reviewed by', 'Review date', 'Notes'])
+    for c in lg[1]:
+        c.font = Font(bold=True)
+    for name, res in files:
+        sm = res['summary']
+        rec = sm.get('reconciled')
+        chk = 'balances match' if rec is True else ('mismatch: see red rows' if rec is False else 'not checked (no balances found)')
+        lg.append([name, sm.get('sourceSha256'), sm.get('sourceBytes'), sm.get('pages'), sm.get('transactions'),
+                   sm.get('rowsFailingBalanceCheck'), chk, sm.get('convertedAt'), None, None, None])
+    lg.append([])
+    lg.append(['The SHA-256 identifies which file was converted (compare it with sha256sum or Get-FileHash). '
+               'It does not prove the statement is genuine. The balance check cannot catch a wrong date or description, '
+               'or rows on statements that print no running balance. Review every row before relying on it.'])
+    for col, w in zip('ABCDEFGHIJK', (30, 66, 12, 7, 12, 14, 24, 21, 14, 12, 30)):
+        lg.column_dimensions[col].width = w
     b = io.BytesIO(); wb.save(b)
     return b.getvalue()
