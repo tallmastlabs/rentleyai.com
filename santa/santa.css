@@ -1,0 +1,11 @@
+:root{--g:#1f4d38;--gold:#e6b84a;--cream:#fbf3df;--red:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--g);color:var(--cream);font:18px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(34px,7vw,56px);line-height:1.05;margin:.2em 0 .3em;color:#fff}
+h2{color:var(--gold);font-size:24px;margin:1.6em 0 .4em}
+.k{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:14px}
+img{width:100%;height:auto;border-radius:10px;display:block;margin:18px 0;border:1px solid rgba(230,184,74,.5)}
+.btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:15px 26px;border-radius:999px;font-size:20px;margin:10px 0}
+.btn:focus,.btn:hover{background:#8f1d17}
+a{color:var(--gold)}ul,ol{padding-left:1.2em}li{margin:.3em 0}
+.note{font-size:15px;opacity:.9;border-top:1px solid rgba(230,184,74,.4);margin-top:36px;padding-top:16px}
