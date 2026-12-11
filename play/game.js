@@ -7,7 +7,7 @@
   var PORTAL = false;                       // true for a game-portal build: no outbound links, no ledger fetch, no analytics
   var SITE = 'rentleyai.com/play';
   var EPOCH = Date.UTC(2026, 11, 3);        // day 1 of the real experiment
-  var real = { day: 1, earned: 0, spent: 24.53, balance: 225.47, rent: 700, live: false };   // snapshot of 10 Dec 2026, replaced by the live ledger when it loads
+  var real = { day: 1, earned: 0, spent: 53.73, balance: 196.27, rent: 700, live: false };   // snapshot of 10 Dec 2026, replaced by the live ledger when it loads
   var KEY = 'rvr.v1';
   var GREEN = '#2f6f4f', RED = '#a2412f', ORANGE = '#c9741f', INK = '#1c1c1a', PLUM = '#5b3a6b';
 
