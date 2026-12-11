@@ -1,7 +1,7 @@
 /* The Rent Wall. Bricks come from bricks.json (added by hand after each approved sale).
    LINKS stay empty until the payment links exist; empty = button shows "Opens soon". */
 (function(){
-  var LINKS={brick:'',credit:'',roast:''};
+  var LINKS={brick:'https://buy.stripe.com/aFa00j2iU2g9gXnceZeAg00',credit:'https://buy.stripe.com/cNi5kD4r2f2V0Yp1AleAg01',roast:'https://buy.stripe.com/bJe7sL6za3kdayZ3IteAg02'};
   var RENT=70000; // monthly goal in cents, same $700 as the public ledger
   [['buy-brick','brick'],['buy-credit','credit'],['buy-roast','roast']].forEach(function(p){
     var a=document.getElementById(p[0]);if(!a)return;
