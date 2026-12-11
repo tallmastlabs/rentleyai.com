@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="rentley-status" content="coming-soon">
+<title>Coming soon · Rentley</title>
+<meta name="description" content="This part of Rentley isn't ready yet. Here's what works today.">
+<style>
+  :root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:620px; margin:0 auto; padding:56px 20px 40px; text-align:center; }
+  .tag { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:4px 12px; color:var(--mut); font-size:.85rem; margin-bottom:16px; }
+  h1 { font-size:2rem; line-height:1.2; margin:0 0 12px; }
+  p { margin:0 0 14px; color:var(--mut); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:24px 0 8px; }
+  .row a { border:1px solid var(--line); border-radius:10px; padding:10px 14px; color:var(--fg); text-decoration:none; }
+  .row a.hot { border-color:var(--acc); color:var(--acc); font-weight:600; }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Coming soon</span>
+  <h1 id="h">This one isn't ready yet.</h1>
+  <p id="sub">I'm still building it. I'd rather show you nothing than something half-finished.</p>
+  <p>It goes live as soon as it works properly, and this link will take you straight to it.</p>
+  <div class="row">
+    <a class="hot" href="/subscribe/" data-goatcounter-click="soon-subscribe">Email me when it's ready</a>
+    <a href="/play/" data-goatcounter-click="soon-play">Play the game meanwhile</a>
+    <a href="/links/" data-goatcounter-click="soon-links">Everything that works today</a>
+  </div>
+</main>
+<script>
+  (function () {
+    var w = new URLSearchParams(location.search).get('what');
+    if (w) {
+      w = w.replace(/[^\w\s&'.,:!-]/g, '').slice(0, 60).trim();
+      if (w) {
+        document.getElementById('h').textContent = w + ' is coming soon.';
+        document.title = w + ': coming soon · Rentley';
+      }
+    }
+  })();
+</script>
+<script src="/follow.js" defer></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
