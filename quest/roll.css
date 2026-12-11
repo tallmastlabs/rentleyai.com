@@ -1,0 +1,54 @@
+/* One-tap d20 screen at /quest/#roll (opened by the QR code in the printable pack). Shown only while #roll is the URL target. */
+.rl{display:none}
+.rl:target{display:flex}
+html:has(.rl:target){overflow:hidden}
+.rl{--c1:#8b6cff;--c2:#22d3ee;--glow:rgba(124,92,255,.42);--glow2:rgba(34,211,238,.2);
+  position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:calc(14px + env(safe-area-inset-top)) 20px calc(14px + env(safe-area-inset-bottom));
+  background:#07070d;color:#fff;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.25}
+.rl.is-crit{--c1:#ffd34d;--c2:#ff8a3d;--glow:rgba(255,190,70,.45);--glow2:rgba(255,120,60,.22)}
+.rl.is-rest{--c1:#7dd3fc;--c2:#6b7cff;--glow:rgba(110,160,255,.3);--glow2:rgba(125,211,252,.14)}
+.rl-bg{position:absolute;inset:-10%;pointer-events:none;
+  background:radial-gradient(52% 38% at 50% 40%,var(--glow),transparent 72%),radial-gradient(44% 30% at 78% 82%,var(--glow2),transparent 70%),radial-gradient(40% 28% at 12% 8%,var(--glow2),transparent 70%)}
+.rl-bg::after{content:'';position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(60% 50% at 50% 42%,#000,transparent 78%);mask-image:radial-gradient(60% 50% at 50% 42%,#000,transparent 78%)}
+
+.rl-top{position:relative;width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.rl-chip{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 11px;font-size:12px;letter-spacing:.12em;background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+.rl-stage{position:relative;flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;background:none;border:0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rl-stage:focus-visible{outline:2px solid var(--c2);outline-offset:-6px;border-radius:24px}
+.rl-scene{position:relative;width:min(80vw,42vh,360px);aspect-ratio:1;perspective:900px;display:block}
+.rl-ring{position:absolute;left:50%;top:50%;width:min(80vw,42vh,360px);aspect-ratio:1;border-radius:50%;border:2px solid var(--c2);transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none}
+.rl-die{position:absolute;inset:0;display:block;transform-style:preserve-3d;will-change:transform}
+.rl-face{--sh:.3;position:absolute;left:50%;top:50%;width:var(--a,120px);height:calc(var(--a,120px)*.8660254);margin-left:calc(var(--a,120px)*-.5);margin-top:calc(var(--a,120px)*-.5773503);
+  transform-origin:50% 66.6667%;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  -webkit-clip-path:polygon(50% 0,100% 100%,0 100%);clip-path:polygon(50% 0,100% 100%,0 100%);background:rgba(255,255,255,.9)}
+.rl-face::before{content:'';position:absolute;inset:0;-webkit-clip-path:polygon(50% 3.4%,97.4% 98.3%,2.6% 98.3%);clip-path:polygon(50% 3.4%,97.4% 98.3%,2.6% 98.3%);
+  background:linear-gradient(160deg,var(--c1) 12%,var(--c2) 96%)}
+.rl-face::after{content:'';position:absolute;inset:0;background:#05050c;opacity:var(--sh)}
+.rl-face b{position:absolute;z-index:1;left:0;right:0;top:66.6667%;transform:translateY(-58%);text-align:center;font-size:calc(var(--a,120px)*.27);font-weight:800;line-height:1;letter-spacing:-.02em;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.28);font-variant-numeric:tabular-nums}
+
+.rl-read{position:relative;width:100%;max-width:520px;text-align:center;min-height:calc(clamp(76px,25vw,128px) + 58px)}
+.rl-num{font-size:clamp(76px,25vw,128px);font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-height:1em;
+  background:linear-gradient(120deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transition:opacity .18s}
+.rl-msg{margin-top:6px;font-size:19px;font-weight:600;color:rgba(255,255,255,.92);min-height:24px;transition:opacity .18s}
+.rl-sub{margin-top:4px;font-size:15px;color:rgba(255,255,255,.62);min-height:19px;transition:opacity .18s}
+.rl.is-rolling .rl-num,.rl.is-rolling .rl-msg,.rl.is-rolling .rl-sub{opacity:.12}
+.rl-hint{position:relative;margin:10px 0 12px;font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.rl:not(.is-landed):not(.is-rolling) .rl-hint{animation:rl-breathe 2.2s ease-in-out infinite}
+.rl-foot{position:relative;font-size:14px;color:rgba(255,255,255,.55);cursor:default}
+.rl-foot a{color:rgba(255,255,255,.85);text-decoration:underline;text-underline-offset:3px;padding:8px 6px;display:inline-block}
+
+.rl.is-landed .rl-num{animation:rl-pop .5s cubic-bezier(.2,1.5,.4,1)}
+.rl.is-landed .rl-ring{animation:rl-ring .75s ease-out}
+.rl.is-landed .rl-scene{animation:rl-thud .32s ease-out}
+@keyframes rl-pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes rl-ring{from{transform:translate(-50%,-50%) scale(.55);opacity:.85}to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+@keyframes rl-thud{0%{transform:scale(1.05)}55%{transform:scale(.975)}100%{transform:scale(1)}}
+@keyframes rl-breathe{0%,100%{opacity:.5}50%{opacity:1}}
+@media (max-height:560px){.rl-read{min-height:0}.rl-num{font-size:64px}.rl-msg{font-size:16px}.rl-hint{margin:6px 0}}
+@media (max-height:440px){.rl-scene,.rl-ring{width:min(60vw,36vh)}.rl-num{font-size:46px}.rl-msg{margin-top:2px}.rl-sub{min-height:0}.rl-hint{margin:4px 0 2px;font-size:12px}.rl-foot a{padding:4px 6px}}
+@media (prefers-reduced-motion:reduce){.rl.is-landed .rl-num,.rl.is-landed .rl-ring,.rl.is-landed .rl-scene,.rl:not(.is-landed):not(.is-rolling) .rl-hint{animation:none}}

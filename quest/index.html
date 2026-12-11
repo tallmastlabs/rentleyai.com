@@ -19,6 +19,7 @@
 <link rel="icon" href="../avatar.png">
 <link rel="preload" href="grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="quest.css">
+<link rel="stylesheet" href="roll.css">
 </head>
 <body>
 <main class="app">
@@ -79,6 +80,7 @@
       <span class="num" id="dieNum">20</span>
     </button>
     <div class="rollhint" id="rollHint">Tap the die to roll</div>
+    <a class="justdie" href="#roll" data-goatcounter-click="quest-open-roll">Playing from the printed pack? Open the one-tap die</a>
   </section>
 
   <section class="card" id="quest" hidden aria-live="polite">
@@ -124,9 +126,26 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
+
+<section class="rl" id="roll" aria-label="One-tap 20-sided die">
+  <div class="rl-bg" aria-hidden="true"></div>
+  <div class="rl-top"><span>Mop &amp; Dagger</span><span class="rl-chip">D20</span></div>
+  <button class="rl-stage" id="rlBtn" type="button" aria-label="Roll the 20-sided die">
+    <span class="rl-ring" aria-hidden="true"></span>
+    <span class="rl-scene" id="rlScene" aria-hidden="true"><span class="rl-die" id="rlDie"></span></span>
+  </button>
+  <div class="rl-read" role="status" aria-live="polite">
+    <div class="rl-num" id="rlNum"></div>
+    <div class="rl-msg" id="rlMsg">Your die is ready.</div>
+    <div class="rl-sub" id="rlSub"></div>
+  </div>
+  <div class="rl-hint" id="rlHint">Tap anywhere to roll</div>
+  <div class="rl-foot"><a href="#">Open the full quest roller</a></div>
+</section>
 <noscript><p>The roller needs JavaScript. The quest tables are in the printable pack.</p></noscript>
 <script src="data.js"></script>
 <script src="quest.js"></script>
+<script src="roll.js"></script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="/follow.js" defer></script>
 </body>
