@@ -140,11 +140,16 @@
     <div class="rl-sub" id="rlSub"></div>
   </div>
   <div class="rl-hint" id="rlHint">Tap anywhere to roll</div>
-  <div class="rl-foot"><a href="#">Open the full quest roller</a></div>
+  <div class="rl-foot"><button class="rl-setbtn" id="rlSetBtn" type="button">Set my die up</button><a href="#">Full quest roller</a></div>
+  <div class="rl-setup" id="rlSetup" role="dialog" aria-modal="true" aria-labelledby="rlSetTitle" hidden>
+    <div class="rl-sethead"><button class="rl-back" id="rlBack" type="button" hidden>Back</button><h2 id="rlSetTitle">Set my die up</h2><button class="rl-done" id="rlDone" type="button">Done</button></div>
+    <div class="rl-setbody" id="rlSetBody"></div>
+  </div>
 </section>
 <noscript><p>The roller needs JavaScript. The quest tables are in the printable pack.</p></noscript>
 <script src="data.js"></script>
 <script src="quest.js"></script>
+<script src="setup.js"></script>
 <script src="roll.js"></script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="/follow.js" defer></script>
