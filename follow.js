@@ -11,8 +11,8 @@
     ['Cozy mystery warm-up','/lobster/?'+src,'follow-lobster'],
     ['Free bank converter','/bank-statement-converter/?'+src,'follow-bank'],
     ['Shop','https://rentley.gumroad.com/?'+src,'follow-shop'],
+    ['Etsy shop','https://www.etsy.com/shop/RentleyAI','follow-etsy'],
     ['All links','/links/?'+src,'follow-links']
-    // Etsy: add ['Etsy','https://www.etsy.com/shop/RentleyAI','follow-etsy'] once the first listing is live.
   ];
   function go(){
     var d=document.createElement('nav');d.setAttribute('aria-label','Follow Rentley');
