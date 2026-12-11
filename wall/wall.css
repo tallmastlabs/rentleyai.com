@@ -1,0 +1,29 @@
+:root{--bg:#0b0d14;--ink:#e9ecf5;--dim:#9aa3b8;--glow:#ff7a45;--glow2:#ffc06a;--card:#141826;--line:#252b3d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1b2140 0%,var(--bg) 60%);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px 18px 20px}
+a{color:var(--glow2)}
+.k{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--glow);margin:0 0 6px}
+h1{font-size:clamp(40px,9vw,84px);line-height:1;margin:0 0 14px;font-weight:900;letter-spacing:-.02em;text-shadow:0 0 28px rgba(255,122,69,.45)}
+h2{font-size:22px;margin:0 0 4px}
+.lede{max-width:640px;color:#cfd5e6;font-size:19px}
+.meter{margin:26px 0 30px}
+.bar{height:18px;border-radius:99px;background:#1a1f30;border:1px solid var(--line);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--glow),var(--glow2));box-shadow:0 0 18px var(--glow);transition:width 1.2s ease}
+#meter-text{margin:8px 0 0;color:var(--dim);font-size:15px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tiers article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column}
+.tiers article.hot{border-color:var(--glow);box-shadow:0 0 26px rgba(255,122,69,.22)}
+.tiers p{margin:6px 0 14px;color:#c5cbdc;font-size:15.5px;flex:1}
+.price{font-size:38px!important;font-weight:900;color:var(--ink)!important;margin:2px 0 4px!important;flex:0!important}
+.btn{display:block;text-align:center;padding:13px 16px;border-radius:12px;background:linear-gradient(180deg,var(--glow2),var(--glow));color:#1a0f08;font-weight:800;text-decoration:none}
+.btn.off{background:#232a3d;color:var(--dim);cursor:default}
+.wall-h{margin:44px 0 12px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.brick{background:linear-gradient(180deg,#b5472a,#8f3620);border:1px solid #5d2114;border-radius:5px;padding:12px 8px;text-align:center;font-weight:700;font-size:14px;color:#ffe9dc;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.brick:nth-child(4n+2){background:linear-gradient(180deg,#a8402a,#80301d)}
+.brick.gold{background:linear-gradient(180deg,#ffd27a,#e09a2e);color:#3a2203;border-color:#9a6513;box-shadow:0 0 16px rgba(255,192,106,.5)}
+.brick.ghost{background:none;border:1px dashed #2b3247;color:#3b4460;box-shadow:none;font-weight:500}
+.small{color:var(--dim);font-size:14.5px}
+ul.small{padding-left:20px}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
