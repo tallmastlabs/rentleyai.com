@@ -114,13 +114,19 @@
 
   function land(n) {
     box.classList.remove('is-rolling');
-    box.classList.toggle('is-crit', n === 20); box.classList.toggle('is-rest', n === 1);
+    var side = root.MDDie ? root.MDDie.side(n) : null; // null: show the number only, for the printed tables
+    var kind = side ? side.k : n === 20 ? 'crit' : n === 1 ? 'rest' : 'quest';
+    box.classList.toggle('is-crit', kind === 'crit'); box.classList.toggle('is-rest', kind === 'rest');
+    box.classList.toggle('has-quest', !!side);
     numEl.textContent = n;
-    msgEl.textContent = n === 20 ? 'Critical hit. Pick any quest for double XP.' : n === 1 ? 'Rest, then roll again.' : 'Find ' + n + ' on your quest table.';
-    subEl.textContent = n === 20 ? 'On a room table, use the 19\u201320 row.' : n === 1 ? 'On a room table, use the 1\u20132 row.' : '';
+    if (side) { msgEl.textContent = side.n; subEl.textContent = side.t; }
+    else {
+      msgEl.textContent = n === 20 ? 'Critical hit. Pick any quest for double XP.' : n === 1 ? 'Rest, then roll again.' : 'Find ' + n + ' on your quest table.';
+      subEl.textContent = n === 20 ? 'On a room table, use the 19\u201320 row.' : n === 1 ? 'On a room table, use the 1\u20132 row.' : '';
+    }
     hintEl.textContent = 'Tap anywhere to roll again';
     box.classList.remove('is-landed'); void box.offsetWidth; box.classList.add('is-landed');
-    try { if (root.navigator.vibrate) root.navigator.vibrate(n === 20 ? [18, 40, 18, 40, 30] : 18); } catch (e) { /* haptics are optional */ }
+    try { if (root.navigator.vibrate) root.navigator.vibrate(kind === 'crit' ? [18, 40, 18, 40, 30] : 18); } catch (e) { /* haptics are optional */ }
   }
   function roll() {
     if (anim || !active() || !size()) return;
@@ -144,7 +150,17 @@
     paint(q, 0, 1);
     if (idle && !reduce) kick();
   }
-  box.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('a')) return; roll(); });
+  box.addEventListener('click', function (ev) {
+    if ((root.MDDie && root.MDDie.isOpen()) || (ev.target.closest && ev.target.closest('a,.rl-setup,.rl-setbtn'))) return;
+    roll();
+  });
+  if (root.MDDie) box.classList.toggle('has-quest', !!root.MDDie.side(1));
+  if (root.MDDie) root.MDDie.onClose = function () { // the sides may have changed, so clear the old result
+    if (anim) return;
+    box.classList.remove('is-landed', 'is-crit', 'is-rest');
+    box.classList.toggle('has-quest', !!root.MDDie.side(1)); // keeps the layout steady between rolls
+    numEl.textContent = ''; msgEl.textContent = 'Your die is ready.'; subEl.textContent = ''; hintEl.textContent = 'Tap anywhere to roll';
+  };
   root.addEventListener('hashchange', wake);
   // The screen only gets a size once the browser applies :target, which can be after this script runs.
   if (root.ResizeObserver) new root.ResizeObserver(function () { if (active() && size()) { paint(q, 0, 1); if (idle && !reduce) kick(); } }).observe(scene);
