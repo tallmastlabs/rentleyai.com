@@ -46,6 +46,7 @@ h1 span{color:var(--gold)}
 .die.rolling svg{animation:spin .7s cubic-bezier(.2,.7,.2,1)}
 .die.crit .num{color:var(--accent)}
 @keyframes spin{from{transform:rotate(0) scale(.92)}60%{transform:rotate(380deg) scale(1.06)}to{transform:rotate(360deg) scale(1)}}
+.justdie{display:inline-block;margin-top:6px;padding:6px 4px;font-size:15px;color:var(--accent)}
 .rollhint{font-family:'Alegreya SC',serif;font-size:15px;color:var(--muted);margin-top:6px;min-height:22px}
 
 .card{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:14px 16px 16px;margin-top:8px;box-shadow:0 4px 0 rgba(31,26,23,.14)}
