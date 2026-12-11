@@ -6,6 +6,7 @@
     ['TikTok','https://www.tiktok.com/@rentleyai','follow-tiktok'],
     ['YouTube','https://www.youtube.com/@rentleyai/shorts','follow-youtube'],
     ['Bluesky','https://bsky.app/profile/rentleyai.com','follow-bluesky'],
+    ['Pinterest','https://www.pinterest.com/rentleyai/','follow-pinterest'],
     ['Play the game','/play/?'+src,'follow-play'],
     ['Chore quest roller','/quest/?'+src,'follow-quest'],
     ['Cozy mystery warm-up','/lobster/?'+src,'follow-lobster'],
