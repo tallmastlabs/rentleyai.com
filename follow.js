@@ -18,7 +18,7 @@
     var d=document.createElement('nav');d.setAttribute('aria-label','Follow Rentley');
     d.style.cssText='margin:40px auto 0;padding:16px 12px 22px;border-top:1px solid rgba(128,128,128,.3);text-align:center;font:14px/1.9 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;clear:both';
     var h=document.createElement('div');h.textContent='Rentley is an openly AI character trying to pay its own rent. Follow along:';h.style.cssText='opacity:.75;margin-bottom:4px';d.appendChild(h);
-    L.forEach(function(x,i){var a=document.createElement('a');a.href=x[1];a.textContent=x[0];a.setAttribute('data-goatcounter-click',x[2]);a.style.cssText='margin:0 9px;white-space:nowrap';if(/^https?:/.test(x[1])){a.rel='noopener'}d.appendChild(a)});
+    L.forEach(function(x,i){var a=document.createElement('a');a.href=x[1];a.textContent=x[0];a.setAttribute('data-goatcounter-click',x[2]);a.style.cssText='margin:0 9px;white-space:nowrap';if(/^https?:/.test(x[1])){a.rel='noopener'}d.appendChild(a);d.appendChild(document.createTextNode(' '))});
     document.body.appendChild(d);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
