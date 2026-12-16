@@ -13,7 +13,7 @@ const status = (m) => { $('#status').textContent = m; };
 let pdfjs, py, tess, results = [];
 
 async function loadPdfjs() {
-  if (!pdfjs) { pdfjs = await import(PDFJS); pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; }
+  if (!pdfjs) { const m = await import(PDFJS); m.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; pdfjs = m; }
   return pdfjs;
 }
 
@@ -21,12 +21,18 @@ function loadScript(src) {
   return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
 }
 
-async function loadPy() {
-  if (py) return py;
+let pyLoading = null;
+function loadPy() {
+  if (py) return Promise.resolve(py);
+  // one load at a time; a failed load is forgotten so the next try starts clean
+  if (!pyLoading) pyLoading = loadPyOnce().then((p) => { py = p; return p; }, (e) => { pyLoading = null; throw e; });
+  return pyLoading;
+}
+async function loadPyOnce() {
   status('Loading the converter (first time only, about 10 MB, then cached)...');
-  await loadScript(PYODIDE + 'pyodide.js');
-  py = await loadPyodide({ indexURL: PYODIDE });
-  const [a, b] = await Promise.all(['py/bankparse.py', 'py/export.py'].map((f) => fetch(f).then((r) => r.text())));
+  if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
+  const py = await loadPyodide({ indexURL: PYODIDE });
+  const [a, b] = await Promise.all(['py/bankparse.py', 'py/export.py'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
   py.FS.mkdirTree('/rentley');
   py.FS.writeFile('/rentley/bankparse.py', a);
   py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
@@ -296,7 +302,15 @@ async function handle(files) {
   render();
   for (const f of files) {
     try {
-      const r = packOn() && !f.images ? await serverConvert(f) : await convert(f);
+      let r;
+      try { r = packOn() && !f.images ? await serverConvert(f) : await convert(f); }
+      catch (e1) {
+        // first runs sometimes fail while the converter downloads; try the file once more before giving up
+        console.warn('retrying after', e1);
+        status(`${f.name}: something went wrong loading the converter, trying again...`);
+        await new Promise((ok) => setTimeout(ok, 1500));
+        r = packOn() && !f.images ? await serverConvert(f) : await convert(f);
+      }
       if (r && r.summary) {
         r.summary.convertedAt = new Date().toISOString().slice(0, 19) + 'Z';
         if (!f.images) { r.summary.sourceBytes = f.size; r.summary.sourceSha256 = await sha256Hex(f); }
@@ -304,7 +318,7 @@ async function handle(files) {
       results.push({ name: f.name, r });
       render();
     } catch (e) {
-      results.push({ name: f.name, r: { transactions: [], summary: { transactions: 0, pages: 0, ocrPages: 0 } } });
+      results.push({ name: f.name, r: { transactions: [], summary: { transactions: 0, pages: 0, ocrPages: 0 } }, error: String(e.message || e) });
       status(`${f.name}: ${e.message || e}`);
       console.error(e);
       continue;
@@ -316,6 +330,16 @@ async function handle(files) {
   if (results.some((x) => x.r.summary.reconciled === false)) ev('bsc-not-reconciled');
   window.rentleyBankResults = results;
   if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
+  const failed = results.filter((x) => x.error);
+  if (!n && failed.length) {
+    // a load or read error, not an empty statement: say so and offer a retry with the same files
+    $('#status').textContent = `The converter could not finish (${failed[0].error}). This is usually a slow or interrupted download. `;
+    const a = document.createElement('a'); a.href = '#'; a.textContent = 'Try again';
+    a.addEventListener('click', (e) => { e.preventDefault(); handle(files); });
+    $('#status').append(a, '.');
+    ev('bsc-load-failed');
+    return;
+  }
   status(n ? `Done: ${n} transactions. Pick a format below.` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
 }
 
