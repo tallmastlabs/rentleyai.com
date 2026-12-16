@@ -363,12 +363,12 @@ def _split_multi(lines, style):
     return out
 
 
-def _ocr_close(a, b):
-    """True when two numbers differ the way OCR misreads digits: same digit count, at most 2 digits changed."""
+def _ocr_close(a, b, most=2):
+    """True when two numbers differ the way OCR misreads digits: same digit count, at most `most` digits changed."""
     x, y = f'{abs(a):.2f}', f'{abs(b):.2f}'
     if len(x) != len(y):
         return len(x) - len(y) in (1, -1) and (x.replace('1', '', 1) == y or y.replace('1', '', 1) == x)
-    return sum(1 for p, q in zip(x, y) if p != q) <= 2
+    return sum(1 for p, q in zip(x, y) if p != q) <= most
 
 
 def _hdr_minus(fulltext):
@@ -871,7 +871,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             later = [u for u in txs[i + 1:] if u.get('balance') is not None]
             confirmed = (nxt is not None and nxt is txs[i + 1] and abs(t['balance'] + nxt['amount'] - nxt['balance']) < 0.006) \
                 or (not later and closing is not None and abs(closing - t['balance']) < 0.006)
-            if confirmed and _ocr_close(abs(want), abs(t['amount'])):
+            # one misread digit is an OCR slip; two digits off is as likely a missing or extra row
+            if confirmed and _ocr_close(abs(want), abs(t['amount']), 1):
                 t['amount'] = want if abs(want) > 0 else t['amount']
                 t['note'] = 'Amount corrected from the scan using the printed running balance (please glance at it).'
             elif nxt is not None and abs(prev + t['amount'] + nxt['amount'] - nxt['balance']) < 0.006 and _ocr_close(prev + t['amount'], t['balance']):
