@@ -10,27 +10,34 @@ const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min
 
 const $ = (s) => document.querySelector(s);
 const status = (m) => { $('#status').textContent = m; };
-let pdfjs, py, tess, results = [];
+// after a failure, put the sample link back so a visitor can try again without reloading the page
+const statusRetry = (m) => {
+  const el = $('#status'); el.textContent = m + ' ';
+  const a = document.createElement('a'); a.href = '#'; a.id = 'sample'; a.textContent = 'Try the fictional sample statement again';
+  el.appendChild(a); el.appendChild(document.createTextNode('. If it fails twice, reload the page.'));
+};
+let pdfjs, py, tess, results = [], pdfjsTries = 0;
 
 async function loadPdfjs() {
-  if (!pdfjs) { pdfjs = await import(PDFJS); pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; }
+  // a failed import() is cached by the browser for that exact URL, so a retry asks for a fresh URL
+  if (!pdfjs) { const m = await import(PDFJS + (pdfjsTries++ ? '?retry=' + pdfjsTries : '')); m.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; pdfjs = m; }
   return pdfjs;
 }
 
 function loadScript(src) {
-  return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+  return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); bad(new Error('could not load ' + src.split('/')[2])); }; document.head.appendChild(s); });
 }
 
 async function loadPy() {
   if (py) return py;
   status('Loading the converter (first time only, about 10 MB, then cached)...');
-  await loadScript(PYODIDE + 'pyodide.js');
-  py = await loadPyodide({ indexURL: PYODIDE });
+  if (typeof loadPyodide === 'undefined') await loadScript(PYODIDE + 'pyodide.js');
+  const p = await loadPyodide({ indexURL: PYODIDE });
   const [a, b] = await Promise.all(['py/bankparse.py', 'py/export.py'].map((f) => fetch(f).then((r) => r.text())));
-  py.FS.mkdirTree('/rentley');
-  py.FS.writeFile('/rentley/bankparse.py', a);
-  py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
-  await py.runPythonAsync(`
+  p.FS.mkdirTree('/rentley');
+  p.FS.writeFile('/rentley/bankparse.py', a);
+  p.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
+  await p.runPythonAsync(`
 import sys, json; sys.path.insert(0, '/rentley')
 import bankparse, export
 def run(js):
@@ -40,6 +47,7 @@ def run(js):
     r['summary']['pages'] = len(pages); r['summary']['ocrPages'] = len(d['ocr'])
     return json.dumps(r)
 `);
+  py = p;
   return py;
 }
 
@@ -292,6 +300,7 @@ async function handle(files) {
   files = files.filter((f) => !isImage(f));
   if (imgs.length) files.push({ name: imgs.length === 1 ? imgs[0].name : `${imgs.length} photos (${imgs[0].name} to ${imgs[imgs.length - 1].name})`, images: imgs });
   results = [];
+  let failed = null;
   usedServer = !!packOn();
   render();
   for (const f of files) {
@@ -305,7 +314,8 @@ async function handle(files) {
       render();
     } catch (e) {
       results.push({ name: f.name, r: { transactions: [], summary: { transactions: 0, pages: 0, ocrPages: 0 } } });
-      status(`${f.name}: ${e.message || e}`);
+      failed = `${f.name} could not be converted (${e.message || e}).`;
+      statusRetry(failed);
       console.error(e);
       continue;
     }
@@ -316,6 +326,7 @@ async function handle(files) {
   if (results.some((x) => x.r.summary.reconciled === false)) ev('bsc-not-reconciled');
   window.rentleyBankResults = results;
   if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
+  if (!n && failed) { statusRetry(failed); return; }
   status(n ? `Done: ${n} transactions. Pick a format below.` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
 }
 
@@ -325,8 +336,15 @@ $('#file').addEventListener('change', (e) => handle([...e.target.files]));
 ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', (e) => handle([...e.dataTransfer.files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || isImage(f))));
 document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => download(b.dataset.fmt).catch((e) => status('Export failed: ' + e.message))));
-$('#sample').addEventListener('click', async (e) => {
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest || !e.target.closest('#sample')) return;
   e.preventDefault();
-  const b = await fetch('/samples/sample-bank-statement.pdf').then((r) => r.blob());
+  status('Fetching the fictional sample statement...');
+  let b;
+  try {
+    const r = await fetch('/samples/sample-bank-statement.pdf');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    b = await r.blob();
+  } catch (err) { statusRetry('The sample statement did not download (' + (err.message || err) + ').'); return; }
   handle([new File([b], 'sample-bank-statement.pdf', { type: 'application/pdf' })]);
 });
