@@ -866,7 +866,12 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 and (t['page'] - 1) in ocr_pages and abs(prev + t['amount'] - t['balance']) >= 0.006:
             want = round(t['balance'] - prev, 2)
             nxt = next((u for u in txs[i + 1:] if u.get('balance') is not None and u.get('amount') is not None), None)
-            if _ocr_close(abs(want), abs(t['amount'])):
+            # the printed balance can be the misread number, or simply wrong: only trust it to fix the amount
+            # when something else confirms it (the next row's balance chains on from it, or the printed closing balance, read from the text)
+            later = [u for u in txs[i + 1:] if u.get('balance') is not None]
+            confirmed = (nxt is not None and nxt is txs[i + 1] and abs(t['balance'] + nxt['amount'] - nxt['balance']) < 0.006) \
+                or (not later and closing is not None and abs(closing - t['balance']) < 0.006)
+            if confirmed and _ocr_close(abs(want), abs(t['amount'])):
                 t['amount'] = want if abs(want) > 0 else t['amount']
                 t['note'] = 'Amount corrected from the scan using the printed running balance (please glance at it).'
             elif nxt is not None and abs(prev + t['amount'] + nxt['amount'] - nxt['balance']) < 0.006 and _ocr_close(prev + t['amount'], t['balance']):
