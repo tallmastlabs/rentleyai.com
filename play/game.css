@@ -133,6 +133,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .job .bar b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 8.5px/1 var(--mono); letter-spacing: .08em; color: var(--ink); pointer-events: none; }
 .need { grid-column: 1 / -1; text-align: center; font: 800 11.5px/1.2 var(--mono); color: var(--ink); margin-bottom: 3px; }
 .need.ok { color: var(--green); }
+.job.first { padding-bottom: 25px; }
+.job.first .bar { height: 23px; background: var(--gold); border-top: 2px solid var(--ink); }
+.job.first .bar i { background: #f4c95d; filter: brightness(.9); }
+.job.first .bar b { font-size: 10.5px; }
 .job .bar i { position: absolute; inset: 0 auto 0 0; width: 0%; background: var(--green); transition: width .08s; }
 .job .wait { position: absolute; left: 0; top: 0; height: 3px; background: var(--ink); opacity: .35; width: 100%; transform-origin: left; }
 .job.soon .wait { background: var(--red); opacity: 1; }
