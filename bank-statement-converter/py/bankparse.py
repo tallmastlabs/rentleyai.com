@@ -782,7 +782,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 mk_ = None
             if r == 'balance':
                 bal = -v if mk_ in ('-', 'DR') else v
-            elif amt is None or r in ('debit', 'credit'):
+            elif amt is None or r in ('debit', 'credit') or (r == 'amount' and side == 'amount'):
+                # two numbers both nearest the Amount column: the rightmost is the amount, the other is
+                # a reference in the description ('Deposit ref 1,250.00   300.00   731.50')
                 amt, mark, side = v, mk_, r
         if amt is None and bal is not None and len(ms) == 1:
             hdr_ok = cols_ and any(c[0] == 'balance' for c in cols_) and any(c[0] in ('debit', 'credit', 'amount') for c in cols_)
@@ -844,9 +846,14 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     # first row without an opening balance: take the sign the second row's balance implies
     if txs and opening is None and txs[0].get('balance') is not None and txs[0].get('_s') is None and len(txs) > 1:
         pass
+    # one Amount column where money out carries a minus sign: an unsigned amount there is money in
+    signed_out = not is_card and any(t.get('_mark') == '-' and t.get('_side') == 'amount' for t in txs)
     for t in txs:
         if t.get('amount') is not None and t.get('_s') is None:
-            t['amount'] = -t['_amt'] if t['_amt'] is not None else None  # unsigned single column: assume money out
+            if signed_out and t.get('_side') == 'amount' and t.get('_mark') is None and t['_amt'] is not None:
+                t['amount'] = t['_amt']
+            else:
+                t['amount'] = -t['_amt'] if t['_amt'] is not None else None  # unsigned single column: assume money out
 
     # reconcile
     if opening is None and txs and txs[0].get('balance') is not None and txs[0]['amount'] is not None:
@@ -875,7 +882,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             if confirmed and _ocr_close(abs(want), abs(t['amount']), 1):
                 t['amount'] = want if abs(want) > 0 else t['amount']
                 t['note'] = 'Amount corrected from the scan using the printed running balance (please glance at it).'
-            elif nxt is not None and abs(prev + t['amount'] + nxt['amount'] - nxt['balance']) < 0.006 and _ocr_close(prev + t['amount'], t['balance']):
+            elif nxt is not None and abs(prev + t['amount'] + nxt['amount'] - nxt['balance']) < 0.006 and _ocr_close(prev + t['amount'], t['balance'], 1):
                 t['balance'] = round(prev + t['amount'], 2)
                 t['note'] = 'Balance corrected from the scan using the next row (please glance at it).'
         if t.get('balance') is not None and prev is not None and t['amount'] is not None:
