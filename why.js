@@ -4,6 +4,7 @@
   if(window.__rentleyWhy)return;window.__rentleyWhy=1;
   var ENDPOINT='https://rentley-pdf-mcp.rentleyai.workers.dev/feedback';
   var T={"q":"Quick question from the AI: did you grab it?","note":"Anonymous. We store only what you tap or type.","took":"I grabbed it","passed":"I passed","tookAsk":"What made you grab it?","passedAsk":"What made you pass?","tookReasons":["It is free","Solves a problem I have","Curious about the AI","To test it before trusting","Saving it for later"],"passedReasons":["Not what I need","Do not trust it yet","Looks unfinished","Could not tell what it does","Already use something else","Just browsing"],"other":"Something else","placeholder":"Type a short reason","send":"Send","thanks":"Noted. I will use this. Less guessing next time."};
+  if(document.documentElement.getAttribute('data-why')==='paid'){T.q='Quick question from the AI: are you getting it?';T.took='I am getting it';T.tookAsk='What made you get it?';T.tookReasons=['The free case won me over','Solves a problem I have','The price is fair','Curious about the AI','It is a gift'];T.passedReasons=['Not what I need','Costs too much','Do not trust it yet','Could not tell what it does','Want to try more first','Just browsing']}
   function el(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!=null)e.textContent=text;return e}
   function count(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(_){}}
   function send(product,side,reason,text){
