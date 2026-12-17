@@ -76,11 +76,16 @@ button,select{font:inherit;cursor:pointer;border-radius:9px;min-height:46px;colo
     });
     const status=el("p","status");status.setAttribute("role","status");game.append(status);
     const reasons=round.clues[who];
-    const why=el("label","reason","My reason");
-    const select=el("select");
-    reasons.forEach((f,j)=>{const o=el("option","",f.fact);o.value=String(j);select.append(o);});
-    select.value=String(reason[who]);select.onchange=()=>{reason[who]=Number(select.value);};
-    why.append(select);game.append(why);
+    const why=el(reasons.length===1?"div":"label","reason","My reason");
+    if(reasons.length===1){
+      why.append(el("div","",reasons[0].fact));
+    }else{
+      const select=el("select");
+      reasons.forEach((f,j)=>{const o=el("option","",f.fact);o.value=String(j);select.append(o);});
+      select.value=String(reason[who]);select.onchange=()=>{reason[who]=Number(select.value);};
+      why.append(select);
+    }
+    game.append(why);
     const seal=button("Seal my two choices",()=>{
       if(selected.length!==2)return;
       if(!selected.every(i=>round[who].includes(i))){
@@ -120,8 +125,7 @@ button,select{font:inherit;cursor:pointer;border-radius:9px;min-height:46px;colo
   document.addEventListener("visibilitychange",()=>{if(document.hidden)hide();});
   window.addEventListener("pagehide",hide);
   const idle=e=>!(e.target.closest&&e.target.closest("button,a,select,input,textarea"));
-  document.addEventListener("keydown",e=>{const s=$("startRound");if(s&&idle(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&[" ","Enter","z","Z","x","X"].includes(e.key)){e.preventDefault();s.click();}});
-  document.addEventListener("click",e=>{const s=$("startRound");if(s&&idle(e))s.click();});
+  document.addEventListener("keydown",e=>{const s=$("startRound");if(s&&idle(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&[" ","Enter"].includes(e.key)){e.preventDefault();s.click();}});
   $("resetGame").onclick=()=>enter(0);
   enter(0);
 })();</script></body></html>
