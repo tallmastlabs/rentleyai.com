@@ -84,7 +84,7 @@ button,select{font:inherit;cursor:pointer;border-radius:9px;min-height:46px;colo
     const seal=button("Seal my two choices",()=>{
       if(selected.length!==2)return;
       if(!selected.every(i=>round[who].includes(i))){
-        status.className="status error";status.textContent="One pick conflicts with a clue. Check the shared facts too.";return;
+        status.className="status error";status.textContent=round.clues.P.length?"One pick conflicts with a clue. Check the shared facts too.":"One pick conflicts with your clue. Read it again.";return;
       }
       cover(who==="A"?"B":"together");
     });
