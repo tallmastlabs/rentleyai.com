@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0b3029">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Second Witness · The Vanishing Violin</title>
+<style>
+:root{--ink:#12372f;--forest:#123f33;--paper:#faf6e9;--ivory:#fff4d9;--brass:#f1c876;--cream:#f7ebcd;--dim:#bfd2c3;--rule:#c8c4ad;--serif:Georgia,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,ul{margin:0}
+body{font:16px/1.45 var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;cursor:pointer;padding:0}
+a{color:inherit;text-decoration:none}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #ee9a3f;outline-offset:4px}
+button:not(:disabled):active,.btn:active{transform:translateY(1px)}
+[hidden]{display:none!important}
+.ic{width:1.22em;height:1.22em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.label{font:700 11px/1.3 var(--mono);letter-spacing:.15em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:9px;font-size:15px;line-height:1.25;font-weight:650;padding:13px 21px;text-wrap:balance;min-height:48px;border:1px solid transparent;transition:background .16s,box-shadow .16s}
+.gold{background:linear-gradient(#ffda8b,#edbc60);box-shadow:0 2px 0 #a77732,0 5px 13px #06191140;color:#172f25;border-color:#ffe2a6}
+.gold:hover{background:#ffe1a1}
+.clear{background:#09261f4d;border-color:#c1d2b979;color:var(--ivory)}
+.clear:hover{background:#31584d}
+.green{color:#fffbed;background:var(--forest)}
+.green:not(:disabled):hover{background:#275c47}
+.outline{border-color:#a8b5a6;background:#fffcf4;color:var(--ink)}
+.outline:hover{background:#f1ecd9}
+.link{display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:42px;font-weight:600;font-size:14px}
+.link:hover{text-decoration:underline;text-underline-offset:.25em}
+.desk{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#235d49 0%,#103f34 48%,#082921 93%);color:var(--ivory)}
+.desk:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(43deg,#ffffff09 0 1px,transparent 1px 3px),repeating-linear-gradient(-43deg,#031c1452 0 1px,transparent 1px 4px);opacity:.42;z-index:-2}
+.grain{position:absolute;inset:0;width:100%;height:100%;opacity:.105;z-index:-1;pointer-events:none;mix-blend-mode:soft-light}
+#platform{min-height:min(100svh,1010px);display:flex;flex-direction:column}
+.mast{width:min(calc(100% - 80px),1280px);height:72px;flex:none;border-bottom:1px solid #daba7340;margin:0 auto}
+.word{display:flex;gap:11px;align-items:center;font:normal 25px/1 var(--serif);letter-spacing:-.04em}
+.seal{height:37px;width:37px;color:var(--brass)}
+nav{display:flex;align-items:center;gap:27px}
+nav .btn{padding:8px 15px;min-height:39px;font-size:14px;border-radius:30px;gap:8px}
+nav .link{color:#f4e9d1}
+.vista{position:absolute;z-index:-1;pointer-events:none;color:#edca7b;opacity:.36;width:clamp(270px,29vw,520px);top:72px;height:auto}
+.left{left:-10px}
+.right{right:-18px}
+.story{width:min(100% - 40px,780px);margin:auto;text-align:center;padding:clamp(20px,3.7vh,46px) 0 6px;position:relative}
+.kicker{display:flex;align-items:center;justify-content:center;gap:11px;color:var(--brass);letter-spacing:.2em}
+.kicker:before,.kicker:after{content:"";height:3px;width:42px;border-block:1px solid #dab46988}
+h1{font:normal clamp(48px,5.25vw,79px)/1.05 var(--serif);letter-spacing:-.05em;margin:9px 0}
+h1 em{color:#ffda91;font-weight:normal}
+.question{font-size:17px;letter-spacing:.01em;color:#f6efdc}
+.rack{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,2vw,23px);margin:clamp(22px,3.55vh,38px) 2.7% clamp(19px,3vh,33px)}
+.ticket{position:relative;min-width:0;isolation:isolate;transform:rotate(var(--tilt));filter:drop-shadow(0 6px 4px #031d1790);transition:transform .37s,filter .37s;color:#172e24;font:normal 15px/1.22 var(--sans)}
+.ticket:nth-child(1){--tilt:-4deg}
+.ticket:nth-child(2){--tilt:1.8deg}
+.ticket:nth-child(3){--tilt:-2deg}
+.ticket:nth-child(4){--tilt:3.3deg}
+.ticket:before,.ticket:after{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(12% 0,88% 0,100% 9%,100% 98%,97% 100%,3% 100%,0% 98%,0 9%);border-radius:6px;background:radial-gradient(circle at 0% 73%,transparent 5.2px,#fff 5.6px) left top/51% 100% no-repeat,radial-gradient(circle at 100% 73%,transparent 5.2px,#fff 5.6px) right top/51% 100% no-repeat}
+.ticket:before{background:radial-gradient(ellipse at 30% 22%,#fffbeb,#f6e9c9 68%,#e3cfa5);-webkit-mask:radial-gradient(circle at 0 73%,transparent 5px,#000 5.6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 73%,transparent 5px,#000 5.6px) right/51% 100% no-repeat}
+.ticket:after{background:repeating-linear-gradient(45deg,#5737070a 0 1px,transparent 1px 3px);opacity:.48}
+.ticket .upper{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;height:73%;padding:8% 0 4%}
+.ticket .lower{height:27%;border-top:1px dashed #76644885;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 7%;font-size:clamp(13px,1.45vw,16px);font-weight:550;letter-spacing:-.025em}
+.ticket .lower b{font:700 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:#53513e}
+.grommet{position:absolute;top:5%;width:9%;aspect-ratio:1;border-radius:50%;box-shadow:0 1px 0 #fff6; background:radial-gradient(circle,#163328 0 32%,#876538 36%,#cfac69 49%,#f3d9a0 60%,#8b642d 64%,#54391e 68%,transparent 70%)}
+.ticket{aspect-ratio:.704;width:100%;align-self:start}
+.numeral{margin-top:7%;font:700 clamp(39px,4.6vw,62px)/.95 var(--serif);letter-spacing:-.07em;padding-right:.055em;font-variant-numeric:lining-nums tabular-nums}
+.numeral:before,.numeral:after{content:"";position:absolute;top:28%;background:#9d7c49;width:13%;height:1px;left:10%;box-shadow:0 3px 0 #9d7c4980}
+.numeral:after{left:auto;right:10%}
+.trunk{display:block;width:75%;height:auto;min-height:0;flex-shrink:1}
+.ticket.winner{filter:drop-shadow(0 0 2px #ffcf70) drop-shadow(0 0 13px #f6ba4488) drop-shadow(0 7px 3px #0619118a);transform:translateY(-6px) rotate(0)}
+.ticket.winner:before{background:radial-gradient(circle at center,#fffae2 20%,#ffdf96 90%)}
+.ticket.out{filter:brightness(.74) saturate(.72) drop-shadow(0 3px 2px #07181090)}
+.ring{position:absolute;inset:8% 19% auto;width:62%;height:32%;transform:rotate(-12deg);opacity:0;color:#ae4126}
+.winner .ring{opacity:1}
+.winner .ring path{animation:circle .45s ease-out}
+@keyframes circle{from{stroke-dasharray:340;stroke-dashoffset:340}to{stroke-dasharray:340;stroke-dashoffset:0}}
+.board{max-width:660px;margin:auto;position:relative}
+.strip{display:flex;align-items:center;text-align:left;gap:12px;border-radius:7px;margin:7px auto;padding:8px 13px;background:linear-gradient(90deg,#112e28b0,#0b31289e);border:1px solid #d7d8b841;min-height:52px}
+.coin{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#102e24;background:var(--brass);font:700 18px var(--serif);flex:none}
+.b{background:#b9e1d6}
+.role{font-weight:650;min-width:94px;font-size:15px}
+.evidence{flex:1;font:18px/1.22 var(--serif);padding-left:14px;border-left:1px solid #ffe5ad4a}
+.dupe{text-decoration:underline 2px #ec996b;text-underline-offset:4px}
+.chips{display:flex;gap:5px;font:700 17px/1 var(--mono);color:var(--ivory);flex:none}
+.chips b{display:inline-grid;place-items:center;min-width:34px;height:30px;border:1px solid #cfdfca63;border-radius:4px}
+.chips .hit{color:#133828;background:#f5cc79;border-color:#f5cc79}
+#duet{position:absolute;inset:-5px 0;overflow:hidden;background:#103a30;border:1px solid #bcac7459;display:flex;justify-content:center;align-items:center;gap:0;border-radius:9px}
+.slip{font:bold 24px/1 var(--mono);color:#163529;display:flex;align-items:center;height:55px;gap:15px;padding:0 35px 0 13px;border-radius:4px;background:#ffe8b2;transform:rotate(-4deg);animation:arrive .65s both cubic-bezier(.18,.78,.2,1);--from:-130%}
+.slip:last-child{background:#c1e1d3;flex-direction:row-reverse;padding:0 13px 0 35px;transform:rotate(4deg);--from:130%}
+.slip small{font:700 13px var(--sans)}
+.mid{margin:0 -27px;z-index:1;display:grid;place-items:center;border-radius:50%;font:700 37px var(--serif);width:74px;height:74px;border:4px double #163529;box-shadow:0 0 0 2px var(--brass);background:#f7ce76;color:#142f27;animation:stamp .35s .42s both}
+@keyframes arrive{from{opacity:0;translate:var(--from) 0}to{opacity:1;translate:0 0}}
+@keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-12deg)}to{opacity:1;transform:scale(1)}}
+.paused *{animation-play-state:paused!important}
+.verdict{min-height:clamp(104px,14vh,132px);padding:14px 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px}
+#sentence{font:normal clamp(22px,2.25vw,30px)/1.12 var(--serif);letter-spacing:-.023em;text-wrap:balance}
+#sentence.warn{color:#ffcb9e}
+#remark{font-size:15px;color:#dbe5cf}
+.actions{display:flex;justify-content:center;gap:10px}
+.fan{width:32px;height:24px;position:relative;display:inline-block;flex:none}
+.fan i{position:absolute;left:8px;top:2px;height:22px;width:15px;border:1px solid #17382e;border-radius:2px;background:repeating-linear-gradient(#e3d7b7 0 4px,#b89b6d 4px 5px);transform-origin:center bottom;animation:fan .44s both}
+.fan i:first-child{--turn:-27deg}
+.fan i:nth-child(2){--turn:27deg}
+.fan i:last-child{--turn:0deg;background:#246252;box-shadow:inset 0 0 0 2px #fff2cb;border-radius:4px}
+@keyframes fan{from{transform:rotate(0)}to{transform:rotate(var(--turn))}}
+.controls{display:flex;max-width:590px;align-items:center;justify-content:center;gap:15px;margin:2px auto 0;color:#d3ded1;font-size:13px}
+.controls button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;font-weight:600;padding:0 4px}
+.controls button:hover{color:#ffe09f}
+.steps{display:flex;gap:4px;flex:1;max-width:190px}
+.steps button{flex:1;padding:0}
+.steps button:before{content:"";width:100%;background:#6b8a77;height:4px;border-radius:4px}
+.steps button.done:before{background:#bfab72}
+.steps button[aria-current]:before{background:#ffda88;height:6px}
+#toggle{min-width:78px}
+.fine{text-align:center;font:12px/1.4 var(--sans);color:#b8cfbd;margin:9px auto 0;padding:5px 8px 18px}
+
+/* Case desk */
+#checker{padding:58px 0 84px;background:linear-gradient(#eee5cd 0,#f7f3e8 100px,#f4f0e4);border-top:4px double #a88951;scroll-margin-top:0}
+.wrap{max-width:1190px;width:calc(100% - 80px);margin:auto}
+h2{font:normal 47px/1.05 var(--serif);letter-spacing:-.045em;margin:9px 0 14px}
+h3{font:normal 25px/1.15 var(--serif);letter-spacing:-.025em}
+#checker .label{color:#806131}
+#checker h2:focus,.game h2:focus{outline:0}
+.intro{color:#4a6458;font-size:15px;max-width:630px;text-wrap:pretty}
+.titleRow{align-items:flex-end;flex-wrap:wrap;margin-bottom:25px}
+.editgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(295px,1fr);gap:24px;align-items:start}
+.panel{background:#fffdf6;border-radius:16px;border:1px solid #d1c9b2;padding:24px;box-shadow:0 4px 12px #856d410a}
+.editor section+section{padding-top:23px;border-top:1px solid #dad4c2;margin-top:24px}
+.hint{font-size:14px;margin:6px 0 13px;color:#53675b}
+.gridrow{display:grid;gap:7px;align-items:center;margin-top:7px}
+input,select{width:100%;border:1px solid #aeb7a6;background:#fffef8;color:#203f34;border-radius:7px;padding:9px 8px;height:42px;font-size:16px}
+select{padding-right:3px;text-overflow:ellipsis}
+.headrow input{background:#e9eee3;font-weight:650}
+.headrow{position:relative}
+.minus{width:32px;height:40px;border-radius:6px;color:#7b4b35;font-size:22px;display:grid;place-items:center}
+.minus:hover{background:#f3e4d9}
+.mini{min-height:40px;font-size:14px;font-weight:650;display:inline-flex;gap:4px;align-items:center;justify-content:center;color:#215f45;background:#e9f0e6;padding:8px 11px;border-radius:7px}
+.mini:hover{background:#d9e7d4}
+.addbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:13px 0}
+.target{margin-top:16px;display:flex;align-items:center;gap:15px;font-size:15px;font-weight:bold}
+.target select{flex:1;max-width:230px;font-weight:400}
+.fact{grid-template-columns:60px 1fr 86px 1.2fr 32px}
+.fact.public{grid-template-columns:1fr 86px 1.2fr 32px}
+.fact select:first-child:not(.public select){background:#e9e7cb;font-weight:700}
+#public:empty:after{content:"No public restrictions.";color:#5b6559;font-style:italic;font-size:14px}
+#report{position:sticky;top:15px;overflow:auto;max-height:calc(100vh - 30px);overscroll-behavior:contain;border-top:4px solid #b45231}
+#report.pass{border-color:#28714d}
+#report h3{font-size:31px;margin:7px 0 15px}
+.resultrow{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid #dfdac9;padding:11px 0;font-size:14px}
+.resultrow span{flex:none}
+.resultrow strong{text-align:right;overflow-wrap:anywhere;font-size:16px}
+.resultrow:last-child{color:#136144;font-weight:bold}
+.issue{margin-top:10px;border-radius:8px;padding:11px 13px;background:#f8ebdc;font-size:14px;color:#74331d;overflow-wrap:anywhere}
+.issue p{margin-top:3px;color:#573e31}
+#suggestion .btn{width:100%;margin:15px 0 1px;white-space:normal;overflow-wrap:anywhere}
+#suggestion p,.ok{font-size:14px;margin-top:12px;overflow-wrap:anywhere}
+.ok{color:#184a33;background:#e8f1e1;border-radius:9px;padding:13px}
+.footnote{font:italic 16px/1.4 var(--serif);margin:17px 0 0;color:#455c50}
+#quick{display:none}
+#resetBar{display:flex;align-items:center;gap:15px}
+.end{margin-top:32px;display:flex;justify-content:center}
+dialog{border:1px solid #e6d7ab;border-radius:18px;padding:0;width:min(520px,calc(100% - 22px));color:var(--ink);max-height:93vh;max-height:93dvh;background:#faf4e3;box-shadow:0 30px 90px #061e1ba8}
+dialog::backdrop{background:#021e1aeb}
+html:has(dialog[open]){overflow:hidden}
+.gamebar{background:#113b33;color:#f6e9c5;display:flex;align-items:center;justify-content:space-between;padding:9px 17px}
+.gamebar button{display:grid;place-items:center;width:42px;height:42px;font-size:24px}
+.game{padding:26px;text-align:center}
+.game h2{font-size:36px;letter-spacing:-.04em}
+.game p{font-size:16px;text-wrap:pretty}
+.game .btn{width:100%;margin-top:17px}
+.game .label{color:#71552d;margin:6px auto}
+.game .clue{font:normal 22px/1.2 var(--serif);background:#f1e0b8;padding:17px 12px;margin:13px 0;border-radius:9px}
+.game .tileGrid{display:grid;grid-template-columns:repeat(2,1fr);margin:18px 0 13px;gap:9px}
+.pick{display:flex;align-items:center;justify-content:center;gap:6px;min-height:90px;border:1px solid #b3b7a4;border-radius:10px;background:#fffdf5;flex-direction:column;position:relative}
+.pick b{font:normal 22px var(--serif)}
+.pick span{font-size:14px}
+.pick[aria-pressed=true]{background:#daebd9;border-color:#226142;box-shadow:inset 0 0 0 1px #226142}
+.pick[aria-pressed=true]:before{content:"✓";position:absolute;top:3px;right:7px;font-weight:bold}
+.game .feedback{font-size:14px;color:#763519;min-height:21px}
+.game .art{width:min(200px,75%);height:auto;margin:6px auto 16px}
+.game .mark{margin:3px 0 18px;width:68px;height:68px}
+#tests{margin:15px auto;width:min(950px,94%);background:#fffdf5;overflow-wrap:anywhere}
+#tests h2{font-size:24px}
+#tests p{font-family:var(--mono);font-size:14px;margin:7px 0}
+#tests summary{cursor:pointer;font-weight:bold}
+#tests li{margin:3px 0}
+.bad{color:#9b3322}
+@media(max-height:820px) and (min-width:761px){
+.mast{height:60px}.vista{top:60px}.story{padding-top:16px;width:min(78%,690px)}h1{font-size:clamp(44px,7.5vh,62px);margin:5px 0}.rack{max-width:615px;margin:19px auto}.numeral{font-size:48px}.ticket .lower{font-size:14px}.fine{margin:0;padding-bottom:10px}.verdict{min-height:105px;padding:9px 0}.strip{min-height:48px}.question{font-size:16px}
+}
+@media(min-width:761px) and (max-height:720px){
+.story{padding-top:10px}.rack{max-width:510px;margin:14px auto}.numeral{font-size:39px}.ticket .lower{font-size:13px}.strip{padding:5px 12px;min-height:39px}.verdict{min-height:82px;gap:6px}.btn{min-height:42px;padding:9px 14px}.fine{padding:2px 0 7px}.mast{height:53px}.vista{top:53px}
+}
+@media(max-width:990px){
+.wrap{width:calc(100% - 36px)}.editgrid{gap:12px;grid-template-columns:minmax(0,1.5fr) minmax(265px,1fr)}.panel{padding:16px}.fact{grid-template-columns:48px 1fr 77px 1fr 30px}.gridrow{gap:5px}.mast{width:calc(100% - 36px)}.vista{width:25vw}.ticket .lower{font-size:15px}
+}
+@media(max-width:800px){
+.editgrid{display:flex;flex-direction:column;gap:15px;position:relative}.editgrid>*{width:100%}
+#report{position:static;max-height:none;overflow:visible;scroll-margin-top:94px}
+#quick{position:sticky;top:5px;z-index:3;display:flex;background:#123e34;color:#fff6df;border-radius:12px;flex-direction:column;padding:9px 13px;box-shadow:0 4px 11px #0c201e26}
+#quick.pass{background:#205b3a}#quick .row{width:100%;font-size:13px;gap:5px}
+#shortResult{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;font-size:13px;text-align:left;margin-top:3px;color:#f3d89d}
+#checker{padding:36px 0}.titleRow{gap:14px;margin-bottom:15px}
+}
+@media(max-width:760px){
+.mast{height:58px;width:calc(100% - 32px)}
+.word{font-size:21px;gap:6px}.seal{height:30px;width:30px}
+nav{gap:13px}nav .btn{font-size:13px;padding:7px 12px;gap:6px;min-height:36px}
+.story{width:min(94%,600px);padding-top:23px}.vista{top:58px;width:29%;opacity:.22}.question{font-size:16px}
+.rack{gap:10px;margin:27px 1.7% 22px}.ticket{aspect-ratio:.62}.ticket .lower{font-size:clamp(12px,2.7vw,15px)}.numeral{font-size:8vw}.ticket .lower b{font-size:11px}.ticket .upper{padding-top:11%}
+#sentence{font-size:24px}.verdict{min-height:118px;gap:12px}
+.evidence{font-size:17px}.strip{gap:9px;padding:8px 10px}.role{min-width:81px;font-size:14px}
+.btn{font-size:14px;padding:12px 14px;gap:7px}
+}
+@media(max-width:540px){
+.mast{height:58px}nav .link{display:none}
+.story{padding-top:clamp(14px,3vh,31px);width:calc(100% - 26px)}
+.vista{width:42%;opacity:.16} .left{left:-24%}.right{right:-22%}
+.kicker{font-size:10px;letter-spacing:.16em;gap:9px}.kicker:before,.kicker:after{width:23px}
+h1{font-size:clamp(31px,9.35vw,49px);margin:13px 0 8px;letter-spacing:-.05em}.question{font-size:15px}
+.rack{gap:clamp(6px,2vw,10px);margin:clamp(21px,3.4vh,31px) 1.2% 22px}
+.ticket{aspect-ratio:.56}.ticket .lower{white-space:nowrap}.numeral{font-size:9.4vw;margin-top:11%}.ticket .lower{font-size:clamp(11px,3.12vw,15px);font-weight:600;letter-spacing:-.04em;gap:3px;margin:0 5%}.ticket .lower b{font-size:10.5px;letter-spacing:.065em}
+.trunk{width:86%}.grommet{width:12%}.numeral:before,.numeral:after{width:10%;top:30%}.numeral:before{left:6%}.numeral:after{right:6%}
+.ticket:before{-webkit-mask:radial-gradient(circle at 0 73%,transparent 3px,#000 3.6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 73%,transparent 3px,#000 3.6px) right/51% 100% no-repeat}
+.strip{gap:8px;padding:8px 9px;min-height:64px;display:grid;grid-template-columns:30px 1fr auto;grid-template-rows:auto auto;column-gap:10px;row-gap:1px}
+.coin,.chips{grid-row:1/3}.chips{grid-column:3;gap:4px;font-size:15px}.role,.evidence{grid-column:2}.role{font:700 11px/1.3 var(--mono);letter-spacing:.105em;text-transform:uppercase;color:#e6cf9c}
+.evidence{padding-left:0;border-left:0;font-size:16.5px;line-height:1.28}.chips b{min-width:29px}
+#sentence{font-size:clamp(22px,6.3vw,30px);max-width:340px}
+.verdict{min-height:140px;gap:13px;padding:14px 0 12px}
+#remark{font-size:14px;text-wrap:balance}
+.actions{width:100%;gap:7px}.actions .btn{padding:10px 8px;font-size:14px;min-height:51px;border-radius:8px;flex:1}
+.fan{width:26px}.fan i{left:6px}
+.controls{font-size:13px;gap:9px}.controls button{gap:4px;padding:0 2px}.controls .steps{gap:3px}#toggle{min-width:62px}
+.fine{font-size:11.5px;margin:4px auto;padding:8px 8px 16px}
+.slip{font-size:21px;gap:8px}.slip small{font-size:12px}.mid{font-size:30px;width:58px;height:58px}
+.wrap{width:calc(100% - 24px)}h2{font-size:38px}.intro{font-size:14px}.panel{padding:16px 12px}.gridrow{gap:4px}
+input,select{padding:6px 5px}.minus{width:28px}
+.fact{grid-template-columns:47px minmax(0,1fr) 75px 1.12fr 28px}
+.fact.public{grid-template-columns:1fr 75px 1.2fr 28px}
+.gridrow.wide{grid-template-columns:repeat(2,minmax(0,1fr)) 28px!important;padding-bottom:10px;border-bottom:1px dashed #c6c6b0;margin-top:11px}
+.wide .minus{grid-column:3;grid-row:1}.wide input:first-child{grid-column:1/3}.wide input:nth-child(even){grid-column:1}
+.target{gap:9px;font-size:14px}.target select{max-width:180px}.mini{font-size:13px;padding:8px}
+#quick .row{font-size:12px}.game{padding:19px 16px}.game h2{font-size:32px}
+}
+@media(max-width:365px){.ticket .lower{font-size:10.5px}.actions .btn{font-size:13px}.slip small{font-size:11px}.strip{column-gap:6px;padding:7px}.evidence{font-size:15px}.word{font-size:18px}nav .btn{font-size:12px}.fact{grid-template-columns:44px minmax(0,1fr) 69px 1fr 26px}.controls{gap:6px}}
+@media(max-height:740px) and (max-width:540px){
+.mast{height:48px}.story{padding-top:11px}.rack{margin:16px 1.3%}.ticket{aspect-ratio:.6}.strip{min-height:53px;padding-block:6px}
+.verdict{min-height:116px;gap:8px;padding:8px 0}h1{margin:6px 0}.fine{padding:2px 8px 8px}#sentence{font-size:22px}.actions .btn{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.fan i{transform:rotate(var(--turn))}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="noise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/></filter>
+<linearGradient id="hide" x2=".2" y2="1"><stop stop-color="#fff7d2" stop-opacity=".36"/><stop offset=".42" stop-color="#fff2c4" stop-opacity="0"/><stop offset="1" stop-color="#200d07" stop-opacity=".48"/></linearGradient>
+<linearGradient id="metal" x2=".3" y2="1"><stop stop-color="#fff3ac"/><stop offset=".55" stop-color="#d69b42"/><stop offset="1" stop-color="#83521c"/></linearGradient>
+<linearGradient id="iron" x2=".3" y2="1"><stop stop-color="#fffef5"/><stop offset=".5" stop-color="#b9c9c7"/><stop offset="1" stop-color="#5a6767"/></linearGradient>
+<symbol id="seal" viewBox="0 0 44 44">
+<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 1 43 22 22 43 1 22Z"/><circle cx="22" cy="22" r="14"/><path d="M6 22 Q22 3 38 22Q22 41 6 22Z"/><circle cx="22" cy="22" r="7"/></g><path fill="currentColor" d="M22 16q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z"/>
+</symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="replayArt" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 9"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.9 15A9.5 9.5 0 0 1 9 3a9.45 9.45 0 1 0 11.9 12Z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1 15 8 23 9 17 15 19 23 12 19 5 23 7 15 1 9 9 8Z"/></symbol>
+<symbol id="strap" viewBox="0 0 15 65"><path fill="#573322" stroke="#39291f" d="M1 64V8Q1 2 5 1H14L12 9v55Z"/><path d="M4 64V11L6 2M9 64V9l2-7" stroke="#efc48e" opacity=".65" fill="none" stroke-dasharray="2 2"/><rect x="1" y="26" width="12" height="12" rx="2" fill="none" stroke="#2a211b" stroke-width="4"/><rect x="1" y="26" width="12" height="12" rx="2" fill="none" stroke="#d7ab55" stroke-width="2"/><path d="M7 24v8" stroke="#e2c284" stroke-width="2"/><circle cx="7" cy="51" r="1.5" fill="#d8ba71"/></symbol>
+<symbol id="caseArt" viewBox="0 0 144 92">
+<ellipse cx="72" cy="84" rx="65" ry="4" fill="#5d431b" opacity=".22"/>
+<g stroke="#3e2c20" stroke-linejoin="round">
+<path d="M49 22 52 11Q53 7 59 7H82Q89 7 90 13L92 22" stroke-width="6" fill="none"/>
+<path d="M51 19 54 11Q54 8 60 8H82Q87 8 88 12L90 20" stroke="#bc8350" stroke-width="2" fill="none"/>
+<path fill="currentColor" stroke-width="2" d="M11 28 17 20Q20 17 25 17H123Q134 17 135 28V76L128 82H14Q9 82 9 76V34Z"/>
+<rect x="9" y="25" width="120" height="57" rx="6" fill="currentColor" stroke-width="1.5"/>
+<rect x="9" y="25" width="120" height="57" rx="6" fill="url(#hide)" stroke="none"/>
+<path fill="none" d="M14 40v-8q0-3 4-3h101q5 0 5 4v6M14 49v24q0 4 5 4h101q4 0 4-4V49" stroke="#f5dc9e" opacity=".65" stroke-dasharray="2 2"/>
+<path d="M9 44h120l6-6" stroke-width="2"/><path d="M10 46h118" opacity=".4" stroke="#ffe1a3"/>
+<path d="M10 36q9-1 11-11H14Q9 25 10 36M117 25Q120 35 129 36V30Q127 24 117 25M10 70Q19 72 21 82H13Q8 81 10 70M117 82Q119 72 129 70V77Q128 82 117 82Z" fill="url(#metal)"/>
+<g fill="#3a281c" stroke="none"><circle cx="13" cy="29" r="1.35"/><circle cx="125" cy="29" r="1.35"/><circle cx="13" cy="78" r="1.35"/><circle cx="125" cy="78" r="1.35"/></g>
+<path d="M49 17h7v5h-7ZM87 17h7v5h-7Z" fill="#d2ae65"/>
+</g>
+<use href="#strap" x="26" y="17" width="15" height="65"/><use href="#strap" x="98" y="17" width="15" height="65"/>
+</symbol>
+<symbol id="latch" viewBox="0 0 21 26"><g stroke="#382a25" stroke-width="1.5"><rect x="1" y="1" width="19" height="24" rx="3"/><path d="M4 1v12q6 7 13 0V1Z"/><circle cx="10.5" cy="9" r="1.7" fill="#251e17"/><path d="M10.5 10v3" stroke-width="2.5"/></g></symbol>
+<symbol id="roof" viewBox="0 0 400 335">
+<g fill="none" stroke="currentColor" stroke-width="1.35">
+<path d="M0 18Q210 54 402 175M0 40Q210 72 402 175M0 2Q209 40 402 175M0 4 28 42 43 10 74 55 88 21 120 67 131 34 166 80 175 50 208 93 217 68 243 106 250 84 278 119 290 105 318 140 326 126 352 152"/>
+<path d="M0 54Q208 89 401 175M0 70Q186 93 401 175M29 76V304M37 78V300M45 79V295M26 99H50L56 80M24 105h26M42 152Q50 96 128 103M32 169Q19 117-12 99M201 120v114M207 121v109M205 169Q215 126 268 140M201 163Q197 122 155 109M290 144v66M294 144v65M294 174Q298 148 330 158M351 161v33M355 162v30"/>
+<path d="M0 332 396 177M0 306 396 177M0 279 396 177M0 252 396 177M0 246 396 177M0 211 396 177M0 217 396 177"/>
+<path d="M0 203V178l27 5m21 1 26-8 39 9 78-4m24-2 45-6 21 5m17-2h86" opacity=".6"/>
+</g>
+</symbol>
+<symbol id="wheel" viewBox="0 0 56 56"><g stroke="currentColor" fill="#0c332a" stroke-width="2"><circle cx="28" cy="28" r="26"/><circle cx="28" cy="28" r="22"/><path d="M6 28H50M28 6V50M12 12 44 44M12 44 44 12M9 18 47 38M18 9 38 47M9 38 47 18M18 47 38 9"/><circle cx="28" cy="28" r="6"/></g></symbol>
+</defs>
+</svg>
+<section id="tests" class="panel" hidden aria-label="Self-test results"></section>
+<main>
+<section id="platform" class="desk" aria-labelledby="title">
+<svg class="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#noise)"/></svg>
+<header class="mast row">
+<div class="word"><svg class="seal" aria-hidden="true"><use href="#seal"/></svg>Second Witness</div>
+<nav aria-label="Preview"><a href="#checker" class="link toCheck">Clue checker</a><button class="btn clear playSample"><svg class="ic" aria-hidden="true"><use href="#play"/></svg>Play the sample</button></nav>
+</header>
+<svg class="vista left" viewBox="0 0 400 335" aria-hidden="true">
+<use href="#roof" width="400" height="335" opacity=".58"/>
+<g stroke="currentColor" fill="#0d3128">
+<path d="M106 8V70M115 8V70M95 55H125V62H95Z" stroke-width="3"/>
+<circle cx="110" cy="116" r="55" stroke-width="2"/><circle cx="110" cy="116" r="50"/>
+<circle cx="110" cy="116" r="44" stroke-dasharray="1 3.608" stroke-width="5"/>
+<circle cx="110" cy="116" r="42" stroke-dasharray="2.5 19.492" stroke-width="9"/>
+<path d="M84 132 110 116 102 86" fill="none" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="116" r="5"/>
+<path d="M75 171Q110 191 145 171M100 178 110 193 120 178Z" fill="none"/>
+</g></svg>
+<svg class="vista right" viewBox="0 0 400 335" aria-hidden="true">
+<use href="#roof" width="400" height="335" transform="translate(400) scale(-1 1)" opacity=".5"/>
+<g stroke="currentColor" stroke-width="1.65" fill="#092e26" transform="translate(50 2) scale(.93)">
+<path fill="none" d="M145 155Q131 132 152 122Q128 101 160 94Q145 72 180 75Q182 47 216 64Q233 38 259 59Q281 45 301 68Q323 49 340 73Q371 49 387 82M152 150Q143 130 169 128Q158 115 181 111Q171 89 202 96Q206 73 226 84Q244 68 259 86Q277 74 304 96M159 147Q176 128 205 137Q197 116 223 123Q240 104 267 119"/>
+<path d="M113 243 125 178 353 172 400 190V277L260 267Z"/>
+<path d="M136 195V169L130 153H171L165 166V195M131 158H170M194 191V167Q207 147 222 168V194M253 248V148H327V267M246 147Q286 133 337 149V155H246Z"/>
+<path d="M265 164H286V189H265ZM294 164H317V191H294ZM122 183 255 191V243L121 233ZM160 185V236M167 185V237M229 189V242M235 189V242"/>
+<ellipse cx="125" cy="209" rx="32" ry="29"/><ellipse cx="125" cy="209" rx="26" ry="24"/><circle cx="125" cy="209" r="6"/>
+<path d="M104 235 83 253 136 262 155 242M89 253 108 235M98 255 116 238M108 256 123 238M118 259 132 238M129 260 141 238M94 232 243 245 377 263M327 207 401 211M327 217 401 222"/>
+<use href="#wheel" x="149" y="236" width="28" height="28"/><use href="#wheel" x="181" y="232" width="38" height="38"/><use href="#wheel" x="220" y="227" width="53" height="53"/><use href="#wheel" x="277" y="231" width="57" height="57"/>
+<path d="M190 252 309 258V264L190 256Z"/><circle cx="125" cy="178" r="8"/>
+</g></svg>
+<div class="story" id="story">
+<div class="label kicker">Case 01 &nbsp;·&nbsp; Platform 7</div>
+<h1 id="title">The Vanishing <em>Violin</em></h1>
+<p class="question">Which trunk holds the violin?</p>
+<div id="rack" class="rack" aria-label="Four luggage tickets">
+<div class="ticket" data-id="04">
+<div class="upper"><span class="grommet"></span><span class="numeral">04</span>
+<svg class="trunk" style="color:#a25830" viewBox="0 0 144 92" aria-hidden="true"><use href="#caseArt" width="144" height="92"/>
+<use href="#latch" x="57" y="33" width="21" height="26" fill="url(#metal)"/>
+<g transform="rotate(13 109 27)"><path d="M103 23q5-13 11 12" stroke="#ead4a7" stroke-width="2" fill="none"/>
+<path d="M111 31h5l14 10v27H98V41Z" fill="#fff3cf" stroke="#47341d" stroke-width="1.5"/>
+<circle cx="114" cy="36" r="2" fill="#93673b"/><use href="#star" width="23" height="23" x="102" y="41" style="color:#153b30"/></g>
+</svg></div><div class="lower">Brass clasp<b>Star tag</b></div>
+<svg class="ring" aria-hidden="true" viewBox="0 0 120 71"><path d="M96 12C68-1 9 5 5 35S60 76 96 59S114 5 70 5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>
+</div>
+<div class="ticket" data-id="09">
+<div class="upper"><span class="grommet"></span><span class="numeral">09</span>
+<svg class="trunk" style="color:#963f30" viewBox="0 0 144 92" aria-hidden="true"><use href="#caseArt" width="144" height="92"/>
+<use href="#latch" x="57" y="33" width="21" height="26" fill="url(#metal)"/>
+<g transform="rotate(13 109 27)"><path d="M103 23q5-13 11 12" stroke="#ead4a7" stroke-width="2" fill="none"/>
+<path d="M111 31h5l14 10v27H98V41Z" fill="#fff3cf" stroke="#47341d" stroke-width="1.5"/>
+<circle cx="114" cy="36" r="2" fill="#93673b"/><use href="#moon" width="23" height="23" x="102" y="41" style="color:#153b30"/></g>
+</svg></div><div class="lower">Brass clasp<b>Moon tag</b></div>
+<svg class="ring" aria-hidden="true" viewBox="0 0 120 71"><path d="M96 12C68-1 9 5 5 35S60 76 96 59S114 5 70 5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>
+</div>
+<div class="ticket" data-id="15">
+<div class="upper"><span class="grommet"></span><span class="numeral">15</span>
+<svg class="trunk" style="color:#365e69" viewBox="0 0 144 92" aria-hidden="true"><use href="#caseArt" width="144" height="92"/>
+<use href="#latch" x="57" y="33" width="21" height="26" fill="url(#iron)"/>
+<g transform="rotate(13 109 27)"><path d="M103 23q5-13 11 12" stroke="#ead4a7" stroke-width="2" fill="none"/>
+<path d="M111 31h5l14 10v27H98V41Z" fill="#fff3cf" stroke="#47341d" stroke-width="1.5"/>
+<circle cx="114" cy="36" r="2" fill="#93673b"/><use href="#moon" width="23" height="23" x="102" y="41" style="color:#153b30"/></g>
+</svg></div><div class="lower">Steel clasp<b>Moon tag</b></div>
+<svg class="ring" aria-hidden="true" viewBox="0 0 120 71"><path d="M96 12C68-1 9 5 5 35S60 76 96 59S114 5 70 5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>
+</div>
+<div class="ticket" data-id="21">
+<div class="upper"><span class="grommet"></span><span class="numeral">21</span>
+<svg class="trunk" style="color:#66714a" viewBox="0 0 144 92" aria-hidden="true"><use href="#caseArt" width="144" height="92"/>
+<use href="#latch" x="57" y="33" width="21" height="26" fill="url(#iron)"/>
+<g transform="rotate(13 109 27)"><path d="M103 23q5-13 11 12" stroke="#ead4a7" stroke-width="2" fill="none"/>
+<path d="M111 31h5l14 10v27H98V41Z" fill="#fff3cf" stroke="#47341d" stroke-width="1.5"/>
+<circle cx="114" cy="36" r="2" fill="#93673b"/><use href="#star" width="23" height="23" x="102" y="41" style="color:#153b30"/></g>
+</svg></div><div class="lower">Steel clasp<b>Star tag</b></div>
+<svg class="ring" aria-hidden="true" viewBox="0 0 120 71"><path d="M96 12C68-1 9 5 5 35S60 76 96 59S114 5 70 5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>
+</div>
+</div>
+<div class="board" role="group" aria-label="Private clues and remaining trunks">
+<div id="hands">
+<div class="strip"><span class="coin">A</span><span class="role">Porter</span><span class="evidence" id="noteA">Brass clasp. <span id="moonA">Moon tag.</span></span><span class="chips" id="poolA"></span></div>
+<div class="strip"><span class="coin b">B</span><span class="role">Conductor</span><span class="evidence" id="noteB">Waiting for a clue…</span><span class="chips" id="poolB"></span></div>
+</div>
+<div id="duet" hidden role="img" aria-label="The porter has 04 and 09. The conductor has 09 and 15. Both have 09.">
+<div class="slip"><small>A · Porter</small>04</div><b class="mid">09</b><div class="slip"><small>B · Conductor</small>15</div>
+</div>
+</div>
+<div class="verdict">
+<p id="sentence" aria-live="polite" aria-atomic="true">Four trunks. One minute to departure.</p>
+<div id="remark">Look at the porter’s card.</div>
+<button class="btn gold" id="fix" hidden><svg aria-hidden="true" class="ic"><use href="#moon"/></svg>Take Moon off A's card</button>
+<div class="actions" id="actions" hidden>
+<a class="btn gold toCheck" href="#checker">Try my own clues<svg class="ic" aria-hidden="true"><use href="#arrow"/></svg></a>
+<button class="btn clear playSample"><span class="fan" aria-hidden="true"><i></i><i></i><i></i></span>Open the finished game</button>
+</div>
+</div>
+<div class="controls" role="group" aria-label="Demonstration playback">
+<button id="replay"><svg class="ic" aria-hidden="true"><use href="#replayArt"/></svg>Replay</button>
+<button id="toggle"><svg class="ic" aria-hidden="true"><use id="toggleIcon" href="#pause"/></svg><span id="toggleText">Pause</span></button>
+<div id="steps" class="steps" role="group" aria-label="Choose a scene"></div>
+<button id="nextStep">Next<svg class="ic" aria-hidden="true"><use href="#next"/></svg></button>
+</div>
+</div>
+<p class="fine">Free preview. Rentley is run by AI agents at Tallmast Labs.</p>
+</section>
+<section id="checker" aria-labelledby="checkTitle">
+<div class="wrap">
+<div class="titleRow row">
+<div><div class="label">Case workshop &nbsp; / &nbsp; One round</div>
+<h2 id="checkTitle" tabindex="-1">Check your own clues.</h2>
+<p class="intro">Start with the broken violin case. Change any detail to see what each player can work out alone. Each needs two or more choices. Together they need just your intended answer.</p></div>
+<div id="resetBar"><button class="link" id="undo" disabled>Undo</button><button class="btn outline" id="reset"><svg aria-hidden="true" class="ic"><use href="#replayArt"/></svg>Reset violin case</button></div>
+</div>
+<div class="editgrid">
+<button id="quick" type="button" aria-controls="report"><span class="row"><b id="quickTitle"></b><span>Full results ↓</span></span><span id="shortResult"></span></button>
+<div class="panel editor">
+<section>
+<h3>1. The possibilities</h3>
+<p class="hint">Use 4–8 options. Rename the attributes in the tinted row, then fill in the details below.</p>
+<div id="options" role="group" aria-label="Possibilities and attributes"></div>
+<div class="addbar" id="addOptions"></div>
+<label class="target">Intended answer<select id="target"></select></label>
+</section>
+<section id="publicBlock">
+<h3>2. What everyone knows</h3>
+<p class="hint">Public restrictions apply before either player sees a private card.</p>
+<div id="public"></div>
+<div class="addbar" id="addPublic"></div>
+</section>
+<section id="privateBlock">
+<h3>3. Private cards</h3>
+<p class="hint">Deal 2–8 facts. Each player needs at least one. Type an attribute value or pick one from the list. Letter case doesn’t matter.</p>
+<div id="private"></div>
+<div class="addbar" id="addPrivate"></div>
+</section>
+<div id="suggestions"></div>
+</div>
+<aside id="report" class="panel" tabindex="-1" aria-label="Live results">
+<div class="label">Deduction report &nbsp; / &nbsp; Live</div>
+<div id="live" aria-live="polite" aria-atomic="true"></div>
+<div id="suggestion"></div>
+<p class="footnote">Only the facts in this round are checked. A good twist still needs a playtest.</p>
+</aside>
+</div>
+<div class="end"><a class="link" href="#platform">↑ &nbsp; Back to the station</a></div>
+</div>
+</section>
+</main>
+<dialog id="sample" aria-labelledby="gameTitle">
+<div class="gamebar"><span class="label">Second Witness &nbsp; / &nbsp; Case 02</span><button id="quit" aria-label="Close game and clear picks">×</button></div>
+<div class="game" id="game"></div>
+</dialog>
+<!-- SECOND WITNESS · PURE SOLVER START · standalone classic script, no dependencies -->
+<script id="solver">
+"use strict";
+const SecondWitness = (() => {
+  // Options have a stable string id and positionally aligned values.
+  // A fact is { role: 'A'|'B'|'P', key: columnIndex, op: '='|'!=', value: string, locked?: boolean }.
+  // No input mutation. Classifications are mutually exclusive. Diagnostics may overlap.
+  const text = x => typeof x === "string" ? x.trim() : "";
+  const norm = x => text(x).normalize("NFC").replace(/\s+/gu, " ").toLowerCase();
+  const sig = f => JSON.stringify([f.key, f.op, norm(f.value)]);
+  const privateFact = f => f.role !== "P";
+  function classify(a, b, target) {
+    const A = [...new Set(a)], B = [...new Set(b)];
+    const both = A.filter(id => B.includes(id));
+    const kind = !both.length ? "contradiction" : both.length > 1 ? "tie"
+      : both[0] !== target ? "wrong" : A.length === 1 || B.length === 1 ? "solo" : "pass";
+    return { A, B, both, kind };
+  }
+  function validate(c) {
+    const issues = [];
+    const add = (code,detail) => issues.push({code,detail});
+    if (!c || ![c.options,c.columns,c.facts].every(Array.isArray))
+      return [{code:"Invalid case", detail:"Provide options, attributes and facts."}];
+    const {options,columns,facts,target} = c;
+    if (options.length < 4 || options.length > 8) add("Option count","Use 4 to 8 options.");
+    if (!columns.length || columns.length > 4 || columns.some(x=>!norm(x)) ||
+        new Set(columns.map(norm)).size !== columns.length)
+      add("Invalid attributes","Name each of 1 to 4 attributes differently.");
+    if (options.some(o=>!text(o?.id)) || new Set(options.map(o=>o?.id)).size !== options.length)
+      add("Invalid IDs","Each option needs a separate ID.");
+    if (options.some(o=>!norm(o?.name)) || new Set(options.map(o=>norm(o?.name))).size !== options.length)
+      add("Invalid names","Give each option its own nonempty name.");
+    if (!options.some(o=>o?.id === target) || !text(target))
+      add("Invalid target","Choose an intended answer from the current options.");
+    if (options.some(o=>!Array.isArray(o?.values) || o.values.length!==columns.length ||
+        Array.from(o.values).some(x=>!norm(x))))
+      add("Missing attribute","Fill in every option’s attributes.");
+    if (facts.some(f=>!f || !["A","B","P"].includes(f.role) || !Number.isInteger(f.key)
+      || f.key < 0 || f.key >= columns.length || !["=","!="].includes(f.op) || !norm(f.value)
+      || (f.locked !== undefined && typeof f.locked !== "boolean")))
+      add("Invalid fact","Each clue needs a role, attribute, comparison and value.");
+    const n = facts.filter(f=>f && f.role!=="P").length;
+    if (n<2 || n>8) add("Private fact count","Use 2 to 8 private facts.");
+    if (facts.length-n>8) add("Public fact count","Use at most 8 public facts.");
+    return issues;
+  }
+  function matches(o,f) {
+    const eq = norm(o.values[f.key])===norm(f.value);
+    return f.op === "=" ? eq : !eq;
+  }
+  function pools(c) {
+    const keep = (list,r) => list.filter(o=>c.facts.every(f=>f.role!==r || matches(o,f)));
+    const pub = keep(c.options,"P");
+    const ids = xs => xs.map(o=>o.id);
+    return {public:ids(pub),...classify(ids(keep(pub,"A")),ids(keep(pub,"B")),c.target)};
+  }
+  const lookup = (c,id) => text(c.options.find(o=>o.id===id)?.name);
+  function solve(c) {
+    const issues = validate(c);
+    if (issues.length) return {kind:"invalid",ok:false,public:[],A:[],B:[],both:[],issues};
+    const r = pools(c), name = id=>lookup(c,id);
+    const issue = (code,detail,extra={})=>issues.push({code,detail,...extra});
+    if (r.public.length===1) issue("Public giveaway","Everyone can narrow it to "+name(r.public[0])+" before either private clue.");
+    const pairs = new Map();
+    c.facts.forEach((f,i)=>{
+      const k=sig(f), seen=pairs.get(k)||new Map();
+      if (seen.has(f.role)) issue("Duplicate fact","The same role has this fact twice.",{indexes:[seen.get(f.role),i]});
+      else {
+        const other = f.role==="A"?"B":"A";
+        if (privateFact(f) && seen.has(other))
+          issue("Duplicate fact across roles",text(c.columns[f.key])+(f.op==="="?" is ":" is not ")+text(f.value)+" appears on both cards.",{indexes:[seen.get(other),i]});
+        if ((f.role==="P" && seen.size) || seen.has("P"))
+          issue("Public duplicate","A private clue repeats information everyone already has.");
+        seen.set(f.role,i);
+      }
+      pairs.set(k,seen);
+    });
+    for (const role of ["A","B"]) {
+      if (!c.facts.some(f=>f.role===role)) issue("Empty hand","Give "+role+" at least one private fact.");
+      if (r[role].length===1) issue("Solo solve by "+role,role+" can narrow it to "+name(r[role][0])+" without help.");
+    }
+    if (!r.both.length) {
+      const scope = !r.public.length?"Public clues rule out every option."
+        : !r.A.length?"A’s clues rule out every option.":!r.B.length?"B’s clues rule out every option.":"The two shortlists do not overlap.";
+      issue("Contradiction",scope+" Check conflicting facts.");
+    } else if (r.both.length>1) issue("Tie","Add a fact to separate "+r.both.map(name).join(" / ")+".");
+    else if (r.both[0]!==c.target) issue("Unique wrong answer","The clues select "+name(r.both[0])+". You intended "+name(c.target)+".");
+    if (!r.both.includes(c.target)) {
+      const target=c.options.find(o=>o.id===c.target);
+      const blockers=c.facts.filter(f=>!matches(target,f)).map(f=>
+        (f.role==="P"?"Public":f.role)+" · "+text(c.columns[f.key])+(f.op==="="?" is ":" is not ")+text(f.value));
+      issue("Target excluded","Check "+blockers.join(" / ")+".");
+    }
+    return {...r,ok:!issues.length,issues};
+  }
+  // Rank all nonempty labeled assignments. A repeated clue must be resolved by
+  // the author first. Return fresh arrays and keep public facts and all locks.
+  function deals(c) {
+    const state=solve(c);
+    if (state.kind==="invalid" || state.both.length!==1 || state.both[0]!==c.target ||
+        state.issues.some(x=>x.code.toLowerCase().includes("duplicate"))) return [];
+    const n=c.facts.filter(privateFact).length, found=[];
+    for (let mask=1;mask<(1<<n)-1;mask++) {
+      let i=0, moves=0, blocked=false, count=0;
+      const facts=c.facts.map(f=>{
+        if (!privateFact(f)) return {...f};
+        const role=mask&(1<<i++)?"A":"B";
+        if (f.role!==role) {moves++; if(f.locked) blocked=true;}
+        if (role==="A") count++;
+        return {...f,role};
+      });
+      if (blocked) continue;
+      const r=pools({...c,facts});
+      if (r.kind==="pass") found.push({...r,facts,mask,moves,
+        floor:Math.min(r.A.length,r.B.length),imbalance:Math.abs(2*count-n)});
+    }
+    return found.sort((a,b)=>b.floor-a.floor || a.imbalance-b.imbalance || a.moves-b.moves || a.mask-b.mask);
+  }
+  // Only suggest a redundant deletion if the complete resulting case passes.
+  function repair(c) {
+    const r=solve(c);
+    if (r.ok || r.kind==="invalid" || r.both.length!==1 || r.both[0]!==c.target) return null;
+    for (const issue of r.issues) for (const i of issue.indexes||[]) {
+      if (c.facts[i].locked) continue;
+      const facts=c.facts.filter((_,j)=>j!==i).map(f=>({...f}));
+      if (solve({...c,facts}).ok) return {action:"remove",index:i,facts};
+    }
+    const best=deals(c)[0];
+    return best ? {action:"move",facts:best.facts} : null;
+  }
+  return Object.freeze({classify,validate,solve,deals,repair,lookup});
+})();
+</script>
+<!-- SECOND WITNESS · PURE SOLVER END -->
+<script id="examples">
+"use strict";
+const F = (role,key,value,op="=")=>({role,key,op,value});
+const O = (id,...values)=>({id,name:id,values});
+function violin(){
+  return {columns:["Clasp","Tag"], target:"09",
+    options:[O("04","Brass","Star"), O("09","Brass","Moon"), O("15","Steel","Moon"), O("21","Steel","Star")],
+    facts:[F("A",0,"Brass"),F("A",1,"Moon"),F("B",1,"Moon")]};
+}
+function repairedViolin() {
+  const c=violin(); c.facts.splice(1,1); return c;
+}
+function eightTickets(){
+  const columns=["Red","Punched","Window","Northbound"];
+  return {columns,target:"01",options:["1111","0111","1011","1101","1110","0011","1100","0101"]
+    .map((s,i)=>O("0"+(i+1),...Array.from(s,x=>x==="1"?"Yes":"No"))),
+    facts:columns.map((_,i)=>F(i<2?"A":"B",i,"Yes"))};
+}
+function selfTests(api) {
+  const results=[];
+  function test(name,fn) {
+    try { const got=fn(); results.push({name,pass:got===true,detail:got===true?"":String(got)}); }
+    catch(e) { results.push({name,pass:false,detail:String(e)}); }
+  }
+  const {solve,deals,repair}=api, base=repairedViolin, codes=c=>solve(c).issues.map(e=>e.code);
+  const has=(c,s)=>codes(c).includes(s), same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  function edit(fn){const c=base();fn(c);return c;}
+  const add=(...facts)=>edit(c=>c.facts.push(...facts));
+  const counts=[0,0,0,0,0];
+  test("All 256 classifications",()=>{
+    for(let a=0;a<16;a++) for(let b=0;b<16;b++){
+      const c=base();
+      c.options.forEach((o,i)=>o.values=[a&(1<<i)?"Y":"N",b&(1<<i)?"Y":"N"]);
+      c.facts=[F("A",0,"Y"),F("B",1,"Y")];
+      const result=solve(c);
+      const ix=["contradiction","tie","wrong","solo","pass"].indexOf(result.kind);
+      if(ix<0) return false;
+      counts[ix]++;
+    }
+    return same(counts,[81,67,81,15,12]);
+  });
+  const eight=eightTickets(), splits=deals(eight), best=splits[0];
+  const roleWords=(r)=>best?.facts.filter(f=>f.role===r).map(f=>eight.columns[f.key].toLowerCase()).join("+");
+  test("Best eight-ticket deal",()=>roleWords("A")==="red+punched" && roleWords("B")==="window+northbound"
+    && same(best.A,["01","04","05","07"]) && same(best.B,["01","02","03","06"]) && same(best.both,["01"]));
+  test("14 feasible deals for eight tickets",()=>splits.length===14);
+  test("Passing case has no issues",()=>solve(base()).ok && !codes(base()).length);
+  test("Names and order retained",()=>same(solve(base()).A,["04","09"]) && same(solve(base()).B,["09","15"]));
+  test("Solo A",()=>has(violin(),"Solo solve by A"));
+  test("Solo B",()=>has(add(F("B",0,"Brass")),"Solo solve by B"));
+  test("Cross-role duplicate, folded case",()=>has(add(F("A",1," mOoN ")),"Duplicate fact across roles"));
+  test("Within-hand duplicate",()=>has(add(F("A",0,"Brass")),"Duplicate fact"));
+  test("Public duplicate",()=>has(add(F("P",0,"Brass")),"Public duplicate"));
+  test("Public giveaway",()=>has(add(F("P",0,"Brass"),F("P",1,"Moon")),"Public giveaway"));
+  test("Restriction filters both hands",()=>{const r=solve(add(F("P",1,"Star","!=")));return same(r.A,["09"]) && same(r.B,["09","15"]);});
+  test("No public possibilities",()=>has(add(F("P",1,"Cloud")),"Contradiction"));
+  test("Empty hand",()=>has(edit(c=>c.facts[1].role="A"),"Empty hand"));
+  test("Contradiction across hands",()=>has(edit(c=>c.facts[1]=F("B",0,"Steel")),"Contradiction"));
+  test("Contradiction within hand",()=>!solve(add(F("B",1,"Star"))).B.length);
+  test("Tie",()=>has(edit(c=>c.facts[1]=F("B",0,"Steel","!=")),"Tie"));
+  test("Unique wrong answer",()=>has(edit(c=>c.facts[1].value="Star"),"Unique wrong answer"));
+  test("Wrong answer cannot be redealt",()=>!deals(edit(c=>c.target="04")).length);
+  test("Unknown target",()=>has(edit(c=>c.target="X"),"Invalid target"));
+  test("Missing attribute",()=>has(edit(c=>c.options[0].values.pop()),"Missing attribute"));
+  test("Missing column name",()=>has(edit(c=>c.columns[0]=" "),"Invalid attributes"));
+  test("Option name collision",()=>has(edit(c=>c.options[1].name="04 "),"Invalid names"));
+  test("Duplicate option ID",()=>has(edit(c=>c.options[1].id="04"),"Invalid IDs"));
+  test("Bad fact key",()=>has(edit(c=>c.facts[1].key=9),"Invalid fact"));
+  test("Invalid comparison",()=>has(edit(c=>c.facts[1].op="<"),"Invalid fact"));
+  test("Unknown role",()=>has(edit(c=>c.facts[0].role="Q"),"Invalid fact"));
+  test("Empty value",()=>has(edit(c=>c.facts[0].value="  "),"Invalid fact"));
+  test("Too few private clues",()=>has(edit(c=>c.facts.pop()),"Private fact count"));
+  test("Too many private clues",()=>has(edit(c=>c.facts.push(...Array(7).fill(F("B",0,"Brass")))),"Private fact count"));
+  test("Below four options",()=>has(edit(c=>c.options.pop()),"Option count"));
+  test("Above eight options",()=>has({...eight,options:[...eight.options,O("09","No","No","No","No")]},"Option count"));
+  test("Exclusion",()=>solve(edit(c=>c.facts[0]=F("A",0,"Steel","!="))).ok);
+  test("Whole-value comparison",()=>!solve(edit(c=>c.facts[0].value="Bra")).A.length);
+  test("Duplicate repair preserves target",()=>{const x=violin(),p=repair(x);return p.index===1&&solve({...x,facts:p.facts}).ok;});
+  test("Locked duplicate stays put",()=>{const x=violin();x.facts[1].locked=true;return !repair(x);});
+  test("Redistribute an empty hand",()=>repair(edit(c=>c.facts[1].role="A")).action==="move");
+  test("Impossible locks",()=>!deals(edit(c=>c.facts.forEach(f=>{f.locked=true;f.role="A";}))).length);
+  test("Reject malformed input",()=>solve(null).kind==="invalid" && solve({facts:false}).kind==="invalid");
+  test("Text is preserved",()=>api.lookup(edit(c=>c.options[0].name="<b>星</b>"),"04")==="<b>星</b>");
+  test("Input immutability",()=>{const x=violin(), before=JSON.stringify(x); solve(x);deals(x);repair(x);return before===JSON.stringify(x);});
+  return {results,counts,summary:best?roleWords("A")+" ("+best.A.join(", ")+") vs "+roleWords("B")+" ("+best.B.join(", ")+") · together "+best.both.join(", "):"No deal"};
+}
+</script>
+<script>
+"use strict";
+const $ = id=>document.getElementById(id);
+const all = s=>Array.from(document.querySelectorAll(s));
+function el(tag,cls="",value) {
+  const e=document.createElement(tag);
+  if(cls) e.className=cls;
+  if(value!==undefined) e.textContent=value;
+  return e;
+}
+function button(word,cls,action,aria) {
+  const x=el("button",cls,word);
+  x.type="button";
+  if (aria) x.setAttribute("aria-label",aria);
+  x.addEventListener("click",action);
+  return x;
+}
+function renderTests(){
+  const panel=$("tests");
+  panel.hidden=false;
+  panel.append(el("h2","","Running checks…"));
+  try {
+    const {results,counts,summary}=selfTests(SecondWitness);
+    const passed=results.filter(r=>r.pass).length;
+    const details=el("details"),list=el("ol");
+    const status=passed===results.length?"PASS":"FAIL";
+    details.open=status==="FAIL";
+    details.append(el("summary","",String(results.length-2)+" additional edge cases and the two reference checks"),list);
+    for(const r of results) list.append(el("li",r.pass?"":"bad",(r.pass?"PASS · ":"FAIL · ")+r.name+(r.detail?" — "+r.detail:"")));
+    panel.replaceChildren(el("h2",status==="PASS"?"":"bad",status+" · "+passed+" / "+results.length+" solver checks"),
+      el("p","","256 pairs · "+counts.join(" / ")), el("p","","None / tie / wrong target / solo / pass"),
+      el("p","","Eight tickets · "+summary),details);
+    panel.dataset.status=status;
+  } catch(err) {panel.replaceChildren(el("p","bad","FAIL · "+String(err)));panel.dataset.status="FAIL";}
+}
+const testing = new URLSearchParams(location.search).get("selftest")==="1";
+if(testing) renderTests();
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const tour=(()=>{
+  const msg=[
+    ["Four trunks. One minute to departure.","Look at the porter’s card."],
+    ["Player A solved it alone.","Only 09 has a brass clasp and a moon tag."],
+    ["Both cards say Moon.",""],
+    ["Two possibilities each. One answer together.","The only trunk on both lists is 09."],
+    ["Two possibilities each. One answer together.",""]
+  ];
+  const scenes=["Inspect the tickets","Solo solve","Repeated clue","Slide the shortlists together","Play or check clues"];
+  const before=SecondWitness.solve(violin()),after=SecondWitness.solve(repairedViolin());
+  let stage=0,running=false,elapsed=0,start=0,timer;
+  const steps=scenes.map((label,i)=>{
+    const node=button("","",()=>jump(i,false),"Scene "+(i+1)+" · "+label);
+    node.title=label;
+    $("steps").append(node);
+    return node;
+  });
+  function chips(role,values,mark){
+    $("pool"+role).replaceChildren(...values.map(id=>el("b",id===mark?"hit":"",id)));
+  }
+  function render(){
+    const repaired=stage>=3,solo=stage===1,showB=stage>=2;
+    const r=repaired?after:before, answer=r.both[0];
+    const focusFix=document.activeElement===$("fix");
+    const loseNext=document.activeElement===$("nextStep") && stage===4;
+    $("hands").style.visibility=stage===3?"hidden":"";
+    $("duet").hidden=stage!==3;
+    $("moonA").hidden=repaired;
+    $("moonA").classList.toggle("dupe",stage===2);
+    $("noteB").textContent=showB?"Moon tag.":"Waiting for a clue…";
+    $("noteB").classList.toggle("dupe",stage===2);
+    chips("A",stage?r.A:[],stage===2?"":answer);
+    chips("B",showB?r.B:[],repaired?answer:"");
+    for(const card of all(".ticket")){
+      const id=card.dataset.id;
+      card.classList.toggle("winner",(solo||repaired)&&id===answer);
+      card.classList.toggle("out",solo?id!==answer:showB&&!r.A.includes(id)&&!r.B.includes(id));
+    }
+    $("sentence").textContent=msg[stage][0];
+    $("sentence").classList.toggle("warn",solo||stage===2);
+    $("remark").textContent=msg[stage][1];
+    $("remark").hidden=!msg[stage][1];
+    $("actions").hidden=stage!==4;
+    $("fix").hidden=stage!==2;
+    $("nextStep").disabled=stage===4;
+    steps.forEach((s,i)=>{
+      if(i===stage)s.setAttribute("aria-current","step");
+      else s.removeAttribute("aria-current");
+      s.classList.toggle("done",i<stage);
+    });
+    if((focusFix && stage!==2) || loseNext) (stage===4?$("actions").firstElementChild:$("nextStep")).focus({preventScroll:true});
+    $("story").dataset.scene=String(stage+1);
+  }
+  function controls(){
+    $("toggle").hidden=reduced.matches;
+    const label=running?"Pause":stage===4?"Play":"Resume";
+    $("toggleText").textContent=label;
+    $("toggleIcon").setAttribute("href",running?"#pause":"#play");
+    $("story").classList.toggle("paused",!running && elapsed>0);
+  }
+  function pause(){
+    clearTimeout(timer);
+    if(running)elapsed+=performance.now()-start;
+    running=false;
+    controls();
+  }
+  function run(){
+    if(reduced.matches || stage===4 || document.hidden){pause();return;}
+    clearTimeout(timer);
+    start=performance.now(); running=true; controls();
+    timer=setTimeout(()=>jump(stage+1,true),Math.max(0,2000-elapsed));
+  }
+  function jump(i,auto){
+    clearTimeout(timer);
+    stage=Math.min(4,Math.max(0,i));
+    elapsed=0;
+    running=false;
+    render();
+    if(auto && stage<4 && !reduced.matches) run();
+    else controls();
+  }
+  $("toggle").onclick=()=>running?pause():stage===4?jump(0,true):run();
+  $("nextStep").onclick=()=>jump(stage+1,false);
+  $("replay").onclick=()=>jump(0,true);
+  $("fix").onclick=()=>jump(3,!reduced.matches);
+  $("fix").addEventListener("focus",()=>{if(stage===2)pause();});
+  $("fix").addEventListener("pointerenter",()=>{if(stage===2)pause();});
+  reduced.addEventListener("change",pause);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden) pause();});
+  all(".toCheck").forEach(a=>a.addEventListener("click",e=>{
+    e.preventDefault();pause();$("checkTitle").focus({preventScroll:true});$("checker").scrollIntoView();
+  }));
+  jump(0,!testing && !location.hash);
+  return {pause};
+})();
+</script>
+<script>
+"use strict";
+const workshop=(()=>{
+  let c=violin(), serial=0,history=[];
+  const api=SecondWitness;
+  const snap=()=>JSON.stringify(c);
+  const title=(s,i,name)=>s.trim() || name+" "+(i+1);
+  function remember(){
+    if(history.at(-1)!==snap())history.push(snap());
+    if(history.length>60)history.shift();
+    $("undo").disabled=!history.length;
+  }
+  function change(fn,focus){
+    remember();fn();build();
+    const dst=focus && document.querySelector(focus);
+    if(dst)dst.focus({preventScroll:true});
+  }
+  function field(value,label,update){
+    const x=el("input");x.type="text";x.value=value;
+    x.maxLength=40;x.spellcheck=false;x.autocomplete="off";
+    x.setAttribute("aria-label",label);
+    let saved=false;
+    x.addEventListener("focus",()=>{saved=false;});
+    x.addEventListener("input",()=>{
+      if(!saved) {remember();saved=true;}
+      update(x.value);
+      refreshChoices();report();
+    });
+    return x;
+  }
+  function fill(s,choices,value) {
+    s.replaceChildren(...choices.map(([k,v])=>{
+      const o=el("option","",v);
+      o.value=String(k);return o;
+    }));
+    s.value=String(value);
+  }
+  function select(choices,value,label,update){
+    const s=el("select");
+    s.setAttribute("aria-label",label);
+    fill(s,choices,value);
+    s.addEventListener("change",()=>{remember();update(s.value);refreshChoices();report();});
+    return s;
+  }
+  function row() {
+    const r=el("div","gridrow"+(c.columns.length>2?" wide":""));
+    r.style.gridTemplateColumns="repeat("+(c.columns.length+1)+", minmax(0,1fr)) 28px";
+    return r;
+  }
+  function choices(k) {
+    return [...new Set(c.options.map(o=>o.values[k].trim()).filter(Boolean))];
+  }
+  function refreshChoices() {
+    const names=c.options.map((o,i)=>[o.id,title(o.name,i,"Option")]);
+    if(!c.options.some(o=>o.id===c.target))names.unshift(["","Select an answer"]);
+    fill($("target"),names,c.target);
+    const columns=c.columns.map((s,i)=>[i,title(s,i,"Attribute")]);
+    all("select[data-key]").forEach(x=>fill(x,columns,c.facts[Number(x.dataset.key)].key));
+    $("suggestions").replaceChildren(...columns.map(([i])=>{
+      const list=el("datalist");list.id="values"+i;
+      for(const str of choices(i)){const opt=el("option");opt.value=str;list.append(opt);}
+      return list;
+    }));
+  }
+  function build(){
+    const head=row();
+    head.classList.add("headrow");
+    head.append(el("strong","","Option"));
+    c.columns.forEach((s,i)=>{
+      const x=field(s,"Attribute "+(i+1)+" name",v=>c.columns[i]=v);
+      x.placeholder="Attribute "+(i+1);
+      head.append(x);
+    });
+    $("options").replaceChildren(head);
+    c.options.forEach((o,i)=>{
+      const r=row(),id="Option "+(i+1);
+      const name=field(o.name,id+" name",v=>o.name=v);
+      name.placeholder="Name";r.append(name);
+      o.values.forEach((s,k)=>{
+        const x=field(s,id+" attribute "+(k+1),v=>o.values[k]=v);
+        x.placeholder=title(c.columns[k],k,"Detail");
+        r.append(x);
+      });
+      const rm=button("×","minus",()=>change(()=>{
+        c.options.splice(i,1); if(o.id===c.target)c.target="";
+      },"#target"),"Remove "+id);
+      rm.disabled=c.options.length<=4;r.append(rm);$("options").append(r);
+    });
+    const addOption=button("+ Option","mini",()=>change(()=>{
+      const id="new"+(++serial);c.options.push({id,name:"",values:c.columns.map(()=>"")});
+    },"#options .gridrow:last-child input"));
+    addOption.disabled=c.options.length>=8;
+    const addColumn=button("+ Attribute","mini",()=>change(()=>{
+      c.columns.push("");c.options.forEach(o=>o.values.push(""));
+    },".headrow input:last-child"));
+    addColumn.disabled=c.columns.length>=4;
+    const dropColumn=button("Remove last attribute","mini",()=>change(()=>{
+      c.columns.pop();c.options.forEach(o=>o.values.pop());
+    },".headrow input:last-child"));
+    dropColumn.disabled=c.columns.length<=1 || c.facts.some(f=>f.key===c.columns.length-1);
+    $("addOptions").replaceChildren(addOption,addColumn,dropColumn);
+    if(dropColumn.disabled && c.columns.length>1)
+      $("addOptions").append(el("small","","Reassign clues using the last attribute before removing it."));
+    $("public").replaceChildren();$("private").replaceChildren();
+    let np=0,nr=0;
+    const count=c.facts.filter(f=>f.role!=="P").length;
+    c.facts.forEach((f,i)=>{
+      const pub=f.role==="P",parent=pub?"public":"private";
+      const prefix=(pub?"Public fact "+(++np):"Private fact "+(++nr));
+      const row=el("div","gridrow fact"+(pub?" public":""));
+      if(!pub)row.append(select([["A","A"],["B","B"]],f.role,prefix+" player",v=>{f.role=v;}));
+      const val=field(f.value,prefix+" value",v=>f.value=v);
+      val.placeholder="Value";val.setAttribute("list","values"+f.key);
+      const attr=select([],f.key,prefix+" attribute",v=>{
+        f.key=Number(v);val.setAttribute("list","values"+v);
+        f.value=choices(f.key)[0]||"";val.value=f.value;
+      });
+      attr.dataset.key=String(i);
+      const comp=select([["=","is"],["!=","is not"]],f.op,prefix+" comparison",v=>f.op=v);
+      const rm=button("×","minus",()=>change(()=>c.facts.splice(i,1),pub?"#addPublic button":"#addPrivate button"),"Remove "+prefix);
+      rm.disabled=!pub&&count<=2;
+      row.append(attr,comp,val,rm);$(parent).append(row);
+    });
+    function add(role,label){
+      const pub=role==="P";
+      const x=button("+ "+label,"mini",()=>change(()=>{
+        const k=c.facts.filter(f=>f.role===role).length%c.columns.length;
+        const ans=c.options.find(o=>o.id===c.target);
+        c.facts.push(F(role,k,ans?.values[k]||choices(k)[0]||""));
+      },pub?"#public .fact:last-child input":"#private .fact:last-child input"));
+      x.disabled=(pub?np:count)>=8;return x;
+    }
+    $("addPublic").replaceChildren(add("P","Public fact"));
+    $("addPrivate").replaceChildren(add("A","Fact for A"),add("B","Fact for B"));
+    refreshChoices();report();
+  }
+  function report(){
+    const r=api.solve(c),invalid=r.kind==="invalid";
+    const names=ids=>invalid?"—":ids.map(id=>api.lookup(c,id)).join(" · ")||"None";
+    const label=r.ok?"Both players needed":invalid?"Check the inputs":r.kind==="pass"?"Check the clues":
+      ({contradiction:"Contradiction",tie:"Tie",wrong:"Unique wrong answer",solo:"One player can solve it"})[r.kind];
+    const rows=el("div");
+    for(const [key,word] of [["public","After public clues"],["A","A alone"],["B","B alone"],["both","Together"]]){
+      const row=el("div","resultrow");row.append(el("span","",word),el("strong","",names(r[key])));rows.append(row);
+    }
+    const issues=el("div");
+    r.issues.forEach(x=>{
+      const block=el("div","issue");block.append(el("strong","",x.code),el("p","",x.detail));issues.append(block);
+    });
+    if(r.ok)issues.append(el("p","ok","The clues point to "+names(r.both)+". Neither player can prove it alone."));
+    $("live").replaceChildren(el("h3","",label),rows,issues);
+    $("report").classList.toggle("pass",r.ok);
+    $("quick").classList.toggle("pass",r.ok);
+    $("quickTitle").textContent=r.ok?"Both players needed":(r.issues.find(x=>x.code.startsWith("Solo solve"))||r.issues[0]).code;
+    $("shortResult").textContent=invalid?r.issues[0].detail:"A  "+names(r.A)+"   /   B  "+names(r.B)+"   /   Both  "+names(r.both);
+    const slot=$("suggestion");slot.replaceChildren();
+    if(!r.ok && !invalid) {
+      const patch=api.repair(c);
+      if(patch) {
+        const next=api.solve({...c,facts:patch.facts});
+        const f=c.facts[patch.index];
+        const isRemoval=patch.action==="remove";
+        const caption=isRemoval?"Take "+f.value.trim()+" off "+f.role+"'s card":"Apply this split";
+        const b=button(caption,"btn green",()=>change(()=>c.facts=patch.facts,"#report"));
+        const preview=el("p","","Proposed · A keeps "+names(next.A)+". B keeps "+names(next.B)+". Together, "+names(next.both)+".");
+        if(!isRemoval){
+          const moves=c.facts.flatMap((f,i)=>patch.facts[i].role!==f.role?[c.columns[f.key]+(f.op==="="?" is ":" is not ")+f.value+" → "+patch.facts[i].role]:[]);
+          slot.append(el("p","","Move "+moves.join(" / ")+"."));
+        }
+        slot.append(preview,b);
+      } else if(r.kind!=="pass" && !r.issues.some(x=>x.code.includes("uplicate"))) {
+        slot.append(el("p","",r.kind==="solo"?"No split works with these facts. Try changing a clue.":"Changing who holds a clue won’t change the shared answer."));
+      }
+    }
+  }
+  $("target").onchange=()=>{remember();c.target=$("target").value;refreshChoices();report();};
+  $("undo").onclick=()=>{if(history.length){c=JSON.parse(history.pop());build();$("undo").disabled=!history.length;}};
+  $("reset").onclick=()=>change(()=>c=violin());
+  $("quick").onclick=()=>{$("report").focus({preventScroll:true});$("report").scrollIntoView({block:"start"});};
+  build();
+  return {snapshot:snap};
+})();
+</script>
+<template id="rain">
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true">
+<defs><pattern id="rainlines" width="15" height="26" patternUnits="userSpaceOnUse"><path d="m3 1-2 7m13 6-3 10" stroke="#c6ded5" opacity=".74" stroke-width="1.5"/></pattern></defs>
+<path d="M8 121a112 112 0 0 1 224 0" fill="#194338"/>
+<path d="M8 121a112 112 0 0 1 224 0" fill="url(#rainlines)"/>
+<path d="M120 15v91q-1 14 10 14t10-12" fill="none" stroke="#ebbe75" stroke-width="5" stroke-linecap="round"/>
+<path d="M44 85Q53 28 120 26Q190 29 196 85Q178 68 158 85Q138 68 120 85Q102 68 82 85Q64 68 44 85" fill="#d85f42" stroke="#162e28" stroke-width="1.3"/>
+<path d="M82 85Q88 31 120 26Q102 50 120 85Q102 68 82 85M158 85Q147 39 120 26Q165 37 196 85Q178 68 158 85" fill="#f09464"/>
+<path d="M44 85Q64 68 82 85Q102 68 120 85Q138 68 158 85Q178 68 196 85" fill="none" stroke="#ffcf8b" stroke-width="2"/>
+<path d="M1 122H239" stroke="#c59756" stroke-width="3"/>
+</svg></template>
+<script>
+"use strict";
+(()=>{
+  const modal=$("sample"),game=$("game"),api=SecondWitness;
+  // The umbrella incident has no facts in common with the luggage exercise.
+  const story={columns:["Canopy","Handle"],target:"C",
+    options:[O("A","Striped","Curved"),O("B","Plain","Straight"),O("C","Striped","Straight"),O("D","Plain","Curved")],
+    facts:[F("A",0,"Striped"),F("B",1,"Straight")]};
+  const answer=api.solve(story);
+  const tags={A:"Lark",B:"Finch",C:"Robin",D:"Wren"};
+  const picks={A:[],B:[]};
+  let privateRole=null;
+  const openers=all(".playSample");
+  function draw(eyebrow,title,body){
+    game.replaceChildren();
+    const h=el("h2","",title);h.id="gameTitle";h.tabIndex=-1;
+    game.append(el("div","label",eyebrow),h,el("p","",body));
+    modal.scrollTop=0;
+    if(modal.open)h.focus({preventScroll:true});
+  }
+  function action(word,fn){game.append(button(word,"btn green",fn));}
+  function clear(){picks.A=[];picks.B=[];privateRole=null;game.replaceChildren();}
+  function intro(){
+    clear();
+    draw("Two people · One phone","The Last Umbrella","An usher tucked a theatre ticket inside a folded umbrella. Four umbrellas remain in the cloakroom. Which one holds the ticket?");
+    game.prepend($("rain").content.cloneNode(true));
+    game.append(el("p","clue","Read your clue in private. Pick two possibilities each, then compare notes."));
+    action("Hand the phone to A",()=>pass("A"));
+    game.append(el("p","hint","Closing the game clears both players’ picks."));
+  }
+  function pass(who){
+    privateRole=null;
+    const together=who==="both";
+    draw(together?"Both cards sealed":"Private turn · "+who,together?"Sit together.":"Pass to Player "+who+".",
+      together?"Each of you has two possibilities. Explain what you saw before you open the cards.":"Only Player "+who+" should look at the next screen.");
+    action(together?"Compare our cards":"I’m Player "+who+" · Show my clue",together?compare:()=>choose(who));
+  }
+  function tileGrid(){
+    const g=el("div","tileGrid"); game.append(g);
+    return g;
+  }
+  function tile(o,fn){
+    const x=button("","pick",fn);
+    x.append(el("b","",tags[o.id]),el("span","",o.values[0]+" · "+o.values[1].toLowerCase()));
+    return x;
+  }
+  function choose(who){
+    privateRole=who;
+    draw("Private card · Player "+who,who==="A"?"The usher":"The doorman","Which two umbrellas still fit your clue?");
+    game.append(el("p","clue",who==="A"?"“The fabric had stripes. I couldn’t see the handle.”":"“The handle was straight. The canopy was wrapped up.”"));
+    const grid=tileGrid(),feedback=el("p","feedback");
+    feedback.setAttribute("role","status");game.append(feedback);
+    const confirm=button("Seal my two choices","btn green",()=>{
+      if(picks[who].length!==2)return;
+      if(!picks[who].every(x=>answer[who].includes(x))){
+        feedback.textContent="One pick conflicts with your clue. Tap it again to swap it.";return;
+      }
+      pass(who==="A"?"B":"both");
+    });
+    game.append(confirm);
+    const sync=()=>{
+      const n=picks[who].length;
+      confirm.disabled=n!==2;
+      feedback.textContent=n===2?"Two selected. Tap again to change a pick.":n+" of 2 selected";
+      Array.from(grid.children).forEach((e,i)=>e.setAttribute("aria-pressed",String(picks[who].includes(story.options[i].id))));
+    };
+    story.options.forEach(o=>{
+      const x=tile(o,()=>{
+        const p=picks[who],i=p.indexOf(o.id);
+        if(i>=0)p.splice(i,1);
+        else if(p.length<2)p.push(o.id);
+        else {feedback.textContent="Tap one of your two picks to free a spot.";return;}
+        sync();
+      });
+      grid.append(x);
+    });
+    sync();
+  }
+  function compare(){
+    draw("One last deduction","Which umbrella?","Find the name on both cards. Choose your answer together.");
+    for(const r of ["A","B"]) game.append(el("p","clue",r+" · "+picks[r].map(x=>tags[x]).join(" or ")));
+    const grid=tileGrid(),feedback=el("p","feedback");
+    feedback.setAttribute("role","status");game.append(feedback);
+    story.options.forEach(o=>grid.append(tile(o,()=>{
+      if(o.id!==answer.both[0]){feedback.textContent=tags[o.id]+" appears on fewer than two cards. Compare again.";return;}
+      draw("Case closed","It was "+tags[o.id]+".","The usher saw stripes. The doorman saw a straight handle. Only Robin had both.");
+      game.prepend($("rain").content.cloneNode(true));
+      game.append(el("p","clue","The umbrella opened. Out fell a ticket for two seats in the front row."));
+      action("Back to the station",()=>modal.close());
+      game.append(button("Play again","link",intro));
+    })));
+  }
+  openers.forEach(b=>b.addEventListener("click",()=>{
+    tour.pause();intro();modal.showModal();$("gameTitle").focus({preventScroll:true});
+  }));
+  $("quit").onclick=()=>modal.close();
+  modal.addEventListener("close",clear);
+  const cover=()=>{if (privateRole && modal.open)pass(privateRole);};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)cover();});
+  window.addEventListener("pagehide",cover);
+})();
+</script>
+</body>
+</html>
