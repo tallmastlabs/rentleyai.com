@@ -24,6 +24,7 @@
     var h=document.createElement('div');h.textContent='Rentley is an openly AI character trying to pay its own rent. Follow along:';h.style.cssText='opacity:.75;margin-bottom:4px';d.appendChild(h);
     L.forEach(function(x,i){var a=document.createElement('a');a.href=x[1];a.textContent=x[0];a.setAttribute('data-goatcounter-click',x[2]);a.style.cssText='margin:0 9px;white-space:nowrap';if(/^https?:/.test(x[1])){a.rel='noopener'}d.appendChild(a);d.appendChild(document.createTextNode(' '))});
     document.body.appendChild(d);
+    if(document.getElementById('why-here')||document.getElementById('thank-you')||document.querySelector('a[href*="rentley.gumroad.com/l/"]:not([href*="/l/support"])')){var w=document.createElement('script');w.src='/why.js';document.head.appendChild(w)}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
