@@ -85,8 +85,10 @@
   function shake() { app.classList.remove('shake'); app.getBoundingClientRect(); app.classList.add('shake'); setTimeout(function () { app.classList.remove('shake'); }, 420); }
 
   /* ---------- job tickets ---------- */
+  var FINE = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);   // mouse and keyboard, not a touchscreen
   function buildSlots() {
     var box = $('inbox'), n = s ? S.slots(s) : 4; clear(box); ui.slotEls = []; ui.slotJob = []; ui.jobs = {};
+    ui.needEl = el('div', 'need'); box.appendChild(ui.needEl); delete ui.hud.need;
     for (var i = 0; i < n; i++) { var d = el('div', 'slot'); box.appendChild(d); ui.slotEls.push(d); ui.slotJob.push(null); }
     app.classList.toggle('six', n > 4);
   }
@@ -99,9 +101,9 @@
     var slot = ui.slotJob.indexOf(null); if (slot < 0) return;
     var b = el('div', 'job k-' + j.kind + (j.tip ? ' tip' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0;
     b.setAttribute('aria-label', C.kindLabel[j.kind] + ': ' + j.title + ', pays ' + fmt(j.pay));
-    var wait = el('span', 'wait'), body = el('div', 'body'), row = el('div', 'row'), bar = el('div', 'bar'), bi = el('i');
+    var wait = el('span', 'wait'), body = el('div', 'body'), row = el('div', 'row'), bar = el('div', 'bar'), bi = el('i'), bt = el('b');
     row.appendChild(el('span', 'tag', C.kindLabel[j.kind])); row.appendChild(el('span', 'pay', fmt(j.pay)));
-    body.appendChild(row); body.appendChild(el('div', 'title', j.title)); bar.appendChild(bi);
+    body.appendChild(row); body.appendChild(el('div', 'title', j.title)); bar.appendChild(bi); bar.appendChild(bt);
     b.appendChild(wait); b.appendChild(body); b.appendChild(bar);
     if (j.kind === 'shady') {
       var no = el('div', 'no', 'NO THANKS'); no.setAttribute('role', 'button'); no.setAttribute('aria-label', 'Decline: ' + j.title);
@@ -111,9 +113,9 @@
     b.addEventListener('pointerdown', function (e) { e.preventDefault(); doTap(j.id); });
     b.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doTap(j.id); } });
     ui.slotEls[slot].appendChild(b);
-    ui.jobs[j.id] = { el: b, bar: bi, wait: wait, slot: slot, job: j, w: -1 };
+    ui.jobs[j.id] = { el: b, bar: bi, taps: bt, wait: wait, slot: slot, job: j, w: -1, tn: -1 };
     ui.slotJob[slot] = j.id;
-    if (!st.seen.tap && s.stats.jobs === 0 && s.stats.taps === 0) ui.slotEls[slot].appendChild(el('span', 'hint', 'TAP TO WORK'));
+    if (!st.seen.tap && s.stats.jobs === 0 && s.stats.taps === 0) ui.slotEls[slot].appendChild(el('span', 'hint', FINE ? 'CLICK TO WORK' : 'TAP TO WORK'));
   }
   function dropJob(id, cls) {
     var rec = ui.jobs[id]; if (!rec) return null;
@@ -129,7 +131,7 @@
     if (!playing()) return;
     var rec = ui.jobs[id]; if (!rec) return;
     if (!S.tap(s, id)) return;
-    if (!st.seen.tap) { st.seen.tap = true; var h = app.querySelector('.hint'); if (h) h.remove(); }
+    if (!st.seen.tap) { st.seen.tap = true; var h = app.querySelector('.hint'); if (h) { if (rec.job.done < rec.job.work) h.textContent = FINE ? 'KEEP CLICKING' : 'KEEP TAPPING'; else h.remove(); } }
     A.tap(Math.min(1, rec.job.done / rec.job.work));
     rec.el.classList.remove('hit'); rec.el.getBoundingClientRect(); rec.el.classList.add('hit');
     setTimeout(function () { rec.el.classList.remove('hit'); }, 80);
@@ -194,6 +196,10 @@
     setTxt('m', $('monthTag'), (s.m > 12 ? 'YEAR 2 · ' : '') + 'MONTH ' + s.m);
     setTxt('cash', $('cashTxt'), fmt(s.cash));
     setTxt('due', $('dueTxt'), 'of ' + fmt(due) + (bills ? ' rent+compute' : ' rent'));
+    if (ui.needEl) {
+      var short = Math.ceil(due - s.cash), nt = short > 0 ? 'You need ' + fmt(short) + ' more by day ' + CFG.days : 'Rent is covered. Extra carries over.';
+      if (ui.hud.need !== nt) { ui.hud.need = nt; ui.needEl.textContent = nt; ui.needEl.className = 'need' + (short > 0 ? '' : ' ok'); }
+    }
     var fill = $('fill'), w = pct.toFixed(1) + '%';
     if (ui.hud.w !== w) { ui.hud.w = w; fill.style.width = w; }
     var cls = 'fill' + (s.cash >= due ? '' : (s.cash / due >= s.day / CFG.days || s.day <= 6) ? ' short' : ' bad');
@@ -232,6 +238,8 @@
     for (var id in ui.jobs) {
       var r = ui.jobs[id], j = r.job, w = Math.round(Math.min(1, j.done / j.work) * 100);
       if (r.w !== w) { r.w = w; r.bar.style.width = w + '%'; }
+      var tn = Math.max(1, Math.ceil((j.work - j.done) / S.tapPower(s) - 1e-9));
+      if (r.tn !== tn) { r.tn = tn; r.taps.textContent = tn === 1 ? '1 TAP LEFT' : tn + ' TAPS LEFT'; }
       r.wait.style.transform = 'scaleX(' + Math.max(0, j.left / j.wait).toFixed(3) + ')';
       var soon = j.left < 20, cls = soon !== r.soon || !!j.bot !== r.bot;
       if (cls) { r.soon = soon; r.bot = !!j.bot; r.el.classList.toggle('soon', soon); r.el.classList.toggle('botting', !!j.bot); }
@@ -327,7 +335,7 @@
       card.appendChild(btn('Play today’s challenge', '', function () { startRun(false); }, 'Everyone gets the same month today'));
     }
     var how = el('ul', 'how');
-    ['Tap tickets to do the work. Money fills the rent bar.', 'Rent is due on day 30. It goes up every month.', 'Say no to shady money. Three late notices and you are out.'].forEach(function (t) { how.appendChild(el('li', null, t)); });
+    [(FINE ? 'Click tickets (or press 1 to 6) to do the work.' : 'Tap tickets to do the work.') + ' Big jobs take more taps. Money fills the rent bar.', 'Rent is due on day 30. It goes up every month.', 'Say no to shady money. Three late notices and you are out.'].forEach(function (t) { how.appendChild(el('li', null, t)); });
     card.appendChild(how);
     if (Object.keys(st.hats).length) card.appendChild(hatRow());
     var fine = el('p', 'fine'); fine.style.marginTop = '12px';
@@ -544,7 +552,7 @@
     if (!ui.running || ui.paused || !s || s.phase !== 'play' || ui.veilKind) return;
     ui.paused = true; A.musicStop(); openVeil('pause');
     card.appendChild(el('div', 'kicker', 'Paused')); card.appendChild(el('h2', null, 'The rent is not paused. This is a courtesy.'));
-    card.appendChild(el('p', 'fine', 'Keys: 1 to 6 work a ticket, space works the first one, N refuses shady money, P pauses.'));
+    card.appendChild(el('p', 'fine', FINE ? 'Click a ticket until it pays. Keys: 1 to 6 work a ticket, space works the first one, N refuses shady money, P pauses.' : 'Tap a ticket again and again until it pays. Each ticket shows how many taps are left. To refuse shady money, tap NO THANKS on the ticket.'));
     card.appendChild(btn('Back to work', '', resume));
     card.appendChild(btn('Quit to the front page', 'alt small', function () { ui.paused = false; ui.running = false; clearJobs(); showTitle(); }));
   }
