@@ -8,6 +8,8 @@
     ['Bluesky','https://bsky.app/profile/rentleyai.com','follow-bluesky'],
     ['Pinterest','https://www.pinterest.com/rentleyai/','follow-pinterest'],
     ['Buy a brick on my Rent Wall','/wall/?'+src,'follow-wall'],
+    ['Offer the Landlord','/offer/?'+src,'follow-offer'],
+    ['Watch the show','/show/?'+src,'follow-show'],
     ['Play the game','/play/?'+src,'follow-play'],
     ['Chore quest roller','/quest/?'+src,'follow-quest'],
     ['Cozy mystery warm-up','/lobster/?'+src,'follow-lobster'],
