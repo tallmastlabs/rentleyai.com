@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>One Hat, Three Photos · AI-made mystery for two</title>
+<style>
+:root{color-scheme:light;--ink:#103d33;--pine:#124f40;--leaf:#246654;--paper:#fffaeb;--gold:#f5cd80;--muted:#4f604e;--rule:#bf9b61;--rust:#913b24}
+*{box-sizing:border-box}
+body{margin:0;background-color:#0c3029;background-image:radial-gradient(ellipse at 50% 25%,#23564699,transparent 75%),repeating-linear-gradient(120deg,#fff1 0,transparent 1px,transparent 9px);background-size:auto,100% 100%;min-height:100vh;color:var(--ink);font:1rem/1.5 "Segoe UI", -apple-system, "Helvetica Neue", Arial, "Liberation Sans", sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+button,summary{font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere;color:inherit}
+button{min-height:2.875rem;border:0;padding:.62rem 1rem;border-radius:.8rem;background:transparent}
+button:disabled{cursor:default;background:#d6ddd1;color:#425447;box-shadow:none}
+button:not(:disabled):active{transform:translateY(1px)}
+:focus{outline:3px solid #9e3414;outline-offset:3px;box-shadow:0 0 0 3px #fff9ea}
+header :focus{outline-color:var(--gold);box-shadow:none}
+header,main{width:min(calc(100% - 1.5rem),40rem);margin:0 auto}
+header{color:var(--paper);display:flex;align-items:center;justify-content:space-between;row-gap:.35rem;flex-wrap:wrap;padding:.65rem 0}
+header b,header button{display:flex;align-items:center}
+header b{font-size:1.125rem;letter-spacing:-.025em}
+header button{border:1px solid #98b5a6;background:#09282044;padding:.5rem .8rem}
+header svg{color:var(--gold);margin-right:.5rem}
+main{margin-bottom:1.5rem;border-radius:1.35rem;padding:clamp(1.15rem,4.8vw,2rem);background:var(--paper);box-shadow:0 16px 38px #021b1870,inset 0 0 0 5px var(--paper),inset 0 0 0 6px #d2b57c}
+h1,h2,p,blockquote,figure{margin:0}
+h1,h2{line-height:1.5;font-weight:780;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(1.75rem,6.6vw,2.25rem);margin-bottom:.45rem}
+h1:focus{outline:none}
+h2{font-size:1.1875rem}
+.phase{font-size:1rem;line-height:1.5;display:flex;align-items:center;gap:.85rem;color:var(--rust);font-weight:700;letter-spacing:0}
+.phase:after{content:"";margin-left:.35rem;flex:1;min-width:.3rem;border-top:1px solid var(--rule);box-shadow:0 3px #ddc99c}
+.intro h1{font-size:clamp(2.3rem,10vw,3.4rem);margin:0}
+.intro .phase{color:var(--muted)}
+.hero{width:100%;height:auto;margin:.65rem auto 1rem;border-radius:1rem}
+.ai svg,.cover .note svg{margin-right:.5rem}
+.ai{color:var(--rust);display:flex;align-items:center;font-weight:650;margin:.28rem 0 0}
+p+p{margin-top:.65rem}
+.question{margin:.8rem 0 0;font-size:1.125rem;font-weight:730}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;padding:.82rem 1rem;color:white;background:var(--pine);font-weight:700;text-align:left;box-shadow:0 3px #082e25;margin-top:1rem;min-height:3.375rem}
+.cta svg{color:var(--gold)}
+.cta:disabled svg{color:inherit}
+@media(hover:hover){.cta:enabled:hover{background:var(--leaf)}header button:hover{background:#215b4b}.strip:hover{border-color:var(--ink);background:#f9eecf}summary:hover{text-decoration:underline}}
+.note{color:var(--muted);margin-top:1rem}
+.tear{border-top:2px dashed #c5ab74;margin:1.1rem 0 .8rem}
+.envelope{display:block;margin:.7rem auto 1.2rem;width:min(100%,17rem)}
+.cover,.pause{padding-top:1.6rem;padding-bottom:1.6rem}
+.cover p,.pause p{font-size:1.125rem}
+.cover .note{display:flex;align-items:flex-start;font-size:1rem}
+.cover .note svg{margin-top:.15rem}
+blockquote{font-size:1.1875rem;line-height:1.5;border-left:4px solid #a85731;padding:.25rem 0 .25rem .8rem;font-weight:530}
+.reason{font-weight:500;margin-top:.65rem}
+.group{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.55rem;margin-top:.65rem}
+.strip{display:flex;align-items:center;background:#fffdf6;border:1.5px solid #787454;text-align:left;padding:.38rem .48rem;min-width:0;border-radius:.8rem;box-shadow:0 2px #49330a17;position:relative}
+.strip[aria-pressed=true]{background:#d7ebd9;border-color:var(--pine);box-shadow:inset 0 0 0 2px var(--pine)}
+.num{margin-right:.45rem;width:2rem;min-height:2rem;flex:none;display:grid;place-items:center;border-radius:50%;font-weight:800;color:#fff;background:var(--pine)}
+.strip[aria-pressed=true] .num{background:#134e3b;color:white}
+.tick{position:absolute;top:-.35rem;right:-.25rem;background:var(--ink);border-radius:50%;color:white;padding:.19rem;display:none}
+.strip[aria-pressed=true] .tick{display:block}
+.row{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;align-items:start}
+.toy{display:flex;flex-direction:column;gap:0;align-items:center;text-align:center;min-width:0;font-weight:600}
+.toy+.toy{border-left:1px dashed #bda678}
+.toy svg{width:2.3rem;height:2rem}
+.toy span{max-width:100%}
+.status{color:var(--ink);font-weight:650;margin-top:.75rem}
+.error{border-left:4px solid var(--rust);padding:.6rem .75rem;background:#fce7d6;color:#772e18;font-weight:650;margin-top:.75rem}
+.error:empty,.status:empty{margin:0;padding:0;border:0}
+.readouts{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));margin-top:.85rem}
+.readout{background:#f6ecd0;border:1px solid #bc995a;padding:.8rem;border-radius:.8rem}
+.readout p+p{margin-top:.2rem}
+.readout h2{margin-bottom:.25rem}
+.together .question{margin-top:1rem}
+.finish .ai{margin:.25rem 0 1rem}
+.photo+.photo{margin-left:.4rem}.triptych{display:flex;margin:1rem 0 1.25rem}
+.photo{flex:1;min-width:0;border:1px solid #baa471;text-align:center;background:#fffef8;border-radius:.5rem;padding:clamp(.25rem,1vw,.5rem);box-shadow:0 4px 7px #40290520}
+.photo:first-child{transform:rotate(-2deg)}.photo:last-child{transform:rotate(2deg)}
+.back{min-height:4.5rem;background:#195445;color:#fff1c6;font-size:clamp(1rem,3.7vw,1.5rem);letter-spacing:-.025em;line-height:1.5;display:grid;place-items:center;position:relative;border-radius:.3rem;aspect-ratio:1;font-weight:850;padding:.16rem}
+.photo:nth-child(2) .back{background:#883b26}
+.photo b{display:block;margin:.25rem auto 0}
+.face{position:absolute;top:0;left:0;right:0;bottom:0;display:none;background:#f5dfb3;border-radius:.3rem;place-items:center}
+.face svg{width:85%;height:85%}
+@media(prefers-reduced-motion:no-preference){
+ .face{display:grid;animation:turn .43s ease-in .35s both}
+ .photo:nth-child(2) .face{animation-delay:.63s}.photo:last-child .face{animation-delay:.91s}
+ @keyframes turn{0%{transform:perspective(24rem) rotateY(0)}99%{opacity:1}100%{transform:perspective(24rem) rotateY(90deg);opacity:0}}
+}
+summary{font-weight:700;padding:.5rem 0;min-height:2.875rem}
+.price{display:block;font-weight:500}
+@media(max-width:22rem){.strip{padding:.38rem}.num{width:1.75rem;min-height:1.75rem}.strip{gap:.25rem}.photo{transform:none!important}header b{font-size:1rem}header button{padding:.4rem}}
+@media(max-width:18rem){.strip{flex-wrap:wrap}.row{flex-basis:100%;grid-template-columns:1fr}.toy{flex-direction:row;gap:.4rem;text-align:left}.toy+.toy{border-left:none;border-top:1px dashed #bda678}.triptych{flex-direction:column}.back{aspect-ratio:auto;min-height:3rem}.face{display:none}}
+.stacked .strip{flex-wrap:wrap}
+.stacked .row{flex-basis:100%;grid-template-columns:1fr;margin-top:.2rem}
+.stacked .toy{flex-direction:row;text-align:left}
+.stacked .toy svg{margin-right:.4rem;width:1.75rem}
+.stacked .toy+.toy{border-left:0;border-top:1px dashed #bda678}
+.stacked .triptych{flex-direction:column}
+.stacked .photo{transform:none;margin:0 0 .4rem}
+.stacked .back{aspect-ratio:auto;min-height:3rem}
+.stacked .face{display:none}
+.stacked .cta{padding:.65rem}
+.stacked header b{flex-wrap:wrap}
+.stacked .phase:after{display:none}
+.group .error{grid-column:1/-1;margin:0}
+.vertical-tip{display:none}
+.stacked .vertical-tip{display:block;margin-top:.6rem}
+.reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(forced-colors:active){button,.num,.photo{border:2px solid ButtonText}.strip[aria-pressed=true]{outline:3px double Highlight}.tick{forced-color-adjust:none}.face{display:none}}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+ <symbol id="spark" viewBox="0 0 32 32"><path fill="currentColor" d="M16 0C18 12 20 14 32 16C20 18 18 20 16 32C14 20 12 18 0 16C12 14 14 12 16 0Z"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="audio" viewBox="0 0 24 24"><path d="M3 17v-6a9 9 0 0118 0v6M3 13h4v8H5q-2 0-2-2zm18 0h-4v8h2q2 0 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="eyes" viewBox="0 0 100 100">
+   <g fill="#2a241b"><ellipse cx="33" cy="61" rx="4" ry="5"/><ellipse cx="67" cy="61" rx="4" ry="5"/></g>
+   <g fill="white"><circle cx="31.7" cy="59.3" r="1.36"/><circle cx="65.7" cy="59.3" r="1.36"/></g>
+   <g fill="#e7775e" opacity=".66"><ellipse cx="22" cy="70" rx="6" ry="3.2"/><ellipse cx="78" cy="70" rx="6" ry="3.2"/></g>
+ </symbol>
+ <symbol id="Bear" viewBox="0 0 100 100">
+  <g fill="#c2804b" stroke="#5b371d" stroke-width="2.3"><circle cx="18" cy="34" r="15"/><circle cx="82" cy="34" r="15"/></g>
+  <g fill="#884529"><circle cx="18" cy="34" r="8"/><circle cx="82" cy="34" r="8"/></g>
+  <path d="M7 62Q9 24 50 24T93 62C96 87 74 96 50 96S4 87 7 62Z" fill="#cc884a" stroke="#5b371d" stroke-width="2.4"/>
+  <path d="M12 57Q17 28 50 28T88 57" fill="none" stroke="#ffe2a3" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+  <ellipse cx="50" cy="75" rx="17" ry="14" fill="#ffe0ad"/>
+  <use href="#eyes" width="100" height="100"/>
+  <path d="M42 69Q42 64 50 64T58 69Q50 79 42 69" fill="#402816"/>
+  <path d="M50 72v5m-6 1q6 5 12 0" stroke="#402816" stroke-width="2" fill="none" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="Rabbit" viewBox="0 0 100 100">
+  <path d="M29 42C3 0 31-14 43 36L56 36C66-14 96 1 72 43" fill="#fff6dc" stroke="#724b30" stroke-width="2.5"/>
+  <path d="M30 37Q18 11 25 10T39 37M60 37Q69 8 75 10T69 38" fill="#ed9b8b"/>
+  <path d="M13 63C16 41 29 34 50 34S84 41 87 63Q93 95 50 95T13 63Z" fill="#fff7e0" stroke="#724b30" stroke-width="2.3"/>
+  <path d="M50 37v15" stroke="#d3a377" stroke-width="2" stroke-dasharray="3 3"/>
+  <use href="#eyes" width="100" height="100"/>
+  <path d="M45 67Q50 65 55 67L50 72Z" fill="#ac4b3b" stroke="#ac4b3b" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M50 72q-3 7-8 3m8-3q3 7 8 3" stroke="#543123" stroke-width="2" fill="none" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="Duck" viewBox="0 0 100 100">
+  <path d="M9 64Q9 34 40 28Q31 12 50 23Q59 7 60 28Q91 34 91 64Q92 94 50 95T9 64Z" fill="#ffd268" stroke="#784323" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M15 56Q22 35 43 33M57 33Q81 37 85 56" fill="none" stroke="#fff0a6" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+  <use href="#eyes" width="100" height="100"/>
+  <path d="M31 75Q26 71 40 68Q51 62 60 68Q75 71 69 75Q52 90 31 75Z" fill="#ed7734" stroke="#97431a" stroke-width="2"/>
+  <path d="M31 74Q51 79 69 74" fill="none" stroke="#914122" stroke-width="2"/>
+ </symbol>
+ <symbol id="booth" viewBox="0 0 620 242">
+  <rect width="620" height="242" rx="20" fill="#164f45"/>
+  <path d="M10 242V21Q10 10 21 10H599Q610 10 610 21V242" fill="none" stroke="#d6ad69" stroke-width="2"/>
+  <g fill="#114337"><path d="M0 185Q65 141 41 0H0ZM620 185Q555 141 579 0H620Z"/><path d="M0 145Q98 125 104 0H41Q63 104 0 145M620 145Q522 125 516 0H579Q557 104 620 145" fill="#236553"/></g>
+  <path d="M6 141Q94 114 98 0M614 141Q526 114 522 0" fill="none" stroke="#daa65b" stroke-width="3" stroke-dasharray="5 7"/>
+  <g color="#fbd686"><use href="#spark" x="100" y="42" width="26" height="26"/><use href="#spark" x="490" y="39" width="28" height="28"/><use href="#spark" x="225" y="105" width="19" height="19"/><use href="#spark" x="390" y="85" width="23" height="23"/><use href="#spark" x="540" y="142" width="26" height="26"/><use href="#spark" x="60" y="135" width="16" height="16"/></g>
+  <g fill="#ffe09a"><circle cx="201" cy="46" r="4"/><circle cx="440" cy="42" r="4"/><circle cx="42" cy="193" r="4"/><circle cx="567" cy="194" r="4"/><circle cx="226" cy="85" r="3"/></g>
+  <path d="M70 242Q70 180 148 180T226 242M385 242Q385 180 466 180T547 242" fill="#a85337"/>
+  <path d="M214 242Q216 177 306 177T399 242" fill="#b9753b"/>
+  <use href="#Rabbit" x="56" y="39" width="183" height="183" transform="rotate(-8 148 132)"/>
+  <use href="#Duck" x="376" y="43" width="180" height="180" transform="rotate(9 466 130)"/>
+  <use href="#Bear" x="212" y="39" width="198" height="198"/>
+  <g transform="rotate(10 310 80)" stroke-linejoin="round">
+   <path d="M253 82L246 25Q309 11 374 25L366 82Z" fill="#102624" stroke="#f6cc7c" stroke-width="3"/>
+   <path d="M257 31L262 71H277L273 28Z" fill="#29443f"/>
+   <path d="M251 58Q309 46 370 58L367 77Q310 66 253 77Z" fill="#d95e3c"/>
+   <path d="M223 83Q310 54 397 83Q402 93 393 96Q310 78 227 96Q218 93 223 83Z" fill="#0e2421" stroke="#f6cc7c" stroke-width="3"/>
+   <use href="#spark" x="330" y="45" width="24" height="24" color="#ffd384"/>
+  </g>
+  <path d="M310 232Q276 208 279 241H341Q344 208 310 232" fill="#b13f2f"/><circle cx="310" cy="234" r="8" fill="#ffce7a"/>
+ </symbol>
+ <symbol id="mail" viewBox="0 0 300 168">
+  <rect width="218" height="136" x="41" y="16" fill="#e4bc75" stroke="#825023" rx="11" stroke-width="2"/>
+  <path d="M43 144L150 54L257 144" stroke="#a57438" stroke-width="2.2" fill="#f6d794"/>
+  <path d="M42 24Q42 17 53 17H247Q258 17 258 24L158 104Q150 111 142 104Z" fill="#fce7b5" stroke="#976233" stroke-width="2"/>
+  <path d="M53 25L150 102L247 25" fill="none" stroke="#ba894a" stroke-dasharray="5 4" stroke-width="1.7"/>
+  <g color="#9d5127"><use href="#spark" x="2" y="46" width="29" height="29"/><use href="#spark" x="264" y="99" width="32" height="32"/></g>
+  <circle cx="150" cy="91" r="33" fill="#943f28" stroke="#772e1a" stroke-width="3"/><circle cx="150" cy="91" r="27" fill="none" stroke="#ecad69" stroke-width="2"/>
+ </symbol>
+</defs>
+</svg>
+<header>
+ <b><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 1 31 16 16 31 1 16Z"/><circle cx="16" cy="16" r="9"/></g><use href="#spark" x="10" y="10" width="12" height="12"/></svg>A mystery for two</b>
+ <button id="restart" type="button"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v7h7M4 10a9 9 0 1 1 2 9" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>Restart</button>
+</header>
+<main id="stage"><noscript>Enable scripts to play offline. AI made this game.</noscript></main>
+<script>
+'use strict';
+(() => {
+  const stage = document.getElementById('stage');
+  // Match the available width against text size even when only the font is enlarged.
+  function reflow() {
+    const style=getComputedStyle(stage);
+    const width=stage.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+    document.body.classList.toggle('stacked',width<15*parseFloat(style.fontSize));
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(()=>requestAnimationFrame(reflow)).observe(stage);
+  window.addEventListener('resize',reflow);
+  reflow();
+  const orders = [
+    ['Bear','Duck','Rabbit'], ['Bear','Rabbit','Duck'],
+    ['Duck','Bear','Rabbit'], ['Duck','Rabbit','Bear'],
+    ['Rabbit','Bear','Duck'], ['Rabbit','Duck','Bear']
+  ];
+  const roles = {
+    A: {name:'Hat Helper', line:'“I had to tuck the ears in. Rabbit wore the hat immediately after Duck.”',
+        reason:'Duck, then Rabbit, with nobody in between.', pair:['Duck','Rabbit'], close:'Close before passing.'},
+    B: {name:'Photographer', line:'“I had to move the camera back a bit. Bear wore the hat immediately after Rabbit.”',
+        reason:'Rabbit, then Bear, with nobody in between.', pair:['Rabbit','Bear'], close:'Close before comparing.'}
+  };
+  const ids = orders.map((_,i) => i+1);
+  for (const role of Object.values(roles)) {
+    const [first,second] = role.pair;
+    role.short = first+' immediately before '+second;
+    role.valid = ids.filter(i => orders[i-1].indexOf(second) === orders[i-1].indexOf(first)+1);
+  }
+  const answer = roles.A.valid.find(i => roles.B.valid.includes(i));
+  let picks, openCard = null, phase = '';
+  function node(tag,cls='',txt='') {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (txt) el.textContent = txt;
+    return el;
+  }
+  function art(id,box='0 0 24 24',size=24,cls='') {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox',box);
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    if (size) {svg.setAttribute('width',size); svg.setAttribute('height',size);}
+    if (cls) svg.setAttribute('class',cls);
+    const use = document.createElementNS(ns,'use');
+    use.setAttribute('href','#'+id);
+    svg.append(use);
+    return svg;
+  }
+  function action(label,fn,cls='cta') {
+    const b = node('button',cls,label);
+    b.type = 'button';
+    b.addEventListener('click',fn);
+    if (cls==='cta') b.append(art('arrow'));
+    return b;
+  }
+  function screen(mode,section,title) {
+    phase = mode;
+    openCard = null;
+    stage.className = mode;
+    const h = node('h1');
+    h.tabIndex = -1;
+    h.append(node('span','phase',section+' '),title);
+    stage.textContent = ''; stage.append(h);
+  }
+  function focusTitle() {
+    reflow();
+    window.scrollTo(0,0);
+    stage.querySelector('h1').focus({preventScroll:true});
+  }
+  function ai() {
+    const p = node('p','ai');
+    p.append(art('spark','0 0 32 32',20),'AI made this game.');
+    return p;
+  }
+  const para = (text,cls='') => node('p',cls,text);
+  function start() {
+    picks = {A:[], B:[]};
+    screen('intro','Round 1 of 1','One Hat, Three Photos');
+    const go = action('Start this round',()=>cover('A'));
+    go.id = 'startRound';
+    stage.append(ai(),art('booth','0 0 620 242',0,'hero'),
+      para('At the toy library, Bear, Duck and Rabbit each wore the same top hat for one photo. The booth hiccupped and spat out three loose pictures.'),
+      para('There’s a message on the backs. No peeking until you’ve put the photos in order.'),
+      para('Which strip shows the order the photos were taken?','question'),
+      go,para('Two players. One phone. Open only your own card.','note'));
+    focusTitle();
+  }
+  function envelope(letter) {
+    const svg = art('mail','0 0 300 168',0,'envelope');
+    const t = document.createElementNS(svg.namespaceURI,'text');
+    for (const [key,val] of Object.entries({x:150,y:102,'text-anchor':'middle','font-size':32,'font-weight':800,fill:'#fff1cc'})) t.setAttribute(key,val);
+    t.textContent=letter;
+    svg.append(t);
+    return svg;
+  }
+  function cover(who) {
+    screen('cover','Private turn · '+who,'Pass to the '+roles[who].name+'.');
+    const tip = para('Use headphones for private audio before opening clues.','note');
+    tip.prepend(art('audio'));
+    stage.append(envelope(who),para('Only Player '+who+' should see or hear the next screen.'),tip,
+      para('Read the strips left to right. Privately pick two strips, confirm your reason and seal. Keep each card private until both are sealed.','note'),
+      action('I’m Player '+who+' · Show my clue',()=>choose(who)));
+    focusTitle();
+  }
+  function strips(fn,selecting) {
+    const group = node('div','group');
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',selecting?'Pick two strips':'Choose one strip together');
+    orders.forEach((order,k)=>{
+      const n = k+1;
+      const b = action('',()=>fn(n),'strip');
+      b.setAttribute('aria-label','Strip '+n+'. First '+order[0]+', second '+order[1]+', third '+order[2]+'.');
+      const row = node('span','row');
+      for (const toy of order) {
+        const tile = node('span','toy');
+        tile.append(art(toy,'0 0 100 100',32),node('span','',toy));
+        row.append(tile);
+      }
+      b.append(node('span','num',String(n)),row);
+      if (selecting) b.append(art('check','0 0 24 24',22,'tick'));
+      group.append(b);
+    });
+    return group;
+  }
+  function notice(alert=false) {
+    const p = para('',alert?'error':'status');
+    p.setAttribute('role',alert?'alert':'status');
+    p.setAttribute('aria-atomic','true');
+    return p;
+  }
+  function report(el,message) {
+    el.textContent = ''; el.append(document.createTextNode(message));
+    el.scrollIntoView({block:'nearest'});
+  }
+  function choose(who) {
+    const r = roles[who], selected = picks[who];
+    screen('private','Player '+who,r.name);
+    openCard = who;
+    const status = notice(), error = notice(true);
+    const grid = strips(n=>{
+      error.textContent='';
+      const i = selected.indexOf(n);
+      if (i!==-1) selected.splice(i,1);
+      else if (selected.length<2) selected.push(n);
+      else {
+        status.textContent='Two selected. Tap a selected option to make room.';
+        return;
+      }
+      sync();
+    },true);
+    const seal = action('Seal my two choices',()=>{
+      if (selected.length!==2) return;
+      if (!selected.every(n=>r.valid.includes(n))) {
+        report(error,'Check that your two toys are next to each other and in the right order. Swap a strip and try again.');
+        return;
+      }
+      if (who==='A') cover('B'); else pause();
+    });
+    function sync() {
+      Array.from(grid.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(selected.includes(i+1))));
+      status.textContent = selected.length===2?'Two selected. Tap again to change a pick.':selected.length+' of 2 selected';
+      seal.disabled = selected.length!==2;
+    }
+    stage.append(node('blockquote','',r.line),para('My reason · '+r.reason,'reason'),
+      para('Pick the two matching strips. Remember their numbers.','question'),
+      para('Read stacked pictures from top to bottom.','vertical-tip'),grid,status,error,seal,para(r.close+' Sealing confirms your reason and closes this card.','note'));
+    sync();
+    focusTitle();
+  }
+  function pause() {
+    screen('pause','Both cards sealed','Sit together.');
+    stage.append(envelope('✓'),para('Put the phone face down. Describe each handoff aloud. Can you join them?'),
+      action('Compare our cards',compare));
+    focusTitle();
+  }
+  function compare() {
+    screen('together','The joint decision','Which strip fits both memories?');
+    const cards = node('div','readouts'), error=para('','error'), spoken=notice(true);
+    error.setAttribute('aria-hidden','true');
+    spoken.className='reader';
+    for (const who of ['A','B']) {
+      const role=roles[who], card=node('section','readout');
+      card.append(node('h2','',role.name),para('Our picks · '+picks[who].join(' and ')),
+        para(role.short),node('strong','','Still possible · '+role.valid.join(' and ')));
+      cards.append(card);
+    }
+    const choices = strips(n=>{
+      if (n===answer) finish();
+      else {
+        const buttons=choices.querySelectorAll('.strip');
+        let last=n-1;
+        error.textContent='';
+        if (error.parentNode===choices) error.remove();
+        while (last+1<buttons.length && buttons[last+1].offsetTop===buttons[last].offsetTop) last++;
+        buttons[last].after(error);
+        report(error,'That strip doesn’t fit both handoffs. Leave both cards open and try again.');
+        spoken.textContent='Strip '+n+'. '+error.textContent;
+      }
+    },false);
+    stage.append(cards,para('Pick one together. Open only when you agree.','question'),
+      para('Read stacked pictures from top to bottom.','vertical-tip'),choices,spoken);
+    focusTitle();
+  }
+  function finish() {
+    screen('finish','Case closed','Strip '+answer+' · '+orders[answer-1].join(' → '));
+    const row=node('div','triptych');
+    row.setAttribute('role','img');
+    row.setAttribute('aria-label','Duck, Rabbit, Bear. HATS OFF TO YOU!');
+    orders[answer-1].forEach((toy,i)=>{
+      const card=node('div','photo'),back=node('div','back',['HATS','OFF','TO YOU!'][i]);
+      const face=node('div','face');
+      face.append(art(toy,'0 0 100 100',0));
+      back.append(face);
+      card.append(back,node('b','',toy));
+      row.append(card);
+    });
+    const details=node('details'),summary=node('summary','','Six more mysteries for two · Paid');
+    summary.append(' ',node('span','price','$4.99 through 31 December 2026, then $9.99.'));
+    details.append(summary,para('Three rounds each. Play on one phone or print.'));
+    stage.append(ai(),para('Rabbit took the hat from Duck and passed it straight to Bear. That puts Rabbit in the middle.'),
+      para('Turn each picture over in place.'),row,
+      para('Three toys signed your thank-you card. The hat took all the credit.'),
+      node('div','tear'),details,action('Play again · Free',start));
+    focusTitle();
+  }
+  function shield() { if (openCard) cover(openCard); }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) shield();});
+  window.addEventListener('pagehide',shield);
+  document.getElementById('restart').addEventListener('click',start);
+  document.addEventListener('keydown',e=>{
+    if (phase!=='intro'||e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey) return;
+    const s=document.getElementById('startRound'), t=e.target===document?document.activeElement:e.target;
+    if (!t||t.isContentEditable||![s,stage.querySelector('h1'),document.body,document.documentElement].includes(t)) return;
+    if (s && t!==s && (e.key===' '||e.key==='Enter')) {
+      e.preventDefault();
+      s.click();
+    }
+  });
+  start();
+})();
+</script>
+</body>
+</html>
