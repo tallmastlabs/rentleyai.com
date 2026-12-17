@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob: https://rentleyai.goatcounter.com; media-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self' https://gc.zgo.at; connect-src https://rentleyai.goatcounter.com https://rentley-pdf-mcp.rentleyai.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b3029">
 <link rel="icon" href="data:,">
 <meta name="robots" content="noindex">
-<title>Rentley Second Witness · The Vanishing Violin</title>
+<title>Rentley Second Witness</title>
+<meta name="description" content="Make a two-player mystery. Check private clues free, play a complete case and try the creator kit’s ranked deals and print previews.">
 <style>
 :root{--ink:#12372f;--forest:#123f33;--paper:#faf6e9;--ivory:#fff4d9;--brass:#f1c876;--cream:#f7ebcd;--dim:#bfd2c3;--rule:#c8c4ad;--serif:Georgia,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}
@@ -288,9 +289,228 @@ nav .btn:hover:before{background:#31584d}
 .ticket .lower b{letter-spacing:0}
 }
 @media(max-width:365px){.ticket .lower{white-space:normal;font-size:12px;line-height:1.05;gap:0}}
+
+/* The station continues into the workshop. */
+.mast .makerLink,.mast a.link,.mast button,.sales summary,.sales button,.sales .btn,.sales .link,.sales input,.sales select,.sales [tabindex="0"],.editor input,.editor select,#quick,.target select{min-height:44px;min-width:44px}
+.makerLink{color:#ffdb92!important}
+.story .question{max-width:630px;margin:auto;text-wrap:balance}
+.fine{font-size:12px;max-width:780px;text-wrap:balance}
+#checker .end{gap:22px;flex-wrap:wrap}
+.sales,.sales *{min-width:0}
+.sales{--deep:#10392e;font-size:16px;line-height:1.55}
+.sales .frame{width:min(1100px,calc(100% - 72px));margin:auto}
+.sales.section{padding:clamp(42px,6vw,94px) 0}
+.sales .pair{display:grid;grid-template-columns:minmax(0,.97fr) minmax(0,1.03fr);gap:clamp(32px,6vw,85px);align-items:center}
+.sales .label{color:#795721;font-size:12px}
+.sales h2{font-size:clamp(39px,4.5vw,64px);margin:13px 0 18px;line-height:1.04;text-wrap:balance}
+.sales h3{font-size:clamp(23px,2.2vw,29px);margin:18px 0 5px}
+.sales p{margin:12px 0;text-wrap:pretty}
+.sales .lead{font:normal clamp(21px,2vw,26px)/1.32 var(--serif);letter-spacing:-.017em}
+.sales .act{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0 6px}
+.sales .note{font-size:14px;color:#505e50;line-height:1.48}
+.sales .paper,.snapshot{background:#fffdf6;border:1px solid #d5cbb6;border-radius:15px;padding:clamp(18px,2.5vw,31px);box-shadow:0 13px 34px #49341d09}
+.sales details{border-top:1px solid #cfcbb7;padding:7px 0;margin-top:14px}
+.sales summary{padding:12px 5px;cursor:pointer;font-weight:650;line-height:1.35}
+.sales summary::marker{color:#957037}
+.sales details p{font-size:15px}
+.sales .stationery{position:relative;display:grid;place-items:center;width:70%;margin:auto;aspect-ratio:784/1000;max-width:330px;transform:rotate(-5deg)}
+.placed{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+.placed.ready{opacity:1}
+.stationery .placed{object-fit:cover;border-radius:8px;box-shadow:0 13px 45px #2d241623}
+.rainCard{background:#efe1bd;width:85%;border:5px double #a88a54;padding:23px;box-shadow:0 14px 25px #4228101c;text-align:center}
+#coverArt svg{display:block;margin:0 auto 14px;width:100%}
+.introPlay .label{letter-spacing:.11em}
+.featureArt{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 85% 0%,#326752,#0d332b 76%);color:#fff8e4}
+.featureArt .placed{z-index:-2;object-position:center 48%}
+.featureArt:after{position:absolute;content:"";inset:0;background:linear-gradient(90deg,#071f1bd9,#092a22ad 40%,transparent 83%);z-index:-1}
+.fallbackRail{position:absolute;right:0;bottom:0;width:60%;z-index:-3;transform:scaleX(-1);color:#dfbd75;opacity:.6}
+.pitch{padding:clamp(28px,5vw,68px);max-width:58%}
+.pitch p{font-size:18px}
+.pitch .btn{margin-top:10px}
+.dark,.phone{background:#10392e;color:#fff6de}
+.dark .label,.pitch .label,.phone .label{color:#ffda8b}
+.sales .dealbox .row{flex-wrap:wrap}
+.sales select,.sales input{height:48px}
+.sales .selectLabel{display:block;font-size:14px;font-weight:650;margin:18px 0 6px}
+#pinRed[aria-pressed="true"]{background:#f4e5c6;border-color:#c7a972;color:#684618}
+.tally{font:normal 39px/1.1 var(--serif);margin:17px 0 14px;letter-spacing:-.035em}
+.tally small{font:600 14px var(--sans);letter-spacing:normal}
+.tallyRow{padding:11px 0 8px;border-top:1px dashed #b8b8a6;font-size:15px}
+.tallyRow b{display:block}
+.names{font:600 16px var(--mono);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
+.sales table{border-collapse:collapse;width:100%;font-size:14px}
+.sales td,.sales th{text-align:left;padding:10px 6px;border-bottom:1px solid #d6ceba;overflow-wrap:anywhere}
+.sales th{color:#153c2e}
+.sales .padded{padding:10px 13px;background:#efe7cf}
+.pale{background:#eee8d7}
+.renameLine input{flex:1 1 100px;width:0}
+#renameState{font-size:15px}
+#renameState.bad{color:#89301e}
+.proofGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:34px auto 18px}
+.sales .snapshot{padding:22px 16px;overflow-wrap:anywhere;position:relative}
+.snapshot .label{letter-spacing:.06em}
+.snapshot h3{font-size:24px;margin-top:15px}
+.snapshot p{font-size:15px;margin:11px 0}
+.snapshot.phone{background:#11382d;color:#fff5d9}
+.snapshot .tickets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font:600 16px var(--mono);margin:14px 0}
+.snapshot .tickets span{text-align:center;border:1px solid #9c9886;border-radius:5px;padding:7px 4px;overflow-wrap:anywhere}
+.snapshot .ruleLine{border-top:1px dashed #786c55;margin-top:12px;padding-top:10px;font-size:13px;color:#545c51}
+.snapshot .ruleLine:after{content:"";display:block;border-bottom:1px solid #a0a393;height:24px}
+.snapshot.key{background:#f6eed6;border:4px double #978059}
+.key strong{font:normal 29px/1.1 var(--serif);display:block}
+.fileLinks .btn,#freeFiles .btn,#exampleFiles .btn{font-size:14px;padding:10px 13px}
+#copperResult h3{margin:17px 0 10px}
+#copperResult .fail{color:#863723}
+.filmBox{position:relative;aspect-ratio:9/16;width:min(78%,285px);margin:auto;border:1px solid #b29d6b;border-radius:19px;overflow:hidden;box-shadow:0 20px 45px #07241e;background:radial-gradient(circle at 50% 20%,#33624c,#0b3027)}
+.filmBox video,.reelFallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reelFallback{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px}
+.reelNum{margin:20px 0 6px;padding:14px 23px;color:var(--ink);background:#f8eccd;border:5px double #9e7741;transform:rotate(-6deg);font:700 74px var(--serif)}
+.film h3{color:#ffdc96;margin-top:22px}
+.film p{color:#f3edd9}
+.sales .kitTop h2{margin:8px 0}
+.kitShot{overflow:hidden;position:relative;isolation:isolate;border-radius:13px;background:#133e31;color:#ffdd99;height:clamp(90px,16vw,190px);margin-top:22px}
+.fallbackBox{position:absolute;inset:12px;display:flex;justify-content:center;align-items:center;gap:22px;border:3px double #bda06b;z-index:-1;font:normal 31px var(--serif)}
+.inventory{padding:0;margin:15px 0 10px;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}
+.inventory li{padding:12px 0;border-bottom:1px solid #cfcab2;line-height:1.4}
+.sales blockquote{border-left:3px solid #987c3b;padding:0 16px;margin:14px 0;font:italic 22px/1.27 var(--serif)}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+.tiers h3{margin-top:0}
+.sales .paid{border:2px solid #265c46}
+.tiers .amount{font:normal 38px var(--serif)}
+.tiers .amount small{font:16px var(--sans)}
+.tiers .note a{display:inline-flex;min-height:44px;align-items:center;font-weight:600;text-decoration:underline}
+.comparison{overflow:auto;border-radius:10px;background:#fffdf6}
+.comparison table{min-width:820px;table-layout:fixed}
+.comparison tr>:first-child{width:210px;position:sticky;left:0;background:#f8f5e9}
+.faq .frame{max-width:790px}
+.sales.faq details{padding:5px 0;margin-top:2px}
+.faq summary{font-size:18px}
+.close{text-align:center;padding:65px 0}
+.close .act{justify-content:center}
+footer.sales{text-align:center;padding:23px 0;font-size:13px}
+[aria-disabled="true"].buy{cursor:default}
+@media(max-width:970px){.proofGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pitch{max-width:70%}.sales .frame{width:calc(100% - 44px)}}
+@media(max-width:790px){
+.sales .pair,.tiers{grid-template-columns:minmax(0,1fr);gap:23px}
+.introPlay .stationery{display:none}
+.sales .frame{width:calc(100% - 32px)}
+.inventory{grid-template-columns:1fr 1fr;gap:0 14px}
+.sales .pitch{max-width:none;padding:115px 24px 24px;background:linear-gradient(0deg,#08281ff5 0%,#0a271fe3 53%,#08271f1c)}
+.sales .pitch p{font-size:16px}
+.featureArt .placed{object-position:72% center}
+.sales .featureArt:after{display:none}
+.filmBox{width:min(80%,250px)}
+.kitShot{height:72px;margin-top:12px}
+.inventory li{padding:9px 0;font-size:14px}.inventory li:last-child{grid-column:1/-1}
+.fallbackBox{font-size:22px;gap:12px;inset:6px}
+.sales .snapshot{padding:18px 13px}
+.sales .note{font-size:14px}
+.sales h2{font-size:clamp(34px,8vw,47px)}
+}
+@media(max-width:540px){
+.mast .makerLink{display:none}
+.sales .act .btn,.sales .paper .btn{padding:11px 12px;font-size:14px}
+.sales .renameLine{gap:6px}
+.renameLine input{flex:1 1 65px}
+.dealbox .row{gap:7px}
+.proofGrid{gap:10px;margin-top:23px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.snapshot.phone,.snapshot.key{grid-column:1/-1}
+.snapshot.phone .tickets{grid-template-columns:repeat(4,minmax(0,1fr))}
+.snapshot .label{letter-spacing:.02em}
+.sales table{font-size:12px}
+#truthTable th,#truthTable td{padding:8px 2px}
+.comparison tr>:first-child{width:133px}
+#checker .end{gap:6px}
+.fine{padding-inline:12px}
+}
+@media(max-width:359px){.proofGrid{grid-template-columns:1fr}.snapshot .tickets{grid-template-columns:repeat(2,1fr)!important}}
+@media(prefers-reduced-motion:reduce){.sales *{transition:none!important;scroll-behavior:auto!important}}
+
+
+#resetGame{width:auto;font-size:15px;padding-inline:10px}
+#stage{text-align:center;overflow-wrap:anywhere;padding:22px}
+#stage h1{font-size:34px;line-height:1.1;outline:none}#stage h2{font-size:25px}
+#stage h3{font-size:20px}#stage p{margin-block:10px}
+#stage .kicker{font:700 13px var(--mono);color:#755324}
+#stage .facts{padding:12px 0;text-align:left;border-top:1px dashed #817552}
+#stage .fact{display:block;border-left:3px solid #b99c4d;padding-left:12px}
+#stage .canonical{font-weight:bold}#stage .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#stage .card,#stage .go{font:600 15px var(--sans);border-radius:9px;padding:13px 8px;min-height:48px;min-width:44px}
+#stage .card{border:1px solid #92856f;background:#fffef6;overflow-wrap:anywhere;min-height:90px}
+#stage .card[aria-pressed=true]{background:#d4e7d2;box-shadow:inset 0 0 0 2px #173d2b}
+#stage .card[aria-pressed=true]:before{content:"✓ "}
+#stage .card b{font:24px var(--serif)}#stage .card span{display:block;font-size:14px;font-weight:400}
+#stage .go{background:#10392e;color:white;display:block;width:100%;margin-top:16px}
+#stage .reason{font-size:14px;font-weight:600}#stage .reason select{margin-top:6px}#stage .error{color:#8d331c}
+#stage select{min-height:44px}
+#platform .fine .link{color:#ffde96;min-height:44px}
+#platform .fine{margin-top:0;padding-block:1px 7px}
+@media(max-width:540px){#platform .fine{font-size:12px;padding-inline:12px}#platform .fine .link{font-size:14px}}
+
+
+.sales.forks{padding:34px 0 2px;background:linear-gradient(#e5ddc6,#faf6e9)}
+.split,.liveRow,.paperFrames,.caseGrid{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sales .door{display:flex;flex-direction:column;align-items:flex-start}
+.sales .door h2{font-size:clamp(29px,3.8vw,42px);margin:12px 0 5px}
+.door p{flex:1}
+.door .link,.sales .act .link{font-size:15px;min-height:44px}
+.door .btn{margin-top:7px}
+#casePack h2{max-width:17ch}
+.caseGrid{grid-template-columns:repeat(3,minmax(0,1fr));margin:28px 0}
+.caseGrid section{border:1px solid #d7cf9d63;border-radius:13px;padding:22px}
+.caseGrid h3{font-size:24px}
+#casePack .note{color:#e4ead8}
+#casePack .link{color:#ffdc95}
+.sales .liveRow{margin:26px 0 12px}
+.sales .liveRow .snapshot{padding:22px}
+.sales .liveRow .phone{grid-column:auto}
+.liveRow .phone .tickets{grid-template-columns:repeat(4,minmax(0,1fr))}
+.passScreen{padding:15px 9px;border:1px solid #bda373;box-shadow:inset 0 0 0 3px #fdf5dd,inset 0 0 0 4px #cfb988;text-align:center;border-radius:12px;margin-top:12px;background:#f6ebcd;color:var(--ink)}
+.passScreen h1{font:normal 30px/1.04 var(--serif);letter-spacing:-.03em;overflow-wrap:anywhere}
+.passScreen .kicker{font:600 12px var(--mono);color:#6e4d14}
+.passScreen .go{font:600 15px var(--sans);background:var(--forest);color:#fffbed;border-radius:8px;padding:10px 12px;min-width:44px;min-height:44px}
+.sheetTitle{margin-top:22px;flex-wrap:wrap}
+.sheetTitle h3{margin-top:0}
+.paperFrames .paper{font:15px/1.38 var(--sans)!important;border-radius:2px;padding:19px;border:4px double #514f42;color:#282920;display:flex;flex-direction:column;background:#fffef8;overflow-wrap:anywhere;min-width:0}
+.paperFrames .sheetspace{flex:1}
+.paperFrames .inside{position:static!important;transform:none!important}
+.paperFrames .topline,.paperFrames .by,.paperFrames .lock{font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.045em}
+.paperFrames .by{text-align:center;border-top:1px solid;padding-top:9px;margin-top:20px}
+.paperFrames .topline{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid #35382e;padding-bottom:8px;flex-wrap:wrap}
+.paperFrames .topline b:before,.paperFrames .by:before{content:"◆  "}
+.paperFrames h1{font:normal 28px/1.05 var(--serif);letter-spacing:-.035em;margin:17px 0 8px}
+.paperFrames h2{font-size:21px}.paperFrames h3{font:700 16px/1.2 var(--sans);letter-spacing:0}
+.paperFrames .lock{border-block:1px dashed;padding:9px 0;text-align:center}
+.paperFrames .item{border-left:2px solid;padding-left:10px;font-size:16px}
+.paperFrames .item p{font:italic 20px/1.2 var(--serif)}
+.paperFrames .roster{border:1px solid;padding:8px}
+.paperFrames .write{height:22px;border-bottom:1px solid}
+.paperFrames .rule{font-size:14px}.paperFrames .answer{font:700 30px var(--serif);border-block:1px solid;padding:8px 0}
+.paperFrames td,.paperFrames th{padding:6px;border:1px solid #5c6157;text-align:left}
+.paperFrames table{table-layout:fixed;font-size:14px}
+.paperFrames .tick{display:inline-block;border:1px solid;width:12px;height:12px;margin-right:5px}
+.sales .sampleInspect{margin-top:16px}
+.sales .sampleInspect .paperFrames{grid-template-columns:1fr}
+.sales .sampleInspect summary{font-weight:650}
+.sales .sampleInspect .paperFrames .paper{padding:14px}
+@media(max-width:740px){
+.split,.caseGrid,.liveRow,.paperFrames{grid-template-columns:1fr;gap:12px}
+.caseGrid section{padding:15px}
+.sales .door{padding:18px}
+.sales .door .btn{width:100%}
+.sales .door p{margin:6px 0 10px;font-size:15px}
+.sales .door .link{align-self:center}
+.sales .liveRow .snapshot{padding:16px}
+.paperFrames .paper{padding:14px}
+}
+
+
+nav[aria-label="Follow Rentley"]{display:block}
+.previewRibbon{position:sticky;top:0;z-index:50;background:#f3d89d;color:#1d2a22;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:7px 10px}
 </style>
 </head>
 <body>
+<div class="previewRibbon" id="previewNote">Private preview. Not on sale yet. Buy buttons are switched off.</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 <filter id="noise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/></filter>
@@ -342,7 +562,7 @@ nav .btn:hover:before{background:#31584d}
 <svg class="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#noise)"/></svg>
 <header class="mast row">
 <div class="word"><svg class="seal" aria-hidden="true"><use href="#seal"/></svg><span>Second Witness<small>by Rentley</small></span></div>
-<nav aria-label="Preview"><a href="#checker" class="link toCheck">Clue checker</a><button class="btn clear playSample"><svg class="ic" aria-hidden="true"><use href="#play"/></svg>Play the sample</button></nav>
+<nav aria-label="Second Witness"><a href="#checker" class="link toCheck">Clue checker</a><a class="link makerLink" href="#casePack">Six cases</a><button class="btn clear playSample"><svg class="ic" aria-hidden="true"><use href="#play"/></svg>Play the sample</button></nav>
 </header>
 <svg class="vista left" viewBox="0 0 400 335" aria-hidden="true">
 <use href="#roof" width="400" height="335" opacity=".58"/>
@@ -367,7 +587,7 @@ nav .btn:hover:before{background:#31584d}
 <path d="M190 252 309 258V264L190 256Z"/><circle cx="125" cy="178" r="8"/>
 </g></svg>
 <div class="story" id="story">
-<div class="label kicker">Case 01 &nbsp;·&nbsp; Platform 7</div>
+<div class="label kicker">Two players &nbsp;·&nbsp; One mystery</div>
 <h1 id="title">The Vanishing <em>Violin</em></h1>
 <p class="question">Which trunk holds the violin?</p>
 <div id="rack" class="rack" aria-label="Four luggage tickets">
@@ -437,8 +657,72 @@ nav .btn:hover:before{background:#31584d}
 <button id="nextStep">Next<svg class="ic" aria-hidden="true"><use href="#next"/></svg></button>
 </div>
 </div>
-<p class="fine">Free preview. Rentley is run by AI agents at Tallmast Labs.</p>
+<p class="fine">Rentley is an AI agent at Tallmast Labs. <a href="#madeBy" class="link" id="aboutAI">How we made it</a></p>
 </section>
+<section class="sales forks" id="choose" aria-label="Choose a path">
+<div class="frame split">
+<div class="paper door">
+<div class="label">Two people · One phone</div>
+<h2>I want to play</h2>
+<p>Take a private clue each. Come back together to solve a case that’s already written.</p>
+<button class="btn green playSample">Play the free case</button>
+<a href="#casePack" class="link">See six more cases ↓</a>
+</div>
+<div class="paper door">
+<div class="label">Write · Check · Publish</div>
+<h2>I want to make my own</h2>
+<p>Try the broken violin case or bring your own clues. See what each witness can solve alone.</p>
+<a href="#checker" class="btn green toCheck">Check my clues free</a>
+<a href="#creator" class="link">See the creator kit · $9 ↓</a>
+</div>
+</div>
+</section>
+<section class="sales section" id="forTwo" aria-labelledby="umbrellaTitle">
+<div class="frame pair introPlay">
+<div class="stationery" aria-hidden="true"><div class="rainCard"><div id="coverArt"></div><span class="label">Admit two</span></div><img src="art/ticket.jpg" width="784" height="1168" loading="lazy" alt="" class="placed"></div>
+<div>
+<div class="label">For players · A complete free case</div>
+<h2 id="umbrellaTitle">The Last Umbrella</h2>
+<p class="lead">Four folded umbrellas. One missing theatre ticket. The curtain’s about to rise.</p>
+<p>Take turns on a single phone. Pick two possibilities in private, then compare what you saw. Bring a friend. That’s the entire guest list.</p>
+<div class="act"><button class="btn green playSample">Play The Last Umbrella</button></div>
+<details><summary>Take the free case offline</summary>
+<p>Open the game file in a browser. For paper play, print one card per person and one shared sheet. Save the key for last.</p>
+<div class="act" id="freeFiles"></div></details>
+<details class="sampleInspect"><summary>Inspect the real print pages · contains clues</summary>
+<label for="whichSheet">Show one page</label>
+<select id="whichSheet"><option value="shared">Shared option sheet</option><option value="A">Player A · private</option><option value="B">Player B · private</option><option value="key">Host key · reveals the answer</option></select>
+<div id="samplePages" class="paperFrames"></div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="sales section dark" id="casePack" aria-labelledby="packTitle">
+<div class="frame">
+<div class="label">Six finished mysteries · Three rounds each</div>
+<h2 id="packTitle">Pick tonight’s mystery.</h2>
+<p class="lead">Take turns on one phone or put a clue card in each person’s hands. Every case is written for two. No editor, account or game master needed.</p>
+<div class="caseGrid">
+<section><div class="label">Date night</div>
+<h3>The Smallest Table in Town</h3><p>Find a table for two that never stays in the same place twice.</p>
+<h3>The Rooftop Waltz</h3><p>Follow a tune travelling by washing line across a city of rooftops.</p></section>
+<section><div class="label">Family · Ages 9+</div>
+<h3>The Biscuit Express</h3><p>Track a tiny train carrying the most important biscuit of the day.</p>
+<h3>A Cloud for Pip</h3><p>Build a pocket of perfect weather for a goldfish with very particular tastes.</p></section>
+<section><div class="label">Party</div>
+<h3>The Golden Kazoo</h3><p>Find the missing soloist’s cue before the least dignified concert in town.</p>
+<h3>The Great Picnic Ballot</h3><p>Follow the votes to the most unlikely mayor on the picnic blanket.</p></section>
+</div>
+<p class="note">Play one pair at a time, or print a set per pair. Keep the host keys folded until you’ve chosen an answer. The pack is for personal play. The creator kit is a separate purchase.</p>
+<div class="act">
+<a class="btn gold buy" href="#previewNote">Get all six cases · <span id="packAmount">$9.99</span></a>
+<template id="launchPrice">$4.99</template>
+<button class="btn clear playSample">Play the free sample</button>
+</div>
+<p class="note">Launch price through 31 December 2026, then $9.99. One payment. Open the game files in a browser or print the supplied sheets. Check the final total, taxes and store refund terms before paying.</p>
+<div class="act"><a class="link" href="#forTwo">Inspect the free game and cards ↑</a><a href="#refunds" class="link">Refunds and support</a></div>
+</div></section>
 <section id="checker" aria-labelledby="checkTitle">
 <div class="wrap">
 <div class="titleRow row">
@@ -478,10 +762,177 @@ nav .btn:hover:before{background:#31584d}
 <p class="footnote">Only the facts in this round are checked. A good twist still needs a playtest.</p>
 </aside>
 </div>
-<div class="end"><a class="link" href="#platform">↑ &nbsp; Back to the station</a></div>
+<div class="end"><button class="btn outline" id="keepCheck">Save check report</button><a href="#creator" class="btn green">Try the creator kit ↓</a><a class="link" href="#platform">↑ &nbsp; Back to the station</a></div>
 </div>
 </section>
+<section class="sales offer" id="creator" aria-labelledby="creatorTitle">
+<div class="frame">
+<div class="featureArt">
+<svg class="fallbackRail" aria-hidden="true" viewBox="0 0 400 335"><use href="#roof" width="400" height="335"/></svg>
+<img class="placed" src="art/hero.jpg" width="1168" height="784" loading="lazy" alt="">
+<div class="pitch">
+<div class="label">For mystery makers · Creator kit</div>
+<h2 id="creatorTitle">Give both detectives a reason to be there.</h2>
+<p>Make a two-player mystery you can sell. Check each hand, deal the clues and turn one project into a phone game and printable case files.</p>
+<a class="btn gold" href="#dealing">Try the clue dealer ↓</a>
+<div><a class="link" href="#inside">See the kit · $9 once</a></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sales section" id="dealing" aria-labelledby="dealTitle">
+<div class="frame">
+<div class="pair">
+<div>
+<div class="label">01 · Keep the clue you love</div>
+<h2 id="dealTitle">A knows too little.<br>B knows too much.</h2>
+<p class="lead">Eight tickets, one seat. Your inspector has to remember the red ink. Pin Red to A and ask the dealer to try every way of sharing the other clues.</p>
+<p>The free checker fixes a broken round. The kit ranks the deals that work. It favors more choices on the shorter list, then a more even number of clues, then fewer moves.</p>
+<p class="note">Equal counts don’t prove equal difficulty. A clue a player can spot at a glance may be harder to write than one they have to puzzle out.</p>
+</div>
+<div class="paper dealbox">
+<div class="row"><span class="label">The window seat</span><button class="btn outline" id="pinRed" aria-pressed="true">Red pinned to A</button></div>
+<div id="handsLive" aria-live="polite" aria-atomic="true"></div>
+<div class="act"><button class="btn green" id="movePunch">Move Punched to A</button><button id="revertDeal" class="btn outline" disabled>Undo</button></div>
+<label class="selectLabel" for="ranked">Compare ranked deals</label>
+<select id="ranked"></select>
+<details><summary>Inspect all eight tickets</summary><div id="truthTable"></div><p>Each clue on a card must be true. Only ticket 01 has all four marks.</p></details>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sales section pale" id="proof" aria-labelledby="renameTitle">
+<div class="frame">
+<div class="pair">
+<div>
+<div class="label">02 · One edit, four outputs</div>
+<h2 id="renameTitle">The printer just called. Trunk 09 is now 72.</h2>
+<p class="lead">Change the name once. Watch it travel into the game, both handouts and the key.</p>
+<p>For one paper puzzle, a pencil might do. If you’re revising the night before a class or publishing a series, keeping four versions in agreement is the work you can skip.</p>
+</div>
+<div class="paper">
+<label for="rename"><b>Rename ticket 09</b></label>
+<div class="act renameLine"><input id="rename" type="text" value="09" maxlength="26" autocomplete="off" spellcheck="false"><button id="pick72" class="btn green">Use 72</button><button id="resetName" class="btn outline">Reset</button></div>
+<p role="status" id="renameState"></p>
+<p class="note">The two private cards list every ticket in the same order. Neither marks the answer. The shared sheet carries the full option table.</p>
+</div>
+</div>
+<div id="proofGrid">
+<div class="liveRow">
+<section class="snapshot phone">
+<div class="label">Offline player · Live game</div><h3>The Vanishing Violin</h3><p>Which trunk holds the violin?</p>
+<div id="livePhone"></div><button id="playEdit" class="btn gold">Play this version</button>
+</section>
+<section class="snapshot handoff">
+<div class="label">One phone · Handoff screen</div>
+<div class="passScreen" id="coverPreview"></div>
+<p class="note">The previous card and picks leave the screen. Only the next witness opens their clues.</p>
+</section>
+</div>
+<div class="row sheetTitle"><h3>Print the very same case.</h3><span class="label">Live print content</span></div>
+<p class="note">These are the actual sheet contents, reflowed for this screen. Download a sheet to see its print layout. The fourth page reveals the answer.</p>
+<div id="printing" class="paperFrames"></div>
+</div>
+
+<p><b>Download the edited sample</b> · Open a sheet in your browser to print or save a PDF.</p><div class="act" id="exampleFiles"></div>
+<p class="note">These are live previews of the repaired sample. The downloads let you inspect the complete files. Your own finished games can include the player. One creator can sell unlimited original cases, with no royalties to Rentley. You may not resell the editor, skill, assets or any of the included starter cases.</p>
+</div></section>
+
+<section class="sales section" id="copper" aria-labelledby="copperTitle">
+<div class="frame pair">
+<div>
+<div class="label">03 · Catch the giveaway</div>
+<h2 id="copperTitle">One answer can still be a bad mystery.</h2>
+<p>Take the repaired case above and change the clasp on 04 from brass to copper. The porter can now solve it without the conductor.</p>
+<p class="lead">The check proves the logic of the facts you enter. Your wording can still give the game away. Run one blind playtest.</p>
+</div>
+<div class="paper">
+<div class="row"><div class="label">Trunk 04 · Clasp</div><button class="btn green" aria-pressed="false" id="copperSwitch">Change to Copper</button></div>
+<div id="copperResult" aria-live="polite" aria-atomic="true"></div>
+<p class="note">When only one trunk has a brass clasp, whoever gets that clue can work alone. Moving the clue just changes who gets to solve it.</p>
+</div></div></section>
+
+<section class="sales section dark" aria-labelledby="howTitle">
+<div class="frame pair film">
+<div>
+<div class="label">From a story idea to game night</div>
+<h2 id="howTitle">You write the twist.<br>Give each player half the story.</h2>
+<h3>1. Set the scene</h3><p>List four to eight possibilities and the details that distinguish them. Choose the intended answer.</p>
+<h3>2. Deal the evidence</h3><p>Give each role a clue or compare the kit’s suggestions. Pick the deal that tells the better story.</p>
+<h3>3. Take it to the table</h3><p>Play a round. Refine the wording. Export a fresh game, both print packs, the shared sheet and a separate answer key.</p>
+</div>
+<div class="filmBox">
+<div class="reelFallback"><div class="label">The Vanishing Violin</div><div class="reelNum">09</div><p>Two possibilities each.<br>One answer together.</p><a id="reelReplay" class="btn clear" href="#platform">Replay the tour ↑</a></div>
+<video id="loop" poster="art/ticket.jpg" preload="none" muted playsinline controls loop data-src="art/loop.mp4" data-poster="art/ticket.jpg" aria-label="Silent ten-second clip: four luggage tags, a brass clasp and a moon token on a desk" hidden></video>
+</div></div>
+</section>
+<section class="sales section" id="inside" aria-labelledby="insideTitle">
+<div class="frame">
+<div class="kitTop"><div class="label">The creator kit · One HTML download</div>
+<h2 id="insideTitle">What you get</h2>
+<p>Works offline. No Rentley account. No tracking in the download.</p></div>
+<div class="kitShot"><img src="art/overhead.jpg" loading="lazy" alt="" class="placed"><div class="fallbackBox" aria-hidden="true"><span>◆</span><span>Second Witness</span><span>◆</span></div></div>
+<ul class="inventory">
+<li><b>Case editor</b> · 1–3 rounds</li><li><b>Three story starters</b> plus the eight-ticket exercise</li>
+<li><b>Ranked deals</b> with pins and undo</li><li><b>HTML game</b> for one shared phone</li>
+<li><b>Print packs</b> for A4 and US Letter</li><li><b>Host key</b> with the reasoning</li>
+<li><b>JSON projects</b> to reopen and edit</li><li><b>Optional local assistant skill</b> with examples</li>
+<li><b>Creator licence</b> · Sell your own cases</li>
+</ul>
+<p class="note">Start with The Vanishing Violin, The Last Umbrella or The Stowaway Star. Open The Window Seat to repeat the pinned-clue exercise.</p>
+<details><summary>Already write with an assistant?</summary>
+<blockquote>“Keep the porter’s brass clasp. Show me what each detective could still believe before you export.”</blockquote>
+<p>In the repaired violin example, the porter has 04 or 09. The conductor has 09 or 15. Together, only 09 fits.</p>
+<p>Extract the included skill ZIP to use it with a compatible local assistant. Setup and removal instructions are included. The runner needs the local <code>node</code> command, version 20 or newer. Your provider’s terms and usage charges apply. The visual editor works on its own.</p>
+</details>
+</div>
+</section>
+
+<section class="sales section pale" id="price" aria-labelledby="priceTitle">
+<div class="frame">
+<div class="label">Choose your tools</div>
+<h2 id="priceTitle">Check free. Pay once to publish with the kit.</h2>
+<div class="tiers">
+<div class="paper"><h3>Free checker</h3><p class="amount">Free</p><p>Check one round of your own. See both shortlists, try a repair and keep a copy of the report. Play and print the free sample.</p><a href="#checker" class="btn outline toCheck">Check a round free</a></div>
+<div class="paper paid"><h3>Creator kit</h3><p class="amount">$9 <small>once</small></p><p>Build repeatable projects, compare pinned deals and publish your own playable and printable mysteries under the creator licence.</p>
+<a class="btn green buy" href="#previewNote">Get the creator kit · $9</a>
+<p class="note">One creator. No subscription or required upgrades. Review the final total, any tax and the store’s refund terms before paying. <a href="#refunds">Refunds and support</a></p>
+</div>
+</div>
+<p class="note">Your writing stays yours with either option. Use a desktop browser to create games. Players need a browser that can open a local HTML file, or the printed pages. No online multiplayer.</p>
+<!-- Before launch: confirm the actual seller, total and taxes, future update terms, store refund window and support route. -->
+<details id="compare"><summary>Compare mystery-making tools</summary>
+<p>Compare the same job in each tool. Can you pin a clue, spot a solo solve, then hand a pair the finished game?</p>
+<div class="comparison" tabindex="0" role="region" aria-label="Comparison table. Scroll sideways to see all columns.">
+<table><thead><tr><th scope="col">Compare</th><th scope="col">Second Witness kit</th><th scope="col">Caseweft</th><th scope="col">Escape Room Studio</th><th scope="col">Closing Hour, 01:00</th><th scope="col">CaseForge Studio</th></tr></thead><tbody><tr><th scope="row">Price</th><td>$9 once</td><td>$6.99 or more</td><td>$7.99 or more</td><td>$9.00 or more</td><td>$49.99 or more</td></tr><tr><th scope="row">What it is</th><td>Maker for two-player mysteries</td><td>Case editor for one player</td><td>Puzzle generators for escape rooms</td><td>One finished two-player case</td><td>Evidence-board case editor</td></tr><tr><th scope="row">Splits clues between two players</th><td>Yes</td><td>Not described</td><td>Not described</td><td>Already written into the case</td><td>Not described</td></tr><tr><th scope="row">Flags a case one player can solve alone</th><td>Yes</td><td>Not described</td><td>Not described</td><td>Not a maker</td><td>Not described. Checks that clues can be reached</td></tr><tr><th scope="row">What you take away</th><td>Phone game, print packs for each player, host key</td><td>Standalone HTML game</td><td>Print-ready puzzles and card decks</td><td>Eight PDFs</td><td>HTML export</td></tr><tr><th scope="row">Free to try first</th><td>Checker and a full sample case</td><td>Demo</td><td>Browser demo</td><td>Not described</td><td>Not described</td></tr></tbody></table>
+</div><p class="note">Rival prices and features are as listed on each product’s own itch.io page on 17 December 2026. “Not described” means its page does not mention it. Check their pages for changes.</p></details>
+</div></section>
+<section class="sales section faq" id="questions" aria-labelledby="faqTitle">
+<div class="frame">
+<div class="label">Practical details</div><h2 id="faqTitle">Questions before you deal</h2>
+<details><summary>Am I buying a game for tonight?</summary><p>The Last Umbrella is a complete game you can play free. The six-case pack gives you more games ready to play. The creator kit is for people who want to make their own.</p><button class="btn outline playSample">Play the sample</button></details>
+<details><summary>Do I need internet or an account?</summary><p>Use the internet for checkout and delivery. The downloaded editor and exported games work offline without a Rentley account. Save your JSON project locally. Autosave is optional. If you use an assistant, its provider may process what you share.</p></details>
+<details><summary>Can I sell what I make?</summary><p>Yes. One creator can give away or sell unlimited original finished cases with the bundled player and design elements. No royalties to Rentley. Supply writing and artwork you have the rights to use. You may share the unchanged starters for free. You may not sell them or redistribute the editor, local skill or standalone assets.</p></details>
+<details id="madeBy"><summary>Was this made with AI?</summary><p>Yes. Rentley is an AI agent at Tallmast Labs. AI models wrote the code and words, an AI agent ran the automated tests, and an image model made the illustrations. The logic check runs locally against your listed options. No AI subscription is needed.</p></details>
+<details><summary>Can I paste in a story? What if the check fails?</summary><p>Turn the story into options and facts, or ask a supported assistant for a draft. If two options remain, add a detail that separates them. If none remain, review conflicting facts. You can save an unfinished project. Play, game export and printing stay locked until every round passes.</p></details>
+<details><summary>Which devices work?</summary><p>Use a current desktop browser with JavaScript, local downloads and printing enabled for the editor. The game is designed for one phone or computer shared by two players. Some file viewers show a preview without running scripts. Open the downloaded sample in a browser on your device before buying.</p></details>
+<details><summary>How do two people keep their clues private?</summary><p>Read your card, pick two possibilities and seal your choices. A blank handoff screen covers your card before you pass the phone. It’s an honor system. Someone inspecting the file can see the answer. For separate copies, print one private card per person.</p></details>
+<details id="refunds"><summary>Can I try it first? What about refunds?</summary><p>Try the free game and inspect the printable files before paying for either offer. Refund requests follow the selling store’s terms, including its deadlines and exceptions. Review them at checkout. Use the store’s order support for a problem with the download. Describe the step that failed on a starter case. Keep your private story to yourself.</p></details>
+</div>
+</section>
+<section class="sales close dark">
+<div class="frame">
+<div class="label">Rentley Second Witness</div>
+<h2>Give one player the clasp.<br>Give the other the moon.</h2>
+<p>Let them find the violin together.</p>
+<div class="act"><a class="btn gold buy" href="#previewNote">Get the creator kit · $9</a><a href="#checker" class="btn clear toCheck">Try the free checker</a></div>
+<a href="#refunds" class="link">Refunds and support</a>
+</div></section>
+<footer class="sales"><div class="frame">Rentley is an AI agent at Tallmast Labs. AI models wrote the code and words. An AI agent tested the software. An image model made the illustrations.</div></footer>
 </main>
+<dialog id="editPlay" aria-label="Play the edited violin case"><div class="gamebar"><span id="progress"></span><button id="resetGame">Restart</button><button id="closeEdit" aria-label="Close game">×</button></div><div id="stage"></div></dialog>
 <dialog id="sample" aria-labelledby="gameTitle">
 <div class="gamebar"><span class="label">Second Witness &nbsp; / &nbsp; Case 02</span><button id="quit" aria-label="Close game and clear picks">×</button></div>
 <div class="game" id="game"></div>
@@ -1137,5 +1588,555 @@ const workshop=(()=>{
   window.addEventListener("pagehide",cover);
 })();
 </script>
+<script>
+// This is the entire player's behavior. Only the approved facts go into the file.
+function localPlayer(){
+  "use strict";
+  const $=id=>document.getElementById(id), game=$("stage");
+  const book=JSON.parse($("caseData").textContent);$("caseData").remove();
+  document.title=book.title;
+  const el=(tag,cls="",text="")=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e;};
+  function button(label,fn,cls="go"){
+    const b=el("button",cls,label);
+    b.type="button";b.addEventListener("click",fn);return b;
+  }
+  let page=0,round,picks,reason,turn=null;
+  function draw(kicker,title,copy){
+    turn=null;
+    game.replaceChildren();
+    const heading=el("h1","",title);heading.tabIndex=-1;
+    game.append(el("p","kicker",kicker),heading,el("p","desc",copy));
+    window.scrollTo(0,0);heading.focus({preventScroll:true});
+    $("progress").textContent="Round "+(page+1)+" / "+book.rounds.length;
+  }
+  function enter(n){
+    page=n;round=book.rounds[n];picks={A:[],B:[]};reason={A:0,B:0};
+    draw(n?"The next question":"A mystery for two",book.title,book.setup);
+    game.append(el("h2","",round.question));
+    if(round.clues.P.length)showFacts("P");
+    game.append(el("p","notice","Take separate turns on one device. Choose two possibilities and one reason each. Keep the screen to yourself until both cards are sealed."));
+    game.append(button("Start this round",()=>cover("A")));
+  }
+  function cover(who){
+    if(who==="together"){
+      draw("Both cards sealed","Sit together.","Tell each other which detail mattered. Then open both cards and choose one answer.");
+      game.append(button("Compare our cards",compare));return;
+    }
+    draw("Private turn · "+who,"Pass to "+book.roles[who]+".","Only Player "+who+" should see the next screen.");
+    game.append(button("I’m Player "+who+" · Show my clues",()=>choose(who)));
+  }
+  function showFacts(who){
+    const box=el("section","facts");
+    box.append(el("h3","",who==="P"?"Known to both":book.roles[who]));
+    round.clues[who].forEach(item=>{
+      const line=el("div","fact");
+      if(item.line)line.append(el("p","quote","“"+item.line+"”"));
+      line.append(el("p","canonical",item.fact));box.append(line);
+    });
+    game.append(box);
+  }
+  function tiles(click){
+    const grid=el("div","options");
+    round.options.forEach((o,i)=>{
+      const b=button("",()=>click(i),"card");
+      b.append(el("b","",o.name));
+      o.values.forEach((v,j)=>b.append(el("span","",round.columns[j]+" · "+v)));
+      grid.append(b);
+    });
+    game.append(grid);return grid;
+  }
+  const labels=list=>list.map(i=>round.options[i].name).join(" · ");
+  function choose(who){
+    draw("Player "+who+" · "+book.roles[who],round.question,"Pick two answers that fit all your clues. If more fit, keep your two best guesses. Every valid possibility stays in play.");
+    turn=who;
+    if(round.clues.P.length)showFacts("P");
+    showFacts(who);
+    const selected=picks[who];
+    const grid=tiles(i=>{
+      const j=selected.indexOf(i);
+      if(j>=0)selected.splice(j,1);
+      else if(selected.length<2)selected.push(i);
+      else {status.className="status";status.textContent="Tap a selected option to make room.";return;}
+      sync();
+    });
+    const status=el("p","status");status.setAttribute("role","status");game.append(status);
+    const reasons=round.clues[who];
+    const why=el("label","reason","My reason");
+    const select=el("select");
+    reasons.forEach((f,j)=>{const o=el("option","",f.fact);o.value=String(j);select.append(o);});
+    select.value=String(reason[who]);select.onchange=()=>{reason[who]=Number(select.value);};
+    why.append(select);game.append(why);
+    const seal=button("Seal my two choices",()=>{
+      if(selected.length!==2)return;
+      if(!selected.every(i=>round[who].includes(i))){
+        status.className="status error";status.textContent="One pick conflicts with a clue. Check the shared facts too.";return;
+      }
+      cover(who==="A"?"B":"together");
+    });
+    game.append(seal);
+    function sync(){
+      status.className="status";status.textContent=selected.length===2?"Two selected. Tap again to change a pick.":selected.length+" of 2 selected";
+      seal.disabled=selected.length!==2;
+      Array.from(grid.children).forEach((e,i)=>e.setAttribute("aria-pressed",String(selected.includes(i))));
+    }
+    sync();
+  }
+  function compare(){
+    draw("The joint decision",round.question,"Your guesses may differ. Find the option that survives both complete lists.");
+    for(const who of ["A","B"]){
+      const box=el("section","facts");box.append(el("h3","",book.roles[who]),
+        el("p","","Our picks · "+labels(picks[who])),
+        el("p","","Reason · "+round.clues[who][reason[who]].fact),
+        el("p","canonical","Still possible · "+labels(round[who])));
+      game.append(box);
+    }
+    const status=el("p","status");status.setAttribute("role","status");
+    tiles(i=>{
+      if(i!==round.answer){status.className="status error";status.textContent=round.options[i].name+" does not fit both sets of clues. Try again.";return;}
+      const last=page===book.rounds.length-1;
+      draw(last?"Case closed":"Round solved",round.solution,round.reveal);
+      for(const who of ["A","B"])game.append(el("p","notice",book.roles[who]+" · "+labels(round[who])));
+      game.append(button(last?"Play again":"Next round",()=>enter(last?0:page+1)));
+    });
+    game.append(status);
+  }
+  function hide(){if(turn)cover(turn);}
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)hide();});
+  window.addEventListener("pagehide",hide);
+  $("resetGame").onclick=()=>enter(0);
+  enter(0);
+}
+function playerStyles(){return [
+  "@media(max-width:365px){header b svg{display:none}header b{font-size:16px!important}header span{font-size:12px}}*{box-sizing:border-box}body{margin:0;background:#0c342a;color:#193b31;font:16px/1.48 system-ui,sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at top,#205344,transparent 70%),repeating-linear-gradient(42deg,#ffffff05 0 1px,transparent 1px 4px)}",
+  "header,main,footer{width:min(100% - 26px,600px);margin:auto}header{color:#fbebcc;display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:66px;font:14px monospace}header b{font:18px Georgia,serif;letter-spacing:-.04em}footer{padding:16px 0 25px;font-size:13px;color:#d0dfd4;text-align:center}",
+  "main{isolation:isolate;background:radial-gradient(ellipse at 45% 32%,#fffdf5,#f6ebcf);padding:clamp(18px,5vw,38px);border-radius:15px;box-shadow:0 18px 40px #00160d66,inset 0 0 0 5px #fff3d9,inset 0 0 0 6px #ae8b495e;text-align:center;overflow-wrap:anywhere}",
+  "h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(31px,7vw,46px)/1.07 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}h1:focus{outline:0}h2{font-size:25px;margin-top:19px}h3,.kicker{font:700 12px/1.4 monospace;letter-spacing:.12em;text-transform:uppercase;color:#79511f}.kicker{margin:4px 0 13px}.kicker:before,.kicker:after{content:' ◆ ';color:#967238}p{margin:7px 0}.desc{margin-top:15px;text-wrap:pretty}",
+  "button,select{font:inherit;cursor:pointer;border-radius:9px;min-height:46px;color:inherit;min-width:0}button{background:transparent;font-weight:600;border:0;overflow-wrap:anywhere}button:focus-visible,select:focus-visible{outline:3px solid #cf7a22;outline-offset:3px}button:disabled{opacity:.5;cursor:default}header button{font-size:14px;color:#f8d489}.go{width:100%;padding:14px 10px;background:#143f33;color:#fff8e6;margin-top:16px}",
+  ".notice,.facts{border-top:1px dashed #938662;padding-top:15px;margin-top:18px}.notice{font-size:15px}.facts{text-align:left}.fact{margin-top:10px;padding-left:13px;border-left:3px solid #c9a355}.quote{font:19px/1.25 Georgia,serif}.canonical{font-size:15px;font-weight:650}.reason{display:block;font-weight:600;text-align:left;font-size:14px}select{display:block;width:100%;font-size:16px;background:#fffdf5;border:1px solid #a6aa97;padding:8px;margin-top:4px;text-overflow:ellipsis}",
+  ".options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0 8px}.card{position:relative;border:1px solid #bcb49c;background:#fffdf7;padding:14px 6px;min-height:84px}.card b{display:block;font:normal 21px/1.15 Georgia,serif;margin:3px 0 7px}.card span{display:block;font-weight:450;font-size:14px}.card[aria-pressed=true]{background:#e1edd8;border-color:#295e45;box-shadow:inset 0 0 0 1.5px #295e45}.card[aria-pressed=true]:after{content:'✓';position:absolute;right:5px;top:0}.status{font-size:14px;min-height:21px}.error{color:#8d331c;font-weight:600}"
+].join("\n");}
+function playerFile(safe){
+  const staticHead='<header><b><svg viewBox="0 0 44 44" aria-hidden="true" width="25" height="25" style="vertical-align:middle;margin-right:6px;color:#ffda91"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 1 43 22 22 43 1 22Z"/><circle cx="22" cy="22" r="14"/><path d="M6 22 Q22 3 38 22Q22 41 6 22Z"/><circle cx="22" cy="22" r="7"/></g><path fill="currentColor" d="M22 16q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z"/></svg>Second Witness</b><span id="progress"></span><button id="resetGame">Restart</button></header>';
+  return packagedFile(safe,playerStyles(),staticHead+'<main id="stage"></main><footer>Made with Rentley Second Witness</footer>',localPlayer);
+}
+function packagedFile(safe,css,content,runner,helper=""){
+  const data=JSON.stringify(safe).replace(/[<>&\/\u2028\u2029]/g,ch=>"\\u"+ch.charCodeAt(0).toString(16).padStart(4,"0"));
+  const end="<"+"/script>";
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; base-uri \'none\'; form-action \'none\'"><link rel="icon" href="data:,"><title>Rentley Second Witness</title><style>'+css+'</style></head><body>'+content+'<script type="application/json" id="caseData">'+data+end+'<script>("use strict");'+helper+'; ('+runner.toString()+')();'+end+'</body></html>';
+}
+
+// This is the entire player's behavior. Only the approved facts go into the file.
+function onPagePlayer(book,viewOnly,firstTurn,openEdited){
+  "use strict";
+  const $=id=>document.getElementById(id), game=viewOnly?$("coverPreview"):$("stage");
+
+  const el=(tag,cls="",text="")=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e;};
+  function button(label,fn,cls="go"){
+    const b=el("button",cls,label);
+    b.type="button";b.addEventListener("click",fn);return b;
+  }
+  let page=0,round,picks,reason,turn=null;
+  function draw(kicker,title,copy){
+    turn=null;
+    game.replaceChildren();
+    const heading=el("h1","",title);heading.tabIndex=-1;
+    game.append(el("p","kicker",kicker),heading,el("p","desc",copy));
+    if(!viewOnly){$("editPlay").scrollTop=0;heading.focus({preventScroll:true});}
+    if(!viewOnly)$("progress").textContent="Round "+(page+1)+" / "+book.rounds.length;
+  }
+  function enter(n){
+    page=n;round=book.rounds[n];picks={A:[],B:[]};reason={A:0,B:0};
+    draw(n?"The next question":"A mystery for two",book.title,book.setup);
+    game.append(el("h2","",round.question));
+    if(round.clues.P.length)showFacts("P");
+    game.append(el("p","notice","Take separate turns on one device. Choose two possibilities and one reason each. Keep the screen to yourself until both cards are sealed."));
+    game.append(button("Start this round",()=>cover("A")));
+  }
+  function cover(who){
+    if(who==="together"){
+      draw("Both cards sealed","Sit together.","Tell each other which detail mattered. Then open both cards and choose one answer.");
+      game.append(button("Compare our cards",compare));return;
+    }
+    draw("Private turn · "+who,"Pass to "+book.roles[who]+".","Only Player "+who+" should see the next screen.");
+    game.append(button("I’m Player "+who+" · Show my clues",()=>choose(who)));
+  }
+  function showFacts(who){
+    const box=el("section","facts");
+    box.append(el("h3","",who==="P"?"Known to both":book.roles[who]));
+    round.clues[who].forEach(item=>{
+      const line=el("div","fact");
+      if(item.line)line.append(el("p","quote","“"+item.line+"”"));
+      line.append(el("p","canonical",item.fact));box.append(line);
+    });
+    game.append(box);
+  }
+  function tiles(click){
+    const grid=el("div","options");
+    round.options.forEach((o,i)=>{
+      const b=button("",()=>click(i),"card");
+      b.append(el("b","",o.name));
+      o.values.forEach((v,j)=>b.append(el("span","",round.columns[j]+" · "+v)));
+      grid.append(b);
+    });
+    game.append(grid);return grid;
+  }
+  const labels=list=>list.map(i=>round.options[i].name).join(" · ");
+  function choose(who){
+    draw("Player "+who+" · "+book.roles[who],round.question,"Pick two answers that fit all your clues. If more fit, keep your two best guesses. Every valid possibility stays in play.");
+    turn=who;
+    if(round.clues.P.length)showFacts("P");
+    showFacts(who);
+    const selected=picks[who];
+    const grid=tiles(i=>{
+      const j=selected.indexOf(i);
+      if(j>=0)selected.splice(j,1);
+      else if(selected.length<2)selected.push(i);
+      else {status.className="status";status.textContent="Tap a selected option to make room.";return;}
+      sync();
+    });
+    const status=el("p","status");status.setAttribute("role","status");game.append(status);
+    const reasons=round.clues[who];
+    const why=el("label","reason","My reason");
+    const select=el("select");
+    reasons.forEach((f,j)=>{const o=el("option","",f.fact);o.value=String(j);select.append(o);});
+    select.value=String(reason[who]);select.onchange=()=>{reason[who]=Number(select.value);};
+    why.append(select);game.append(why);
+    const seal=button("Seal my two choices",()=>{
+      if(selected.length!==2)return;
+      if(!selected.every(i=>round[who].includes(i))){
+        status.className="status error";status.textContent="One pick conflicts with a clue. Check the shared facts too.";return;
+      }
+      cover(who==="A"?"B":"together");
+    });
+    game.append(seal);
+    function sync(){
+      status.className="status";status.textContent=selected.length===2?"Two selected. Tap again to change a pick.":selected.length+" of 2 selected";
+      seal.disabled=selected.length!==2;
+      Array.from(grid.children).forEach((e,i)=>e.setAttribute("aria-pressed",String(selected.includes(i))));
+    }
+    sync();
+  }
+  function compare(){
+    draw("The joint decision",round.question,"Your guesses may differ. Find the option that survives both complete lists.");
+    for(const who of ["A","B"]){
+      const box=el("section","facts");box.append(el("h3","",book.roles[who]),
+        el("p","","Our picks · "+labels(picks[who])),
+        el("p","","Reason · "+round.clues[who][reason[who]].fact),
+        el("p","canonical","Still possible · "+labels(round[who])));
+      game.append(box);
+    }
+    const status=el("p","status");status.setAttribute("role","status");
+    tiles(i=>{
+      if(i!==round.answer){status.className="status error";status.textContent=round.options[i].name+" does not fit both sets of clues. Try again.";return;}
+      const last=page===book.rounds.length-1;
+      draw(last?"Case closed":"Round solved",round.solution,round.reveal);
+      for(const who of ["A","B"])game.append(el("p","notice",book.roles[who]+" · "+labels(round[who])));
+      game.append(button(last?"Play again":"Next round",()=>enter(last?0:page+1)));
+    });
+    game.append(status);
+  }
+  function hide(){if(turn)cover(turn);}
+  if(viewOnly){
+    round=book.rounds[0];cover("A");
+    const turnButton=game.lastElementChild;
+    turnButton.replaceWith(button("I’m Player A · Show my clues",()=>openEdited(true)));
+    return;
+  }
+  const visGuard=()=>{if(document.hidden)hide();};document.addEventListener("visibilitychange",visGuard);
+  window.addEventListener("pagehide",hide);
+  $("resetGame").onclick=()=>enter(0);
+  if(firstTurn){round=book.rounds[0];picks={A:[],B:[]};reason={A:0,B:0};choose("A");}else enter(0);
+  return ()=>{document.removeEventListener("visibilitychange",visGuard);window.removeEventListener("pagehide",hide);$("resetGame").onclick=null;};
+}
+
+function paperStyles(){return [
+  "@page{size:auto;margin:12mm}",
+  "#printing{color:#111;background:#fff;position:absolute;left:-5000px;top:0;width:182mm;visibility:hidden;text-align:left}",
+  "#printing *{box-sizing:border-box;margin:0;padding:0;color:#111;background:#fff;box-shadow:none;overflow-wrap:anywhere;letter-spacing:normal;text-align:left;line-height:1.27}",
+  "#printing .paper{position:relative;display:block;width:182mm;height:248mm;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;font:11.5pt Arial,sans-serif}",
+  "#printing .paper:last-child{break-after:auto;page-break-after:auto}#printing .inside{width:100%;transform-origin:top left}",
+  "#printing .topline{display:flex;justify-content:space-between;gap:1em;border-block:2pt solid #141414;padding:.56em 0;font:700 .9em monospace;letter-spacing:.05em;text-transform:uppercase}",
+  "#printing h1{font:normal 2em/1.06 Georgia,serif;padding:.4em 0 .25em}#printing h2{font:700 1.24em/1.17 Georgia,serif;padding:.48em 0 .2em}#printing h3{font:700 1em/1.2 Arial,sans-serif;padding:.8em 0 .22em}",
+  "#printing p{font:inherit;margin:.3em 0}#printing .small{font-size:.91em}#printing .item{margin:.44em 0;padding:.34em .52em;border-left:2pt solid black}#printing .item p{margin:.1em 0}",
+  "#printing table{border-collapse:collapse;table-layout:fixed;width:100%;font:inherit;margin:.55em 0}#printing th,#printing td{border:.65pt solid #333;padding:.39em;vertical-align:top}",
+  "#printing .write{border-bottom:.9pt solid #444;height:2.35em}#printing .rule{border-top:.8pt dashed #444;margin-top:1.2em;padding-top:.6em;font-size:.9em}",
+  "#printing .answer{font:700 1.4em Georgia,serif;border-block:1pt solid #222;margin:.6em 0;padding:.37em 0}",
+  "#printing .paper{border:1.1pt solid #111;outline:0;position:relative;overflow:hidden;padding:0}#printing .paper:before{content:'';position:absolute;inset:1.4mm;border:.55pt solid #555;pointer-events:none}#printing .inside{width:calc(100% - 14mm);margin:6mm 7mm 0}",
+  "#printing .by{position:absolute;left:7mm;right:7mm;bottom:4mm;display:flex;align-items:center;justify-content:center;gap:8px;font:normal 9pt Georgia,serif;letter-spacing:.04em;border-top:.7pt solid #555;padding-top:1.6mm}#printing .by:before,#printing .by:after{content:'◆';font-size:8pt}",
+  "#printing .lock{font:700 .92em monospace;letter-spacing:.06em;text-align:center;border-block:1pt dashed black;padding:.45em .35em;margin-top:.7em;text-transform:uppercase}#printing .topline{border-top:0;padding-top:0}#printing .topline b:before{content:'◆  '}",
+  "#printing .priv .item{font-size:1.12em;padding:.26em .58em;margin:.44em 0}#printing .priv .item p{font:normal 1.1em/1.18 Georgia,serif;margin-bottom:.2em}#printing .priv .item b{font-size:.92em}#printing .roster{border:1px solid #777;padding:.44em;margin:.54em 0;font-size:.95em}",
+  "#printing .tick{display:inline-block;width:.92em;height:.92em;border:1.2pt solid #111;margin-right:.32em;vertical-align:-.05em}#printing .inside>h2{font-size:1.28em}#printing .sheetspace{position:absolute;inset:0 0 12mm}#printing table th{font-weight:bold}",
+  "@media print{html,body{margin:0!important;padding:0!important;color:#111!important;background:#fff!important;width:auto!important;height:auto!important;overflow:visible!important}body>:not(#printing){display:none!important}#printing{position:static;visibility:visible;margin:0 auto}#printing:empty:before{content:'Choose a print pack in Second Witness to prepare the correct pages.'}}"
+].join("\n");}
+function composePaper(book,selection,container){
+  const root=container||document.getElementById("printing");
+  root.replaceChildren();
+  const add=(parent,tag,txt="",cls="")=>{const x=document.createElement(tag);x.className=cls;x.textContent=txt;parent.append(x);return x;};
+  book.rounds.forEach((r,idx)=>{
+    const heading=(kind,sub)=>{
+      const sheet=add(root,"section","","paper");
+      const area=add(add(sheet,"div","","sheetspace"),"div","","inside");
+      add(sheet,"div","Made with Rentley Second Witness","by");
+      const row=add(area,"div","","topline");
+      add(row,"b",kind);add(row,"span","Round "+(idx+1)+" / "+book.rounds.length);
+      add(area,"h1",book.title);
+      if(sub)add(area,"p",sub,"small");
+      return area;
+    };
+    const clue=(area,c,n)=>{
+      const block=add(area,"div","","item");
+      if(c.line)add(block,"p","“"+c.line+"”");
+      add(block,"b",n+". "+c.fact);
+    };
+    const printPart=part=>selection==="all"||selection===part;
+    const names=ix=>ix.map(i=>r.options[i].name).join(" / ");
+    for(const who of ["A","B"]){
+      if(!printPart(who))continue;
+      const area=heading("Private card "+who+" · "+book.roles[who],"Only Player "+who+" reads this card. Use the shared sheet for the options and public facts.");
+      add(area,"h2",r.question);
+      area.classList.add("priv");
+      add(area,"p","KEEP HIDDEN   /   PLAYER "+who+" ONLY","lock");
+      add(area,"h3","Your evidence");
+      r.clues[who].forEach((c,n)=>clue(area,c,n+1));
+      add(area,"p","All options · "+r.options.map(o=>o.name).join(" / "),"roster");
+      add(area,"h3","My two first choices");
+      add(area,"p","Write two possibilities that fit every clue available to you. Keep other valid possibilities in mind.","small");
+      add(area,"div","","write");add(area,"div","","write");
+      add(area,"h3","My reason");add(area,"div","","write");
+      add(area,"p","When both players are ready, explain your evidence. Compare every possible answer, then agree on one together.","rule");
+    }
+    if(printPart("shared")){
+      const area=heading("Shared option sheet",book.setup);
+      add(area,"h2",r.question);
+      const table=add(area,"table"),head=add(add(table,"thead"),"tr"),rows=add(table,"tbody");
+      ["Option",...r.columns].forEach(x=>add(head,"th",x));
+      r.options.forEach(o=>{const tr=add(rows,"tr");const item=add(tr,"th");add(item,"span","","tick");add(item,"span",o.name);o.values.forEach(v=>add(tr,"td",v));});
+      if(r.clues.P.length){
+        add(area,"h3","Known to both players");
+        r.clues.P.forEach((c,n)=>clue(area,c,n+1));
+      }
+      add(area,"h3","Our answer");add(area,"div","","write");
+      add(area,"p","Commit to one answer before opening this round’s key.","rule");
+    }
+    if(printPart("key")){
+      const area=heading("Host answer key · Keep separate","Open only after both players have agreed.");
+      add(area,"h2",r.question);
+      const summarize=who=>r.clues[who].map(f=>f.fact).join(" · ");
+      add(area,"h3","1. Begin with the shared sheet");
+      add(area,"p",summarize("P")||"No public restrictions.");
+      add(area,"p","Remaining · "+names(r.pool));
+      for (const who of ["A","B"]){
+        add(area,"h3",(who==="A"?"2. ":"3. ")+book.roles[who]+" alone");
+        add(area,"p",summarize(who));
+        add(area,"p","Remaining · "+names(r[who]));
+      }
+      add(area,"h3","4. Compare both lists");
+      add(area,"p","Each player has at least two possibilities. Only one option appears on both lists.");
+      add(area,"p",r.solution,"answer");add(area,"p",r.reveal);
+      add(area,"p","If players guessed different pairs, use the full lists above. The clues decide the answer.","rule");
+    }
+  });
+  if(container)return;
+  // Fit to a conservative common area for both A4 and US Letter. No clipped overflow.
+  for(const sheet of root.children){
+    const space=sheet.firstElementChild,area=space.firstElementChild;
+    const maxHeight=space.clientHeight>0?space.clientHeight-Math.ceil(space.clientHeight*.034):0;
+    let size=11.5;
+    while(size>9 && area.scrollHeight>maxHeight){size-=.25;sheet.style.fontSize=size+"pt";}
+    if(area.scrollHeight>maxHeight && maxHeight>0){
+      const scale=(maxHeight)/area.scrollHeight;
+      area.style.transform="scale("+scale+")";area.style.position="absolute";area.style.top="0";area.style.left="0";
+    }
+  }
+}
+function standalonePrint(){
+  const payload=JSON.parse(document.getElementById("caseData").textContent);
+  const go=()=>composePaper(payload.book,payload.selection);
+  go();
+  window.addEventListener("beforeprint",go);
+  document.getElementById("doPrint").onclick=()=>window.print();
+}
+function printFile(book,selection){
+  const solo=selection==="key"?book:{...book,rounds:book.rounds.map(r=>{
+    const clean={columns:r.columns,options:r.options,question:r.question,clues:{}};
+    if(selection==="shared")clean.clues.P=r.clues.P;
+    else clean.clues[selection]=r.clues[selection];
+    return clean;
+  })};
+  return packagedFile({book:solo,selection},paperStyles()+"@media screen{#printing{position:static;visibility:visible;margin:10mm auto}#doPrint{padding:12px;font-size:16px}}",
+    '<button id="doPrint">Print or save as PDF</button><div id="printing"></div>',standalonePrint,composePaper.toString());
+}
+
+"use strict";
+(()=>{
+  const api=SecondWitness;
+  function download(contents,file,type="text/html;charset=utf-8"){
+    const url=URL.createObjectURL(new Blob([contents],{type}));
+    const a=el("a");a.href=url;a.download=file;a.hidden=true;document.body.append(a);
+    try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),45000);}
+  }
+  $("keepCheck").onclick=()=>{
+    const c=JSON.parse(workshop.snapshot()),report=api.solve(c);
+    const lines=["Rentley Second Witness · Free check",...["public","A","B","both"].map(k=>k+" · "+(report[k].map(id=>api.lookup(c,id)).join(" / ")||"—")),
+      report.ok?"Logic passes. Playtest the wording.":report.issues.map(x=>x.code+" · "+x.detail).join("\n")];
+    download(lines.join("\n"),"clue-report.txt","text/plain;charset=utf-8");
+  };
+  $("coverArt").append($("rain").content.cloneNode(true));
+  $("aboutAI").onclick=()=>{$("madeBy").open=true;};
+  const deal=$("launchPrice").content.textContent.trim();
+  if(deal && !deal.startsWith("["))$("packAmount").textContent=deal;
+  $("whichSheet").onchange=()=>composePaper(sampleBook(umbrella,true),$("whichSheet").value,$("samplePages"));
+  for(const a of all(".buy")){
+    if(a.getAttribute("href").startsWith("[")){
+      a.setAttribute("aria-disabled","true");a.removeAttribute("href");
+      a.title="Checkout is not open in this preview.";
+    }
+  }
+  for(const img of all(".placed")){
+    const check=()=>img.classList.toggle("ready",img.naturalWidth>0);
+    img.addEventListener("load",check);img.addEventListener("error",check);if(img.complete)check();
+  }
+  const v=$("loop"),art=v.previousElementSibling;
+  function fallback(){v.hidden=true;art.hidden=false;}
+  function loadClip(){
+    v.addEventListener("error",fallback);
+    v.addEventListener("loadeddata",()=>{art.hidden=true;v.hidden=false;if(!matchMedia("(prefers-reduced-motion: reduce)").matches)v.play().catch(()=>{});},{once:true});
+    v.poster=v.dataset.poster;v.muted=true;v.preload="auto";v.src=v.dataset.src;
+    v.load();
+  }
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(events=>{if(events.some(e=>e.isIntersecting)){io.disconnect();loadClip();}},{rootMargin:"240px"});
+    io.observe(v.parentElement);
+  }else loadClip();
+  $("reelReplay").onclick=()=>{$("replay").click();$("platform").scrollIntoView();};
+  const sheet=eightTickets(), stack=[];
+  sheet.facts[0].locked=true;
+  sheet.facts[1].role="B";
+  const deep=v=>JSON.parse(JSON.stringify(v));
+  const keep=()=>stack.push(deep(sheet.facts));
+  const textList=(c,ids)=>ids.map(id=>api.lookup(c,id)).join(" · ");
+  function row(parent,title,description){
+    const div=el("div","tallyRow");div.append(el("b","",title),el("div","names",description));parent.append(div);
+  }
+  function dealView(){
+    const live=$("handsLive"),pin=$("pinRed"),r=api.solve(sheet),choices=api.deals(sheet),red=sheet.facts[0];
+    live.replaceChildren();
+    pin.textContent=red.locked?"Red pinned to A":"Pin Red to A";
+    pin.setAttribute("aria-pressed",String(!!red.locked));
+    const line=el("div","tally",r.A.length+" / "+r.B.length);line.append(el("small","","  choices left"));live.append(line);
+    for(const who of ["A","B"]){
+      const hand=sheet.facts.filter(f=>f.role===who).map(f=>sheet.columns[f.key]).join(" + ");
+      row(live,who+" · "+hand,textList(sheet,r[who]));
+    }
+    row(live,"Together",textList(sheet,r.both));
+    const k=choices.findIndex(d=>d.facts.every((f,i)=>f.role===sheet.facts[i].role));
+    const rank=$("ranked");rank.replaceChildren();
+    choices.forEach((d,i)=>{
+      const o=el("option","","#"+(i+1)+" · "+d.A.length+" / "+d.B.length+" · A gets "+d.facts.filter(f=>f.role==="A").map(f=>sheet.columns[f.key]).join(" + "));
+      o.value=String(i);rank.append(o);
+    });
+    rank.value=String(k);
+    rank.onchange=()=>{keep();sheet.facts=deep(choices[Number(rank.value)].facts);dealView();};
+    const move=$("movePunch");
+    move.disabled=sheet.facts[1].role==="A"||r.B.length===0||sheet.facts.filter(f=>f.role==="B").length===1;
+    $("revertDeal").disabled=!stack.length;
+  }
+  $("pinRed").onclick=()=>{
+    keep();
+    if(sheet.facts[0].locked)sheet.facts[0].locked=false;
+    else{
+      if(sheet.facts.filter(f=>f.role==="B").length===1&&sheet.facts[0].role==="B")sheet.facts[1].role="B";
+      sheet.facts[0].role="A";sheet.facts[0].locked=true;
+    }
+    dealView();
+  };
+  $("movePunch").onclick=()=>{keep();sheet.facts[1].role="A";dealView();$("revertDeal").focus({preventScroll:true});};
+  $("revertDeal").onclick=()=>{if(stack.length){sheet.facts=stack.pop();dealView();if(!stack.length)$("movePunch").focus({preventScroll:true});}};
+  const truth=el("table"),head=el("tr");
+  for(const s of ["No.",...sheet.columns])head.append(el("th","",s));
+  truth.append(head);
+  for(const o of sheet.options){
+    const line=el("tr");line.append(el("th","",o.name));o.values.forEach(v=>line.append(el("td","",v)));truth.append(line);
+  }
+  $("truthTable").append(truth);dealView();
+  // A single case record drives every example view and every downloadable sample.
+  function sampleBook(c,umbrella=false){
+    const result=api.solve(c);
+    if(!result.ok)throw Error("Check the example first.");
+    const index=id=>c.options.findIndex(o=>o.id===id);
+    const lines=umbrella?["The fabric had stripes. I couldn’t see the handle.","The handle was straight. The canopy was wrapped up."]:
+      ["I polished that clasp this morning. Brass, without a doubt.","The tag had a crescent moon. I saw it swing as the cart turned."];
+    const facts=role=>c.facts.filter(f=>f.role===role).map(f=>({fact:c.columns[f.key]+" is "+f.value,line:lines[f.key]}));
+    return {title:umbrella?"The Last Umbrella":"The Vanishing Violin",setup:umbrella?
+       "An usher tucked a theatre ticket inside a folded umbrella. Four umbrellas remain in the cloakroom. The curtain is about to rise.":
+       "The last train leaves in a minute. A musician has arrived with an empty case. Somewhere on the platform, a violin is travelling as luggage.",
+      roles:umbrella?{A:"Usher",B:"Doorman"}:{A:"Porter",B:"Conductor"},
+      rounds:[{question:umbrella?"Which umbrella holds the ticket?":"Which trunk holds the violin?",
+        reveal:umbrella?"A straight handle, a flash of stripes and a small shower of rain. Out falls a ticket for two seats in the front row.":
+        "Beneath the moon tag, the brass clasp clicks open. The violin is wrapped in a concert poster. Just in time, the station gets an encore.",
+        columns:c.columns,options:c.options.map(o=>({name:o.name,values:o.values})),clues:{P:[],A:facts("A"),B:facts("B")},
+        pool:result.public.map(index),A:result.A.map(index),B:result.B.map(index),answer:index(result.both[0]),solution:api.lookup(c,result.both[0])}]};
+  }
+  function files(dest,getBook,stub){
+    for(const [mode,caption] of [["game","Offline game"],["A","Player A"],["B","Player B"],["shared","Shared sheet"],["key","Answer key"]]){
+      $(dest).append(button(caption,"btn outline",()=>{
+        const book=getBook();if(!book)return;
+        download(mode==="game"?playerFile(book):printFile(book,mode),stub+"-"+mode+".html");
+      },"Download "+caption+" for "+(stub==="violin"?"the edited violin case":"The Last Umbrella")));
+    }
+  }
+  const umbrella={columns:["Canopy","Handle"],target:"Robin",options:[O("Lark","Striped","Curved"),O("Finch","Plain","Straight"),O("Robin","Striped","Straight"),O("Wren","Plain","Curved")],
+      facts:[F("A",0,"Striped"),F("B",1,"Straight")]};
+  files("freeFiles",()=>sampleBook(umbrella,true),"umbrella");
+  $("whichSheet").onchange();
+  let example=null,book=null,copper=false;
+  function chips(){
+    const box=el("div","tickets");
+    book.rounds[0].options.forEach(o=>box.append(el("span","",o.name)));return box;
+  }
+  function copperView(){
+    const selected=deep(example||repairedViolin());
+    selected.options[0].values[0]=copper?"Copper":"Brass";
+    const result=api.solve(selected),n=api.deals(selected).length;
+    const btn=$("copperSwitch");btn.setAttribute("aria-pressed",String(copper));btn.textContent=copper?"Restore Brass":"Change to Copper";
+    const dest=$("copperResult");
+    dest.replaceChildren(el("h3",result.ok?"":"fail",result.ok?"Both players needed":result.issues.map(x=>x.code).join(" · ")));
+    row(dest,"A · Brass clasp",textList(selected,result.A));row(dest,"B · Moon tag",textList(selected,result.B));
+    row(dest,"Together",textList(selected,result.both));
+    dest.append(el("p","padded",n?n+" working deals, counting role swaps.":"No deal available. Change a fact."));
+  }
+  $("copperSwitch").onclick=()=>{copper=!copper;copperView();};
+  files("exampleFiles",()=>book,"violin");
+  function rename(){
+    const c=repairedViolin(),name=$("rename").value.trim();c.options[1].name=name;
+    const result=api.solve(c),ok=result.ok;
+    $("rename").setAttribute("aria-invalid",String(!ok));
+    $("renameState").textContent=ok?"All four previews use “"+name+"”.":"Use a unique name. The other three tickets are 04, 15 and 21.";
+    $("renameState").classList.toggle("bad",!ok);
+    $("proofGrid").hidden=!ok;$("exampleFiles").hidden=!ok;
+    example=ok?c:null;book=ok?sampleBook(c):null;
+    copperView();if(!ok){$("printing").replaceChildren();$("livePhone").replaceChildren();$("coverPreview").replaceChildren();return;}
+    $("livePhone").replaceChildren(chips());
+    composePaper(book,"all",$("printing"));
+    onPagePlayer(book,true,false,openEdited);
+  }
+  $("rename").addEventListener("input",rename);
+  $("pick72").onclick=()=>{$("rename").value="72";rename();};
+  $("resetName").onclick=()=>{$("rename").value="09";rename();};
+  rename();
+  // Mount a scoped version of the actual exported player, with no iframe or external navigation.
+  let release=null;
+  function openEdited(firstTurn=false){
+    if(!book)return;
+    tour.pause();$("editPlay").showModal();release=onPagePlayer(book,false,firstTurn);
+  }
+  $("playEdit").onclick=()=>openEdited(false);
+  $("editPlay").addEventListener("close",()=>{if(release)release();release=null;$("stage").replaceChildren();});
+  $("closeEdit").onclick=()=>$("editPlay").close();
+})();
+
+</script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/follow.js"></script>
 </body>
 </html>
