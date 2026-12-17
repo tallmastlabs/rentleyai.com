@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://rentleyai.goatcounter.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>One Hat, Three Photos · AI-made mystery for two</title>
 <style>
@@ -90,6 +90,7 @@ blockquote{font-size:1.1875rem;line-height:1.5;border-left:4px solid #a85731;pad
  @keyframes turn{0%{transform:perspective(24rem) rotateY(0)}99%{opacity:1}100%{transform:perspective(24rem) rotateY(90deg);opacity:0}}
 }
 summary{font-weight:700;padding:.5rem 0;min-height:2.875rem}
+details a.more{display:inline-block;min-height:2.75rem;padding:.65rem 0;color:inherit;font-weight:700}
 .price{display:block;font-weight:500}
 @media(max-width:22rem){.strip{padding:.38rem}.num{width:1.75rem;min-height:1.75rem}.strip{gap:.25rem}.photo{transform:none!important}header b{font-size:1rem}header button{padding:.4rem}}
 @media(max-width:18rem){.strip{flex-wrap:wrap}.row{flex-basis:100%;grid-template-columns:1fr}.toy{flex-direction:row;gap:.4rem;text-align:left}.toy+.toy{border-left:none;border-top:1px dashed #bda678}.triptych{flex-direction:column}.back{aspect-ratio:auto;min-height:3rem}.face{display:none}}
@@ -218,6 +219,8 @@ summary{font-weight:700;padding:.5rem 0;min-height:2.875rem}
   }
   const answer = roles.A.valid.find(i => roles.B.valid.includes(i));
   let picks, openCard = null, phase = '';
+  const sent = {};
+  function count(name){if(sent[name])return;sent[name]=1;try{new Image().src='https://rentleyai.goatcounter.com/count?p='+encodeURIComponent('sw-hat-'+name)+'&t='+encodeURIComponent('One Hat '+name)+'&e=true&rnd='+Math.random().toString(36).slice(2,8);}catch(_){}}
   function node(tag,cls='',txt='') {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -267,7 +270,7 @@ summary{font-weight:700;padding:.5rem 0;min-height:2.875rem}
   function start() {
     picks = {A:[], B:[]};
     screen('intro','Round 1 of 1','One Hat, Three Photos');
-    const go = action('Start this round',()=>cover('A'));
+    const go = action('Start this round',()=>{count('start');cover('A');});
     go.id = 'startRound';
     stage.append(ai(),art('booth','0 0 620 242',0,'hero'),
       para('At the toy library, Bear, Duck and Rabbit each wore the same top hat for one photo. The booth hiccupped and spat out three loose pictures.'),
@@ -407,7 +410,9 @@ summary{font-weight:700;padding:.5rem 0;min-height:2.875rem}
     });
     const details=node('details'),summary=node('summary','','Six more mysteries for two · Paid');
     summary.append(' ',node('span','price','$4.99 through 31 December 2026, then $9.99.'));
-    details.append(summary,para('Three rounds each. Play on one phone or print.'));
+    const more=node('a','more','See the six cases');more.href='https://rentleyai.com/second-witness/?utm_source=one-hat-end#casePack';more.target='_blank';more.rel='noopener';
+    details.append(summary,para('Three rounds each. Play on one phone or print.'),more);
+    count('finish');
     stage.append(ai(),para('Rabbit took the hat from Duck and passed it straight to Bear. That puts Rabbit in the middle.'),
       para('Turn each picture over in place.'),row,
       para('Three toys signed your thank-you card. The hat took all the credit.'),
