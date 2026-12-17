@@ -14,7 +14,7 @@
       body:JSON.stringify({product:product,kind:'other',message:msg.slice(0,1200),page:location.pathname.slice(0,200),channel:'why-widget'})}).catch(function(){})}catch(_){}
   }
   function go(){
-    var link=document.querySelector('a[href*="rentley.gumroad.com/l/"]:not([href*="/l/support"])');
+    var link=document.querySelector('a[href*="rentley.gumroad.com/l/"]:not([href*="/l/support"]):not([data-why="skip"])');
     var home=document.getElementById('why-here')||document.getElementById('thank-you');
     if(!link&&!home)return;
     var product='rentleyai.com',qs=new URLSearchParams(location.search),start=qs.get('s');
