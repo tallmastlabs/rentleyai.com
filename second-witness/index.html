@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b3029">
-<meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
-<title>Second Witness · The Vanishing Violin</title>
+<meta name="robots" content="noindex">
+<title>Rentley Second Witness · The Vanishing Violin</title>
 <style>
 :root{--ink:#12372f;--forest:#123f33;--paper:#faf6e9;--ivory:#fff4d9;--brass:#f1c876;--cream:#f7ebcd;--dim:#bfd2c3;--rule:#c8c4ad;--serif:Georgia,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}
@@ -24,7 +24,7 @@ button:not(:disabled):active,.btn:active{transform:translateY(1px)}
 .ic{width:1.22em;height:1.22em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.label{font:700 11px/1.3 var(--mono);letter-spacing:.15em;text-transform:uppercase}
+.label{font:700 12px/1.3 var(--mono);letter-spacing:.15em;text-transform:uppercase}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:9px;font-size:15px;line-height:1.25;font-weight:650;padding:13px 21px;text-wrap:balance;min-height:48px;border:1px solid transparent;transition:background .16s,box-shadow .16s}
 .gold{background:linear-gradient(#ffda8b,#edbc60);box-shadow:0 2px 0 #a77732,0 5px 13px #06191140;color:#172f25;border-color:#ffe2a6}
 .gold:hover{background:#ffe1a1}
@@ -66,7 +66,7 @@ h1 em{color:#ffda91;font-weight:normal}
 .ticket:after{background:repeating-linear-gradient(45deg,#5737070a 0 1px,transparent 1px 3px);opacity:.48}
 .ticket .upper{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;height:73%;padding:8% 0 4%}
 .ticket .lower{height:27%;border-top:1px dashed #76644885;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 7%;font-size:clamp(13px,1.45vw,16px);font-weight:550;letter-spacing:-.025em}
-.ticket .lower b{font:700 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:#53513e}
+.ticket .lower b{font:700 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:#53513e}
 .grommet{position:absolute;top:5%;width:9%;aspect-ratio:1;border-radius:50%;box-shadow:0 1px 0 #fff6; background:radial-gradient(circle,#163328 0 32%,#876538 36%,#cfac69 49%,#f3d9a0 60%,#8b642d 64%,#54391e 68%,transparent 70%)}
 .ticket{aspect-ratio:.704;width:100%;align-self:start}
 .numeral{margin-top:7%;font:700 clamp(39px,4.6vw,62px)/.95 var(--serif);letter-spacing:-.07em;padding-right:.055em;font-variant-numeric:lining-nums tabular-nums}
@@ -182,7 +182,7 @@ html:has(dialog[open]){overflow:hidden}
 .pick span{font-size:14px}
 .pick[aria-pressed=true]{background:#daebd9;border-color:#226142;box-shadow:inset 0 0 0 1px #226142}
 .pick[aria-pressed=true]:before{content:"✓";position:absolute;top:3px;right:7px;font-weight:bold}
-.game .feedback{font-size:14px;color:#763519;min-height:21px}
+.game .feedback{font-size:14px;color:#40594d;min-height:21px}.game .feedback.error{color:#763519}
 .game .art{width:min(200px,75%);height:auto;margin:6px auto 16px}
 .game .mark{margin:3px 0 18px;width:68px;height:68px}
 #tests{margin:15px auto;width:min(950px,94%);background:#fffdf5;overflow-wrap:anywhere}
@@ -213,7 +213,7 @@ html:has(dialog[open]){overflow:hidden}
 .word{font-size:21px;gap:6px}.seal{height:30px;width:30px}
 nav{gap:13px}nav .btn{font-size:13px;padding:7px 12px;gap:6px;min-height:36px}
 .story{width:min(94%,600px);padding-top:23px}.vista{top:58px;width:29%;opacity:.22}.question{font-size:16px}
-.rack{gap:10px;margin:27px 1.7% 22px}.ticket{aspect-ratio:.62}.ticket .lower{font-size:clamp(12px,2.7vw,15px)}.numeral{font-size:8vw}.ticket .lower b{font-size:11px}.ticket .upper{padding-top:11%}
+.rack{gap:10px;margin:27px 1.7% 22px}.ticket{aspect-ratio:.62}.ticket .lower{font-size:clamp(12px,2.7vw,15px)}.numeral{font-size:8vw}.ticket .lower b{font-size:12px}.ticket .upper{padding-top:11%}
 #sentence{font-size:24px}.verdict{min-height:118px;gap:12px}
 .evidence{font-size:17px}.strip{gap:9px;padding:8px 10px}.role{min-width:81px;font-size:14px}
 .btn{font-size:14px;padding:12px 14px;gap:7px}
@@ -222,14 +222,14 @@ nav{gap:13px}nav .btn{font-size:13px;padding:7px 12px;gap:6px;min-height:36px}
 .mast{height:58px}nav .link{display:none}
 .story{padding-top:clamp(14px,3vh,31px);width:calc(100% - 26px)}
 .vista{width:42%;opacity:.16} .left{left:-24%}.right{right:-22%}
-.kicker{font-size:10px;letter-spacing:.16em;gap:9px}.kicker:before,.kicker:after{width:23px}
+.kicker{font-size:12px;letter-spacing:.16em;gap:9px}.kicker:before,.kicker:after{width:23px}
 h1{font-size:clamp(31px,9.35vw,49px);margin:13px 0 8px;letter-spacing:-.05em}.question{font-size:15px}
 .rack{gap:clamp(6px,2vw,10px);margin:clamp(21px,3.4vh,31px) 1.2% 22px}
-.ticket{aspect-ratio:.56}.ticket .lower{white-space:nowrap}.numeral{font-size:9.4vw;margin-top:11%}.ticket .lower{font-size:clamp(11px,3.12vw,15px);font-weight:600;letter-spacing:-.04em;gap:3px;margin:0 5%}.ticket .lower b{font-size:10.5px;letter-spacing:.065em}
+.ticket{aspect-ratio:.56}.ticket .lower{white-space:nowrap}.numeral{font-size:9.4vw;margin-top:11%}.ticket .lower{font-size:clamp(12px,3.12vw,15px);font-weight:600;letter-spacing:-.04em;gap:3px;margin:0 5%}.ticket .lower b{font-size:12px;letter-spacing:.065em}
 .trunk{width:86%}.grommet{width:12%}.numeral:before,.numeral:after{width:10%;top:30%}.numeral:before{left:6%}.numeral:after{right:6%}
 .ticket:before{-webkit-mask:radial-gradient(circle at 0 73%,transparent 3px,#000 3.6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 73%,transparent 3px,#000 3.6px) right/51% 100% no-repeat}
 .strip{gap:8px;padding:8px 9px;min-height:64px;display:grid;grid-template-columns:30px 1fr auto;grid-template-rows:auto auto;column-gap:10px;row-gap:1px}
-.coin,.chips{grid-row:1/3}.chips{grid-column:3;gap:4px;font-size:15px}.role,.evidence{grid-column:2}.role{font:700 11px/1.3 var(--mono);letter-spacing:.105em;text-transform:uppercase;color:#e6cf9c}
+.coin,.chips{grid-row:1/3}.chips{grid-column:3;gap:4px;font-size:15px}.role,.evidence{grid-column:2}.role{font:700 12px/1.3 var(--mono);letter-spacing:.105em;text-transform:uppercase;color:#e6cf9c}
 .evidence{padding-left:0;border-left:0;font-size:16.5px;line-height:1.28}.chips b{min-width:29px}
 #sentence{font-size:clamp(22px,6.3vw,30px);max-width:340px}
 .verdict{min-height:140px;gap:13px;padding:14px 0 12px}
@@ -237,7 +237,7 @@ h1{font-size:clamp(31px,9.35vw,49px);margin:13px 0 8px;letter-spacing:-.05em}.qu
 .actions{width:100%;gap:7px}.actions .btn{padding:10px 8px;font-size:14px;min-height:51px;border-radius:8px;flex:1}
 .fan{width:26px}.fan i{left:6px}
 .controls{font-size:13px;gap:9px}.controls button{gap:4px;padding:0 2px}.controls .steps{gap:3px}#toggle{min-width:62px}
-.fine{font-size:11.5px;margin:4px auto;padding:8px 8px 16px}
+.fine{font-size:12px;margin:4px auto;padding:8px 8px 16px}
 .slip{font-size:21px;gap:8px}.slip small{font-size:12px}.mid{font-size:30px;width:58px;height:58px}
 .wrap{width:calc(100% - 24px)}h2{font-size:38px}.intro{font-size:14px}.panel{padding:16px 12px}.gridrow{gap:4px}
 input,select{padding:6px 5px}.minus{width:28px}
@@ -248,12 +248,46 @@ input,select{padding:6px 5px}.minus{width:28px}
 .target{gap:9px;font-size:14px}.target select{max-width:180px}.mini{font-size:13px;padding:8px}
 #quick .row{font-size:12px}.game{padding:19px 16px}.game h2{font-size:32px}
 }
-@media(max-width:365px){.ticket .lower{font-size:10.5px}.actions .btn{font-size:13px}.slip small{font-size:11px}.strip{column-gap:6px;padding:7px}.evidence{font-size:15px}.word{font-size:18px}nav .btn{font-size:12px}.fact{grid-template-columns:44px minmax(0,1fr) 69px 1fr 26px}.controls{gap:6px}}
+@media(max-width:365px){.ticket .lower{font-size:12px}.actions .btn{font-size:13px}.slip small{font-size:12px}.strip{column-gap:6px;padding:7px}.evidence{font-size:15px}.word{font-size:18px}nav .btn{font-size:12px}.fact{grid-template-columns:44px minmax(0,1fr) 69px 1fr 26px}.controls{gap:6px}}
 @media(max-height:740px) and (max-width:540px){
 .mast{height:48px}.story{padding-top:11px}.rack{margin:16px 1.3%}.ticket{aspect-ratio:.6}.strip{min-height:53px;padding-block:6px}
 .verdict{min-height:116px;gap:8px;padding:8px 0}h1{margin:6px 0}.fine{padding:2px 8px 8px}#sentence{font-size:22px}.actions .btn{min-height:46px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.fan i{transform:rotate(var(--turn))}}
+
+.word small{display:block;font:500 12px/1.25 var(--sans);letter-spacing:.02em;margin-top:2px;color:var(--dim)}
+nav .btn{position:relative;isolation:isolate;background:transparent!important;border-color:transparent}
+nav .btn:before{content:"";position:absolute;inset:3px -1px;border:1px solid #c1d2b979;background:#09261f4d;border-radius:30px;z-index:-1}
+nav .btn:hover:before{background:#31584d}
+.btn,nav .btn,.mini,.link,.gamebar button,.controls button,.minus{min-width:44px;min-height:44px}
+.minus,.gamebar button{width:44px;height:44px}
+.steps{min-width:220px;max-width:220px;gap:0}
+.steps button{flex:0 0 44px;padding:0 2px}
+.fact{grid-template-columns:57px minmax(0,1fr) 86px minmax(0,1.2fr) 44px}
+.fact.public{grid-template-columns:minmax(0,1fr) 86px minmax(0,1.2fr) 44px}
+@media(max-width:990px){
+.fact{grid-template-columns:47px minmax(0,1fr) 76px minmax(0,1.1fr) 44px}
+.gridrow.wide{grid-template-columns:repeat(2,minmax(0,1fr)) 44px!important}
+}
+@media(max-width:540px){
+.controls{gap:3px;max-width:452px}
+.controls .steps{gap:0}
+.steps button:before{width:29px}
+.controls button{padding:0;gap:2px}
+#toggle{min-width:55px}
+}
+@media(max-width:452px){
+.controls{font-size:12px;gap:1px}
+.controls .ic{display:none}
+.controls button{padding:0}
+#toggle{min-width:48px}
+}
+@media(max-width:389px){
+.controls{flex-wrap:wrap;column-gap:12px}
+.controls .steps{order:-1;flex-basis:100%;max-width:100%;justify-content:center}
+.ticket .lower b{letter-spacing:0}
+}
+@media(max-width:365px){.ticket .lower{white-space:normal;font-size:12px;line-height:1.05;gap:0}}
 </style>
 </head>
 <body>
@@ -307,7 +341,7 @@ input,select{padding:6px 5px}.minus{width:28px}
 <section id="platform" class="desk" aria-labelledby="title">
 <svg class="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#noise)"/></svg>
 <header class="mast row">
-<div class="word"><svg class="seal" aria-hidden="true"><use href="#seal"/></svg>Second Witness</div>
+<div class="word"><svg class="seal" aria-hidden="true"><use href="#seal"/></svg><span>Second Witness<small>by Rentley</small></span></div>
 <nav aria-label="Preview"><a href="#checker" class="link toCheck">Clue checker</a><button class="btn clear playSample"><svg class="ic" aria-hidden="true"><use href="#play"/></svg>Play the sample</button></nav>
 </header>
 <svg class="vista left" viewBox="0 0 400 335" aria-hidden="true">
@@ -853,7 +887,7 @@ const workshop=(()=>{
   }
   function row() {
     const r=el("div","gridrow"+(c.columns.length>2?" wide":""));
-    r.style.gridTemplateColumns="repeat("+(c.columns.length+1)+", minmax(0,1fr)) 28px";
+    r.style.gridTemplateColumns="repeat("+(c.columns.length+1)+", minmax(0,1fr)) 44px";
     return r;
   }
   function choices(k) {
@@ -1056,14 +1090,14 @@ const workshop=(()=>{
     const confirm=button("Seal my two choices","btn green",()=>{
       if(picks[who].length!==2)return;
       if(!picks[who].every(x=>answer[who].includes(x))){
-        feedback.textContent="One pick conflicts with your clue. Tap it again to swap it.";return;
+        feedback.classList.add("error");feedback.textContent="One pick conflicts with your clue. Tap it again to swap it.";return;
       }
       pass(who==="A"?"B":"both");
     });
     game.append(confirm);
     const sync=()=>{
       const n=picks[who].length;
-      confirm.disabled=n!==2;
+      feedback.classList.toggle("error",false);confirm.disabled=n!==2;
       feedback.textContent=n===2?"Two selected. Tap again to change a pick.":n+" of 2 selected";
       Array.from(grid.children).forEach((e,i)=>e.setAttribute("aria-pressed",String(picks[who].includes(story.options[i].id))));
     };
@@ -1072,7 +1106,7 @@ const workshop=(()=>{
         const p=picks[who],i=p.indexOf(o.id);
         if(i>=0)p.splice(i,1);
         else if(p.length<2)p.push(o.id);
-        else {feedback.textContent="Tap one of your two picks to free a spot.";return;}
+        else {feedback.classList.toggle("error",false);feedback.textContent="Tap one of your two picks to free a spot.";return;}
         sync();
       });
       grid.append(x);
@@ -1085,7 +1119,7 @@ const workshop=(()=>{
     const grid=tileGrid(),feedback=el("p","feedback");
     feedback.setAttribute("role","status");game.append(feedback);
     story.options.forEach(o=>grid.append(tile(o,()=>{
-      if(o.id!==answer.both[0]){feedback.textContent=tags[o.id]+" appears on fewer than two cards. Compare again.";return;}
+      if(o.id!==answer.both[0]){feedback.classList.add("error");feedback.textContent=tags[o.id]+" appears on fewer than two cards. Compare again.";return;}
       draw("Case closed","It was "+tags[o.id]+".","The usher saw stripes. The doorman saw a straight handle. Only Robin had both.");
       game.prepend($("rain").content.cloneNode(true));
       game.append(el("p","clue","The umbrella opened. Out fell a ticket for two seats in the front row."));
