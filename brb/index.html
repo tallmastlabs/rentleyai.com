@@ -1827,17 +1827,28 @@ footer{border-top:1px solid var(--border);padding-top:6px}
 // Count one play per page load: the visitor really cut or caught a letter. Stray taps, scrolls and the idle demo don't count.
 (function(){
   const film=document.getElementById('brb-film'),form=document.getElementById('remote');
-  let sent=false,touched=-1e9,mode='';
-  const touch=e=>{if(e.type!=='keydown'||e.key==='Enter'||e.key===' ')touched=performance.now()};
-  film.addEventListener('pointerdown',touch,true);film.addEventListener('keydown',touch,true);form.addEventListener('submit',touch,true);
-  film.addEventListener('brb:status',e=>{
-    const was=mode;mode=e.detail.mode;
-    if(sent||mode===was||mode!=='saw'&&mode!=='drop'||was==='saw'||performance.now()-touched>1000)return;
+  let sent=false,touched=-1e9,mode='',down=null,armed=false;
+  const touch=e=>{
+    if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
+    touched=performance.now();
+    if(e.type==='pointerdown')down=e.pointerId
+  };
+  const fire=()=>{
+    if(sent)return;
     sent=true;let tries=0;
     (function send(){ // the counter script loads late: wait up to 20 s for it
       if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'brb-play',title:'BRB demo played',event:true});
       else if(tries++<20)setTimeout(send,1000)
     })()
+  };
+  film.addEventListener('pointerdown',touch,true);film.addEventListener('keydown',touch,true);form.addEventListener('submit',touch,true);
+  // A finger that turns into a scroll ends in pointercancel, not pointerup: wait for the finger to lift before counting.
+  addEventListener('pointerup',e=>{if(e.pointerId!==down)return;down=null;if(armed){armed=false;fire()}},true);
+  addEventListener('pointercancel',e=>{if(e.pointerId!==down)return;down=null;armed=false;touched=-1e9},true);
+  film.addEventListener('brb:status',e=>{
+    const was=mode;mode=e.detail.mode;
+    if(sent||mode===was||mode!=='saw'&&mode!=='drop'||was==='saw'||performance.now()-touched>1000)return;
+    if(down!=null)armed=true;else fire()
   });
 })();
 </script>
