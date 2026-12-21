@@ -1833,8 +1833,11 @@ footer{border-top:1px solid var(--border);padding-top:6px}
   film.addEventListener('brb:status',e=>{
     const was=mode;mode=e.detail.mode;
     if(sent||mode===was||mode!=='saw'&&mode!=='drop'||was==='saw'||performance.now()-touched>1000)return;
-    if(!window.goatcounter||!window.goatcounter.count)return;
-    sent=true;window.goatcounter.count({path:'brb-play',title:'BRB demo played',event:true})
+    sent=true;let tries=0;
+    (function send(){ // the counter script loads late: wait up to 20 s for it
+      if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'brb-play',title:'BRB demo played',event:true});
+      else if(tries++<20)setTimeout(send,1000)
+    })()
   });
 })();
 </script>
