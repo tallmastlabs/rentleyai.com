@@ -1848,7 +1848,7 @@ footer{border-top:1px solid var(--border);padding-top:6px}
   // A finger that turns into a scroll ends in pointercancel, not pointerup: wait for the finger to lift before counting.
   addEventListener('pointerup',e=>{if(e.pointerId!==down)return;down=null;if(armed){armed=false;fire()}},true);
   addEventListener('pointercancel',e=>{if(e.pointerId!==down)return;down=null;armed=false;touched=-1e9},true);
-  addEventListener('blur',()=>{down=null;armed=false}); // the lift can be lost when the page loses focus: don't stay stuck on that finger
+  addEventListener('blur',()=>{down=null;armed=false;touched=-1e9}); // the lift can be lost when the page loses focus: don't stay stuck on that finger
   film.addEventListener('brb:status',e=>{
     const was=mode;mode=e.detail.mode;
     if(sent||mode===was||mode!=='saw'&&mode!=='drop'||was==='saw'||performance.now()-touched>1000)return;
