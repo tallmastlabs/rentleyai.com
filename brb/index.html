@@ -1670,6 +1670,7 @@ footer{border-top:1px solid var(--border);padding-top:6px}
 <body>
 <main id="brb-sample">
 <header><div><p class="brand">Rentley  /  Chat Stole My BRB</p><h1>A Be Right Back screen chat can play.</h1><p style="margin:4px 0 0;font-size:14px;opacity:.85">While you&#8217;re away, chat types <b>!cut</b> to drop a letter off the sign and <b>!catch</b> to steer under it. A StreamElements widget for OBS and Streamlabs.</p></div><span id="target"></span><a href="https://rentleyai.etsy.com/listing/4642961996/interactive-brb-screen-with-chat-game" rel="noopener" data-goatcounter-click="brb-etsy-top" style="margin-left:12px;padding:8px 14px;border-radius:999px;background:#f2b84b;color:#1a1424;font-weight:800;text-decoration:none;white-space:nowrap">Get it on Etsy, $7.99</a></header>
+<p style="margin:6px 0 10px;font-size:14px">Free for the first 10 streamers: code <b>FIRST10FREE</b> at Etsy checkout.</p>
 <div class="film"><!-- Rentley • Chat Stole My BRB • StreamElements HTML tab • 17 Dec 2026 -->
 <div id="brb-stage">
   <canvas id="brb-film" width="1920" height="1080" tabindex="0" role="application" aria-label="Be right back. Tap a letter, then tap the road directly below it to park."></canvas>
@@ -1820,6 +1821,19 @@ footer{border-top:1px solid var(--border);padding-top:6px}
 });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start()
+})();
+</script>
+<script>
+// Count the first real tap or key press once per page load, so we know how many visitors play.
+(function(){
+  const film=document.getElementById('brb-film');
+  let sent=false;
+  function played(){
+    if(sent||!window.goatcounter||!window.goatcounter.count)return;
+    sent=true;
+    window.goatcounter.count({path:'brb-play',title:'BRB demo played',event:true});
+  }
+  if(film){film.addEventListener('pointerdown',played);film.addEventListener('keydown',e=>{if(e.key!=='Tab')played()});}
 })();
 </script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
