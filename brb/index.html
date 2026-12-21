@@ -1824,16 +1824,18 @@ footer{border-top:1px solid var(--border);padding-top:6px}
 })();
 </script>
 <script>
-// Count the first real tap or key press once per page load, so we know how many visitors play.
+// Count one play per page load: the visitor really cut or caught a letter. Stray taps, scrolls and the idle demo don't count.
 (function(){
-  const film=document.getElementById('brb-film');
-  let sent=false;
-  function played(){
-    if(sent||!window.goatcounter||!window.goatcounter.count)return;
-    sent=true;
-    window.goatcounter.count({path:'brb-play',title:'BRB demo played',event:true});
-  }
-  if(film){film.addEventListener('pointerdown',played);film.addEventListener('keydown',e=>{if(e.key!=='Tab')played()});}
+  const film=document.getElementById('brb-film'),form=document.getElementById('remote');
+  let sent=false,touched=-1e9,mode='';
+  const touch=e=>{if(e.type!=='keydown'||e.key==='Enter'||e.key===' ')touched=performance.now()};
+  film.addEventListener('pointerdown',touch,true);film.addEventListener('keydown',touch,true);form.addEventListener('submit',touch,true);
+  film.addEventListener('brb:status',e=>{
+    const was=mode;mode=e.detail.mode;
+    if(sent||mode===was||mode!=='saw'&&mode!=='drop'||was==='saw'||performance.now()-touched>1000)return;
+    if(!window.goatcounter||!window.goatcounter.count)return;
+    sent=true;window.goatcounter.count({path:'brb-play',title:'BRB demo played',event:true})
+  });
 })();
 </script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
