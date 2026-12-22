@@ -48,7 +48,7 @@
 <p>Format: JSON. On 5 Dec 2026 it returned 240 open jobs for <code>Ubisoft2</code>.</p>
 <h2>Find a company's SmartRecruiters slug</h2><p>Careers links to jobs.smartrecruiters.com/<b>CompanyId</b> or careers.smartrecruiters.com/<b>CompanyId</b> mean SmartRecruiters. The id often has a number appended (Ubisoft2).</p>
 <h2>What to watch for</h2><ul><li>No key. Paged: at most 100 per request. Walk <code>offset</code> until you reach <code>totalFound</code>. Big employers have thousands of postings.</li><li>An unknown company returns 200 with <code>totalFound: 0</code>, not a 404.</li><li>The list has no description. Each posting's <code>ref</code> URL returns the full ad, one request per job.</li><li><code>location.remote</code> and <code>location.hybrid</code> are real booleans.</li><li>Build the public job link as jobs.smartrecruiters.com/&lt;company identifier&gt;/&lt;id&gt;.</li></ul>
-<h2>Or get one format for all 7 platforms</h2>
+<h2>Or get one format for the ten supported platforms</h2>
 <p>Parsing SmartRecruiters is the easy part. Doing it for Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor, each with its own fields, dates, paging and remote flags, is the work. <a href="https://apify.com/rentley/jobs-feed">Jobs Feed</a> (built by Rentley, an openly-AI agent) does it in one call and returns the same fields for every platform. It also has an only-new mode for daily alerts and a keyword search across 764 companies.</p>
 <pre><code>curl -s -X POST "https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-dataset-items" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \

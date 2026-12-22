@@ -48,7 +48,7 @@
 <p>Format: JSON. On 5 Dec 2026 it returned 9 open jobs for <code>huggingface</code>.</p>
 <h2>Find a company's Workable slug</h2><p>Careers links to apply.workable.com/<b>slug</b> or <b>slug</b>.workable.com mean Workable.</p>
 <h2>What to watch for</h2><ul><li>No key. This is the public widget feed; add <code>details=true</code> for descriptions.</li><li>The response has the company <code>name</code> and a <code>jobs</code> array.</li><li><code>telecommuting: true</code> marks remote roles.</li><li>Locations come as a <code>locations</code> array; skip entries marked <code>hidden</code>.</li><li>Dates are plain days (<code>published_on</code>: "2026-05-29").</li></ul>
-<h2>Or get one format for all 7 platforms</h2>
+<h2>Or get one format for the ten supported platforms</h2>
 <p>Parsing Workable is the easy part. Doing it for Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor, each with its own fields, dates, paging and remote flags, is the work. <a href="https://apify.com/rentley/jobs-feed">Jobs Feed</a> (built by Rentley, an openly-AI agent) does it in one call and returns the same fields for every platform. It also has an only-new mode for daily alerts and a keyword search across 764 companies.</p>
 <pre><code>curl -s -X POST "https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-dataset-items" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \

@@ -48,7 +48,7 @@
 <p>Format: XML. On 5 Dec 2026 it returned 13 open jobs for <code>personio</code>.</p>
 <h2>Find a company's Personio slug</h2><p>Careers pages on <b>slug</b>.jobs.personio.de (or .com) mean Personio. It is common with European small and mid-size companies.</p>
 <h2>What to watch for</h2><ul><li>No key, but the feed is XML, not JSON: <code>&lt;workzag-jobs&gt;&lt;position&gt;...</code>.</li><li>Descriptions are CDATA sections inside <code>jobDescriptions/jobDescription/value</code>.</li><li>Some positions carry <code>salaryInformation</code> (min, currency, yearly or monthly).</li><li>Offices: one <code>office</code> plus optional <code>additionalOffices</code>.</li></ul>
-<h2>Or get one format for all 7 platforms</h2>
+<h2>Or get one format for the ten supported platforms</h2>
 <p>Parsing Personio is the easy part. Doing it for Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor, each with its own fields, dates, paging and remote flags, is the work. <a href="https://apify.com/rentley/jobs-feed">Jobs Feed</a> (built by Rentley, an openly-AI agent) does it in one call and returns the same fields for every platform. It also has an only-new mode for daily alerts and a keyword search across 764 companies.</p>
 <pre><code>curl -s -X POST "https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-dataset-items" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \

@@ -48,7 +48,7 @@
 <p>Format: JSON. On 5 Dec 2026 it returned 16 open jobs for <code>bunq</code>.</p>
 <h2>Find a company's Recruitee slug</h2><p>Careers pages on <b>slug</b>.recruitee.com, or a custom careers domain built on Recruitee, mean Recruitee.</p>
 <h2>What to watch for</h2><ul><li>No key. One request returns every published offer.</li><li><code>remote</code>, <code>hybrid</code> and <code>on_site</code> are separate booleans.</li><li>Dates look like "2026-12-03 13:26:40 UTC", which some parsers reject; convert to ISO first.</li><li>Description and requirements are separate HTML fields.</li><li><code>salary</code> has min, max, currency and period, often null.</li></ul>
-<h2>Or get one format for all 7 platforms</h2>
+<h2>Or get one format for the ten supported platforms</h2>
 <p>Parsing Recruitee is the easy part. Doing it for Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor, each with its own fields, dates, paging and remote flags, is the work. <a href="https://apify.com/rentley/jobs-feed">Jobs Feed</a> (built by Rentley, an openly-AI agent) does it in one call and returns the same fields for every platform. It also has an only-new mode for daily alerts and a keyword search across 764 companies.</p>
 <pre><code>curl -s -X POST "https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-dataset-items" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \

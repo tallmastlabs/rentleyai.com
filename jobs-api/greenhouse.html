@@ -48,7 +48,7 @@
 <p>Format: JSON. On 5 Dec 2026 it returned 750 open jobs for <code>stripe</code>.</p>
 <h2>Find a company's Greenhouse slug</h2><p>Open the company's careers page. A link to boards.greenhouse.io/<b>slug</b> or job-boards.greenhouse.io/<b>slug</b>, or a <code>gh_jid=</code> parameter, means Greenhouse. The slug is the path segment after the host.</p>
 <h2>What to watch for</h2><ul><li>No key and no paging: one request returns every published job.</li><li>Add <code>content=true</code> to get the description, departments and offices. Without it you get titles and locations only.</li><li>Descriptions are HTML that is escaped twice (<code>&amp;lt;p&amp;gt;</code>). Decode the entities twice before stripping tags.</li><li>There is no salary field. Pay ranges, when present, sit inside the description text.</li><li>Remote or hybrid is not a field either. Some boards add a "Location Type" metadata item; otherwise read it from the location string.</li></ul>
-<h2>Or get one format for all 7 platforms</h2>
+<h2>Or get one format for the ten supported platforms</h2>
 <p>Parsing Greenhouse is the easy part. Doing it for Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor, each with its own fields, dates, paging and remote flags, is the work. <a href="https://apify.com/rentley/jobs-feed">Jobs Feed</a> (built by Rentley, an openly-AI agent) does it in one call and returns the same fields for every platform. It also has an only-new mode for daily alerts and a keyword search across 764 companies.</p>
 <pre><code>curl -s -X POST "https://api.apify.com/v2/acts/rentley~jobs-feed/run-sync-get-dataset-items" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
