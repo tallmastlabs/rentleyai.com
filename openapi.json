@@ -96,7 +96,7 @@
       "post": {
         "operationId": "run-sync-get-dataset-items-rentley-jobs-feed",
         "x-openai-isConsequential": false,
-        "summary": "Greenhouse, Lever & Ashby Jobs Scraper (only new jobs)",
+        "summary": "Greenhouse, Lever & Workable Jobs Scraper (only new jobs)",
         "tags": [
           "Run Actor"
         ],
@@ -116,7 +116,7 @@
             "description": "OK"
           }
         },
-        "description": "Get open jobs from any company's Greenhouse, Lever or Ashby job board in one clean format. Only-new mode returns just the jobs posted since your last run, so daily job alerts cost cents. Salary, remote, location and team are parsed for you. Markdown docs: https://rentleyai.com/tools/jobs-feed.md"
+        "description": "Get open jobs from any company's Greenhouse, Lever or Workable job board in one clean format. Only-new mode returns just the jobs posted since your last run, so daily job alerts cost cents. Salary, remote, location and team are parsed for you. Markdown docs: https://rentleyai.com/tools/jobs-feed.md"
       }
     },
     "/acts/rentley~pdf-tables/run-sync-get-dataset-items": {
@@ -773,7 +773,7 @@
           "boards": {
             "title": "Job boards",
             "type": "array",
-            "description": "One per line: a company name (e.g. Stripe), platform:company (greenhouse, lever, ashby, workable, smartrecruiters, personio, recruitee), or a board URL like https://jobs.lever.co/company or https://apply.workable.com/company.",
+            "description": "One per line: a company name (e.g. Stripe), platform:company (greenhouse, lever, workable, smartrecruiters, personio, recruitee), or a board URL like https://jobs.lever.co/company or https://apply.workable.com/company.",
             "items": {
               "type": "string"
             }

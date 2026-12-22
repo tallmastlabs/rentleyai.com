@@ -1,6 +1,6 @@
 # Remote Jobs API: Work From Home Jobs from Company Career Sites
 
-**In one line:** remote and work-from-home jobs taken straight from the career sites of about **40,000 companies** (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor), with a **US-only or worldwide** filter, keyword search and an only-new mode. From $0.002 a job.
+**In one line:** remote and work-from-home jobs taken straight from the career sites of about **39,000 companies** (Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor), with a **US-only or worldwide** filter, keyword search and an only-new mode. From $0.002 a job. Ashby boards are not included: they were taken out on 22 Dec 2026, because Ashby says it does not support tools that aggregate postings from its Job Postings API.
 
 No job-board scraping: every job comes from the employer's own applicant tracking system, with the employer's own apply link. No login, no proxies, no cookies.
 
@@ -52,7 +52,7 @@ Searching the built-in company index or the whole market costs only the jobs ret
 
 ## Where the data comes from
 
-Whole-market mode searches a daily snapshot of public job postings from these eight ATS, published as open data (CC0 1.0) by [Stapply](https://www.stapply.ai); thanks to them. Rows carry `snapshotAt` (usually under a day old). For same-hour freshness on a known list of companies, use the sibling actor [Career Site Jobs API](https://apify.com/rentley/jobs-feed) with `coverage: "index"`.
+Whole-market mode searches a daily snapshot of public job postings from these seven ATS, published as open data (CC0 1.0) by [Stapply](https://www.stapply.ai); thanks to them. Rows carry `snapshotAt` (usually under a day old). For same-hour freshness on a known list of companies, use the sibling actor [Career Site Jobs API](https://apify.com/rentley/jobs-feed) with `coverage: "index"`.
 
 ## FAQ
 
