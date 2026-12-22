@@ -1858,6 +1858,11 @@ footer{border-top:1px solid var(--border);padding-top:6px}
         if(playing){
           const msg=m==='saw'?'Tap '+d.lane+'. The '+d.letter+' is coming down.':'It\u2019s falling. Tap '+d.lane+'!';
           if($('call').textContent!==msg)call(msg)
+        }else if(m==='landing'){
+          if($('call').textContent!=='Out of reach\u2026')call('Out of reach\u2026')
+        }else if(m==='won'){
+          const msg='Sign cleared! '+d.saves+' caught';
+          if($('call').textContent!==msg)call(msg)
         }
         if(m!==was){
           was=m;
@@ -1873,7 +1878,13 @@ footer{border-top:1px solid var(--border);padding-top:6px}
               const n=left.reduce((a,b)=>Math.abs(b-at)>=Math.abs(a-at)?b:a);
               call(d.loot?'Here comes another.':'A raccoon is about to saw a letter off the sign.');
               clearTimeout(timer);timer=setTimeout(cut,d.loot?700:900,n)
-            }else if(auto){mode(false);timer=setTimeout(()=>op('return'),1200)}
+            }else if(auto){
+              mode(false);
+              const replayRound=d.round;
+              timer=setTimeout(()=>{
+                if(last?.round===replayRound&&last.mode==='ready'&&!last.returning)op('return')
+              },1200)
+            }
             else call(left.length?'Your turn. Tap a letter to cut it, then a number to catch it.':'')
           }
         }
