@@ -16,9 +16,9 @@ const api = { start, get on() { return on; }, set on(v) { on = v; if (out) out.m
   // little cartoon voices: a buzz through two mouth shapes
   voice(id) { if (!A) return; const t = A.currentTime + .16; const say = (at, d, f0, f1, m0, m1, v) => { const o = A.createOscillator(), g = A.createGain(), a = A.createBiquadFilter(), b = A.createBiquadFilter(), l = A.createOscillator(), lg = A.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + d); l.frequency.value = 7; lg.gain.value = f0 * .025; l.connect(lg); lg.connect(o.frequency); a.type = b.type = 'bandpass'; a.Q.value = 7; b.Q.value = 9; a.frequency.setValueAtTime(m0[0], t + at); a.frequency.linearRampToValueAtTime(m1[0], t + at + d); b.frequency.setValueAtTime(m0[1], t + at); b.frequency.linearRampToValueAtTime(m1[1], t + at + d); g.gain.setValueAtTime(.0001, t + at); g.gain.linearRampToValueAtTime(v, t + at + .03); g.gain.setValueAtTime(v, t + at + d * .6); g.gain.exponentialRampToValueAtTime(.0008, t + at + d); o.connect(a); o.connect(b); a.connect(g); b.connect(g); g.connect(sfx); for (const q of [o, l]) { q.start(t + at); q.stop(t + at + d + .03); } }; const AH = [850, 1250], EE = [320, 2500], OO = [360, 800], MM = [260, 1000];
     const thud = (d, v) => { tone(t + d, 85, .28, v, 'sine', 32); noise(t + d, .11, v * .6, 420, .8, 130, 'lowpass'); };
-    if (id === 'bride') { thud(.30, .9); say(0, .09, 520, 700, OO, AH, .7); say(.12, .75, 900, 480, AH, EE, .9); }
+    if (id === 'bride') {  say(0, .09, 520, 700, OO, AH, .7); say(.12, .75, 900, 480, AH, EE, .9); }
     if (id === 'groom') { say(.05, .22, 170, 230, OO, AH, .9); say(1.0, .5, 150, 210, MM, OO, .9); }
-    if (id === 'grandma') { say(.25, .55, 250, 330, MM, MM, 1.5); say(.95, .4, 300, 210, MM, AH, .9); }
+    if (id === 'grandma') { say(.85, .75, 230, 340, MM, MM, 1.9); }
     if (id === 'girl') { thud(.5, .5); for (let i = 0; i < 5; i++) say(.3 + i * .12, .09, 620 + (i % 2) * 90, 560, EE, AH, .7); }
     if (id === 'uncle') { say(0, .3, 150, 80, AH, OO, 1.2); thud(.62, 1.4); thud(.90, .6); }
     if (id === 'bestman') { say(0, .16, 260, 300, OO, OO, .8); tone(t + .2, 1500, .42, .16, 'sine', 300); thud(.66, 1.1); } },
