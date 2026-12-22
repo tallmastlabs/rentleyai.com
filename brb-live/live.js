@@ -26,11 +26,12 @@ const session=()=>turn(async()=>{let t=get();if(!t)return null;
 async function askCode(){for(;;){const r=await post('device',{scopes:'chat:read'});if(!r.ok){panel('Twitch did not answer','Trying again in 20 seconds.');await wait(20);continue}
   const d=r.j,end=Date.now()+(d.expires_in||1800)*1000;let gap=d.interval||5;panel(null,null,d.user_code);
   while(Date.now()<end){await wait(gap);let p;try{p=await post('token',{scopes:'chat:read',device_code:d.device_code,grant_type:GRANT})}catch(_){continue}
-   if(p.ok){put(keep(p.j));return}
+   if(p.ok){put(keep(p.j));fresh=true;return}
    const m=String(p.j.message||'');if(/slow/i.test(m))gap+=5;else if(!/pending/i.test(m)&&p.status<500)break}}}
 
-function panel(title,sub,code){const b=$('panel');b.hidden=!title&&!code;$('pt').textContent=code?'On your phone or PC, open':title||'';$('pu').hidden=$('pc').hidden=!code;$('pc').textContent=code||'';$('ps').textContent=code?'Type this code and press Authorize. You only do this once.':sub||''}
-let toastT;function toast(s){const e=$('toast');e.textContent=s;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000)}
+function panel(title,sub,code){const b=$('panel');b.hidden=!title&&!code;$('pt').textContent=code?'Where you’re signed in to Twitch, open':title||'';$('pu').hidden=$('pc').hidden=!code;$('pc').textContent=code||'';$('ps').textContent=code?'Type this code and press Authorize. Twitch then shows a list of apps: that means it worked, so close it.':sub||''}
+// After a first sign-in the green line stays until the first message, so the streamer sees that it worked.
+let toastT,fresh=false;function toast(s,sec){const e=$('toast');e.textContent=s;e.hidden=!s;clearTimeout(toastT);if(s)toastT=setTimeout(()=>e.hidden=true,sec*1000)}
 
 const untag=v=>v.replace(/\\(.)/g,(_,c)=>({s:' ',':':';',r:'\r',n:'\n'}[c]||c));
 function parse(line){const m=/^(?:@(\S+) )?(?::(\S+) )?(\S+)(?: (.*))?$/.exec(line);if(!m)return null;const tags={};if(m[1])for(const p of m[1].split(';')){const i=p.indexOf('=');tags[i<0?p:p.slice(0,i)]=i<0?'':untag(p.slice(i+1))}
@@ -42,8 +43,8 @@ function onLine(ws,s,line){const l=parse(line);if(!l)return;const t=l.tags;
  if(l.cmd==='PING')ws.send('PONG :'+l.text);
  else if(l.cmd==='RECONNECT')ws.close();
  else if(l.cmd==='NOTICE'&&/authentication|auth failed|improperly/i.test(l.text)){s.bad=true;ws.close()}
- else if(l.cmd==='ROOMSTATE'&&!s.on){s.on=true;panel();toast('Connected to '+s.login+'’s chat');count()}
- else if(l.cmd==='PRIVMSG'){const text=l.text.replace(/^\x01ACTION (.*)\x01$/,'$1'),name=t['display-name']||l.nick;
+ else if(l.cmd==='ROOMSTATE'&&!s.on){s.on=true;panel();toast('✓ Connected to '+s.login+(fresh?'. Type anything in your chat':''),fresh?90:6);count()}
+ else if(l.cmd==='PRIVMSG'){if(fresh){fresh=false;toast('')}const text=l.text.replace(/^\x01ACTION (.*)\x01$/,'$1'),name=t['display-name']||l.nick;
   send('message',{service:'twitch',data:{nick:l.nick,displayName:name,displayColor:t.color,userId:t['user-id'],msgId:t.id,text,tags:t,emotes:emotes(t.emotes,text)}});if(+t.bits>0)send('cheer-latest',{name,amount:+t.bits})}
  else if(l.cmd==='CLEARMSG')send('delete-message',{msgId:t['target-msg-id']});
  else if(l.cmd==='CLEARCHAT'){if(t['target-user-id'])send('delete-messages',{userId:t['target-user-id']})}

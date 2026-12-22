@@ -27,8 +27,8 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 .obs,.obs body{background:transparent;width:100vw;height:100vh;overflow:hidden}.obs main{display:none}html:not(.obs) #live{display:none}
 #live{position:fixed;inset:0}#ice-stage{position:relative;width:100%;height:100%;overflow:hidden;background:#0b132b}#ice-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
 #panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:92vw;padding:3vh 4vw;border-radius:2vh;background:rgba(8,14,36,.95);border:.3vh solid #ffb54d;text-align:center;font-size:3.4vh;line-height:1.35;color:#fff}
-#panel p{margin:0;color:#fff}#panel #pu{font-weight:800;color:#8fd3ff;font-size:5vh}#panel #pc{font-weight:800;font-size:11vh;letter-spacing:.08em;color:#ffcf6b;line-height:1.25;font-family:Consolas,Menlo,monospace}
-#toast{position:absolute;left:50%;top:5vh;transform:translateX(-50%);background:rgba(8,14,36,.92);color:#a9e8c4;font-size:3.4vh;font-weight:700;padding:1.4vh 3vw;border-radius:1.6vh;max-width:90vw}
+#panel p{margin:0;color:#fff;text-wrap:balance}#panel #pu{font-weight:800;color:#8fd3ff;font-size:5vh}#panel #pc{font-weight:800;font-size:11vh;letter-spacing:.08em;color:#ffcf6b;line-height:1.25;font-family:Consolas,Menlo,monospace}
+#toast{position:absolute;width:max-content;text-align:center;left:50%;top:5vh;transform:translateX(-50%);background:rgba(8,14,36,.92);color:#a9e8c4;font-size:3.4vh;font-weight:700;padding:1.4vh 3vw;border-radius:1.6vh;max-width:90vw}
 </style>
 </head>
 <body>
@@ -45,7 +45,8 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 <h2>Set it up before you go live</h2>
 <ol>
 <li>In OBS, add a <b>Browser</b> source. Paste the address and set the size to <b>1920 × 1080</b>.</li>
-<li>A code appears on the picture. Open <a href="https://www.twitch.tv/activate" target="_blank" rel="noopener">twitch.tv/activate</a>, type it and press Authorize. OBS remembers it, so you do this once.</li>
+<li>A code appears on the picture. In the browser where you’re already signed in to Twitch, open <a href="https://www.twitch.tv/activate" target="_blank" rel="noopener">twitch.tv/activate</a>, type the code and press Authorize.</li>
+<li><b>Twitch then shows a page called Connections, with a list of apps. That means it worked.</b> Don’t connect anything there, just close it. The picture in OBS says “Connected” with your channel’s name. OBS remembers it, so you do this once.</li>
 <li>Type anything in your chat. A snowball flies.</li>
 <li>When you’re back, type <b>!back</b> in your chat. It shows who broke the most.</li>
 </ol>
