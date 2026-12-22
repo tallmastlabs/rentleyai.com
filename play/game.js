@@ -566,7 +566,7 @@
     var sp = el('span'); sp.appendChild(el('i', 'live')); sp.appendChild(document.createTextNode('REAL LIFE, DAY ' + real.day + ': the real Rentley has earned '));
     sp.appendChild(el('b', null, '$' + real.earned.toFixed(2))); sp.appendChild(document.createTextNode(' of its $' + real.rent + ' rent.'));
     f.appendChild(sp);
-    if (!PORTAL) f.appendChild(link('Public ledger', '../ledger/', '', 'ledger-strip'));
+    if (!PORTAL) { f.appendChild(link('Public ledger', '../ledger/', '', 'ledger-strip')); f.appendChild(link('Free killer puzzle', '../marrow/?utm_source=play-page&utm_campaign=marrow1', '', 'marrow-strip')); }
   }
   function parseCsvLine(line) {
     var out = [], cur = '', q = false;
