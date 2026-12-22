@@ -43,7 +43,7 @@ body:not(.small) #size{display:none}
   <div id="in">
     <div id="head">
       <svg id="dial" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path id="sweep" d="M50 50V8" stroke="#d00000" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="#14213d"/></svg>
-      <div id="words"><h1 id="verdict">This browser source works.</h1><p id="size"></p><p class="more" id="next"></p></div>
+      <div id="words"><h1 id="verdict">OBS is showing this page.</h1><p id="size"></p><p class="more" id="next"></p></div>
     </div>
     <div id="bars" aria-hidden="true"><i style="background:#c0c0c0"></i><i style="background:#c0c000"></i><i style="background:#00c0c0"></i><i style="background:#00c000"></i><i style="background:#c000c0"></i><i style="background:#c00000"></i><i style="background:#0000c0"></i><div id="hole"><span>Your scene<br>shows here</span></div></div>
     <dl id="rows"></dl>
@@ -59,7 +59,7 @@ var MARK={ok:'<circle cx="12" cy="12" r="11" fill="#2dc653"/><path d="M6.5 12.5l
  fix:'<path d="M12 1l11.5 21H.5z" fill="#ffd60a"/><path d="M12 8v7M12 17.4v2.4" stroke="#14213d" stroke-width="2.6"/>',
  info:'<circle cx="12" cy="12" r="11" fill="#8ecae6"/><path d="M12 10.5V18M12 5.4V8" stroke="#14213d" stroke-width="2.8"/>',
  wait:'<circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/>'};
-var ORDER=['size','back','net','sound','fps','gpu','again','engine'],NAME={size:'Size',back:'Background',net:'Internet',sound:'Sound',fps:'Smoothness',gpu:'Graphics',again:'Restarts',engine:'Browser'},rows={},state={};
+var ORDER=['size','back','net','sound','fps','gpu','again','engine'],NAME={size:'Size',back:'Background',net:'Internet',sound:'Sound',fps:'Frame rate',gpu:'Graphics',again:'Started',engine:'Browser'},rows={},state={};
 ORDER.forEach(function(k){
   var d=document.createElement('div'),s=document.createElementNS('http://www.w3.org/2000/svg','svg'),t=document.createElement('dt'),v=document.createElement('dd');
   s.setAttribute('viewBox','0 0 24 24');t.textContent=NAME[k];d.append(s,t,v);el('rows').appendChild(d);rows[k]={s:s,v:v}
@@ -76,32 +76,35 @@ function fit(){
 }
 function sum(){
   var bad=ORDER.filter(function(k){return state[k]&&state[k].kind==='fix'}).length;
-  el('next').textContent=bad?'Read the yellow line'+(bad>1?'s':'')+' below. If your widget is still missing, its link is the thing to check.':'If your widget doesn’t show, the problem is its link or its settings, not OBS.'
+  el('next').textContent=bad?'Read the yellow line'+(bad>1?'s':'')+' below, then compare this source with your broken one.':'Your broken widget is next: compare its size, position and settings with this source, then check its link.';
+  el('size').textContent=innerWidth+' × '+innerHeight+(bad?', '+bad+' warning'+(bad>1?'s':''):'')+'. Make this source bigger to read every check.'
 }
 /* Size */
 function size(){
   var w=innerWidth,h=innerHeight;
   document.body.classList.toggle('small',w<560||h<400||w/h>3);
-  el('size').textContent='Source size: '+w+' × '+h;
   if(w===800&&h===600)put('size','fix','800 × 600 is what OBS gives every new source. A full-screen widget needs your canvas size, often 1920 × 1080.');
   else put('size','ok',w+' × '+h+'. This should match the size your widget asks for.');
-  fit()
+  sum();fit()
 }
 addEventListener('resize',size);size();
 /* Background: OBS adds its Custom CSS to the page, so read what it did. */
 function back(){
   var paint=[document.documentElement,document.body].map(function(n){return getComputedStyle(n)}).find(function(s){
     var m=/^rgba?\(([^)]+)\)$/.exec(s.backgroundColor),a=m?m[1].split(/[\s,\/]+/).filter(Boolean):[];
-    return !(a.length===4&&parseFloat(a[3])===0)||s.backgroundImage!=='none'
+    return !(a.length===4&&parseFloat(a[3])===0)
   });
-  var faint=parseFloat(getComputedStyle(document.body).opacity)<1;
+  var pic=[document.documentElement,document.body].some(function(n){return getComputedStyle(n).backgroundImage!=='none'});
+  var faint=[document.documentElement,document.body].some(function(n){return parseFloat(getComputedStyle(n).opacity)<1});
   if(paint)put('back','fix','Custom CSS in this source paints a background. Clear it, or set background-color to rgba(0, 0, 0, 0).');
+  else if(pic)put('back','fix','Custom CSS in this source adds a background picture or gradient. Clear it if you see a box.');
   else if(faint)put('back','fix','Custom CSS in this source makes the page faint. Look for “opacity” and remove it.');
-  else put('back','ok','See-through. If your widget has a solid box, the widget draws it.')
+  else put('back','ok','This source is see-through. If your widget isn’t, compare its Custom CSS with this one.')
 }
 setInterval(back,1000);back();
 /* Frame rate and freezes, from the page's own paint calls. */
 var n=0,t0=0,last=0,longest=0;
+document.addEventListener('visibilitychange',function(){t0=last=n=0});
 function tick(now){
   if(last&&now-last>2500)longest=Math.max(longest,now-last);
   last=now;n++;
@@ -109,8 +112,8 @@ function tick(now){
   if(!t0){t0=now;n=0}
   else if(now-t0>=4000){
     var f=Math.round(n*1000/(now-t0));t0=now;n=0;
-    if(longest)put('fps','fix','Froze for '+Math.round(longest/1000)+' s at some point, now '+f+' frames a second. Hidden sources pause; a visible one should not.');
-    else if(f<24)put('fps','fix',f+' frames a second. Motion will look choppy. Close other browser sources and test again.');
+    if(longest)put('fps','fix','Paused for '+Math.round(longest/1000)+' s, now '+f+' frames a second. If this source was on screen the whole time, OBS was struggling.');
+    else if(f<24)put('fps','fix',f+' frames a second, so motion looks choppy. Check this source’s custom frame rate first, then how busy the computer is.');
     else put('fps','ok',f+' frames a second.')
   }
   requestAnimationFrame(tick)
@@ -121,27 +124,20 @@ put('fps','wait','Measuring for 4 seconds…');requestAnimationFrame(tick);
   var name='',gl=null;
   try{gl=document.createElement('canvas').getContext('webgl');if(gl){var x=gl.getExtension('WEBGL_debug_renderer_info');name=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER))}}catch(e){}
   if(!gl)put('gpu','info','No 3D drawing. A 3D widget will need browser source hardware acceleration: Settings, Advanced, then restart OBS.');
-  else if(/swiftshader|llvmpipe|softpipe|basic render|software/i.test(name))put('gpu','info','The processor is doing the drawing. If widgets stutter, turn on browser source hardware acceleration in Settings, Advanced.');
-  else put('gpu','ok','The graphics card is doing the drawing.');
+  else if(/swiftshader|llvmpipe|softpipe|basic render|software/i.test(name))put('gpu','info','3D drawing runs on the processor. If widgets stutter, turn on browser source hardware acceleration in Settings, Advanced.');
+  else if(!name||/^webkit webgl$/i.test(name))put('gpu','info','3D drawing works. OBS doesn’t say what draws it.');
+  else put('gpu','ok','3D drawing works, using the graphics card.');
   if(gl){var lose=gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext()}
 })();
 /* Internet: open and close Twitch's public chat connection. Nothing is sent. */
 (function(){
   if(preview){put('net','info','Checked when you load this in OBS.');return}
-  put('net','wait','Trying Twitch chat…');
-  var done=false,ws,fail=function(){if(done)return;done=true;put('net','fix','Twitch chat didn’t answer. A firewall, VPN or network filter may be blocking live widgets.')};
-  try{ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');ws.onopen=function(){if(done)return;done=true;put('net','ok','Reached Twitch chat, so live widgets can get through.');ws.close()};ws.onerror=fail;setTimeout(function(){fail();try{ws.close()}catch(e){}},9000)}catch(e){fail()}
+  put('net','wait','Trying Twitch’s chat server…');
+  var done=false,ws,fail=function(){if(done)return;done=true;put('net','fix','Couldn’t reach Twitch’s chat server. A firewall, VPN or network filter may be in the way.')};
+  try{ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');ws.onopen=function(){if(done)return;done=true;put('net','ok','Reached Twitch’s chat server. Your widget’s own server isn’t tested.');ws.close()};ws.onerror=fail;setTimeout(function(){fail();try{ws.close()}catch(e){}},9000)}catch(e){fail()}
 })();
-/* Restarts */
-(function(){
-  if(preview){put('again','info','Counted when you load this in OBS.');return}
-  try{
-    var k='obs-test-loads',list=JSON.parse(localStorage.getItem(k)||'[]').filter(function(t){return born-t<6e5});
-    list.push(born);localStorage.setItem(k,JSON.stringify(list.slice(-50)));
-    if(list.length>2)put('again','info','Started '+list.length+' times in 10 minutes. On scene changes, that is the “Shutdown source” or “Refresh browser source” tick box.');
-    else put('again','ok','Switch scenes and come back: if this page starts over, so will your widget.')
-  }catch(e){put('again','info','This source can’t save anything between restarts.')}
-})();
+/* Restarts: the start time is the whole test. No storage, because OBS sources share it. */
+put('again','info','At '+new Date(born).toTimeString().slice(0,8)+'. If this time changes when you switch scenes, this source is restarting.');
 /* Browser */
 (function(){
   var m=/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent),v=m?+m[1]:0;
@@ -162,14 +158,14 @@ put('fps','wait','Measuring for 4 seconds…');requestAnimationFrame(tick);
   }
   addEventListener('pointerdown',function(){ac.resume()});put('sound','wait','Starting…');setTimeout(beep,600);setInterval(beep,2000)
 })();
-/* Count one real OBS test per source per day. Never in the preview. */
+/* Count at most one real OBS test a day for each OBS. Never in the preview. */
 if(obs&&!preview){
   var day=new Date().toISOString().slice(0,10),seen='';
-  try{seen=localStorage.getItem('obs-test-counted');localStorage.setItem('obs-test-counted',day)}catch(e){}
+  try{seen=localStorage.getItem('obs-test-counted')}catch(e){}
   if(seen!==day){
     window.goatcounter={no_onload:true};
     var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://rentleyai.goatcounter.com/count';
-    s.onload=function(){if(window.goatcounter.count)window.goatcounter.count({path:'obs-test-in-obs',title:'Test card loaded in OBS',event:true})};
+    s.onload=function(){if(!window.goatcounter.count)return;window.goatcounter.count({path:'obs-test-in-obs',title:'Test card loaded in OBS',event:true});try{localStorage.setItem('obs-test-counted',day)}catch(e){}};
     document.head.appendChild(s)
   }
 }
