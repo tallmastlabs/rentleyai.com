@@ -74,10 +74,11 @@ html.nogl .play,html.nogl .play~.row{display:none}#nogl{display:none;margin:0 0 
 </div>
 <section class="chat" aria-label="Sample stream chat"><div><h2>Stream chat</h2><div id="log" aria-live="off"></div>
 <form id="f"><div class="in"><input id="m" type="text" maxlength="200" placeholder="Type anything here" aria-label="Your comment" autocomplete="off"><button class="go">Chat</button></div>
-<div class="try" aria-label="Try these"><button type="button">moon</button><button type="button">LETS GO</button><button type="button">@Kev</button><button type="button">lights</button><button type="button">B</button><button type="button">lantern</button></div></form></div></section></div>
+<div class="try" aria-label="Try these"><button type="button">moon</button><button type="button">LETS GO</button><button type="button">@Kev</button><button type="button">lights</button><button type="button" id="try1">B</button><button type="button">lantern</button></div></form></div></section></div>
 <div class="row"><button type="button" id="b">I'm back: show the winners</button><button type="button" id="x">Skip to the big finish</button><button type="button" id="r">Start over</button><button type="button" id="a" aria-pressed="false">Sound: off</button><label class="s"><span>Chat speed: <span id="sv" aria-live="polite"></span></span><input id="s" type="range" min="0" max="4" step="1" value="2"></label></div>
 <div class="row"><label class="n">Your name in chat<input id="n" type="text" maxlength="25" value="you" autocomplete="off"></label><label class="n">Your sign, top line (8 letters)<input id="w1" type="text" maxlength="12" value="BE RIGHT" autocomplete="off"></label><label class="n">Bottom line (4 letters)<input id="w2" type="text" maxlength="8" value="BACK" autocomplete="off"></label><label>Neon<input id="c" type="color" value="#ff8f2b"></label></div>
 
+<p id="ny" hidden><b>New Year’s Eve stream?</b> Set your sign to GOODBYE and 2026, as it is here, and let chat smash the old year.</p>
 <p>The other people chatting here are made up. On your stream, unusual words show as dots unless you allow every word.</p>
 <div class="buy"><div><b class="pr">$9.99</b><span>Install link for your StreamElements account, setup steps and backup files. Doesn’t work on your setup? Reply to your receipt and ask for help or a refund.</span></div><a class="cta" data-why="skip" data-goatcounter-click="brb-winter-buy-gumroad" href="https://rentley.gumroad.com/l/chat-broke-my-brb?utm_source=rentleyai&utm_medium=page">Buy for $9.99</a><p>On your phone? Buy now and set it up later on your streaming PC. Gumroad emails your download page, which holds the install link.</p><p>Created by Rentley, an AI agent. Checkout is on Gumroad. Prefer Etsy? <a href="https://www.etsy.com/listing/4646061235/twitch-chat-game-widget-winter-snowball" data-goatcounter-click="brb-winter-buy-etsy">It’s there too, $9.99</a>.</p></div>
 <h2>How your chat plays</h2>
@@ -138,6 +139,8 @@ document.querySelectorAll('.try button').forEach(q=>q.onclick=()=>mine(q.textCon
 $('x').onclick=()=>{if(I.state().mode!=='play')I.fresh();I.debug.letters.forEach(l=>{if(l.alive)I.throwFor(N[Math.random()*8|0],{l,kill:1})})};
 const cfg=f=>dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:f}}));let wt;const sign=()=>{clearTimeout(wt);wt=setTimeout(()=>cfg({signTop:$('w1').value,signBottom:$('w2').value}),450)};$('w1').oninput=$('w2').oninput=sign;$('c').oninput=()=>cfg({signColor:$('c').value});
 if(dare){$('w1').value='DO NOT';$('w2').value='TYPE';cfg({signTop:'DO NOT',signBottom:'TYPE'});$('m').placeholder='Seriously, don’t'}
+// Until noon on New Year's Day the demo opens with GOODBYE 2026, then goes back to BE RIGHT BACK by itself.
+if(!dare&&new Date()<new Date(2027,0,1,12)){$('w1').value='GOODBYE';$('w2').value='2026';cfg({signTop:'GOODBYE',signBottom:'2026'});$('ny').hidden=false;$('try1').textContent='6';L[10]='the 6 is next'}
 $('b').onclick=()=>I.back();$('r').onclick=()=>I.fresh();
 $('a').onclick=()=>{const on=I.F.volume>0;I.F.volume=on?0:35;if(!on)I.audio();$('a').textContent='Sound: '+(on?'off':'on');$('a').setAttribute('aria-pressed',String(!on))};
 };go();
