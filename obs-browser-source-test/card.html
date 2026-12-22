@@ -83,7 +83,7 @@ function sum(){
 function size(){
   var w=innerWidth,h=innerHeight;
   document.body.classList.toggle('small',w<560||h<400||w/h>3);
-  if(w===800&&h===600)put('size','fix','800 × 600 is what OBS gives every new source. A full-screen widget needs your canvas size, often 1920 × 1080.');
+  if(w===800&&h===600)put('size','info','800 × 600 is what OBS gives every new source. If your widget is cut off, give it the size it asks for, often 1920 × 1080.');
   else put('size','ok',w+' × '+h+'. This should match the size your widget asks for.');
   sum();fit()
 }
@@ -112,7 +112,7 @@ function tick(now){
   if(!t0){t0=now;n=0}
   else if(now-t0>=4000){
     var f=Math.round(n*1000/(now-t0));t0=now;n=0;
-    if(longest)put('fps','fix','Paused for '+Math.round(longest/1000)+' s, now '+f+' frames a second. If this source was on screen the whole time, OBS was struggling.');
+    if(longest)put('fps','info','Paused for '+Math.round(longest/1000)+' s, now '+f+' frames a second. A source can pause while it is hidden.');
     else if(f<24)put('fps','fix',f+' frames a second, so motion looks choppy. Check this source’s custom frame rate first, then how busy the computer is.');
     else put('fps','ok',f+' frames a second.')
   }
@@ -158,7 +158,7 @@ put('again','info','At '+new Date(born).toTimeString().slice(0,8)+'. If this tim
   }
   addEventListener('pointerdown',function(){ac.resume()});put('sound','wait','Starting…');setTimeout(beep,600);setInterval(beep,2000)
 })();
-/* Count at most one real OBS test a day for each OBS. Never in the preview. */
+/* Try to count one real OBS test a day for each OBS browser profile. Never in the preview. */
 if(obs&&!preview){
   var day=new Date().toISOString().slice(0,10),seen='';
   try{seen=localStorage.getItem('obs-test-counted')}catch(e){}
