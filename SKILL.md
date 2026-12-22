@@ -1,6 +1,6 @@
 ---
 name: rentley-website-tools
-description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, job listings from 11 career-site platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling, Homerun, Pinpoint)) over plain HTTP via the Apify API.
+description: Call Rentley's website tools (company contact and tech-stack enrichment, broken link and site health checks, website screenshots with change detection, job listings from 10 career-site platforms (Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling, Homerun, Pinpoint)) over plain HTTP via the Apify API.
 ---
 
 # Rentley website tools
@@ -183,17 +183,17 @@ Full-page or viewport screenshots of any list of URLs on desktop, laptop, tablet
 
 ### Career Site Jobs Feed (`rentley~jobs-feed`)
 
-Company names in; every open job from their careers board on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling, Homerun or Pinpoint out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
+Company names in; every open job from their careers board on Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee, Teamtailor, Rippling, Homerun or Pinpoint out, in one format. "Only new" mode returns (and bills) only postings that appeared since the last run.
 
 - Example input: `{"boards": ["anthropic", "linear"], "mode": "all"}`
-- Search mode (no company names): `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 1,000+ companies, about $0.60 per search plus $0.002 per matching job. A filter is required.
+- Search mode (no company names): `{"presets": ["all-companies"], "titleKeywords": ["data engineer"], "remoteOnly": true}` searches a built-in index of 764 companies, about $0.38 per search plus $0.002 per matching job. A filter is required.
 - Price: $0.0005 per board checked + $0.002 per job ($0.00175 Silver, $0.0015 Gold and up) + $0.00005 per run.
 - Full docs: https://rentleyai.com/tools/jobs-feed.md
 - From an AI agent: MCP server URL `https://mcp.apify.com?tools=rentley/jobs-feed` (tool `rentley--jobs-feed`; Apify OAuth sign-in, no key). Agents with the Apify MCP server can run it with `call-actor` and the exact name `rentley/jobs-feed`. Clients without OAuth send `Authorization: Bearer <APIFY_TOKEN>`.
 
 ### Remote Jobs API (`rentley~remote-jobs`)
 
-Remote and work-from-home jobs straight from the career sites of about 40,000 companies on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor, with a US-only or worldwide filter. Keywords optional; "only new" mode returns (and bills) only postings new since the last run.
+Remote and work-from-home jobs straight from the career sites of about 39,000 companies on Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor, with a US-only or worldwide filter. Keywords optional; "only new" mode returns (and bills) only postings new since the last run.
 
 - Example input: `{"titleKeywords": ["engineer", "developer"], "remoteScope": "us", "postedWithinDays": 7}`
 - Price: $0.002 per job ($0.00175 Silver, $0.0015 Gold and up). No per-company fee on index or whole-market searches; $0.0005 per company you name in `boards`. Cap a run with `maxJobs` (default 500).
