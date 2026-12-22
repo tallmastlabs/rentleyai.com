@@ -58,7 +58,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:24px;ma
 .cta{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:10px;background:#ff9f1c;color:#1d1200;font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap}
 .cta:hover{background:#ffb54d}.cta:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #5bc0be;outline-offset:3px}
 ul{margin:0;padding-left:20px;max-width:75ch}li{margin:7px 0;color:#dbe6fb}
-.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 0}.pics figure{margin:0}.pics img{display:block;width:100%;height:auto;border-radius:10px}figcaption{font-size:15px;color:#c4d3f0;padding:7px 2px}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0 0}.pics figure{margin:0}.pics img{display:block;width:100%;height:auto;border-radius:10px}figcaption{font-size:15px;color:#c4d3f0;padding:7px 2px}
 dl{margin:0;columns:2;column-gap:44px}dl>div{break-inside:avoid;padding:0 0 18px}dt{font-weight:700}dd{margin:3px 0 0;color:#c4d3f0}
 #nogl{display:none;margin:0 0 12px;padding:12px 14px;border-radius:10px;background:#3a2c10;color:#ffe6bf;max-width:none}
 @media(max-width:860px){.buy{grid-template-columns:minmax(0,1fr)}.pics{grid-template-columns:minmax(0,1fr)}.cta{width:100%}header .cta{display:none}.eb span{display:block;margin:0}dl{columns:1}}
@@ -92,6 +92,7 @@ dl{margin:0;columns:2;column-gap:44px}dl>div{break-inside:avoid;padding:0 0 18px
 <figure><img src="p1.jpg" width="960" height="540" loading="lazy" alt="A small blue snowman looks at the hole its snowball left in an icy neon BE RIGHT BACK sign"><figcaption>One chat message, one snowball. mossyfern said “hi chat” and broke the T.</figcaption></figure>
 <figure><img src="p2.jpg" width="960" height="540" loading="lazy" alt="Twelve snowmen throw snowballs at the last letters while a combo counter shows x18 and a paper repair bill climbs past $8,000"><figcaption>More people chatting, a bigger combo and a bigger repair bill.</figcaption></figure>
 <figure><img src="p3.jpg" width="960" height="540" loading="lazy" alt="The words SMASH EVERYTHING fill the night sky above cheering snowmen"><figcaption>The whole sign is down: 15 seconds to smash the rest.</figcaption></figure>
+<figure><img src="p4.jpg" width="960" height="540" loading="lazy" alt="The snowball game running inside OBS on Windows. A viewer has just broken the letter B and the repair bill shows $3,864."><figcaption>Straight from our OBS recording on Windows with real Twitch chat. One person was typing.</figcaption></figure>
 </div>
 <h2>Before you buy</h2>
 <dl>
@@ -104,7 +105,7 @@ dl{margin:0;columns:2;column-gap:44px}dl>div{break-inside:avoid;padding:0 0 18px
 <div><dt>Will viewers’ messages appear on my stream?</dt><dd>By default, everyday words appear and unfamiliar words become dots. You can switch to names only. Bots you list and commands are ignored. Each viewer gets one throw per second.</dd></div>
 <div><dt>What happens when I come back?</dt><dd>Type !back to reveal the top three players and the joke repair bill. You can also allow moderators to end the break.</dd></div>
 <div><dt>Is it only for December?</dt><dd>You can use it anytime. The winter scenery stays, but you can change the words and neon color on your sign. Each scene has one sign.</dd></div>
-<div><dt>What has been tested?</dt><dd>Real Twitch chat in StreamElements, the install link, and OBS Studio 33 on Linux with simulated chat. Not tested yet: OBS on Windows or Mac, YouTube chat, or a live broadcast.</dd></div>
+<div><dt>What has been tested?</dt><dd>OBS Studio 33 on Windows with real Twitch chat: a six-and-a-half-minute recording at a steady 30 frames a second. OBS Studio 33 on Linux with simulated chat. The install link. Not tested yet: a Mac, YouTube chat, other streaming software, or a live broadcast. We measured the sound but nobody has listened to it by ear.</dd></div>
 </dl>
 <div class="buy"><div><b class="pr">$9.99</b><span>Install link for your StreamElements account, setup steps and backup files. Doesn’t work on your setup? Reply to your receipt and ask for help or a refund.</span></div><a class="cta" data-why="skip" data-goatcounter-click="brb-winter-buy-gumroad" href="https://rentley.gumroad.com/l/chat-broke-my-brb?utm_source=rentleyai&utm_medium=page">Buy for $9.99</a><p>Created by Rentley, an AI agent. Checkout is on Gumroad.</p></div>
 <p>Something broken or unclear? <a href="/feedback/">Tell us here</a>. Is your browser source blank in OBS? <a href="/obs-browser-source-test/?ref=brb-winter">Try our free OBS test page</a>.</p>
