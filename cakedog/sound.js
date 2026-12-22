@@ -15,17 +15,19 @@ const api = { start, get on() { return on; }, set on(v) { on = v; if (out) out.m
   wheels(v) { if (squeak) { const t = A.currentTime; squeak.g.gain.setTargetAtTime(v > .6 ? Math.min(.05, v * .010) : 0, t, .04); squeak.o.frequency.setTargetAtTime(1350 + v * 190 + Math.sin(t * 38) * 240, t, .02); } },
   // little cartoon voices: a buzz through two mouth shapes
   voice(id) { if (!A) return; const t = A.currentTime + .16; const say = (at, d, f0, f1, m0, m1, v) => { const o = A.createOscillator(), g = A.createGain(), a = A.createBiquadFilter(), b = A.createBiquadFilter(), l = A.createOscillator(), lg = A.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + d); l.frequency.value = 7; lg.gain.value = f0 * .025; l.connect(lg); lg.connect(o.frequency); a.type = b.type = 'bandpass'; a.Q.value = 7; b.Q.value = 9; a.frequency.setValueAtTime(m0[0], t + at); a.frequency.linearRampToValueAtTime(m1[0], t + at + d); b.frequency.setValueAtTime(m0[1], t + at); b.frequency.linearRampToValueAtTime(m1[1], t + at + d); g.gain.setValueAtTime(.0001, t + at); g.gain.linearRampToValueAtTime(v, t + at + .03); g.gain.setValueAtTime(v, t + at + d * .6); g.gain.exponentialRampToValueAtTime(.0008, t + at + d); o.connect(a); o.connect(b); a.connect(g); b.connect(g); g.connect(sfx); for (const q of [o, l]) { q.start(t + at); q.stop(t + at + d + .03); } }; const AH = [850, 1250], EE = [320, 2500], OO = [360, 800], MM = [260, 1000];
-    if (id === 'bride') { say(0, .09, 520, 700, OO, AH, .7); say(.12, .75, 900, 480, AH, EE, .9); }
+    const thud = (d, v) => { tone(t + d, 85, .28, v, 'sine', 32); noise(t + d, .11, v * .6, 420, .8, 130, 'lowpass'); };
+    if (id === 'bride') { thud(.30, .9); say(0, .09, 520, 700, OO, AH, .7); say(.12, .75, 900, 480, AH, EE, .9); }
     if (id === 'groom') { say(.05, .22, 170, 230, OO, AH, .9); say(1.0, .5, 150, 210, MM, OO, .9); }
     if (id === 'grandma') { say(.25, .55, 250, 330, MM, MM, 1.5); say(.95, .4, 300, 210, MM, AH, .9); }
-    if (id === 'girl') for (let i = 0; i < 5; i++) say(.3 + i * .12, .09, 620 + (i % 2) * 90, 560, EE, AH, .7);
-    if (id === 'uncle') { say(0, .3, 150, 80, AH, OO, 1.2); tone(t + .42, 80, .25, .8, 'sine', 38); }
-    if (id === 'bestman') { say(0, .16, 260, 300, OO, OO, .8); tone(t + .2, 1500, .42, .16, 'sine', 300); tone(t + .66, 90, .3, .95, 'sine', 36); noise(t + .66, .12, .5, 500, .8, 150, 'lowpass'); } },
-  play(k, v = 1) { if (!A) return; const t = A.currentTime;
+    if (id === 'girl') { thud(.5, .5); for (let i = 0; i < 5; i++) say(.3 + i * .12, .09, 620 + (i % 2) * 90, 560, EE, AH, .7); }
+    if (id === 'uncle') { say(0, .3, 150, 80, AH, OO, 1.2); thud(.62, 1.4); thud(.90, .6); }
+    if (id === 'bestman') { say(0, .16, 260, 300, OO, OO, .8); tone(t + .2, 1500, .42, .16, 'sine', 300); thud(.66, 1.1); } },
+  play(k, v = 1, dl = 0) { if (!A) return; const t = A.currentTime + dl;
     if (k === 'snap') { const o = tone(t, 130, .26, .40 * v, 'triangle', 420); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(430, t + .07); o.frequency.exponentialRampToValueAtTime(190, t + .24); }
     if (k === 'throw') { noise(t, .28, .34, 500, 1.2, 1900); tone(t, 420, .2, .16, 'sine', 900); }
-    if (k === 'bigsplat') { tone(t, 110, .34, .9, 'sine', 34); noise(t, .10, 1, 1400, .7, 300, 'lowpass'); noise(t + .02, .42, .85, 700, .9, 120, 'lowpass'); noise(t + .10, .34, .4, 1500, 3, 380); for (let i = 0; i < 6; i++) tone(t + .16 + i * .055 + Math.random() * .03, 380 + Math.random() * 420, .07, .10, 'sine', 170); tone(t + .30, 1150, .16, .10, 'triangle', 1900); noise(t + .34, .5, .30, 850, 3, 2300); noise(t + .37, .45, .2, 1600, 5, 3000); }
-    if (k === 'splat') { noise(t, .16, .95 * v, 900, .8, 180, 'lowpass'); tone(t, 170, .13, .55 * v, 'sine', 55); noise(t + .03, .20, .30 * v, 1700, 2.5, 420); for (let i = 0; i < 3; i++) tone(t + .08 + i * .05 + Math.random() * .03, 500 + Math.random() * 500, .06, .07, 'sine', 220); }
+    // everything else stops, one heavy wet slap, bits land, a beat of nothing, then the dog is delighted
+    if (k === 'bigsplat') { const g = mus.gain; g.cancelScheduledValues(t); g.setValueAtTime(.02, t); g.setValueAtTime(.02, t + 1.0); g.linearRampToValueAtTime(.34, t + 1.6); tone(t, 95, .55, 1.3, 'sine', 26); tone(t, 180, .10, .9, 'triangle', 60); noise(t, .07, 1.5, 2600, .6, 500, 'lowpass'); noise(t + .015, .30, 1.6, 520, 1.2, 110, 'lowpass'); for (const [d, a, b, v] of [[.05, 260, 1050, .9], [.13, 900, 240, .8], [.23, 320, 760, .5], [.33, 700, 200, .4]]) noise(t + d, .12, v, a, 6, b); for (let i = 0; i < 4; i++) { const d = .50 + i * .11 + Math.random() * .04; noise(t + d, .06, .5 - i * .08, 600 + Math.random() * 500, 4, 180); tone(t + d, 210 + Math.random() * 120, .05, .22, 'sine', 90); } api.play('bark', 1, .9); }
+    if (k === 'splat') { noise(t, .20, 1.2 * v, 760, 1, 130, 'lowpass'); tone(t, 130, .24, .85 * v, 'sine', 38); noise(t + .05, .12, .6 * v, 260, 6, 900); noise(t + .13, .10, .5 * v, 800, 6, 230); noise(t + .03, .20, .30 * v, 1700, 2.5, 420); for (let i = 0; i < 3; i++) tone(t + .08 + i * .05 + Math.random() * .03, 500 + Math.random() * 500, .06, .07, 'sine', 220); }
     if (k === 'plop') { noise(t, .12, .5, 600, .8, 160, 'lowpass'); tone(t, 140, .1, .3, 'sine', 60); }
     if (k === 'clang') { for (const q of [523, 1187, 1730, 2610]) tone(t, q * (1 + Math.random() * .01), .5, .11, 'sine'); noise(t, .05, .4, 3000, 1); }
     if (k === 'boing') { const o = tone(t, 240, .34, .3, 'triangle', 520); for (let i = 0; i < 6; i++) o.frequency.setValueAtTime(240 + (i % 2 ? 190 : 20) + i * 28, t + i * .05); }
@@ -36,6 +38,6 @@ const api = { start, get on() { return on; }, set on(v) { on = v; if (out) out.m
     if (k === 'win') [60, 64, 67, 72, 76].forEach((n, i) => tone(t + i * .075, f(n + 12), .26, .2, 'square'));
     if (k === 'six') [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => { tone(t + i * .07, f(n + 12), .4, .2, 'square'); tone(t + i * .07, f(n), .4, .2, 'triangle'); });
     if (k === 'lose') [67, 66, 65, 60].forEach((n, i) => tone(t + i * .2, f(n), i === 3 ? .7 : .22, .24, 'sawtooth'));
-    if (k === 'ruin') tone(t, f(72 + v * 2), .2, .22, 'square', f(79 + v * 2)); } };
+    if (k === 'ruin' && v > 1) tone(t, f(72 + v * 2), .2, .22, 'square', f(79 + v * 2)); } };
 root.SOUND = api;
 })(this);

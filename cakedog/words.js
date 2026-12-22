@@ -15,12 +15,14 @@ root.WORDS = {
   kept: ['They love it. It\'s going on the wall.', 'They\'re framing it. You failed.', 'That\'s the Christmas card now.']
 };
 WORDS.star = {
-  grandma: ['GRANDMOTHER ONLY GUEST TO ENJOY WEDDING', 'GRANDMA RATES DISASTER "DELICIOUS"', 'GRANDMA ASKS IF THERE IS MORE'],
-  bestman: ['BEST MAN FAINTS BEFORE SPEECH. GUESTS RELIEVED.', 'BEST MAN DOWN. RINGS MISSING.', 'BEST MAN LYING DOWN "BY CHOICE"'],
-  groom: ['GROOM CAN\'T SEE WHAT HE\'S MARRYING', 'GROOM WEARS CAKE. BRIDE SAYS IMPROVEMENT.', 'GROOM LAST SEEN INSIDE DESSERT'],
-  girl: ['FLOWER GIRL NOW MOSTLY FLOUR', 'FLOWER GIRL MOVES INTO CAKE', 'CHILD FOUND IN CAKE, REFUSES TO LEAVE'],
-  uncle: ['UNCLE RAY CLAIMS HE CAUGHT IT', 'UNCLE RAY FALLS FOR DESSERT', 'UNCLE RAY TAKES FAMILY DOWN WITH HIM'],
-  bride: ['BRIDE "FINE". EVERYONE STEP BACK.', 'BRIDE THROWS BOUQUET EARLY AND HARD', 'SOMETHING OLD, SOMETHING NEW, SOMETHING VANILLA']
+  kiss: ['YOU MAY NOW LICK THE GROOM', 'GROOM SAYS "I DO" TO WRONG PARTY', 'BRIDE REPLACED AT SHORT NOTICE'],
+  wrong: ['GROOM KISSES WRONG ONE', 'BRIDE MEETS THE OTHER WOMAN', 'GROOM: "SOMETHING ABOUT HER BREATH"'],
+  uncle: ['UNCLE RAY NOW A BENCH', 'UNCLE RAY DOWN. DOG COMFORTABLE.', 'DOG ACCEPTS UNCLE RAY AS SOFA'],
+  grandma: ['GRANDMA REFUSES TO SHARE', 'GRANDMA RATES DISASTER "DELICIOUS"', 'GRANDMOTHER ONLY GUEST TO ENJOY WEDDING'],
+  bestman: ['BEST MAN REPLACED BY BETTER BOY', 'BEST MAN PLANTED', 'NEW BEST MAN HAS LOST RING. ATE IT.'],
+  girl: ['FLOWER GIRL MOVES INTO CAKE', 'FLOWER GIRL NOW MOSTLY FLOUR', 'CHILD REFUSES TO LEAVE CAKE'],
+  bride: ['ONLY ONE OF THESE BRIDES IS "FINE"', 'BRIDE SAYS SHE IS "FINE"', 'BRIDE OUTSHONE AT OWN WEDDING']
 };
-WORDS.pick = function (r, take, one) { if (r.star && !r.one && r.n < 6) { const a = WORDS.star[r.star]; return a[take % a.length]; } const W = WORDS, k = a => a[(take * 7 + r.n * 3 + r.best) % a.length], hit = id => r.by[id]; if (!r.ok) return k(r.n ? W.few : r.tiersLeft ? W.fail : W.empty); if (r.one) return k(W.one); if (r.n === 6) return k(W.six); if (r.n === 5) return W.onlyClean[r.clean[0]]; if (Object.values(r.by).includes('bank')) return k(W.bank); if (hit('bride') && hit('groom') && take % 2) return k(W.couple); const ids = Object.keys(r.by).filter(i => r.by[i] === 'direct'); if (ids.length && take % 3) return k(W.hit[ids[take % ids.length]]); return k(W.few); };
+WORDS.used = {};
+WORDS.pick = function (r, take, one) { if (r.star) { const a = WORDS.star[r.star], n = WORDS.used[r.star] || 0; WORDS.used[r.star] = n + 1; return a[n % a.length]; } const W = WORDS, k = a => a[(take * 7 + r.n * 3 + r.best) % a.length], hit = id => r.by[id]; if (!r.ok) return k(r.n ? W.few : r.tiersLeft ? W.fail : W.empty); if (r.one) return k(W.one); if (r.n === 6) return k(W.six); if (r.n === 5) return W.onlyClean[r.clean[0]]; if (Object.values(r.by).includes('bank')) return k(W.bank); if (hit('bride') && hit('groom') && take % 2) return k(W.couple); const ids = Object.keys(r.by).filter(i => r.by[i] === 'direct'); if (ids.length && take % 3) return k(W.hit[ids[take % ids.length]]); return k(W.few); };
 })(window);
