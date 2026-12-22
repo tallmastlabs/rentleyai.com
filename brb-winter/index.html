@@ -123,17 +123,19 @@ var sent=false;window.started=function(){if(sent)return;sent=true;var n=0;(funct
 <script src="widget.js"></script>
 <script>
 addEventListener('DOMContentLoaded',()=>{const $=i=>document.getElementById(i);if(document.documentElement.className==='nogl')return;$('f').onsubmit=e=>e.preventDefault();const go=()=>{const I=window.ICE;if(!I)return setTimeout(go,60);I.F.volume=0;I.F.showMsg='all';
+let dare=/[?&]dare\b/.test(location.search);if(dare)$('s').value=0;
 const N=['alex','mossyfern','DJ_Pickle','TurboNana','quietstorm','Kev','pixel_pat','lunaaa','grumblefish','NoodleBoss','ravenly','Big_Toast','sol','miniMarsh','OttoVonBark','jess_k','frostbyte','Waffles'],V=[0,12,45,120,300],T=['nobody is talking','a few friends','lively','busy','raid'];
 const spd=()=>{$('sv').textContent=T[+$('s').value]};$('s').oninput=spd;spd();
 const C=['#ff4500','#1e90ff','#a970ff','#00c97f','#ff69b4','#daa520','#22b8cf','#ff2e4d','#9acd32','#ff8c1a'];
 const L=['hi chat','brb snack','lol','moon','LETS GO','first','who is paying for this','lights','@Kev','one more','the B is next','hello everyone','SMASH IT','lantern','@lunaaa','hahaha','that was me','nice throw','hit the moon','bye bye sign','is this allowed','WOOO','tree','sorry streamer','aim for the crack','gg'];let li=0;
 const log=$('log');const say=(n,m,c,me)=>{I.msg({displayName:n,displayColor:c,nick:n.toLowerCase(),userId:'d-'+n,text:m,msgId:String(Math.random()),first:me});const p=document.createElement('p'),b=document.createElement('b');b.textContent=n;b.style.color=c;p.append(b,': '+m);if(me)p.className='me';log.append(p);while(log.children.length>40)log.firstChild.remove()};
 let still=0;(function tick(){const v=V[+$('s').value];if(v&&!document.hidden&&!window.__off&&performance.now()>still){const i=Math.random()*(v<20?5:v<60?9:N.length)|0;say(N[i],L[li++%L.length],C[i%10])}setTimeout(tick,v?60000/v*(.5+Math.random()):400)})();
-const mine=m=>{if(!m.trim())return;started();if(/^!back$/i.test(m.trim())){I.back();return}still=performance.now()+1500;say($('n').value.trim()||'you',m,'#ff9f1c',1)};
+const mine=m=>{if(!m.trim())return;started();if(dare){dare=false;$('s').value=2;spd();$('m').placeholder='Type anything here'}if(/^!back$/i.test(m.trim())){I.back();return}still=performance.now()+1500;say($('n').value.trim()||'you',m,'#ff9f1c',1)};
 $('f').onsubmit=e=>{e.preventDefault();mine($('m').value||'hello');$('m').value='';};
 document.querySelectorAll('.try button').forEach(q=>q.onclick=()=>mine(q.textContent));
 $('x').onclick=()=>{if(I.state().mode!=='play')I.fresh();I.debug.letters.forEach(l=>{if(l.alive)I.throwFor(N[Math.random()*8|0],{l,kill:1})})};
 const cfg=f=>dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:f}}));let wt;const sign=()=>{clearTimeout(wt);wt=setTimeout(()=>cfg({signTop:$('w1').value,signBottom:$('w2').value}),450)};$('w1').oninput=$('w2').oninput=sign;$('c').oninput=()=>cfg({signColor:$('c').value});
+if(dare){$('w1').value='DO NOT';$('w2').value='TYPE';cfg({signTop:'DO NOT',signBottom:'TYPE'});$('m').placeholder='Seriously, don’t'}
 $('b').onclick=()=>I.back();$('r').onclick=()=>I.fresh();
 $('a').onclick=()=>{const on=I.F.volume>0;I.F.volume=on?0:35;if(!on)I.audio();$('a').textContent='Sound: '+(on?'off':'on');$('a').setAttribute('aria-pressed',String(!on))};
 };go();
