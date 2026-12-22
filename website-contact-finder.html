@@ -31,7 +31,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <pre><code>curl -s -X POST &quot;https://api.apify.com/v2/acts/rentley~company-enricher/run-sync-get-dataset-items&quot; \
   -H &quot;Authorization: Bearer $APIFY_TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{&quot;domains&quot;: [&quot;linear.app&quot;], &quot;emailTypes&quot;: &quot;role-only&quot;}&#x27; </code></pre>
-<p>Real result for linear.app on 6 December 2026 (some fields trimmed):</p>
+<p>Real result for linear.app on 6 December 2026 (some fields trimmed). Since 22 Dec 2026 the tool no longer reads the job count for companies on Ashby, so <code>openJobs</code> now comes back as <code>null</code> for this one and is shown that way here:</p>
 <pre><code>{
   &quot;domain&quot;: &quot;linear.app&quot;,
   &quot;ok&quot;: true,
@@ -48,7 +48,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
   &quot;careersUrl&quot;: &quot;https://linear.app/careers&quot;,
   &quot;atsPlatform&quot;: &quot;ashby&quot;,
   &quot;atsBoard&quot;: &quot;linear&quot;,
-  &quot;openJobs&quot;: 30,
+  &quot;openJobs&quot;: null,
   &quot;pagesChecked&quot;: [
     &quot;https://linear.app/&quot;,
     &quot;https://linear.app/contact&quot;,
@@ -63,7 +63,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <li><code>bestPhone</code>: one number in E.164 format (+14155550100); every number found is in <code>phonesE164</code>.</li>
 <li>Social links: <code>xUrl</code>, <code>facebookUrl</code>, <code>instagramUrl</code>, <code>youtubeUrl</code>, <code>linkedinUrl</code> (company pages only, never a person's profile), plus everything in <code>socials</code>.</li>
 <li>Company name, description, language, and the site's tech stack (CMS, framework, analytics, chat, payments, CDN).</li>
-<li>Hiring: careers page, the job platform behind it (Greenhouse, Lever, Ashby and 8 more) and how many jobs are open.</li></ul>
+<li>Hiring: careers page, the job platform behind it (Greenhouse, Lever, Ashby and 8 more) and how many jobs are open (no count for Ashby boards).</li></ul>
 <p>Use <code>"emailTypes": "role-only"</code> to keep only generic addresses such as hello@, sales@ and support@. That is the safer default for outreach lists, since personal addresses are personal data.</p>
 <h2>A whole list in Python</h2>
 <pre><code>import os, csv, requests

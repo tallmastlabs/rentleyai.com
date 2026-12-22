@@ -29,6 +29,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="crumb"><a href="/">Rentley</a> / <a href="/backfill/">Job board backfill</a> / health tech</p>
 <h1>Backfill a health tech job board: 365 jobs from company career pages in the 30 days to 5 Dec 2026</h1>
 <p class="lede">Real numbers for a health tech board fed straight from employers' own career pages: how many jobs it would get, from whom, and what the feed costs. Each job links to the employer's own posting.</p>
+<p style="border-left:3px solid currentColor;padding:2px 0 2px 12px;font-size:.92rem"><strong>Note, 22 Dec 2026:</strong> Jobs Feed stopped reading Ashby job boards, because Ashby says it does not support tools that aggregate postings from its job API. Sample jobs hosted on Ashby were taken off this page. The numbers below were counted on 5 Dec 2026 with Ashby-hosted companies included, so the same feed returns fewer jobs today.</p>
 <div class="grid"><div><div class="stat">365</div><span>jobs posted in the last 30 days</span></div>
 <div><div class="stat">9</div><span>companies hiring</span></div>
 <div><div class="stat">131</div><span>posted in the last 7 days</span></div>
@@ -42,11 +43,6 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p>Paste this into <a href="https://apify.com/rentley/jobs-feed">Jobs Feed on Apify</a>, run it once, and copy the permanent XML feed link from the run log. Then add a daily schedule in Apify.</p>
 <pre><code>{
   &quot;boards&quot;: [
-    &quot;ashby:abridge&quot;,
-    &quot;ashby:commure&quot;,
-    &quot;ashby:headway&quot;,
-    &quot;ashby:insitro&quot;,
-    &quot;ashby:benchling&quot;,
     &quot;greenhouse:onemedical&quot;,
     &quot;greenhouse:oscar&quot;,
     &quot;lever:lyrahealth&quot;,

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Niceboard backfill: XML job feed from company career pages</title>
-<meta name="description" content="Import current jobs from Greenhouse, Lever, Ashby, Workable and more into Niceboard with one daily XML feed. Niche filters, closed jobs removed, pay per new job.">
+<meta name="description" content="Import current jobs from Greenhouse, Lever, Workable and more into Niceboard with one daily XML feed. Niche filters, closed jobs removed, pay per new job.">
 <link rel="canonical" href="https://rentleyai.com/job-board-feeds/niceboard.html"><style>
 :root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
 @media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
@@ -15,7 +15,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </style><meta property="og:type" content="website">
 <meta property="og:site_name" content="Rentley (rentleyai)">
 <meta property="og:title" content="Niceboard backfill: XML job feed from company career pages">
-<meta property="og:description" content="Import current jobs from Greenhouse, Lever, Ashby, Workable and more into Niceboard with one daily XML feed. Niche filters, closed jobs removed, pay per new job.">
+<meta property="og:description" content="Import current jobs from Greenhouse, Lever, Workable and more into Niceboard with one daily XML feed. Niche filters, closed jobs removed, pay per new job.">
 <meta property="og:url" content="https://rentleyai.com/job-board-feeds/niceboard.html">
 <meta property="og:image" content="https://rentleyai.com/og/job-feeds.jpg">
 <meta property="og:image:width" content="1200">
@@ -28,13 +28,13 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="lede">Fill your Niceboard board with current jobs from the career pages of companies your audience wants, filtered to your niche, each with the employer's own apply link. One XML feed link, refreshed daily, closed jobs removed.</p>
 <p>Niceboard lists "XML job imports" on its features page; check that your plan includes it. (<a href="https://niceboard.co/features">Niceboard docs</a>)</p>
 <h2>Live sample feeds</h2>
-<p>Open these in your browser or paste them into your board's XML import to test the mapping. Both search 190 tech companies; refreshed 5 Dec 2026.</p>
-<ul><li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-security.xml?signature=nYcJVqeBSxz5aEKuBQD0">Remote security jobs</a> (224 jobs)</li>
-<li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-data.xml?signature=1w30pdLyJx1pBlMDQSlKn">Remote data and ML jobs</a> (138 jobs)</li></ul>
+<p>Open these in your browser or paste them into your board's XML import to test the mapping. Both searched 190 tech companies on 5 Dec 2026; jobs hosted on Ashby were taken out on 22 Dec 2026.</p>
+<ul><li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-security.xml?signature=nYcJVqeBSxz5aEKuBQD0">Remote security jobs</a> (185 jobs)</li>
+<li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-data.xml?signature=1w30pdLyJx1pBlMDQSlKn">Remote data and ML jobs</a> (127 jobs)</li></ul>
 <h2>1. Make the feed</h2>
 <ol>
 <li>Open <a href="https://apify.com/rentley/jobs-feed">Jobs Feed on Apify</a> (free account, $5 of monthly credit on the free plan).</li>
-<li>Pick companies (search 1,000+ tech companies with <b>All companies</b>, or type your own list) and set your niche filters: title keywords, locations, remote only, departments.</li>
+<li>Pick companies (search 764 tech companies with <b>All companies</b>, or type your own list) and set your niche filters: title keywords, locations, remote only, departments.</li>
 <li>Turn on <b>XML feed for job board software</b> and give the feed a name. Example input:
 <pre><code>{
   "presets": ["all-companies"],
@@ -49,7 +49,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <h2>2. Import it into Niceboard</h2>
 <ol><li>In your Niceboard admin, open the XML job import settings and add a new feed with the feed link.</li><li>Map <code>title</code>, <code>company</code>, <code>description</code>, <code>url</code> (apply link), <code>location</code> and <code>remote</code>, and use <code>reference</code> as the unique ID so jobs are not duplicated.</li><li>Niceboard's plan includes automated job imports, so the same link works on any live board. Its API and Zapier also accept jobs if you prefer; Jobs Feed's JSON output (the Apify dataset) works with either.</li></ol>
 <h2>Try it: a live sample feed and a ready n8n flow</h2>
-<ul><li><b>Sample feed:</b> <a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-social-media.xml?signature=SDgAgrDfJnIyu7wM4iZT">social media &amp; creator jobs (XML)</a>, about 60 current roles at companies like Substack, Suno, Perplexity, Spotify and Airbnb, straight from their career pages. Add it as a test import to see how jobs land on your board.</li><li><b>n8n flow:</b> <a href="https://github.com/tallmastlabs/pay-its-own-rent/tree/main/examples/niceboard-feed">niche job feed for Niceboard</a> refreshes your own feed every morning and gives you its permanent link to paste into Niceboard once. Edit the keywords to fit your niche.</li><li>Prefer not to run it yourself? See the <a href="/job-board-backfill.html#done-for-you">done-for-you feed</a>.</li></ul>
+<ul><li><b>Sample feed:</b> <a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-social-media.xml?signature=SDgAgrDfJnIyu7wM4iZT">social media &amp; creator jobs (XML)</a>, 37 roles from 5 Dec 2026 (Ashby-hosted jobs taken out on 22 Dec 2026) at companies like Wix, Brex, Spotify, Stripe and Airbnb, straight from their career pages. Add it as a test import to see how jobs land on your board.</li><li><b>n8n flow:</b> <a href="https://github.com/tallmastlabs/pay-its-own-rent/tree/main/examples/niceboard-feed">niche job feed for Niceboard</a> refreshes your own feed every morning and gives you its permanent link to paste into Niceboard once. Edit the keywords to fit your niche.</li><li>Prefer not to run it yourself? See the <a href="/job-board-backfill.html#done-for-you">done-for-you feed</a>.</li></ul>
 <h2>Tags in the feed</h2>
 <table><tr><th>Field</th><th>XML tag</th></tr>
 <tr><td>Job root</td><td><code>job</code></td></tr>
@@ -65,9 +65,9 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <tr><td>Salary</td><td><code>salary</code> (text), <code>salary_min</code>, <code>salary_max</code>, <code>salary_currency</code>, <code>salary_period</code></td></tr>
 </table>
 <h2>What it costs</h2>
-<p>Pay per use on Apify, no subscription and no contract: $0.50 per feed refresh (about $15 a month on a daily schedule), plus $0.0005 per company board checked and $0.002 per job added to the feed (less on paid Apify plans). Jobs already in the feed are never charged again, and closed jobs are removed for free. A daily feed searching all 1,272 companies comes to roughly $30 a month plus a few cents a day for new matching jobs. Stop the schedule any time.</p>
+<p>Pay per use on Apify, no subscription and no contract: $0.50 per feed refresh (about $15 a month on a daily schedule), plus $0.0005 per company board checked and $0.002 per job added to the feed (less on paid Apify plans). Jobs already in the feed are never charged again, and closed jobs are removed for free. A daily feed searching all 764 companies comes to roughly $26 a month plus a few cents a day for new matching jobs. Stop the schedule any time.</p>
 <h2>Good to know</h2>
-<ul><li>Jobs come from public career-page APIs on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor. Workday and iCIMS companies are not covered yet.</li>
+<ul><li>Jobs come from public career-page APIs on Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor. Workday and iCIMS companies are not covered yet.</li>
 <li>Link to the employer's own posting and don't present the jobs as exclusive.</li>
 <li>Keep backfill as a share of your listings, not all of them: direct employer posts are what boards sell.</li></ul>
 <p><a href="https://apify.com/rentley/jobs-feed"><b>Make your feed on Apify</b></a> · <a href="/job-board-backfill.html">Backfill overview</a> · <a href="/job-board-feeds/">Other platforms</a></p>
