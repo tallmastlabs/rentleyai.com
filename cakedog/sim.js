@@ -9,7 +9,8 @@ const C = {
   dogMax: 6.4, dogAcc: 34, dogBrake: 30, arrive: .13,
   rest: .82, max: 1.35, k: 330, c: 30, pull: 300, drag: .22,
   mass: 9.5, roll: .55, bounce: .32, dogR: .24, carR: .40,
-  cone: .30, help: .85, peel: .068, sp0: .5, vmin: 2.2, g0: 12, g1: 1.6,
+  cone: .30, help: .85, peel: .068, sp0: .5, ram: 1.8, ram2: 1.7, fan: .35, back: .8,   // back: how much harder the cake holds on when it isn't heading for the guests
+  vmin: 2.2, g0: 12, g1: 1.6,
   up: 2.35, g: 9.8, deck: .52
 };
 // top tier first. r radius, h height, f wobble speed, lim how far it leans before it goes, splash reach, w weight
@@ -41,11 +42,11 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* What each take asks for. Guests learn: each defence is introduced alone, then they mix. */
 const INTRO = [null, null, 'tray', 'duck', 'umbrella', null, 'dodge', 'poncho'];
-const NEED = [2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
+const NEED = [2, 3, 3, 3, 4, 4, 4, 4, 5, 4, 5, 5];
 const DEFOWN = { tray: ['bestman', 'groom'], duck: ['uncle', 'girl'], umbrella: ['grandma', 'bride'], dodge: ['bestman', 'groom'], poncho: ['girl', 'grandma', 'uncle'] };
 function plan(seed, n) {     // n starts at 1
   const R = rng(seed + ':' + n), def = {};
-  const need = n <= NEED.length ? NEED[n - 1] : n < 16 ? 4 : 5;
+  const need = n <= NEED.length ? NEED[n - 1] : 5;
   const pick = a => a[Math.floor(R() * a.length)];
   const intro = INTRO[n - 1];
   if (intro) def[pick(DEFOWN[intro])] = intro;
@@ -59,6 +60,7 @@ function plan(seed, n) {     // n starts at 1
   const at = { [ends[0]]: SPOTS.back[0], [cpl[0]]: SPOTS.back[1], [cpl[1]]: SPOTS.back[2], [ends[1]]: SPOTS.back[3], [low[0]]: SPOTS.front[0], [low[1]]: SPOTS.front[1] };
   if (n === 1) { at.bestman = SPOTS.back[0]; at.groom = SPOTS.back[1]; at.bride = SPOTS.back[2]; at.uncle = SPOTS.back[3]; at.grandma = SPOTS.front[0]; at.girl = SPOTS.front[1]; }
   const lane = n === 1 ? 0 : pick([-1, 0, 1]), flip = n === 1 ? 1 : pick([-1, 1]), start = { dx: lane * 1.05 + flip * .22, dz: n === 1 ? 1.15 : .5 + R() * 1.0, cx: lane * 1.05 - flip * .20, cz: 0 }; start.cz = start.dz + .70;
+  if (n > 2) { const k = (R() < .5 ? -1 : 1) * (.15 + R() * .2); for (const id in at) at[id] = { ...at[id], x: at[id].x + k }; }
   return { n, need, def, at, start, venue: Math.floor((n - 1) / 3) % 4 };
 }
 
@@ -67,7 +69,7 @@ function create(p) {
     plan: p, t: 0, clock: 0, live: false, over: false, ev: [], left: C.shot, emptyAt: 0,
     dog: { x: p.start.dx, z: p.start.dz, vx: 0, vz: 0, h: Math.PI, run: 0 },
     car: { x: p.start.cx, z: p.start.cz, vx: 0, vz: 0, h: 0, ax: 0, az: 0, hit: 0 },
-    aim: null, trail: [], taut: 0, g: { x: 0, z: 0 }, mem: { x: 0, z: 0 }, next: 0, strain: 0,
+    aim: null, trail: [], taut: 0, g: { x: 0, z: 0 }, mem: { x: 0, z: 0 }, next: 0, strain: 0, ram: 0, ramAt: 0, ramV: null,
     tiers: TIERS.map((t, i) => ({ i, on: true, sx: 0, sz: 0, ux: 0, uz: 0 })),
     fly: [], swing: 0, swings: [], hits: 0,
     guests: WHO.map(id => ({ id, x: p.at[id].x, z: p.at[id].z, y: p.at[id].y, x0: p.at[id].x, z0: p.at[id].z, r: BODY[id].r, h: BODY[id].h, def: p.def[id] || null, up: 1, ruined: false, by: null, sx: 0, vx: 0, duck: 0, hitsTaken: 0, fall: 0, warn: 0 }))
@@ -156,7 +158,7 @@ function step(S) {
   { const ox = d.x - c.x, oz = d.z - c.z, o = Math.hypot(ox, oz) || .001, m = C.dogR + C.carR; if (o < m) { const p = (m - o), ux = ox / o, uz = oz / o; d.x += ux * p * .8; d.z += uz * p * .8; c.x -= ux * p * .2; c.z -= uz * p * .2; } }
   { const e = Math.hypot(d.x - c.x, d.z - c.z); if (e > C.max) { const p = e - C.max, ux = (d.x - c.x) / e, uz = (d.z - c.z) / e; c.x += ux * p * .7; c.z += uz * p * .7; d.x -= ux * p * .3; d.z -= uz * p * .3; const out = (c.vx - d.vx) * ux + (c.vz - d.vz) * uz; if (out < 0) { c.vx -= ux * out * .7; c.vz -= uz * out * .7; d.vx += ux * out * .12; d.vz += uz * out * .12; } } }
   // flower border and lawn edges
-  const wall = (o, r, isCar) => { let h = 0; if (o.x < F.xMin - .1 + r) { o.x = F.xMin - .1 + r; if (o.vx < 0) { h = -o.vx; o.vx *= -C.bounce; } } if (o.x > F.xMax + .1 - r) { o.x = F.xMax + .1 - r; if (o.vx > 0) { h = o.vx; o.vx *= -C.bounce; } } if (o.z < F.zMin - .15 + r) { o.z = F.zMin - .15 + r; if (o.vz < 0) { h = -o.vz; o.vz *= -C.bounce; } } if (o.z > F.zMax + .1 - r) { o.z = F.zMax + .1 - r; if (o.vz > 0) { h = o.vz; o.vz *= -C.bounce; } } if (isCar && h > 1.5) say(S, 'bump', { v: h, x: o.x, z: o.z }); };
+  const wall = (o, r, isCar) => { let h = 0; if (o.x < F.xMin - .1 + r) { o.x = F.xMin - .1 + r; if (o.vx < 0) { h = -o.vx; o.vx *= -C.bounce; } } if (o.x > F.xMax + .1 - r) { o.x = F.xMax + .1 - r; if (o.vx > 0) { h = o.vx; o.vx *= -C.bounce; } } if (o.z < F.zMin - .15 + r) { o.z = F.zMin - .15 + r; if (o.vz < 0) { h = -o.vz; if (isCar && h > C.ram && S.live && !S.over && S.clock > S.ramAt) { S.ram = Math.min(3, 1 + Math.floor(h / C.ram2)); S.ramV = { x: o.vx, z: -h, n: S.ram }; S.ramAt = S.clock + .5; S.next = S.clock; say(S, 'ram', { v: h, x: o.x, z: o.z, n: S.ram }); } o.vz *= -C.bounce; } } if (o.z > F.zMax + .1 - r) { o.z = F.zMax + .1 - r; if (o.vz > 0) { h = o.vz; o.vz *= -C.bounce; } } if (isCar && h > 1.5) say(S, 'bump', { v: h, x: o.x, z: o.z }); };
   wall(d, C.dogR, false); wall(c, C.carR, true);
   c.ax = (c.vx - px) / DT; c.az = (c.vz - pz) / DT;
   { const k = 1 - Math.exp(-DT / .10); S.mem.x += (c.vx - S.mem.x) * k; S.mem.z += (c.vz - S.mem.z) * k; if (Math.hypot(c.vx, c.vz) > Math.hypot(S.mem.x, S.mem.z)) { S.mem.x += (c.vx - S.mem.x) * k; S.mem.z += (c.vz - S.mem.z) * k; } }
@@ -166,8 +168,10 @@ function step(S) {
   const kx = clamp(c.ax, -70, 70), kz = clamp(c.az, -70, 70);
   { const k = 1 - Math.exp(-DT / .025); S.g.x += (kx - S.g.x) * k; S.g.z += (kz - S.g.z) * k; }
   for (let i = 5; i >= 0; i--) { const t = S.tiers[i], T = TIERS[i]; if (!t.on) continue; const w2 = T.f * T.f, m = .30 + (5 - i) * .035; t.ux += (-w2 * t.sx - 2 * T.z * T.f * t.ux - kx * m) * DT; t.uz += (-w2 * t.sz - 2 * T.z * T.f * t.uz - kz * m) * DT; t.sx += t.ux * DT; t.sz += t.uz * DT; const m2 = Math.hypot(t.sx, t.sz), cap = T.lim * 1.15; if (m2 > cap) { t.sx *= cap / m2; t.sz *= cap / m2; t.ux *= .8; t.uz *= .8; } }
-  { const top = S.tiers.findIndex(t => t.on), ms = Math.hypot(S.mem.x, S.mem.z), G = Math.hypot(S.g.x, S.g.z), al = ms > .1 ? (S.g.x * S.mem.x + S.g.z * S.mem.z) / ms : 0; S.strain = top < 0 ? 0 : clamp(G / (C.g0 + C.g1 * top), 0, 1.3) * (ms > C.vmin && al < G * .35 ? 1 : .4);
-    if (top >= 0 && S.live && !S.over && S.clock >= S.next && ms > C.vmin && al < G * .35 && G > C.g0 + C.g1 * top) release(S, top); }
+  { const top = S.tiers.findIndex(t => t.on), ms = Math.hypot(S.mem.x, S.mem.z), G = Math.hypot(S.g.x, S.g.z), al = ms > .1 ? (S.g.x * S.mem.x + S.g.z * S.mem.z) / ms : 0; const thr = (C.g0 + C.g1 * top) * (1 + C.back * clamp((S.mem.z / (ms || 1) + .45) / .3, 0, 1)); S.strain = top < 0 ? 0 : clamp(G / thr, 0, 1.3) * (ms > C.vmin && al < G * .35 ? 1 : .4);
+    // running the trolley into the flowers tips the cake at whoever is in front
+    if (S.ram > 0) { if (top < 0 || !S.live || S.over) S.ram = 0; else if (S.clock >= S.next) { const k = S.ramV.n - S.ram, keep = S.mem, v = clamp(Math.hypot(S.ramV.x, S.ramV.z), 3.2, 6), an = Math.atan2(S.ramV.x, -S.ramV.z) + (k ? (k % 2 ? 1 : -1) * C.fan : 0); S.mem = { x: Math.sin(an) * v, z: -Math.cos(an) * v }; release(S, top); S.mem = keep; S.ram--; } }
+    else if (top >= 0 && S.live && !S.over && S.clock >= S.next && ms > C.vmin && al < G * .35 && G > thr) release(S, top); }
   // guests notice
   for (const g of S.guests) {
     let danger = 0, side = 0; for (const f of S.fly) if (!f.dead && !f.spent && f.vz < 0) { const tt = (g.z - f.z) / f.vz; if (tt > 0 && tt < .8) { const x = f.x + f.vx * tt; if (Math.abs(x - g.x) < .55) { danger = Math.max(danger, 1 - tt); side = Math.sign(g.x - x) || 1; if (g.def === 'dodge' && g.up > 0 && !g.ruined && f.age > .30 && tt < .34 && !g.dodging) { g.dodging = side; g.dodgeT = 0; say(S, 'dodge', { id: g.id }); } } } }
@@ -185,7 +189,7 @@ function step(S) {
     if (f.z < -6) { f.dead = true; say(S, 'ground', { x: f.x, y: 0, z: f.z, tier: f.i, w: T.w }); }
   }
   if (S.live && !S.over && !S.emptyAt && S.tiers.every(t => !t.on) && S.fly.every(f => f.dead)) S.emptyAt = S.clock;
-  if (S.emptyAt && !S.over && S.clock - S.emptyAt > .55 && S.left > .7) { S.left = .7; }
+  if (S.emptyAt && !S.over && S.clock - S.emptyAt > .35 && S.left > .45) { S.left = .45; }
 }
 const touch = (S, x, z) => { S.aim = { x, z }; if (!S.live) { S.live = true; say(S, 'go', {}); } };
 const result = S => { const n = S.guests.filter(g => g.ruined).length, best = S.swings.reduce((a, s) => Math.max(a, s.n), 0); return { n, need: S.plan.need, ok: n >= S.plan.need, best, one: best === 6, clean: S.guests.filter(g => !g.ruined).map(g => g.id), by: Object.fromEntries(S.guests.map(g => [g.id, g.by])), tiersLeft: S.tiers.filter(t => t.on).length, swings: S.swings.length }; };

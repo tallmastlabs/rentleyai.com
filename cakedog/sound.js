@@ -16,6 +16,7 @@ const api = { start, get on() { return on; }, set on(v) { on = v; if (out) out.m
   play(k, v = 1) { if (!A) return; const t = A.currentTime;
     if (k === 'snap') { const o = tone(t, 130, .26, .40 * v, 'triangle', 420); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(430, t + .07); o.frequency.exponentialRampToValueAtTime(190, t + .24); }
     if (k === 'throw') { noise(t, .28, .34, 500, 1.2, 1900); tone(t, 420, .2, .16, 'sine', 900); }
+    if (k === 'bigsplat') { tone(t, 110, .34, .9, 'sine', 34); noise(t, .10, 1, 1400, .7, 300, 'lowpass'); noise(t + .02, .42, .85, 700, .9, 120, 'lowpass'); noise(t + .10, .34, .4, 1500, 3, 380); for (let i = 0; i < 6; i++) tone(t + .16 + i * .055 + Math.random() * .03, 380 + Math.random() * 420, .07, .10, 'sine', 170); tone(t + .30, 1150, .16, .10, 'triangle', 1900); noise(t + .34, .5, .30, 850, 3, 2300); noise(t + .37, .45, .2, 1600, 5, 3000); }
     if (k === 'splat') { noise(t, .16, .95 * v, 900, .8, 180, 'lowpass'); tone(t, 170, .13, .55 * v, 'sine', 55); noise(t + .03, .20, .30 * v, 1700, 2.5, 420); for (let i = 0; i < 3; i++) tone(t + .08 + i * .05 + Math.random() * .03, 500 + Math.random() * 500, .06, .07, 'sine', 220); }
     if (k === 'plop') { noise(t, .12, .5, 600, .8, 160, 'lowpass'); tone(t, 140, .1, .3, 'sine', 60); }
     if (k === 'clang') { for (const q of [523, 1187, 1730, 2610]) tone(t, q * (1 + Math.random() * .01), .5, .11, 'sine'); noise(t, .05, .4, 3000, 1); }
