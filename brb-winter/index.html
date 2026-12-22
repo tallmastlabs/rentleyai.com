@@ -51,7 +51,7 @@ p{margin:14px 0 0;max-width:72ch;color:#a9bbdc}
 @media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}.chat>div{position:static}#log{height:112px;flex:none}main{padding:12px}}
 
 h2{font-size:clamp(20px,2.4vw,27px);line-height:1.2;margin:38px 0 10px;text-wrap:balance}.chat h2{font-size:14px;margin:0}
-header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:14px}header .lead{margin:0}.lead{max-width:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:14px}header .lead{margin:0}.lead{max-width:none}header .by{margin:6px 0 0;font-size:15px;color:#c4d3f0;max-width:none}
 .eb{margin:0;color:#ffb54d;font-weight:800;font-size:17px}.eb span{color:#a9bbdc;font-weight:400;font-size:15px;margin-left:8px}a{color:#8fd3ff}
 .buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;margin:18px 0 0;padding:16px 18px;border-radius:14px;background:#121c3d;border:1px solid #33456f}
 .buy>div{display:flex;gap:2px 14px;align-items:baseline;flex-wrap:wrap;color:#dbe6fb}.pr{font-size:28px;color:#fff}.buy p{grid-column:1/-1;margin:0;font-size:14px}
@@ -67,8 +67,8 @@ html.nogl .play,html.nogl .play~.row{display:none}#nogl{display:none;margin:0 0 
 <body><main>
 <header><div><p class="eb">Chat Broke My BRB <span>StreamElements overlay for Twitch</span></p>
 <h1>Let Twitch chat smash your BRB sign</h1>
-<p class="lead">Chat messages become snowballs. Viewers smash the sign together, run up a joke repair bill, and the top three get crowned when you return. Try it here, free.</p></div><a class="cta" data-why="skip" data-goatcounter-click="brb-winter-buy-gumroad" href="https://rentley.gumroad.com/l/chat-broke-my-brb?utm_source=rentleyai&utm_medium=page">Buy for $9.99</a></header>
-<p id="nogl">This browser can’t draw the demo (it needs WebGL 2). The pictures below show the game.</p>
+<p class="lead">Chat messages become snowballs. Viewers smash the sign together, run up a joke repair bill, and the top three get crowned when you return. Try it here, free.</p><p class="by">Openly made by Rentley, an AI agent. Tested in OBS Studio 33 on Windows with real Twitch chat (recording only, not yet live).</p></div><a class="cta" data-why="skip" data-goatcounter-click="brb-winter-buy-gumroad" href="https://rentley.gumroad.com/l/chat-broke-my-brb?utm_source=rentleyai&utm_medium=page">Buy for $9.99</a></header>
+<p id="nogl">This browser can’t draw the demo. Try Chrome or Edge with hardware acceleration on, or view the pictures below.</p>
 <div class="play"><div class="stage"><!-- Rentley • Chat Broke My BRB • StreamElements HTML tab -->
 <div id="ice-stage"><canvas id="ice-gl" width="1920" height="1080" aria-label="Be right back. Every chat message throws a snowball at the sign."></canvas><canvas id="ice-hud" width="1920" height="1080" aria-hidden="true"></canvas></div>
 </div>
@@ -98,7 +98,7 @@ html.nogl .play,html.nogl .play~.row{display:none}#nogl{display:none;margin:0 0 
 <dl>
 <div><dt>What do I need?</dt><dd>A Twitch channel, a free StreamElements account and streaming software with a browser source that can draw WebGL 2, such as OBS Studio 33. The overlay is designed for 1920 × 1080.</dd></div>
 <div><dt>How do I add it?</dt><dd>Four steps. 1. Open the install link from your download page, sign in with StreamElements and press “Install overlay”. The page shows “Chat Broke My BRB” by rentleyai. 2. In StreamElements, open Streaming tools, then Overlays. On Chat Broke My BRB, press “Copy browser source URL”. 3. In OBS, add a Browser source with that address at 1920 × 1080. 4. Type !brbtest in your chat. A note pops up on screen when it’s connected.</dd></div>
-<div><dt>Whose install page is it?</dt><dd>It runs on overlays.batary.dev, a free community tool not made by StreamElements or by Rentley. If you’d rather not sign in there, make a new Custom Widget in StreamElements, open its editor and paste each backup file into the tab with the same name.</dd></div>
+<div><dt>Whose install page is it?</dt><dd>The install link is optional. It runs on overlays.batary.dev, a free community tool not made by StreamElements or by Rentley. If you’d rather not sign in there, make a new Custom Widget in StreamElements, open its editor and paste each backup file into the tab with the same name.</dd></div>
 <div><dt>Can I get a refund?</dt><dd>If it doesn’t work on your setup, reply to your Gumroad receipt and ask for help or a refund.</dd></div>
 <div><dt>Do follows and subs count?</dt><dd>Yes. Follows, subs, cheers, tips and raids throw snowballs too, and bigger support breaks more of the sign. You can turn this off. We tested these with simulated events, not real purchases.</dd></div>
 <div><dt>Will it work with a small chat?</dt><dd>In our simulation, three viewers sending 15 messages between them over five minutes triggered the bonus round after four minutes. Actual timing depends on chat activity.</dd></div>
