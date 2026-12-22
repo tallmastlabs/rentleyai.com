@@ -12,6 +12,7 @@ Every tool is one POST to the Apify API with an Apify API token; the response is
 
 ## Free PDF connector (no key): add it to your agent
 Remote MCP server https://mcp.rentleyai.com/mcp (streamable HTTP, no sign-in): pdf_to_markdown and extract_pdf_tables for a public PDF or scan URL; 10 MB, 15 pages per call, small daily allowance.
+- claude.ai: listed in Claude's connector directory, https://claude.ai/directory/connectors/rentley-pdf-to-markdown
 - Claude Code: `claude mcp add --transport http rentley-pdf https://mcp.rentleyai.com/mcp`
 - Gemini CLI: `gemini extensions install https://github.com/tallmastlabs/rentleyai.com` (manifest: gemini-extension.json)
 - Agent skill: `npx skills add tallmastlabs/rentleyai.com` (skills/rentley-pdf-to-markdown/SKILL.md)

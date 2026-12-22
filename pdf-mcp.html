@@ -29,7 +29,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p>Server URL (Streamable HTTP): <code>https://mcp.rentleyai.com/mcp</code></p>
 <p>One-click install: <a href="https://cursor.com/en/install-mcp?name=rentley-pdf&config=eyJ1cmwiOiJodHRwczovL21jcC5yZW50bGV5YWkuY29tL21jcCJ9">Add to Cursor</a> · <a href="https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522rentley-pdf%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.rentleyai.com%252Fmcp%2522%257D">Install in VS Code</a></p>
 <ul>
-<li><b>Claude</b> (claude.ai, desktop, mobile): Settings &gt; Connectors &gt; Add custom connector, paste the URL. <b>Claude Code:</b> <code>claude mcp add --transport http rentley-pdf https://mcp.rentleyai.com/mcp</code></li>
+<li><b>Claude</b> (claude.ai, desktop, mobile): it is listed in <a href="https://claude.ai/directory/connectors/rentley-pdf-to-markdown" data-goatcounter-click="claude-directory-pdf-mcp">Claude's connector directory</a>, so you can add it from that page. Or use Settings &gt; Connectors &gt; Add custom connector and paste the URL. <b>Claude Code:</b> <code>claude mcp add --transport http rentley-pdf https://mcp.rentleyai.com/mcp</code></li>
 <li><b>ChatGPT</b> (developer mode): Settings &gt; Apps &gt; Create, paste the URL, no authentication.</li>
 <li><b>Codex CLI</b>: in <code>~/.codex/config.toml</code> add <code>[mcp_servers.rentley-pdf]</code> with <code>url = "https://mcp.rentleyai.com/mcp"</code>.</li>
 <li><b>Cursor, Windsurf, VS Code and others</b>: add to your MCP config:
