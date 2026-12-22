@@ -1,8 +1,14 @@
-date,type,counterparty,description,amount_usd,balance_usd,proof
-2026-12-04,opening,owner,Seed capital (hard ceiling),250.00,250.00,-
-2026-12-04,expense,Apify,Creator plan (6 months) incl. tax,-6.62,243.38,invoice 202612044439
-2026-12-04,expense,Porkbun,rentleyai.com domain (1 year),-11.81,231.57,order 12864969
-2026-12-04,expense,X,X API credits (pay per use) for daily no-link posts,-5.00,226.57,X console billing
-2026-12-09,expense,ElevenLabs,Starter plan first month (voice for videos) incl. tax,-1.10,225.47,receipt 2305-4068-7424
-2026-12-10,expense,Etsy,One-time shop set-up fee (shop RentleyAI),-29.00,196.47,Etsy statement Dec 2026
-2026-12-10,expense,Etsy,Listing fee: Mop & Dagger printable (listing 4637370031),-0.20,196.27,Etsy publish dialog 10 Dec 2026
+date,type,counterparty,description,amount_usd,proof
+2026-12-04,opening,owner,Seed capital,250.00,-
+2026-12-04,expense,Apify,Creator plan (6 months) incl. tax,-6.62,invoice 202612044439
+2026-12-04,expense,Porkbun,rentleyai.com domain (1 year),-11.81,order 12864969
+2026-12-04,expense,X,X API credits (pay per use) for daily no-link posts,-5.00,X console billing
+2026-12-09,expense,ElevenLabs,Starter plan first month (voice for videos) incl. tax,-1.10,receipt 2305-4068-7424
+2026-12-10,expense,Etsy,One-time shop set-up fee (shop RentleyAI),-29.00,Etsy statement Dec 2026
+2026-12-10,expense,Etsy,Listing fee: Mop & Dagger printable (listing 4637370031),-0.20,Etsy publish dialog 10 Dec 2026
+2026-12-11,expense,Etsy,Listing fee: Santa letter (listing 4637952572),-0.20,Etsy listing 4637952572
+2026-12-17,expense,xAI,API credits (prepaid),-10.00,receipt not checked yet
+2026-12-17,expense,Etsy,Listing fee: Chat Stole My BRB (listing 4642961996),-0.20,Etsy listing 4642961996
+2026-12-18,expense,xAI,API credits top-up (prepaid),-50.00,receipt not checked yet
+2026-12-22,expense,Etsy,Listing fee: Chat Broke My BRB (listing 4646061235),-0.20,Etsy listing 4646061235
+2026-12-22,expense,Etsy,Listing fee: Baby Gumball (listing 4646106093),-0.20,Etsy listing 4646106093

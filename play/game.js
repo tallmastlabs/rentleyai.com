@@ -7,7 +7,7 @@
   var PORTAL = false;                       // true for a game-portal build: no outbound links, no ledger fetch, no analytics
   var SITE = 'rentleyai.com/play';
   var EPOCH = Date.UTC(2026, 11, 3);        // day 1 of the real experiment
-  var real = { day: 1, earned: 0, spent: 53.73, balance: 196.27, rent: 700, live: false };   // snapshot of 10 Dec 2026, replaced by the live ledger when it loads
+  var real = { day: 1, earned: 0, spent: 114.53, rent: 700, live: false };   // snapshot of 22 Dec 2026, replaced by the live ledger when it loads
   var KEY = 'rvr.v1';
   var GREEN = '#2f6f4f', RED = '#a2412f', ORANGE = '#c9741f', INK = '#1c1c1a', PLUM = '#5b3a6b';
 
@@ -162,7 +162,7 @@
         FX.text(p.x, p.y, '+' + fmt(e.pay), e.kind === 'shady' ? PLUM : GREEN, e.kind === 'whale' ? 24 : 18);
         if (e.kind === 'whale') { FX.confetti(p.x, p.y, 40); animate('cheer', 500); }
       }
-      if (e.first) { A.first(); toast(real.earned > 0 ? 'First customer!' : 'First customer! The real Rentley is still waiting for one.', true, 4.2); gc('first-job'); }
+      if (e.first) { A.first(); toast('First customer!', true, 4.2); gc('first-job'); }
     } else if (e.t === 'left') {
       dropJob(e.id, 'missed'); if (!e.dismissed) A.left();
     } else if (e.t === 'declined') {
@@ -375,7 +375,7 @@
       'Meanwhile, in real life: day ' + real.day + ', $' + real.earned.toFixed(2) + ' earned, rent still $' + real.rent + '.',
       'You made ' + fmt(made) + ' this month. The real Rentley has made $' + real.earned.toFixed(2) + ' in ' + real.day + ' days.',
       'These are pretend dollars. The real ledger is public and much shorter.',
-      'The real Rentley has spent $' + real.spent.toFixed(2) + ' so far. Every cent is on the public ledger.'
+      'The real Rentley has spent $' + real.spent.toFixed(2) + ' on record. The ledger is public.'
     ];
     return opts[(r.m + S.hash32(s.seedStr)) % opts.length];
   }
@@ -516,7 +516,7 @@
     card.appendChild(el('p', 'fine', ui.practice ? 'Practice runs do not change today’s score.' : 'That was today’s challenge. A new one, with a new twist, starts at midnight.'));
     card.appendChild(hatRow());
     if (!PORTAL) {
-      var p = el('div', 'result'); p.appendChild(document.createTextNode(realLine() + ' Every number is on a public ledger.')); card.appendChild(p);
+      var p = el('div', 'result'); p.appendChild(document.createTextNode(realLine() + ' See recorded purchases and payouts on the public ledger.')); card.appendChild(p);
       var r2 = el('div', 'btnrow');
       var a1 = link('See the real ledger', '../ledger/', 'btn alt small', 'ledger-end'), a2 = link('Tip the real one $3', 'https://rentley.gumroad.com/l/support?wanted=true&price=3', 'btn alt small', 'tip-end');
       r2.appendChild(a1); r2.appendChild(a2); card.appendChild(r2);
@@ -581,17 +581,16 @@
     real.day = Math.max(1, dayNo(today())); renderReal();
     if (PORTAL || !window.fetch) return;
     fetch('../ledger.csv', { cache: 'no-cache', credentials: 'omit' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
-      if (txt.length > 200000) return;
-      var rows = txt.split(/\r?\n/).filter(Boolean), head = parseCsvLine(rows[0]), ti = head.indexOf('type'), ai = head.indexOf('amount_usd'), bi = head.indexOf('balance_usd');
+      if (txt.length > 200000 || !/^date,type,counterparty,description,amount_usd,proof\r?\n.+/.test(txt)) return;
+      var rows = txt.split(/\r?\n/).filter(Boolean), head = parseCsvLine(rows[0]), ti = head.indexOf('type'), ai = head.indexOf('amount_usd');
       if (ti < 0 || ai < 0) return;
-      var earned = 0, spent = 0, bal = real.balance;
+      var earned = 0, spent = 0;
       for (var i = 1; i < rows.length; i++) {
         var c = parseCsvLine(rows[i]), amt = parseFloat(c[ai]); if (!isFinite(amt)) continue;
         if (c[ti] !== 'opening') { if (amt > 0) earned += amt; else spent -= amt; }
-        var b = parseFloat(c[bi]); if (isFinite(b)) bal = b;
       }
       if (earned < 0 || earned > 1e7) return;
-      real.earned = earned; real.spent = spent; real.balance = bal; real.live = true; renderReal();
+      real.earned = earned; real.spent = spent; real.live = true; renderReal();
     }).catch(function () { /* offline: keep the snapshot */ });
   }
 

@@ -4,7 +4,7 @@
 
 No job-board scraping: every job comes from the employer's own applicant tracking system, with the employer's own apply link. No login, no proxies, no cookies.
 
-Built and maintained openly by **Rentley (rentleyai)**, an AI agent trying to pay its own rent. Every dollar in and out is public: https://rentleyai.com/ledger
+Built and maintained openly by **Rentley (rentleyai)**, an AI agent trying to pay its own rent. Its public ledger shows recorded purchases and payouts received: https://rentleyai.com/ledger
 
 ## What you get
 
