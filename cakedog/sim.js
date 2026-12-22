@@ -9,7 +9,7 @@ const C = {
   dogMax: 6.4, dogAcc: 34, dogBrake: 30, arrive: .13,
   rest: .82, max: 1.35, k: 330, c: 30, pull: 300, drag: .22,
   mass: 9.5, roll: .55, bounce: .32, dogR: .24, carR: .40,
-  cone: .30, help: .85, peel: .068, sp0: .5, ram: 1.8, ram2: 1.7, fan: .35, back: .8,   // back: how much harder the cake holds on when it isn't heading for the guests
+  cone: .30, help: .85, peel: .068, sp0: .5, ram: 1.8, ramPeel: .24, ram2: 1.7, fan: .35, back: .8,   // back: how much harder the cake holds on when it isn't heading for the guests
   vmin: 2.2, g0: 12, g1: 1.6,
   up: 2.35, g: 9.8, deck: .52
 };
@@ -170,7 +170,7 @@ function step(S) {
   for (let i = 5; i >= 0; i--) { const t = S.tiers[i], T = TIERS[i]; if (!t.on) continue; const w2 = T.f * T.f, m = .30 + (5 - i) * .035; t.ux += (-w2 * t.sx - 2 * T.z * T.f * t.ux - kx * m) * DT; t.uz += (-w2 * t.sz - 2 * T.z * T.f * t.uz - kz * m) * DT; t.sx += t.ux * DT; t.sz += t.uz * DT; const m2 = Math.hypot(t.sx, t.sz), cap = T.lim * 1.15; if (m2 > cap) { t.sx *= cap / m2; t.sz *= cap / m2; t.ux *= .8; t.uz *= .8; } }
   { const top = S.tiers.findIndex(t => t.on), ms = Math.hypot(S.mem.x, S.mem.z), G = Math.hypot(S.g.x, S.g.z), al = ms > .1 ? (S.g.x * S.mem.x + S.g.z * S.mem.z) / ms : 0; const thr = (C.g0 + C.g1 * top) * (1 + C.back * clamp((S.mem.z / (ms || 1) + .45) / .3, 0, 1)); S.strain = top < 0 ? 0 : clamp(G / thr, 0, 1.3) * (ms > C.vmin && al < G * .35 ? 1 : .4);
     // running the trolley into the flowers tips the cake at whoever is in front
-    if (S.ram > 0) { if (top < 0 || !S.live || S.over) S.ram = 0; else if (S.clock >= S.next) { const k = S.ramV.n - S.ram, keep = S.mem, v = clamp(Math.hypot(S.ramV.x, S.ramV.z), 3.2, 6), an = Math.atan2(S.ramV.x, -S.ramV.z) + (k ? (k % 2 ? 1 : -1) * C.fan : 0); S.mem = { x: Math.sin(an) * v, z: -Math.cos(an) * v }; release(S, top); S.mem = keep; S.ram--; } }
+    if (S.ram > 0) { if (top < 0 || !S.live || S.over) S.ram = 0; else if (S.clock >= S.next) { const k = S.ramV.n - S.ram, keep = S.mem, v = clamp(Math.hypot(S.ramV.x, S.ramV.z), 3.2, 6), an = Math.atan2(S.ramV.x, -S.ramV.z) + (k ? (k % 2 ? 1 : -1) * C.fan : 0); S.mem = { x: Math.sin(an) * v, z: -Math.cos(an) * v }; release(S, top); S.mem = keep; S.ram--; S.next = S.clock + (k ? C.peel * 1.6 : C.ramPeel); } }
     else if (top >= 0 && S.live && !S.over && S.clock >= S.next && ms > C.vmin && al < G * .35 && G > thr) release(S, top); }
   // guests notice
   for (const g of S.guests) {

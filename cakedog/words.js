@@ -14,5 +14,13 @@ root.WORDS = {
   need: ['They want a retake.', 'Nobody is framing that.', 'The photographer is taking a moment.', '"One more," says the photographer.', 'That one stays in the camera.'],
   kept: ['They love it. It\'s going on the wall.', 'They\'re framing it. You failed.', 'That\'s the Christmas card now.']
 };
-WORDS.pick = function (r, take, one) { const W = WORDS, k = a => a[(take * 7 + r.n * 3 + r.best) % a.length], hit = id => r.by[id]; if (!r.ok) return k(r.n ? W.few : r.tiersLeft ? W.fail : W.empty); if (r.one) return k(W.one); if (r.n === 6) return k(W.six); if (r.n === 5) return W.onlyClean[r.clean[0]]; if (Object.values(r.by).includes('bank')) return k(W.bank); if (hit('bride') && hit('groom') && take % 2) return k(W.couple); const ids = Object.keys(r.by).filter(i => r.by[i] === 'direct'); if (ids.length && take % 3) return k(W.hit[ids[take % ids.length]]); return k(W.few); };
+WORDS.star = {
+  grandma: ['GRANDMOTHER ONLY GUEST TO ENJOY WEDDING', 'GRANDMA RATES DISASTER "DELICIOUS"', 'GRANDMA ASKS IF THERE IS MORE'],
+  bestman: ['BEST MAN FAINTS BEFORE SPEECH. GUESTS RELIEVED.', 'BEST MAN DOWN. RINGS MISSING.', 'BEST MAN LYING DOWN "BY CHOICE"'],
+  groom: ['GROOM CAN\'T SEE WHAT HE\'S MARRYING', 'GROOM WEARS CAKE. BRIDE SAYS IMPROVEMENT.', 'GROOM LAST SEEN INSIDE DESSERT'],
+  girl: ['FLOWER GIRL NOW MOSTLY FLOUR', 'FLOWER GIRL MOVES INTO CAKE', 'CHILD FOUND IN CAKE, REFUSES TO LEAVE'],
+  uncle: ['UNCLE RAY CLAIMS HE CAUGHT IT', 'UNCLE RAY FALLS FOR DESSERT', 'UNCLE RAY TAKES FAMILY DOWN WITH HIM'],
+  bride: ['BRIDE "FINE". EVERYONE STEP BACK.', 'BRIDE THROWS BOUQUET EARLY AND HARD', 'SOMETHING OLD, SOMETHING NEW, SOMETHING VANILLA']
+};
+WORDS.pick = function (r, take, one) { if (r.star && !r.one && r.n < 6) { const a = WORDS.star[r.star]; return a[take % a.length]; } const W = WORDS, k = a => a[(take * 7 + r.n * 3 + r.best) % a.length], hit = id => r.by[id]; if (!r.ok) return k(r.n ? W.few : r.tiersLeft ? W.fail : W.empty); if (r.one) return k(W.one); if (r.n === 6) return k(W.six); if (r.n === 5) return W.onlyClean[r.clean[0]]; if (Object.values(r.by).includes('bank')) return k(W.bank); if (hit('bride') && hit('groom') && take % 2) return k(W.couple); const ids = Object.keys(r.by).filter(i => r.by[i] === 'direct'); if (ids.length && take % 3) return k(W.hit[ids[take % ids.length]]); return k(W.few); };
 })(window);
