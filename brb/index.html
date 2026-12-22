@@ -1685,8 +1685,9 @@ footer{border-top:1px solid var(--border);padding-top:6px}
 <section id="end" hidden>
 <div class="hrow">
 <div><h2 id="payout"></h2><p id="star"></p></div>
-<div class="buttons"><button id="shop">Shop</button><button id="next">Next break →</button></div>
+<div class="buttons"><button id="shop">Spend game points</button><button id="next">Next break →</button></div>
 </div>
+<p id="pitch" style="margin:10px 0 0;font-size:14px">These names are samples. On stream, your viewers play and their names roll across your BRB screen. <a href="https://rentleyai.etsy.com/listing/4642961996/interactive-brb-screen-with-chat-game" rel="noopener" data-goatcounter-click="brb-etsy-after-round">Get the StreamElements widget on Etsy, $7.99</a></p>
 <section id="rate"><h3>How did it feel?</h3><div id="brb-feedback"></div></section>
 <section id="garage" hidden>
 <div class="hrow"><h2>The garage</h2><b class="cash" id="balance"></b></div>
@@ -1773,7 +1774,7 @@ footer{border-top:1px solid var(--border);padding-top:6px}
       if(playing&&(!last||last.lane!==d.lane||!['saw','drop'].includes(last.mode)))$('line').value='!catch '+d.lane;
       else if(d.mode==='ready'&&last?.mode!=='ready')$('line').value='!cut '+d.lane;
       if(back){
-        set('shop',shop?'Close shop':'Shop · '+d.wallet+' pts');
+        set('shop',shop?'Close garage':'Spend game points · '+d.wallet+' pts');
         set('payout',(d.saves===11&&d.tier===5?'Impossible beaten!':'You’re back!')+'  +'+d.earned+' pts');
         const lead=d.credits[0][1],pilot=d.credits[2][1];
         set('star',[lead?'Top thief '+lead:'',pilot?'Saved it '+pilot:''].filter(Boolean).join('   ·   '));
