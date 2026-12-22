@@ -212,6 +212,23 @@ function render() {
 <div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th><th class="n">Balance</th></tr>${rows}</table></div></section>`);
   }
   $('#downloads').hidden = !results.some((x) => x.r.transactions.length);
+  offerHelp(false);
+}
+
+// Paid help, shown only when a file was read but came out wrong or unchecked. Never on a clean result or a load error.
+function offerHelp(done) {
+  const read = results.filter((x) => !x.error);
+  // the server can only help a scan whose balances are printed: a failed check, or one balance read and the other missed
+  const scan = read.some(({ r: { summary: s } }) => s.ocrPages && (s.reconciled === false || (s.reconciled !== true && (s.openingBalance == null) !== (s.closingBalance == null))));
+  const wrong = read.some((x) => x.r.summary.reconciled === false || !x.r.transactions.length);
+  const show = done && (scan || wrong);
+  $('#help').hidden = !show;
+  if (!show) return false;
+  const pack = !!(scan && PACK.buy && !usedServer);
+  $('#helpPack').hidden = !pack;
+  $('#helpBuy').href = PACK.buy || '#';
+  $('#helpTitle').textContent = pack ? "This scan didn't check out. Two ways to try again:" : "This statement didn't check out. We can take it on for you:";
+  return true;
 }
 
 function save(bytes, name, type) {
@@ -288,6 +305,7 @@ if (PACK.buy) {
   if (/[?&]paid=/.test(location.search) && !packKey()) $('#packInfo').textContent = 'Thanks! Copy your BANK- key from the Polar order page (or the "Access purchase" link in your receipt email) and paste it here.';
   $('#packKey').addEventListener('change', (e) => { localStorage.setItem('bsc-pack-key', e.target.value.trim()); packBalance(); });
   packBalance();
+  $('#helpKey').addEventListener('click', () => { $('#pack').open = true; });
 }
 
 async function sha256Hex(file) {
@@ -337,6 +355,7 @@ async function handle(files) {
   if (results.some((x) => x.r.summary.reconciled === false)) ev('bsc-not-reconciled');
   window.rentleyBankResults = results;
   if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
+  if (offerHelp(true)) ev('bsc-help-shown');
   const failed = results.filter((x) => x.error);
   if (!n && failed.length) {
     // a load or read error, not an empty statement: say so and offer a retry with the same files
