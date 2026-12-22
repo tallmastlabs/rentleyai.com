@@ -44,7 +44,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <li>"Read &lt;spec PDF link&gt; and list every endpoint with its parameters, then check our client in src/api against it."</li>
 <li>"Pull the pin table from &lt;link&gt; as CSV and save it as docs/pins.csv."</li>
 </ol>
-<p>The agent calls <code>pdf_to_markdown</code> for the text or <code>extract_pdf_tables</code> for tables only, then works from the result. Up to 15 pages per call and files up to 10 MB, so ask for a page range on long manuals.</p>
+<p>The agent calls <code>pdf_to_markdown</code> for the text or <code>extract_pdf_tables</code> for tables only, then works from the result. Up to 15 pages per call and files up to 25 MB, so ask for a page range on long manuals.</p>
 
 <h2>The PDF is on your computer: convert it, then @-mention it</h2>
 <p>The connector needs a public link, so it can't open a file on your disk. For a local or private PDF:</p>
@@ -57,7 +57,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 
 <h2>Limits</h2>
 <ul>
-<li>Free connector allowance: 3 calls a day per person, plus a daily limit for the whole server. For batches, the same reader runs as <a href="https://apify.com/rentley/pdf-tables?src=cursor-read-pdf" data-goatcounter-click="cursorpdf-tryit">PDF Text Extractor on Apify</a> (from $0.002 per PDF).</li>
+<li>Free connector allowance: 15 calls a day per person, plus a daily limit for the whole server. For batches, the same reader runs as <a href="https://apify.com/rentley/pdf-tables?src=cursor-read-pdf" data-goatcounter-click="cursorpdf-tryit">PDF Text Extractor on Apify</a> (from $0.002 per PDF).</li>
 <li>Complex diagrams and timing charts come through as their text labels only. Read those from the PDF itself.</li>
 <li>Links behind a login, or links to a viewer page instead of the PDF file, won't work. Use the direct .pdf link.</li>
 </ul>

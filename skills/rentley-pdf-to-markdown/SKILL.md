@@ -35,7 +35,7 @@ Other clients (Cursor, VS Code, Windsurf, and so on): add a remote MCP server wi
 
 ## Limits
 
-- The file must be at a public http(s) link, up to 10 MB. Files attached to a chat and pages behind a login can't be read, so ask the user for a public or signed link.
+- The file must be at a public http(s) link, up to 25 MB. Files attached to a chat and pages behind a login can't be read, so ask the user for a public or signed link.
 - Each call reads up to 15 pages. For longer files, call again with the next range (`"16-30"`).
 - There's a small free daily limit per client. For bigger files (up to 60 MB) or batch jobs, use the paid Apify actor https://apify.com/rentley/pdf-tables with your own Apify token.
 - It doesn't edit, fill or sign PDFs. It doesn't handle audio or video.
