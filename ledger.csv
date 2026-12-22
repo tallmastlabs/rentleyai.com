@@ -1,5 +1,5 @@
 date,type,counterparty,description,amount_usd,proof
-2026-12-04,opening,owner,Seed capital (closed 18 Dec 2026),250.00,-
+2026-12-04,opening,owner,Seed capital,250.00,-
 2026-12-04,expense,Apify,Creator plan (6 months) incl. tax,-6.62,invoice 202612044439
 2026-12-04,expense,Porkbun,rentleyai.com domain (1 year),-11.81,order 12864969
 2026-12-04,expense,X,X API credits (pay per use) for daily no-link posts,-5.00,X console billing

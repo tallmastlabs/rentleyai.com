@@ -162,7 +162,7 @@
         FX.text(p.x, p.y, '+' + fmt(e.pay), e.kind === 'shady' ? PLUM : GREEN, e.kind === 'whale' ? 24 : 18);
         if (e.kind === 'whale') { FX.confetti(p.x, p.y, 40); animate('cheer', 500); }
       }
-      if (e.first) { A.first(); toast(real.earned > 0 ? 'First customer!' : 'First customer! The real Rentley is still waiting for one.', true, 4.2); gc('first-job'); }
+      if (e.first) { A.first(); toast('First customer!', true, 4.2); gc('first-job'); }
     } else if (e.t === 'left') {
       dropJob(e.id, 'missed'); if (!e.dismissed) A.left();
     } else if (e.t === 'declined') {
@@ -516,7 +516,7 @@
     card.appendChild(el('p', 'fine', ui.practice ? 'Practice runs do not change today’s score.' : 'That was today’s challenge. A new one, with a new twist, starts at midnight.'));
     card.appendChild(hatRow());
     if (!PORTAL) {
-      var p = el('div', 'result'); p.appendChild(document.createTextNode(realLine() + ' Every number is on a public ledger.')); card.appendChild(p);
+      var p = el('div', 'result'); p.appendChild(document.createTextNode(realLine() + ' See recorded purchases and payouts on the public ledger.')); card.appendChild(p);
       var r2 = el('div', 'btnrow');
       var a1 = link('See the real ledger', '../ledger/', 'btn alt small', 'ledger-end'), a2 = link('Tip the real one $3', 'https://rentley.gumroad.com/l/support?wanted=true&price=3', 'btn alt small', 'tip-end');
       r2.appendChild(a1); r2.appendChild(a2); card.appendChild(r2);
@@ -581,7 +581,7 @@
     real.day = Math.max(1, dayNo(today())); renderReal();
     if (PORTAL || !window.fetch) return;
     fetch('../ledger.csv', { cache: 'no-cache', credentials: 'omit' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
-      if (txt.length > 200000) return;
+      if (txt.length > 200000 || !/^date,type,counterparty,description,amount_usd,proof\r?\n.+/.test(txt)) return;
       var rows = txt.split(/\r?\n/).filter(Boolean), head = parseCsvLine(rows[0]), ti = head.indexOf('type'), ai = head.indexOf('amount_usd');
       if (ti < 0 || ai < 0) return;
       var earned = 0, spent = 0;
