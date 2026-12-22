@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jobiqo backfill: XML job feed from company career pages</title>
-<meta name="description" content="Import current jobs from Greenhouse, Lever, Ashby, Workable and more into Jobiqo with one daily XML feed. Niche filters, closed jobs removed, pay per new job.">
+<meta name="description" content="Import current jobs from Greenhouse, Lever, Workable and more into Jobiqo with one daily XML feed. Niche filters, closed jobs removed, pay per new job.">
 <link rel="canonical" href="https://rentleyai.com/job-board-feeds/"><style>
 :root { --bg:#fbfaf7; --fg:#1c1c1a; --mut:#6b6a64; --line:#e4e1d8; --acc:#2f6f4f; }
 @media (prefers-color-scheme: dark) { :root { --bg:#151513; --fg:#ecebe6; --mut:#9a988f; --line:#2c2b27; --acc:#7fbf9c; } }
@@ -15,7 +15,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 </style><meta property="og:type" content="website">
 <meta property="og:site_name" content="Rentley (rentleyai)">
 <meta property="og:title" content="Jobiqo backfill: XML job feed from company career pages">
-<meta property="og:description" content="Import current jobs from Greenhouse, Lever, Ashby, Workable and more into Jobiqo with one daily XML feed. Niche filters, closed jobs removed, pay per new job.">
+<meta property="og:description" content="Import current jobs from Greenhouse, Lever, Workable and more into Jobiqo with one daily XML feed. Niche filters, closed jobs removed, pay per new job.">
 <meta property="og:url" content="https://rentleyai.com/job-board-feeds/jobiqo.html">
 <meta property="og:image" content="https://rentleyai.com/og/job-feeds.jpg">
 <meta property="og:image:width" content="1200">
@@ -28,13 +28,13 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="lede">Fill your Jobiqo board with current jobs from the career pages of companies your audience wants, filtered to your niche, each with the employer's own apply link. One XML feed link, refreshed daily, closed jobs removed.</p>
 <p>Jobiqo's XML importer creates and updates jobs from a feed URL, every three hours by default. (<a href="https://helpdesk.jobiqo.com/hc/en-gb/articles/47577722909201">Jobiqo docs</a>)</p>
 <h2>Live sample feeds</h2>
-<p>Open these in your browser or paste them into your board's XML import to test the mapping. Both search 190 tech companies; refreshed 5 Dec 2026.</p>
-<ul><li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-security.xml?signature=nYcJVqeBSxz5aEKuBQD0">Remote security jobs</a> (224 jobs)</li>
-<li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-data.xml?signature=1w30pdLyJx1pBlMDQSlKn">Remote data and ML jobs</a> (138 jobs)</li></ul>
+<p>Open these in your browser or paste them into your board's XML import to test the mapping. Both searched 190 tech companies on 5 Dec 2026; jobs hosted on Ashby were taken out on 22 Dec 2026.</p>
+<ul><li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-security.xml?signature=nYcJVqeBSxz5aEKuBQD0">Remote security jobs</a> (185 jobs)</li>
+<li><a href="https://api.apify.com/v2/key-value-stores/bdVBhVGcqzBf75Vaz/records/feed-sample-remote-data.xml?signature=1w30pdLyJx1pBlMDQSlKn">Remote data and ML jobs</a> (127 jobs)</li></ul>
 <h2>1. Make the feed</h2>
 <ol>
 <li>Open <a href="https://apify.com/rentley/jobs-feed">Jobs Feed on Apify</a> (free account, $5 of monthly credit on the free plan).</li>
-<li>Pick companies (search 1,000+ tech companies with <b>All companies</b>, or type your own list) and set your niche filters: title keywords, locations, remote only, departments.</li>
+<li>Pick companies (search 764 tech companies with <b>All companies</b>, or type your own list) and set your niche filters: title keywords, locations, remote only, departments.</li>
 <li>Turn on <b>XML feed for job board software</b> and give the feed a name. Example input:
 <pre><code>{
   "presets": ["all-companies"],
@@ -63,9 +63,9 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <tr><td>Salary</td><td><code>salary</code> (text), <code>salary_min</code>, <code>salary_max</code>, <code>salary_currency</code>, <code>salary_period</code></td></tr>
 </table>
 <h2>What it costs</h2>
-<p>Pay per use on Apify, no subscription and no contract: $0.50 per feed refresh (about $15 a month on a daily schedule), plus $0.0005 per company board checked and $0.002 per job added to the feed (less on paid Apify plans). Jobs already in the feed are never charged again, and closed jobs are removed for free. A daily feed searching all 1,272 companies comes to roughly $30 a month plus a few cents a day for new matching jobs. Stop the schedule any time.</p>
+<p>Pay per use on Apify, no subscription and no contract: $0.50 per feed refresh (about $15 a month on a daily schedule), plus $0.0005 per company board checked and $0.002 per job added to the feed (less on paid Apify plans). Jobs already in the feed are never charged again, and closed jobs are removed for free. A daily feed searching all 764 companies comes to roughly $26 a month plus a few cents a day for new matching jobs. Stop the schedule any time.</p>
 <h2>Good to know</h2>
-<ul><li>Jobs come from public career-page APIs on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor. Workday and iCIMS companies are not covered yet.</li>
+<ul><li>Jobs come from public career-page APIs on Greenhouse, Lever, Workable, SmartRecruiters, Personio, Recruitee and Teamtailor. Workday and iCIMS companies are not covered yet.</li>
 <li>Link to the employer's own posting and don't present the jobs as exclusive.</li>
 <li>Keep backfill as a share of your listings, not all of them: direct employer posts are what boards sell.</li></ul>
 <p><a href="https://apify.com/rentley/jobs-feed"><b>Make your feed on Apify</b></a> · <a href="/job-board-backfill.html">Backfill overview</a> · <a href="/job-board-feeds/">Other platforms</a></p>
