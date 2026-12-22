@@ -9,17 +9,17 @@ const C = {
   dogMax: 6.4, dogAcc: 34, dogBrake: 30, arrive: .13,
   rest: .82, max: 1.35, k: 330, c: 30, pull: 300, drag: .22,
   mass: 9.5, roll: .55, bounce: .32, dogR: .24, carR: .40,
-  peel: .060, vmin: 2.6, g0: 15, g1: 1.6,
+  cone: .30, help: .85, peel: .068, vmin: 2.2, g0: 12, g1: 1.6,
   up: 2.35, g: 9.8, deck: .52
 };
 // top tier first. r radius, h height, f wobble speed, lim how far it leans before it goes, splash reach, w weight
 const TIERS = [
   { r: .125, h: .15, f: 9.5,  z: .20, lim: .085, splash: 0,   w: 1 },
   { r: .175, h: .17, f: 11.0, z: .20, lim: .100, splash: 0,   w: 1 },
-  { r: .225, h: .18, f: 12.2, z: .20, lim: .108, splash: .55, w: 1 },
-  { r: .280, h: .19, f: 13.4, z: .20, lim: .112, splash: .80, w: 2 },
-  { r: .335, h: .20, f: 14.4, z: .20, lim: .116, splash: .95, w: 2 },
-  { r: .390, h: .21, f: 15.4, z: .20, lim: .120, splash: 1.15, w: 3 }
+  { r: .225, h: .18, f: 12.2, z: .20, lim: .108, splash: .0, w: 1 },
+  { r: .280, h: .19, f: 13.4, z: .20, lim: .112, splash: .62, w: 2 },
+  { r: .335, h: .20, f: 14.4, z: .20, lim: .116, splash: .80, w: 2 },
+  { r: .390, h: .21, f: 15.4, z: .20, lim: .120, splash: .95, w: 3 }
 ];
 const WHO = ['groom', 'bride', 'grandma', 'bestman', 'uncle', 'girl'];
 const BODY = {               // r half-width, h height, face height (above own feet)
@@ -41,11 +41,11 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* What each take asks for. Guests learn: each defence is introduced alone, then they mix. */
 const INTRO = [null, null, 'tray', 'duck', 'umbrella', null, 'dodge', 'poncho'];
-const NEED =  [2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5];
+const NEED = [2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
 const DEFOWN = { tray: ['bestman', 'groom'], duck: ['uncle', 'girl'], umbrella: ['grandma', 'bride'], dodge: ['bestman', 'groom'], poncho: ['girl', 'grandma', 'uncle'] };
 function plan(seed, n) {     // n starts at 1
   const R = rng(seed + ':' + n), def = {};
-  const need = n <= NEED.length ? NEED[n - 1] : 6 - (n % 3 === 0 ? 0 : 1);
+  const need = n <= NEED.length ? NEED[n - 1] : n < 20 ? 4 : 5;
   const pick = a => a[Math.floor(R() * a.length)];
   const intro = INTRO[n - 1];
   if (intro) def[pick(DEFOWN[intro])] = intro;
@@ -58,14 +58,15 @@ function plan(seed, n) {     // n starts at 1
   const cpl = R() < .5 ? ['groom', 'bride'] : ['bride', 'groom'];
   const at = { [ends[0]]: SPOTS.back[0], [cpl[0]]: SPOTS.back[1], [cpl[1]]: SPOTS.back[2], [ends[1]]: SPOTS.back[3], [low[0]]: SPOTS.front[0], [low[1]]: SPOTS.front[1] };
   if (n === 1) { at.bestman = SPOTS.back[0]; at.groom = SPOTS.back[1]; at.bride = SPOTS.back[2]; at.uncle = SPOTS.back[3]; at.grandma = SPOTS.front[0]; at.girl = SPOTS.front[1]; }
-  return { n, need, def, at, venue: Math.floor((n - 1) / 3) % 4 };
+  const lane = n === 1 ? 0 : pick([-1, 0, 1]), flip = n === 1 ? 1 : pick([-1, 1]), start = { dx: lane * 1.05 + flip * .22, dz: n === 1 ? 1.15 : .5 + R() * 1.0, cx: lane * 1.05 - flip * .20, cz: 0 }; start.cz = start.dz + .70;
+  return { n, need, def, at, start, venue: Math.floor((n - 1) / 3) % 4 };
 }
 
 function create(p) {
   const S = {
     plan: p, t: 0, clock: 0, live: false, over: false, ev: [], left: C.shot, emptyAt: 0,
-    dog: { x: .15, z: 1.15, vx: 0, vz: 0, h: Math.PI, run: 0 },
-    car: { x: -.25, z: 1.85, vx: 0, vz: 0, h: 0, ax: 0, az: 0, hit: 0 },
+    dog: { x: p.start.dx, z: p.start.dz, vx: 0, vz: 0, h: Math.PI, run: 0 },
+    car: { x: p.start.cx, z: p.start.cz, vx: 0, vz: 0, h: 0, ax: 0, az: 0, hit: 0 },
     aim: null, taut: 0, g: { x: 0, z: 0 }, mem: { x: 0, z: 0 }, next: 0, strain: 0,
     tiers: TIERS.map((t, i) => ({ i, on: true, sx: 0, sz: 0, ux: 0, uz: 0 })),
     fly: [], swing: 0, swings: [], hits: 0,
@@ -121,11 +122,11 @@ function release(S, j) {     // the top tier that is left lets go
     const v = clamp(v0 * 1.12, 2.4, 6.4); vx *= v / v0; vz *= v / v0;
     const f = { i: j, x: car.x + s.sx, z: car.z + s.sz, y: yy, vx, vz, vy: C.up + (5 - j) * .06, sw, age: 0, spin: (j % 2 ? 1 : -1) * (2 + j * .3), a: 0, x0: car.x, z0: car.z };
     // a little help: bend toward a clean face if the throw was already going there
-    let best = null, bs = .30; const a0 = Math.atan2(vx, -vz);
+    let best = null, bs = C.cone; const a0 = Math.atan2(vx, -vz);
     if (vz < -1) for (const g of S.guests) { if (g.ruined || S.fly.some(q => !q.dead && q.want === g.id)) continue; const a = Math.atan2(g.x - f.x, -(g.z - f.z)), d = Math.abs(a - a0) + (g.up > 0 && g.def ? .04 : 0); if (d < bs) { bs = d; best = g; } }
     if (best) {
       const dx = best.x - f.x, dz = best.z + best.r * .6 - f.z, ty = best.y + best.h * .80, d = Math.hypot(dx, dz);
-      const T1 = clamp(d / v, .30, .95), need = d / T1, a = Math.atan2(dx, -dz), k = .82, an = a0 + (a - a0) * k;
+      const T1 = clamp(d / v, .30, .95), need = d / T1, a = Math.atan2(dx, -dz), k = C.help, an = a0 + (a - a0) * k;
       const v1 = v + clamp(need - v, -v * .25, v * .30); f.vx = Math.sin(an) * v1; f.vz = -Math.cos(an) * v1;
       const tt = d / v1; f.vy = clamp((ty - yy) / tt + .5 * C.g * tt, .8, 5.0); f.want = best.id;
     }
