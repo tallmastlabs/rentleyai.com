@@ -1,0 +1,79 @@
+// Chat Broke My BRB, the version that needs only Twitch and OBS.
+// Sign-in is Twitch's device code flow for public clients: no server, no secret, read-only (chat:read).
+// The sign-in stays in this browser source. Nothing about the channel or its chat is sent to Rentley.
+(function(){'use strict';
+const CLIENT_ID=window.BRB_CLIENT_ID||'';
+const KEY='brb-live',ID='https://id.twitch.tv/oauth2/',GRANT='urn:ietf:params:oauth:grant-type:device_code';
+const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i);
+const wait=s=>new Promise(r=>setTimeout(r,s*1000));
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(_){return null}};
+const save=t=>{try{t?localStorage.setItem(KEY,JSON.stringify(t)):localStorage.removeItem(KEY)}catch(_){}};
+let memo=load();const get=()=>load()||memo,put=t=>{memo=t;save(t)};
+// Two copies of the source share one sign-in, and Twitch lets a refresh code be used only once: take turns.
+const turn=f=>navigator.locks?navigator.locks.request(KEY,f):f();
+
+async function post(path,body){const r=await fetch(ID+path,{method:'POST',body:new URLSearchParams({client_id:CLIENT_ID,...body})});let j={};try{j=await r.json()}catch(_){}return{ok:r.ok,status:r.status,j}}
+async function check(access){const r=await fetch(ID+'validate',{headers:{Authorization:'OAuth '+access}});if(r.status===401)return null;if(!r.ok)throw Error('validate '+r.status);return r.json()}
+const keep=(j,old)=>({access:j.access_token,refresh:j.refresh_token||old&&old.refresh,until:Date.now()+(j.expires_in||14000)*1000});
+
+// A working token and login name, or null when the streamer has to type a code.
+const session=()=>turn(async()=>{let t=get();if(!t)return null;
+ if(t.until-Date.now()>300000){const v=await check(t.access);if(v)return{...t,login:v.login}}
+ const r=await post('token',{grant_type:'refresh_token',refresh_token:t.refresh});
+ if(!r.ok){if(r.status===400||r.status===401){put(null);return null}throw Error('refresh '+r.status)}
+ t=keep(r.j,t);put(t);const v=await check(t.access);if(!v){put(null);return null}return{...t,login:v.login}});
+
+async function askCode(){for(;;){const r=await post('device',{scopes:'chat:read'});if(!r.ok){panel('Twitch did not answer','Trying again in 20 seconds.');await wait(20);continue}
+  const d=r.j,end=Date.now()+(d.expires_in||1800)*1000;let gap=d.interval||5;panel(null,null,d.user_code);
+  while(Date.now()<end){await wait(gap);let p;try{p=await post('token',{scopes:'chat:read',device_code:d.device_code,grant_type:GRANT})}catch(_){continue}
+   if(p.ok){put(keep(p.j));return}
+   const m=String(p.j.message||'');if(/slow/i.test(m))gap+=5;else if(!/pending/i.test(m)&&p.status<500)break}}}
+
+function panel(title,sub,code){const b=$('panel');b.hidden=!title&&!code;$('pt').textContent=code?'On your phone or PC, open':title||'';$('pu').hidden=$('pc').hidden=!code;$('pc').textContent=code||'';$('ps').textContent=code?'Type this code and press Authorize. You only do this once.':sub||''}
+let toastT;function toast(s){const e=$('toast');e.textContent=s;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000)}
+
+const untag=v=>v.replace(/\\(.)/g,(_,c)=>({s:' ',':':';',r:'\r',n:'\n'}[c]||c));
+function parse(line){const m=/^(?:@(\S+) )?(?::(\S+) )?(\S+)(?: (.*))?$/.exec(line);if(!m)return null;const tags={};if(m[1])for(const p of m[1].split(';')){const i=p.indexOf('=');tags[i<0?p:p.slice(0,i)]=i<0?'':untag(p.slice(i+1))}
+ const rest=m[4]||'',i=rest.startsWith(':')?0:rest.indexOf(' :');return{tags,nick:(m[2]||'').split('!')[0],cmd:m[3],args:(i<0?rest:rest.slice(0,i)).trim().split(' '),text:i<0?'':rest.slice(i+(i?2:1))}}
+function emotes(list,text){const c=[...text],o=[];for(const part of (list||'').split('/')){const i=part.indexOf(':');if(i<1)continue;const id=part.slice(0,i),[a,b]=part.slice(i+1).split(',')[0].split('-').map(Number);const name=c.slice(a,b+1).join('');if(name&&/^[\w-]+$/.test(id))o.push({name,urls:{2:`https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/2.0`}})}return o}
+const send=(listener,event)=>dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));
+
+function onLine(ws,s,line){const l=parse(line);if(!l)return;const t=l.tags;
+ if(l.cmd==='PING')ws.send('PONG :'+l.text);
+ else if(l.cmd==='RECONNECT')ws.close();
+ else if(l.cmd==='NOTICE'&&/authentication|auth failed|improperly/i.test(l.text)){s.bad=true;ws.close()}
+ else if(l.cmd==='ROOMSTATE'&&!s.on){s.on=true;panel();toast('Connected to '+s.login+'’s chat');count()}
+ else if(l.cmd==='PRIVMSG'){const text=l.text.replace(/^\x01ACTION (.*)\x01$/,'$1'),name=t['display-name']||l.nick;
+  send('message',{service:'twitch',data:{nick:l.nick,displayName:name,displayColor:t.color,userId:t['user-id'],msgId:t.id,text,tags:t,emotes:emotes(t.emotes,text)}});if(+t.bits>0)send('cheer-latest',{name,amount:+t.bits})}
+ else if(l.cmd==='CLEARMSG')send('delete-message',{msgId:t['target-msg-id']});
+ else if(l.cmd==='CLEARCHAT'){if(t['target-user-id'])send('delete-messages',{userId:t['target-user-id']})}
+ else if(l.cmd==='USERNOTICE'){const k=t['msg-id'],name=t['display-name']||t.login;
+  if(k==='sub'||k==='resub')send('subscriber-latest',{name});
+  else if(k==='subgift')send('subscriber-latest',{name:t['msg-param-recipient-display-name'],sender:name,gifted:true,isCommunityGift:gifts.has(t['msg-param-community-gift-id'])});
+  else if(k==='submysterygift'){gifts.add(t['msg-param-community-gift-id']);send('subscriber-latest',{name,sender:name,bulkGifted:true,amount:+t['msg-param-mass-gift-count']||1})}
+  else if(k==='raid')send('raid-latest',{name:t['msg-param-displayName']||name,amount:+t['msg-param-viewerCount']||0})}}
+const gifts=new Set();
+
+function chat(s){return new Promise(done=>{const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');let last=Date.now(),timer;const at=Date.now();
+ ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');ws.send('PASS oauth:'+s.access);ws.send('NICK '+s.login);ws.send('JOIN #'+s.login);
+  // Twitch asks every app to check its token each hour; the token itself lasts about four.
+  let checked=Date.now();timer=setInterval(()=>{if(Date.now()-last>330000)return ws.close();if(Date.now()-last>270000)ws.send('PING :brb');
+   if(Date.now()-checked>3300000){checked=Date.now();session().then(n=>{if(!n){s.bad=true;ws.close()}}).catch(()=>{checked-=3000000})}},30000)};
+ ws.onmessage=e=>{last=Date.now();for(const line of String(e.data).split('\r\n'))if(line)try{onLine(ws,s,line)}catch(x){console.warn('line skipped',x)}};
+ ws.onclose=()=>{clearInterval(timer);done(Date.now()-at)}})}
+
+let counted=false;function count(){if(counted)return;counted=true;let n=0;(function go(){if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'brb-live-connected',title:'Snowball free version connected to a chat',event:true});else if(n++<20)setTimeout(go,1000)})()}
+
+async function run(){let back=1;for(;;){try{let s=await session();if(!s){await askCode();s=await session();if(!s)continue}
+   const up=await chat(s);if(s.bad&&!s.on){const t=get();if(t)put({...t,until:0})}
+   back=up>60000?1:Math.min(back*2,60)}catch(e){console.warn('retrying',e);back=Math.min(back*2,60);if(!get())panel('Waiting for the internet','Trying again on its own.')}
+  await wait(back)}}
+
+const words=(k,d,n)=>{const v=Q.get(k);return v===null?d:v.trim().slice(0,n)};
+window.startOverlay=function(ended){document.documentElement.className='obs';if(ended)return;
+ const s=document.createElement('script');s.src='/brb-winter/widget.js';s.onload=()=>{
+  const v=Number(Q.get('volume')),vol=Q.get('volume')===null||!(v>=0&&v<=100)?20:v;
+  dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:{signTop:words('top','GOODBYE',8),signBottom:words('bottom','2026',4),volume:vol,moose:Q.get('moose')!=='0',credit:true}}}));
+  if(!CLIENT_ID)return panel('Not open yet','The Twitch sign-in is being set up.');run()};
+ document.body.append(s)};
+})();
