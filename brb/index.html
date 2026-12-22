@@ -1690,7 +1690,7 @@ footer{border-top:1px solid var(--border);padding-top:6px}
 <div id="pad" hidden>
 <p id="call" role="status" aria-live="polite">A raccoon is about to saw a letter off the sign.</p>
 <div id="lanes"></div>
-<div class="more"><span>Each number sends <b>!catch</b>, the command a viewer types in chat.</span><button id="stop" type="button" disabled>Show the replay</button></div>
+<div class="more"><span>Demo: a simulated viewer sends <b>!cut</b>. Tap a number to send <b>!catch</b>. On Twitch, viewers type these commands in chat.</span><button id="stop" type="button" disabled>Show the replay</button></div>
 </div>
 <div class="strip">
 <div><b id="score">0 in a row</b> <span id="best"></span></div>
@@ -1809,11 +1809,12 @@ footer{border-top:1px solid var(--border);padding-top:6px}
     // Instant start for visitors who arrive from a "can you catch it?" clip: ?play=1 or utm_campaign=brb-youtry.
     // It adds no rules. A sample viewer's !cut and the visitor's !catch go through the same chat path as the practice box.
     // The saw time is 3 seconds here instead of the default 5; the widget's own setting allows 1 to 20.
-    const youtry=/[?&](play=1|utm_campaign=brb-youtry)(&|$)/.test(location.search);
+    const query=new URLSearchParams(location.search);
+    const youtry=query.get('play')==='1'||query.getAll('utm_campaign').includes('brb-youtry');
     if(youtry){
       const say=(nick,text)=>fake('onEventReceived',{listener:'message',event:{data:{nick,text}}});
       const keys=[],call=v=>set('call',v);
-      let auto=true,first=0,at=2,saves=0,misses=0,taps=0,timer=0,was='',counted=false,leave=false;
+      let auto=true,first=null,round=null,at=2,saves=0,misses=0,taps=0,timer=0,was='',counted=false,leave=false;
       const count=tries=>{
         if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'brb-youtry-play',title:'BRB instant start played',event:true});
         else if(tries<20)setTimeout(count,1000,tries+1)
@@ -1834,22 +1835,33 @@ footer{border-top:1px solid var(--border);padding-top:6px}
         mode(false);resume();
         if(last?.mode==='ready')op('return');else leave=true
       };
+      // Sends the sample viewer's !cut and tries again each second until the game leaves "ready".
       const cut=n=>{
-        if(!auto)return;
+        if(!auto||last?.mode!=='ready'||last.returning)return;
         if(paused){timer=setTimeout(cut,500,n);return}
+        if(last.mask&(1<<(n-1))){
+          n=Array.from({length:11},(_,i)=>i+1).find(i=>!(last.mask&(1<<(i-1))));
+          if(!n){mode(false);return}
+        }
+        timer=setTimeout(cut,1000,n);
         say('MoonPaws','!cut '+n)
       };
       film.addEventListener('brb:status',e=>{
         const d=e.detail,m=d.mode,playing=m==='saw'||m==='drop',over=m==='back'||m==='replay'||d.returning;
-        if(!first)first=d.round;
-        if((d.round!==first||over||m==='won')&&auto)mode(false);
+        if(m!=='ready')clearTimeout(timer);
+        if(first===null)first=d.round;
+        if(round!==d.round){round=d.round;saves=d.saves;misses=0;taps=0;leave=false;was=''}
+        if(d.round!==first||over||m==='won'){leave=false;if(auto)mode(false)}
         show('pad',!over);
         $('stop').disabled=!(d.loot>0);show('stop',auto);
         keys.forEach((b,i)=>b.classList.toggle('gold',playing&&i+1===d.lane));
+        if(playing){
+          const msg=m==='saw'?'Tap '+d.lane+'. The '+d.letter+' is coming down.':'It\u2019s falling. Tap '+d.lane+'!';
+          if($('call').textContent!==msg)call(msg)
+        }
         if(m!==was){
-          if(m==='saw')call('Tap '+d.lane+'. The '+d.letter+' is coming down.');
-          else if(m==='drop')call('It\u2019s falling. Tap '+d.lane+'!');
-          else if(m==='result'){
+          was=m;
+          if(m==='result'){
             if(d.saves>saves)call('Caught!');else{misses++;call('Missed. It crashed.')}
             saves=d.saves
           }else if(m==='ready'){
@@ -1864,7 +1876,6 @@ footer{border-top:1px solid var(--border);padding-top:6px}
             }else if(auto){mode(false);timer=setTimeout(()=>op('return'),1200)}
             else call(left.length?'Your turn. Tap a letter to cut it, then a number to catch it.':'')
           }
-          was=m
         }
       })
     }
