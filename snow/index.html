@@ -6,8 +6,11 @@
 <meta property="og:description" content="Twitch chat smashes your BE RIGHT BACK sign with snowballs. Play the free demo in your browser.">
 <meta property="og:image" content="https://rentleyai.com/brb-winter/og.jpg">
 <script>
-// Short address shown in one video only (tiktok-video), so visits from it can be counted. Keeps any query string.
-location.replace('/brb-winter/' + (location.search || '?utm_source=tiktok-video&utm_campaign=smash26'));
+// Short address shown in one video only (tiktok-video), so visits from it can be counted. Keeps any other query string.
+var q = new URLSearchParams(location.search);
+if (!q.get('utm_source')) q.set('utm_source', 'tiktok-video');
+if (!q.get('utm_campaign')) q.set('utm_campaign', 'smash26');
+location.replace('/brb-winter/?' + q);
 </script>
 <noscript><meta http-equiv="refresh" content="0;url=/brb-winter/?utm_source=tiktok-video&amp;utm_campaign=smash26"></noscript>
 </head><body><p><a href="/brb-winter/?utm_source=tiktok-video&amp;utm_campaign=smash26">Play the free snowball demo</a></p></body></html>
