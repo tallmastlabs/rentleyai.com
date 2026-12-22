@@ -9,17 +9,17 @@ const C = {
   dogMax: 6.4, dogAcc: 34, dogBrake: 30, arrive: .13,
   rest: .82, max: 1.35, k: 330, c: 30, pull: 300, drag: .22,
   mass: 9.5, roll: .55, bounce: .32, dogR: .24, carR: .40,
-  cone: .30, help: .85, peel: .068, vmin: 2.2, g0: 12, g1: 1.6,
+  cone: .30, help: .85, peel: .068, sp0: .5, vmin: 2.2, g0: 12, g1: 1.6,
   up: 2.35, g: 9.8, deck: .52
 };
 // top tier first. r radius, h height, f wobble speed, lim how far it leans before it goes, splash reach, w weight
 const TIERS = [
   { r: .125, h: .15, f: 9.5,  z: .20, lim: .085, splash: 0,   w: 1 },
   { r: .175, h: .17, f: 11.0, z: .20, lim: .100, splash: 0,   w: 1 },
-  { r: .225, h: .18, f: 12.2, z: .20, lim: .108, splash: .0, w: 1 },
-  { r: .280, h: .19, f: 13.4, z: .20, lim: .112, splash: .62, w: 2 },
-  { r: .335, h: .20, f: 14.4, z: .20, lim: .116, splash: .80, w: 2 },
-  { r: .390, h: .21, f: 15.4, z: .20, lim: .120, splash: .95, w: 3 }
+  { r: .225, h: .18, f: 12.2, z: .20, lim: .108, splash: .55, w: 1 },
+  { r: .280, h: .19, f: 13.4, z: .20, lim: .112, splash: .80, w: 2 },
+  { r: .335, h: .20, f: 14.4, z: .20, lim: .116, splash: .95, w: 2 },
+  { r: .390, h: .21, f: 15.4, z: .20, lim: .120, splash: 1.15, w: 3 }
 ];
 const WHO = ['groom', 'bride', 'grandma', 'bestman', 'uncle', 'girl'];
 const BODY = {               // r half-width, h height, face height (above own feet)
@@ -45,7 +45,7 @@ const NEED = [2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
 const DEFOWN = { tray: ['bestman', 'groom'], duck: ['uncle', 'girl'], umbrella: ['grandma', 'bride'], dodge: ['bestman', 'groom'], poncho: ['girl', 'grandma', 'uncle'] };
 function plan(seed, n) {     // n starts at 1
   const R = rng(seed + ':' + n), def = {};
-  const need = n <= NEED.length ? NEED[n - 1] : n < 20 ? 4 : 5;
+  const need = n <= NEED.length ? NEED[n - 1] : n < 16 ? 4 : 5;
   const pick = a => a[Math.floor(R() * a.length)];
   const intro = INTRO[n - 1];
   if (intro) def[pick(DEFOWN[intro])] = intro;
@@ -67,7 +67,7 @@ function create(p) {
     plan: p, t: 0, clock: 0, live: false, over: false, ev: [], left: C.shot, emptyAt: 0,
     dog: { x: p.start.dx, z: p.start.dz, vx: 0, vz: 0, h: Math.PI, run: 0 },
     car: { x: p.start.cx, z: p.start.cz, vx: 0, vz: 0, h: 0, ax: 0, az: 0, hit: 0 },
-    aim: null, taut: 0, g: { x: 0, z: 0 }, mem: { x: 0, z: 0 }, next: 0, strain: 0,
+    aim: null, trail: [], taut: 0, g: { x: 0, z: 0 }, mem: { x: 0, z: 0 }, next: 0, strain: 0,
     tiers: TIERS.map((t, i) => ({ i, on: true, sx: 0, sz: 0, ux: 0, uz: 0 })),
     fly: [], swing: 0, swings: [], hits: 0,
     guests: WHO.map(id => ({ id, x: p.at[id].x, z: p.at[id].z, y: p.at[id].y, x0: p.at[id].x, z0: p.at[id].z, r: BODY[id].r, h: BODY[id].h, def: p.def[id] || null, up: 1, ruined: false, by: null, sx: 0, vx: 0, duck: 0, hitsTaken: 0, fall: 0, warn: 0 }))
@@ -106,11 +106,13 @@ function land(S, f, g) {     // a tier arrives on somebody
   if (T.w >= 2) g.fall = Math.max(g.fall, T.w === 3 ? 1 : .6);
   if (T.splash) for (const q of S.guests) if (q !== g) {
     const d = Math.hypot(q.x - f.x, (q.z - f.z) * .85);
-    if (d < T.splash) { if (q.up > 0 && q.def && q.def !== 'duck' && q.def !== 'dodge' && T.w < 3) { say(S, 'block', { id: q.id, def: q.def, splash: 1, ...o }); if (q.def !== 'umbrella') q.up = 0; } else ruin(S, q, 'splash', f.sw, { ...o, x: q.x, y: q.y + q.h * .7, z: q.z + q.r, from: g.id }); }
+    if (d < T.splash * f.wide) { if (q.up > 0 && q.def && q.def !== 'duck' && q.def !== 'dodge' && T.w < 3) { say(S, 'block', { id: q.id, def: q.def, splash: 1, ...o }); if (q.def !== 'umbrella') q.up = 0; } else ruin(S, q, 'splash', f.sw, { ...o, x: q.x, y: q.y + q.h * .7, z: q.z + q.r, from: g.id }); }
   }
   say(S, 'burst', o);
 }
 
+// a wide sideways swing makes a wide splat, a straight up and down one doesn't
+function wide(S) { let a = 9, b = -9; for (const q of S.trail) { a = Math.min(a, q); b = Math.max(b, q); } return clamp(C.sp0 + (1 - C.sp0) * (b - a - .3) / .6, C.sp0, 1); }
 function release(S, j) {     // the top tier that is left lets go
   const car = S.car, s = S.tiers[j], T = TIERS[j], now = S.clock; let last = S.swings[S.swings.length - 1];
   if (!last || now - last.t1 > .30) { last = { t0: now, t1: now, n: 0, tiers: 0 }; S.swings.push(last); }
@@ -120,10 +122,10 @@ function release(S, j) {     // the top tier that is left lets go
     // the cake keeps the speed the trolley had a moment ago
     let vx = S.mem.x, vz = S.mem.z; const v0 = Math.hypot(vx, vz) || .01;
     const v = clamp(v0 * 1.12, 2.4, 6.4); vx *= v / v0; vz *= v / v0;
-    const f = { i: j, x: car.x + s.sx, z: car.z + s.sz, y: yy, vx, vz, vy: C.up + (5 - j) * .06, sw, age: 0, spin: (j % 2 ? 1 : -1) * (2 + j * .3), a: 0, x0: car.x, z0: car.z };
+    const f = { i: j, wide: wide(S), x: car.x + s.sx, z: car.z + s.sz, y: yy, vx, vz, vy: C.up + (5 - j) * .06, sw, age: 0, spin: (j % 2 ? 1 : -1) * (2 + j * .3), a: 0, x0: car.x, z0: car.z };
     // a little help: bend toward a clean face if the throw was already going there
     let best = null, bs = C.cone; const a0 = Math.atan2(vx, -vz);
-    if (vz < -1) for (const g of S.guests) { if (g.ruined || S.fly.some(q => !q.dead && q.want === g.id)) continue; const a = Math.atan2(g.x - f.x, -(g.z - f.z)), d = Math.abs(a - a0) + (g.up > 0 && g.def ? .04 : 0); if (d < bs) { bs = d; best = g; } }
+    if (vz < -1) for (const g of S.guests) { if (g.ruined || S.fly.some(q => !q.dead && q.want === g.id)) continue; const a = Math.atan2(g.x - f.x, -(g.z - f.z)), d = Math.abs(a - a0) + (g.up > 0 && g.def ? .04 : 0) + (j === 0 && g.z > -2.6 ? .06 : 0); if (d < bs) { bs = d; best = g; } }
     if (best) {
       const dx = best.x - f.x, dz = best.z + best.r * .6 - f.z, ty = best.y + best.h * .80, d = Math.hypot(dx, dz);
       const T1 = clamp(d / v, .30, .95), need = d / T1, a = Math.atan2(dx, -dz), k = C.help, an = a0 + (a - a0) * k;
@@ -137,6 +139,7 @@ function release(S, j) {     // the top tier that is left lets go
 function step(S) {
   const d = S.dog, c = S.car; S.clock += DT; S.t += DT;
   if (S.live && !S.over) { S.left -= DT; if (S.left <= 0) { S.left = 0; S.over = true; say(S, 'shutter', {}); } }
+  if (S.aim) { S.trail.push(clamp(S.aim.x, F.xMin, F.xMax)); if (S.trail.length > 120) S.trail.shift(); }
   // dog: run at the finger
   let tx = d.x, tz = d.z; if (S.aim) { tx = clamp(S.aim.x, F.xMin, F.xMax); tz = clamp(S.aim.z, F.zMin, F.zMax); }
   const ex = tx - d.x, ez = tz - d.z, dist = Math.hypot(ex, ez), want = S.aim ? Math.min(C.dogMax, dist / C.arrive) : 0;

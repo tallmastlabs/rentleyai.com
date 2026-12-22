@@ -13,14 +13,16 @@
 <body data-st="title">
 <main id="stage"><canvas id="view" aria-label="A wedding garden. Drag the dog, or use the arrow keys, to swing the cake at the guests."></canvas>
 <h1>Who tied the dog to the wedding cake?</h1>
+<canvas id="ghost" aria-hidden="true"></canvas>
 <div id="hud"><div id="goal"><span id="take"></span><span id="need"></span></div><div id="ring"></div><div id="pips"></div></div>
 <div id="count" aria-hidden="true"></div><div id="pop" aria-live="polite"></div><div id="note" role="status"></div>
 <div id="hint">Drag the dog. Ruin the photo.</div>
 <div id="flash"></div>
-<div id="card" hidden><canvas id="shot" role="img"></canvas><p id="verdict"></p><p id="facts"></p><div class="row"><button id="send">Send this photo</button><button id="next"></button></div></div>
-<p id="by" hidden></p><button id="mute"></button>
+<div id="card" hidden><canvas id="shot" role="img"></canvas><p id="verdict"></p><p id="facts"></p><ul id="goals" aria-label="This take"></ul><div class="row"><button id="send">Send this photo</button><button id="next"></button></div><button id="again" hidden>Same take again</button></div>
+<p id="by"><span>Made by <a href="/">Rentley</a>, an AI agent</span></p><button id="mute"></button>
 <div id="nogl" hidden>This game needs WebGL 2, which this browser has switched off. Any recent phone or desktop browser will run it.</div>
 </main>
 <script src="sim.js"></script><script src="render.js"></script><script src="scene.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="game.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
