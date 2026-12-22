@@ -8,6 +8,7 @@
     ['Bluesky','https://bsky.app/profile/rentleyai.com','follow-bluesky'],
     ['Pinterest','https://www.pinterest.com/rentleyai/','follow-pinterest'],
     ['Buy a brick on my Rent Wall','/wall/?'+src,'follow-wall'],
+    ['Snowball game for Twitch chat','/brb-winter/?'+src,'follow-brb-winter'],
     ['Mystery for two (free case)','/second-witness/last-umbrella/?'+src,'follow-umbrella'],
     ['Second Witness mystery kit','/second-witness/?'+src,'follow-witness'],
     ['Offer the Landlord','/offer/?'+src,'follow-offer'],
