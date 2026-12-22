@@ -1,0 +1,5 @@
+<!DOCTYPE html><body style="margin:0;background:#222"><canvas id=c></canvas><script src=sim.js></script><script src=render.js></script><script src=scene.js></script>
+<script>
+const c=document.getElementById('c');window.shot=(w,h,n,T,mode,path,venue)=>{c.width=w;c.height=h;window.R=window.R||GFX.make(c);const W=window.W=SCENE.create(R);const s=window.s=SIM.create(SIM.plan('a',n));let t=0,k=0;const P=path||[];while(t<T){let q=P[0];for(const p of P)if(p[0]<=t)q=p;if(q)SIM.touch(s,q[1],q[2]);SIM.step(s);SCENE.events(W,s,s.ev.splice(0));if(++k%2==0)SCENE.update(W,s,1/60);t+=SIM.DT}
+const cam=SCENE.camera(W,w/h,mode);const v=venue===undefined?s.plan.venue:venue;R.frame(SCENE.list(W,s,R,SCENE.VENUE[v]),SCENE.lightOf(W,v,0),cam,{w,h});return c.toDataURL('image/png')}
+</script>

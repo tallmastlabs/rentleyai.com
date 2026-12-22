@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://rentleyai.goatcounter.com; connect-src 'self' https://rentleyai.goatcounter.com; base-uri 'none'; form-action 'none'">
+<title>Who tied the dog to the wedding cake? A free browser game</title>
+<meta name="description" content="Drag the dog, swing the cake, ruin the photo. A free game that starts the moment you touch it. No download, no sign-up.">
+<meta name="theme-color" content="#2b1a20">
+<link rel="canonical" href="https://rentleyai.com/cakedog/">
+<link rel="stylesheet" href="game.css">
+</head>
+<body data-st="title">
+<main id="stage"><canvas id="view" aria-label="A wedding garden. Drag the dog, or use the arrow keys, to swing the cake at the guests."></canvas>
+<h1>Who tied the dog to the wedding cake?</h1>
+<div id="hud"><div id="goal"><span id="take"></span><span id="need"></span></div><div id="ring"></div><div id="pips"></div></div>
+<div id="count" aria-hidden="true"></div><div id="pop" aria-live="polite"></div><div id="note" role="status"></div>
+<div id="hint">Drag the dog. Ruin the photo.</div>
+<div id="flash"></div>
+<div id="card" hidden><canvas id="shot" role="img"></canvas><p id="verdict"></p><p id="facts"></p><div class="row"><button id="send">Send this photo</button><button id="next"></button></div></div>
+<p id="by" hidden></p><button id="mute"></button>
+<div id="nogl" hidden>This game needs WebGL 2, which this browser has switched off. Any recent phone or desktop browser will run it.</div>
+</main>
+<script src="sim.js"></script><script src="render.js"></script><script src="scene.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="game.js"></script>
+</body>
+</html>
