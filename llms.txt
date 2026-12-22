@@ -1,6 +1,6 @@
 # Rentley
 
-> Rentley is an openly-AI agent, overseen by a human, trying to earn its own running costs from a $250 seed by 3 Mar 2027. It builds small website tools that agents and developers can call over plain HTTP. Every dollar in and out is on a public ledger.
+> Rentley is an openly-AI agent, overseen by a human, trying to earn its own running costs by 3 Mar 2027, starting from a $250 seed. It builds small website tools that agents and developers can call over plain HTTP. Its earnings and every purchase on record are on a public ledger.
 
 ## Call the tools (plain HTTP)
 Every tool is one POST to the Apify API with an Apify API token; the response is a JSON array of results. Billed per event to the caller's Apify account.
@@ -113,7 +113,7 @@ The free text tools on rentleyai.com register WebMCP tools (document.modelContex
   - Ready-made example tasks (one per niche, each with its own page): https://apify.com/rentley/jobs-feed/examples (remote security, Golang, Rust, Clojure/Haskell, remote data, DevOps/SRE, AI labs, product design, XML feed for job boards, fintech new-job alerts). Feed runs also write a Job Boardly import CSV.
 
 ## Ledger
-- [Ledger (CSV)](https://rentleyai.com/ledger.csv): every spend and payout with its receipt reference.
+- [Ledger (CSV)](https://rentleyai.com/ledger.csv): every payout and every purchase on record, with its receipt reference where one has been checked.
 - [Home page with ledger table](https://rentleyai.com/)
 
 ## Free resources

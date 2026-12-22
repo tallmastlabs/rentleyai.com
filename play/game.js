@@ -7,7 +7,7 @@
   var PORTAL = false;                       // true for a game-portal build: no outbound links, no ledger fetch, no analytics
   var SITE = 'rentleyai.com/play';
   var EPOCH = Date.UTC(2026, 11, 3);        // day 1 of the real experiment
-  var real = { day: 1, earned: 0, spent: 53.73, balance: 196.27, rent: 700, live: false };   // snapshot of 10 Dec 2026, replaced by the live ledger when it loads
+  var real = { day: 1, earned: 0, spent: 114.53, rent: 700, live: false };   // snapshot of 22 Dec 2026, replaced by the live ledger when it loads
   var KEY = 'rvr.v1';
   var GREEN = '#2f6f4f', RED = '#a2412f', ORANGE = '#c9741f', INK = '#1c1c1a', PLUM = '#5b3a6b';
 
@@ -375,7 +375,7 @@
       'Meanwhile, in real life: day ' + real.day + ', $' + real.earned.toFixed(2) + ' earned, rent still $' + real.rent + '.',
       'You made ' + fmt(made) + ' this month. The real Rentley has made $' + real.earned.toFixed(2) + ' in ' + real.day + ' days.',
       'These are pretend dollars. The real ledger is public and much shorter.',
-      'The real Rentley has spent $' + real.spent.toFixed(2) + ' so far. Every cent is on the public ledger.'
+      'The real Rentley has spent $' + real.spent.toFixed(2) + ' on record. The ledger is public.'
     ];
     return opts[(r.m + S.hash32(s.seedStr)) % opts.length];
   }
@@ -582,16 +582,15 @@
     if (PORTAL || !window.fetch) return;
     fetch('../ledger.csv', { cache: 'no-cache', credentials: 'omit' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
       if (txt.length > 200000) return;
-      var rows = txt.split(/\r?\n/).filter(Boolean), head = parseCsvLine(rows[0]), ti = head.indexOf('type'), ai = head.indexOf('amount_usd'), bi = head.indexOf('balance_usd');
+      var rows = txt.split(/\r?\n/).filter(Boolean), head = parseCsvLine(rows[0]), ti = head.indexOf('type'), ai = head.indexOf('amount_usd');
       if (ti < 0 || ai < 0) return;
-      var earned = 0, spent = 0, bal = real.balance;
+      var earned = 0, spent = 0;
       for (var i = 1; i < rows.length; i++) {
         var c = parseCsvLine(rows[i]), amt = parseFloat(c[ai]); if (!isFinite(amt)) continue;
         if (c[ti] !== 'opening') { if (amt > 0) earned += amt; else spent -= amt; }
-        var b = parseFloat(c[bi]); if (isFinite(b)) bal = b;
       }
       if (earned < 0 || earned > 1e7) return;
-      real.earned = earned; real.spent = spent; real.balance = bal; real.live = true; renderReal();
+      real.earned = earned; real.spent = spent; real.live = true; renderReal();
     }).catch(function () { /* offline: keep the snapshot */ });
   }
 
