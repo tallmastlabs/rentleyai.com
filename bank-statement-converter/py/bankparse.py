@@ -724,7 +724,7 @@ _PAID_CARD = re.compile(r'payment.*thank\s*you|thank\s*you.*payment|payment\s+re
 _OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?card)\s+debit|(check|cheque|atm)\s*card|savings|che(cking|quing|que\s+account)|current\s+account)\b', re.I)
 _PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay from your checking account' stands on cards too
 
-_PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic)\W+)?payment\W*$', re.I)
+_PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic|ach)\W+)?payment\W*$', re.I)
 _WAGES = re.compile(r'direct\s+dep|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
 
 _CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust', re.I)
@@ -744,7 +744,8 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if not any(abs(opening + sum(-t['_amt'] if lower(t) else t['_amt'] for t in some) - closing) < 0.006 for some in (rows, [t for t in rows if not t.get('_held')])):
         return False
     lowers, raises = [t for t in rows if lower(t)], [t for t in rows if not lower(t)]
-    paid = any(_PAID_CARD.search(t['description']) for t in lowers)
+    moved = lambda t: _TRANSFERS.search(t['description']) and not _PLAIN_PAY.match(t['description'])
+    paid = any(_PAID_CARD.search(t['description']) and not moved(t) for t in lowers)
     refunds = all(re.search(r'\brefund|\breturn|\bcredit\b|\breversal', t['description'], re.I) for t in raises)
     if not paid and any(_PAYS_CARD.search(t['description']) or _PLAIN_PAY.match(t['description']) for t in raises):
         return False        # a payment raises the balance: money of one's own, or a debt printed as a negative balance
@@ -756,7 +757,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     plain = ' '.join(heads)
     prev = bool(re.search(r'\bprevious\s+balance', plain, re.I))
     # without a card payment, only refunds, credits and plain payments may lower what is owed, and nothing is transferred
-    if not paid and (any(_TRANSFERS.search(t['description']) for t in rows) or any(re.match(r'\W*((?!card\b|visa\b)[a-z]+\s+){1,3}account\W*$', x, re.I) for x in above)):
+    if not paid and (any(moved(t) for t in rows) or any(re.match(r'\W*((?!card\b|visa\b)[a-z]+\s+){1,3}account\W*$', x, re.I) for x in above)):
         return False
     if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
         return None if title and prev and len(raises) > len(lowers) else False
@@ -776,6 +777,11 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if paid and (named or both) or named and both and more:
         return True
     return None if paid or not has_bal_col and (named or both and (maybe or more)) else False
+
+
+def _list_ended(txs):
+    for t in txs:
+        t.pop('_open', None)
 
 
 def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
@@ -981,7 +987,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     # the pending table's own header, or the next table's: 'Posted Date  Description  Amount'
                     h = ' '.join(w.t for w in l).lower()
                     if re.match(r'\W*post(ed|ing)?\s+date', h) or txs and txs[-1].get('_held') and txs[-1]['page'] == pi + 1:      # a new table on the same page
-                        pending_sec = False; cur = None
+                        pending_sec = False; _list_ended(txs); cur = None
                 continue
             if cols and cols[0][0] == 'ref' and not check_summary and len(l) > 2 and _CHECK_NO.match(l[0].t) and _date_parts(l, 1):
                 n = _date_parts(l, 1)[3]
@@ -1002,14 +1008,14 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 continue  # caption under a check image ('CHECK#:117 $250.00'), not a transaction
             if NOT_TX.search(text) and not (l and _date_parts(l, 0)):
                 continue        # fee/loan summary lines: 'Total Overdraft Fees $0.00 $20.00', 'Credit Limit $5,800.00'
-            if _PEND_HEAD.match(text):
+            if _PEND_HEAD.match(text) and not re.search(r'\(\s*0+\s*\)', text):
                 pending_sec = True; cur = None; continue
             if pending_sec:
                 bare = re.sub(r'\W*[$£€]?\s?\d[\d,.]*[.,]\d\d\b(?![./]\d)\W*$', '', text)       # 'Deposits and additions $300.00'
                 plain_ = _HEAD_DATES.sub(' ', bare).strip()
                 if _PEND_NONE.match(text) or not _date_parts(l, 0) and not re.search(r'[.,]\d\d\b(?![./]\d)', bare) and not re.search(r'\bpending\b', text, re.I) \
                         and (_POST_HEAD.match(plain_) or CREDIT_SEC.match(text) or DEBIT_SEC.match(text)):
-                    pending_sec = False; cur = None
+                    pending_sec = False; _list_ended(txs); cur = None
                     if _PEND_NONE.match(text):
                         continue        # any other heading may also say which way its rows go: 'Deposits and additions'
             if CHECK_SUMMARY.search(text):
@@ -1236,7 +1242,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 # amounts come on a later line
                 cur = {'date': d, 'description': desc, '_pending': True, '_was_pending': True, 'page': pi + 1, '_monies': [], 'reference': ref or None}
                 if pending_sec:
-                    cur['note'] = _PEND_NOTE; cur['_held'] = True
+                    cur['note'] = _PEND_NOTE; cur['_held'] = True; cur['_open'] = pending_sec
                 txs.append(cur); prev_y = ly; continue
             if not dp and cur is not None and cur.get('_pending'):
                 cur['description'] = (cur['description'] + ' ' + desc).strip()
@@ -1254,7 +1260,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             if bad_date:
                 cur['note'] = 'The printed date could not be read; the date of the row above is used. Check it against the statement.'
             if (pending_sec or re.match(r'pending\b', desc, re.I)) and not any(_role_of(w, cols) == 'balance' for w, _ in monies):
-                cur['note'] = _PEND_NOTE; cur['_held'] = True
+                cur['note'] = _PEND_NOTE; cur['_held'] = True; cur['_open'] = pending_sec
             if dec_fix:
                 cur['note'] = 'Decimal point missing on the scan; read as cents (please glance at it).'
             txs.append(cur); prev_y = ly
@@ -1516,6 +1522,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         else:
             for t in txs:
                 t.pop('_held', None)        # it adds up neither way: leave nothing out, the notes stay
+    else:
+        for t in txs:
+            if t.get('_open'):
+                t.pop('_held', None)        # no balances, and nothing says where the pending list ends: these may be posted rows
     if opening is not None and closing is not None:
         # a card statement's balance is money owed: purchases (negative here) raise it
         expect = opening - total if is_card and not has_bal_col else opening + total     # (with a balance column it is already turned round)

@@ -205,8 +205,14 @@ r = parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactio
 ok('sections after a pending list keep their direction', [(t['amount'], bool(t.get('pending'))) for t in r['transactions']] == [(-75, True), (300, False), (-19.99, False)] and r['summary']['reconciled'], r)
 d1 = [row('03/06', 'ONLINE PAYMENT', '-20.00'), row('03/07', 'TRANSFER FROM J DOE', '100.00')]
 d3 = [row('03/06', 'ZELLE PAYMENT TO J DOE', '-20.00'), row('03/07', 'ZELLE PAYMENT FROM B DOE', '60.00'), row('03/07', 'ZELLE PAYMENT FROM A DOE', '40.00')]
-for d in (d1, d3):
+d4 = [row('03/06', 'ZELLE PAYMENT TO A SMITH THANK YOU', '-20.00'), row('03/07', 'TRANSFER FROM J DOE', '100.00')]
+x = way('Visa Platinum', [row('03/06', 'ACH PAYMENT', '-50.00'), row('03/07', 'CAFE', '25.00')], cl='75.00'); ok('an ACH payment on a card', x == ('credit card', True, [50, -25]), x)
+for d in (d1, d3, d4):
     r = parse(['Everyday Account', 'VISA Card ending 1234', yj, 'Previous Balance 100.00', 'New Balance 180.00', HD[:3]] + d); ok('payments and transfers on an account with a card', [t['amount'] for t in r['transactions']][:2] == [-20, float(d[1][2][1])] and r['summary']['reconciled'], r)
+hist = [HD[:3], row('03/01', 'CAFE', '-5.00'), row('03/02', 'PAYROLL', '60.00')]
+for lines in (['Pending transactions (0)', 'History'] + hist, ['Pending transactions', 'History'] + hist, [HD[:3], 'Pending transactions', row('03/08', 'HOLD', '-75.00'), 'History'] + hist[1:]):
+    r = parse(['Checking', yj] + lines); ok('without balances and an end to the list, no row is lost', not any(t.get('pending') for t in r['transactions']) and r['summary']['totalCredits'] == 60, r)
+r = b.parse_pages([page(['Checking', yj, 'Pending transactions', HD[:3], row('03/08', 'HOLD', '-75.00')]), page(['History'] + hist)]); ok('the same over two pages', not any(t.get('pending') for t in r['transactions']), r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])
