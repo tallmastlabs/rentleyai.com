@@ -1657,6 +1657,8 @@ footer{border-top:1px solid var(--border);padding-top:6px}
 #stop{flex:none;padding:6px 12px;font-size:14px;white-space:nowrap}
 #about{padding:4px 0 12px}
 .youtry.auto #return{display:none!important}
+/* ?inside=1: the practice game inside /raccoon-live/, without the shop links and records */
+.inside header>a,.inside .brand,.inside #about,.inside #free-live,.inside #pitch,.inside #rate,.inside details,.inside #obshelp,.inside #more,.inside footer{display:none!important}.inside main{padding:10px 0;width:100%}.inside #pad .more>span{display:none}
 @media(max-width:650px){
  main{padding:12px 12px 20px}
  header{gap:8px}
@@ -1678,6 +1680,7 @@ footer{border-top:1px solid var(--border);padding-top:6px}
 </style>
 </head>
 <body>
+<script>if(/[?&]inside=1\b/.test(location.search)){document.body.classList.add('inside');window.goatcounter={no_onload:true}}</script>
 <main id="brb-sample">
 <header><div><p class="brand">Rentley  /  Chat Stole My BRB</p><h1>A Be Right Back screen chat can play.</h1><p id="lede" style="margin:4px 0 0;font-size:14px;opacity:.85">While you&#8217;re away, chat types <b>!cut</b> to drop a letter off the sign and <b>!catch</b> to steer under it. A StreamElements widget for OBS Studio and Twitch chat.</p></div><span id="target"></span><a href="https://rentleyai.etsy.com/listing/4642961996/interactive-brb-screen-with-chat-game" rel="noopener" data-goatcounter-click="brb-etsy-top" style="margin-left:12px;padding:8px 14px;border-radius:999px;background:#f2b84b;color:#1a1424;font-weight:800;text-decoration:none;white-space:nowrap">Get it on Etsy, $7.99</a></header>
 <p id="offer" style="margin:6px 0 10px;font-size:14px">Free for the first 10 streamers: code <b>FIRST10FREE</b> at Etsy checkout.</p>

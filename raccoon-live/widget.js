@@ -1,5 +1,5 @@
 /*
-  Chat Stole My BRB • Rentley • r6 • release 1.1.2 • 2026-12-22 • JS tab, no imports.
+  Chat Stole My BRB • Rentley • r6 • release 1.1.3 • 2026-12-23 • JS tab, no imports.
   StreamElements official docs read 17 Dec 2026
   https://docs.streamelements.com/overlays/events  (onWidgetLoad, onEventReceived, message and widget-button)
   https://docs.streamelements.com/overlays/widget-structure  (FIELDS, detail.fieldData, sandbox)
@@ -458,7 +458,7 @@
     }
     const key=String(f.returnKey||'R').trim().toLowerCase();
     cfg={highlight:f.highlightThief!==false&&f.highlightThief!=='false',cmd:bad?baseCommands:commands,bad, key:/^[a-z0-9]$/.test(key)?key:'r',
-      cut:read('cutSeconds',5,1,20),fall:read('fallSeconds',2.7,1.9,5),rest:read('settleSeconds',1.12,.8,4),
+      cut:read('cutSeconds',8,1,20),fall:read('fallSeconds',2.7,1.9,5),rest:read('settleSeconds',1.12,.8,4),
       idle:read('idleSeconds',10,4,45),replay:read('replaySeconds',6,3,12),encore:read('encoreSeconds',4,1,90),
       check:read('checkSeconds',5,2,15), cooldown:read('cooldownMs',350,0,3000)/1000,
       shake:read('shake',80,0,100)/100, diag:f.diagnostics===true||f.diagnostics==='true'};
@@ -751,9 +751,12 @@
   // chatter's cut command starts the next break; the streamer's does at once.
   const resultsHold=20;
   let chatFrom=0,chatOpen=false;
-  // Free version: viewers see a stream several seconds late, so their right answer can land after the letter.
-  // When it does, the next cuts take that much longer, up to 16 seconds. lost = the last letter nobody caught.
-  let lost=null;
+  // 1.1.3: viewers see a stream several seconds late, so their right answer can land after the
+  // letter. When it does, the next cuts take that much longer, up to 16 seconds. A setting that
+  // is already above 16 is left alone. Nothing is saved: a reload starts from the setting again.
+  // state.lost = the last letter of this break that nobody caught: its lane, its landing time,
+  // and whether the time was already lengthened for it.
+  const moreTime=x=>{cfg.cut=Math.max(cfg.cut,Math.min(16,cfg.cut+x))};
   function reset(t){
     state={...equipment(),mode:'ready',since:t,began:t,i:0,mask:0,loot:0,saves:0,cargo:[],rows:[],
       earned:0,awarded:false,shot:null,best:null,wantsBack:false,priorChamp:book.champ,priorRanks:book.players.map(p=>({...p})),
@@ -838,10 +841,10 @@
     // An order alone, a destination or a late arrival can never cause a save.
     const dx=pos(q.lane)-at(s.route,q.land).x;
     const caught=abs(dx)<=s.reach;
-    // Aimed right but the ride was still on its way: the same cure.
+    // 1.1.3: aimed right but the ride was still on its way: more time for the next cuts.
     const aimed=!caught&&s.aim!==null&&abs(s.aim-pos(q.lane))<=s.reach;
-    if(aimed)cfg.cut=Math.min(16,cfg.cut+1.5);
-    lost=caught||aimed?null:q;
+    if(aimed)moreTime(2.5);
+    s.lost=caught?null:{lane:q.lane,land:q.land,adjusted:aimed};
     q.dx=dx;q.kind=caught?'save':'crash';q.saveBy=caught?s.pilot:null;
     q.score=caught?10+q.i:1000+abs(dx)+q.i;
     q.hit=caught?q.land:q.release+s.flight*Math.sqrt((ground-40-332)/(ride.rim-46-332));
@@ -954,9 +957,18 @@
       s.cool.cut=t;
       return
     }
-    if(name==='catch'&&!live(s)&&lost&&i===lost.lane&&t-lost.land<15){
-      cfg.cut=Math.min(16,cfg.cut+t-lost.land+2.5);lost=null;
-      say('Right lane, a bit late. More time from now on',t,3);return
+    // 1.1.3: the lane of the letter that was just missed, typed after it landed. The next cuts
+    // wait that much longer. It is counted once per missed letter, and while the next letter is
+    // in play it never steers the ride (unless it is also the new letter's lane).
+    const lost=s.lost;
+    if(name==='catch'&&lost&&i===lost.lane&&t>=lost.land&&t-lost.land<15&&
+       s.mode!=='replay'&&s.mode!=='back'&&(!live(s)||i!==s.shot.lane)){
+      if(lost.adjusted)return;
+      lost.adjusted=true;
+      const before=cfg.cut;
+      moreTime(t-lost.land+2.5);
+      if(!live(s))say(cfg.cut>before?'Right lane, a bit late. More time on later cuts':'Right lane, a bit late.',t,3);
+      return
     }
     if(t-(s.cool[name]??-100)<cfg.cooldown)return;
     if(name==='cut'&&s.mode==='ready'){cut(i??s.i,player(d),t,true);s.cool.cut=t}
