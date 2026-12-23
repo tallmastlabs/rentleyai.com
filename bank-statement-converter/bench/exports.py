@@ -192,12 +192,17 @@ r = parse(['Visa Platinum', yj, 'Previous Balance 100.00', HD, row('03/06', 'PAY
 ok('a card with a running balance and no closing line', [t['amount'] for t in r['transactions']] == [50, -25], r)
 r = parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOLD', '-75.00'), 'Processed Transactions', row('03/09', 'DEPOSIT', '100.00'), row('03/10', 'ATM WITHDRAWAL', '-100.00'), 'Closing Balance 500.00'])
 ok('posted rows that cancel out', [bool(t.get('pending')) for t in r['transactions']] == [True, False, False] and r['summary']['reconciled'], r)
+x = way('Chequing Account', [row('03/06', 'VISA PAYMENT THANK YOU', '-60.00')], cl='40.00'); ok('a chequing account pays a card', x == ('bank', True, [-60]), x)
+x = way('Everyday Account', [row('03/06', 'VISA PAYMENT THANK YOU', '-60.00'), row('03/07', 'TRANSFER', '20.00')], cl='60.00'); ok('an account without a title pays a card', x[2] == [-60, 20], x)
+x = way('VISA CHECKCARD STATEMENT', [row('03/06', 'MERCHANT REFUND', '60.00')], cl='160.00'); ok('a checkcard is a debit card', x == ('bank', True, [60]), x)
+for rows, cl in (([row('03/06', 'ONLINE PAYMENT', '50.00'), row('03/08', 'CAFE', '-40.00'), row('03/13', 'REFUND', '10.00')], '-80.00'), ([row('03/06', 'PAYMENT', '50.00'), row('03/08', 'REFUND', '10.00'), row('03/13', 'CAFE', '-5.00')], '-45.00'), ([row('03/06', 'REFUND', '50.00'), row('03/08', 'REFUND', '10.00'), row('03/13', 'CAFE', '-5.00')], '-45.00')):
+    x = way('Visa Platinum', rows, '-100.00', cl); ok('a card that prints its debt as a negative balance', x[1:] == (True, [-abs(a) if t == 'CAFE' else abs(a) for t, a in [(q[1][1], float(q[2][1])) for q in rows]]), x)
 r = parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Posted transactions', row('03/01', 'CAFE', '-5.00'), 'Closing Balance 495.00', 'Pending transactions', row('03/09', 'HOTEL HOLD', '-75.00')])
 ok('a pending row is read, and the balance adds up without it', [t['amount'] for t in r['transactions']] == [-5, -75] and r['summary']['reconciled'], r)
 ok('and the totals leave it out', (r['summary']['totalDebits'], r['summary']['netChange']) == (5, -5), r['summary'])
-for h in ('Posted this period', 'Recent card activity', 'Transactions 01', 'Deposits and other credits', 'Settled', 'Processed Transactions'):
+for h in ('Posted this period', 'Recent card activity', 'Transactions 01', 'Deposits and other credits', 'Settled', 'Processed Transactions', 'Posted Transactions 03/01/2026 - 03/31/2026', 'Posted transactions from March 1 to March 31, 2026', 'Posted transactions as of 03/31/2026', [(40, 'Posted Date'), (110, 'Description'), (-380, 'Amount')]):
     q = parse(['Checking', yj, HD[:3], 'Pending transactions', row('03/09', 'HOTEL HOLD', '-75.00'), h, row('03/01', 'CAFE', '-5.00'), row('03/02', 'BOOKS', '-6.00')])
-    ok('the pending list ends at: ' + h, [bool(t.get('pending')) for t in q['transactions']] == [True, False, False], q['transactions'])
+    ok(f'the pending list ends at: {h}', [bool(t.get('pending')) for t in q['transactions']] == [True, False, False], q['transactions'])
 for f in ('quickbooks', 'xero', 'ofx'):
     x = e.import_files([('p.pdf', r)], f); ok('pending rows stay out of ' + f, len(x) == 1 and b'CAFE' in x[0][1] and b'HOTEL' not in x[0][1], x)
     ok('and the page says so: ' + f, any('1 pending row is left out' in n for n in e.notes([('p.pdf', r)], f)), e.notes([('p.pdf', r)], f))

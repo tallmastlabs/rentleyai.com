@@ -107,6 +107,7 @@ _PEND_IN = 'Listed as pending, but the closing balance printed on the statement 
 _PEND_HEAD = re.compile(r'^\s*pending\s*(transactions?|activity|items?|purchases?|charges?)?\s*(\(\s*\d+\s*\))?\s*:?\s*$', re.I)
 _POST_HEAD = re.compile(r"^(?=(\W*[^\W\d_][\w'&/-]*){1,6}\W*(\(?\d+\)?\W*)?$)(?!.*\b(pending|processing|authori[sz]\w+|not\s+(yet\s+)?posted|unposted)\b)"
                         r".*\b(posted|completed|cleared|booked|settled|processed|(transactions?|activity|items?|purchases?|payments?|deposits?|withdrawals?|credits?|debits?)(\s+(history|details?))?\W*(\(?\d+\)?\W*)?$)", re.I)
+_HEAD_DATES = re.compile(r'\b\d{1,4}([./-]\d{1,4}){1,2}\b|\b(jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?\b|\b\d{1,4}(st|nd|rd|th)?\b|\b(from|to|through|thru|until|since|between|and|as\s+of|for|on)\b|[–,:-]', re.I)
 _PEND_NONE = re.compile(r'^\W*(there\s+are\s+|you\s+have\s+)?no\s+pending\b(?!.*\d[.,]\d\d)', re.I)
 FOOTER = re.compile(r'^page\s+\d+(\s+of\s+\d+)?$|^\d+\s+of\s+\d+$|^\d{1,3}$', re.I)
 
@@ -718,9 +719,9 @@ _MONEY_IN = re.compile(r'^(direct\s+dep|((mobile|cash|atm|check|cheque|opening|i
 
 
 _CARD_NAME = re.compile(r'\b(visa|master\s?card|american\s+express|amex|discover\s+(card|it)|diners\s+club)\b', re.I)
-_NOT_CARD = re.compile(r'\b(debit|prepaid|pre-paid|gift|lost|stolen|call|protect|apply|offer|accept\w*|(check|cheque|atm|cash|bank)\s+card)\b', re.I)
+_NOT_CARD = re.compile(r'\b(debit|prepaid|pre-paid|gift|lost|stolen|call|protect|apply|offer|accept\w*|(check|cheque|atm|cash|bank)\s*card)\b', re.I)
 _PAID_CARD = re.compile(r'payment.*thank\s*you|thank\s*you.*payment|payment\s+received', re.I)
-_OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?card)\s+debit|(check|cheque|atm)\s+card|savings|che(cking|que\s+account)|current\s+account)\b', re.I)
+_OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?card)\s+debit|(check|cheque|atm)\s*card|savings|che(cking|quing|que\s+account)|current\s+account)\b', re.I)
 _PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay from your checking account' stands on cards too
 
 _PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic)\W+)?payment\W*$', re.I)
@@ -741,8 +742,11 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return False
     lowers, raises = [t for t in rows if lower(t)], [t for t in rows if not lower(t)]
     paid = any(_PAID_CARD.search(t['description']) for t in lowers)
-    if any(_PAID_CARD.search(t['description']) for t in raises) and not paid:
-        return False
+    refunds = all(re.search(r'\brefund|\breturn|\bcredit\b|\breversal', t['description'], re.I) for t in raises)
+    if not paid and any(_PAYS_CARD.search(t['description']) or _PLAIN_PAY.match(t['description']) for t in raises):
+        return False        # a payment raises the balance: money of one's own, or a debt printed as a negative balance
+    if not paid and opening < 0:
+        return None if title and closing >= 0 else False
     if any(_OWN_MONEY.search(x) and not _PAY_FROM.search(x) for x in above) or any(_DEBIT_HEAD.match(x) for x in heads) \
             or any((_WAGES if title else _BANK_IN).search(t['description']) for t in raises) or any(_BANK_OUT.search(re.sub(r'credit\s+card\s+(?=payment|pmt)', '', t['description'], flags=re.I)) for t in lowers):
         return False
@@ -750,13 +754,15 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     prev = bool(re.search(r'\bprevious\s+balance', plain, re.I))
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
         return True if prev else None
-    pays = any(_BANK_OUT.search(t['description']) for t in lowers)      # 'Credit card payment - thank you' stands on both ends of it
+    pays = any(_BANK_OUT.search(t['description']) or _PAID_CARD.search(t['description']) and _CARD_NAME.search(t['description']) for t in lowers)      # 'Credit card payment - thank you' stands on both ends of it
     named = any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) or any(re.match(r'\W*purchases?\b', x, re.I) for x in heads)
     maybe = any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above)      # 'ACME CARDS LTD' is a customer
     both = prev and bool(re.search(r'\bnew\s+balance', plain, re.I))
     more = len(raises) > len(lowers)
+    if refunds and not paid:
+        return False
     if pays:
-        return True if paid and named and both else None if named or both else False
+        return True if paid and title and both else None if named or both else False
     if _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', plain, flags=re.I)):
         return True if paid and named and both else None if paid and (named or both) or named and both and more else False
     if paid and (named or both) or named and both and more:
@@ -950,6 +956,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     daily_bal = False
     tbl_closed = False      # after the closing balance / Totals line, undated lines with amounts are summary text, not rows
     pending_sec = False     # under a 'Pending transactions' heading
+    pend_hdr = None
     after_total = False     # after a section's 'Total ...' line, until the next dated row
     for pi, lines in enumerate(page_lines):
         prev_y = None; last_cont = None
@@ -963,6 +970,12 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 cols = hr
                 dx = [c for c in cols if c[0] == 'desc']
                 desc_x = dx[0][1] if dx else desc_x
+                if pending_sec:
+                    # the pending table's own header, or the next table's: 'Posted Date  Description  Amount'
+                    h = ' '.join(w.t for w in l).lower()
+                    if re.match(r'\W*post(ed|ing)?\s+date', h) or pend_hdr and h != pend_hdr and re.search(r'\bpost', h):
+                        pending_sec = False; cur = None
+                    pend_hdr = pend_hdr or h
                 continue
             if cols and cols[0][0] == 'ref' and not check_summary and len(l) > 2 and _CHECK_NO.match(l[0].t) and _date_parts(l, 1):
                 n = _date_parts(l, 1)[3]
@@ -984,8 +997,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             if NOT_TX.search(text) and not (l and _date_parts(l, 0)):
                 continue        # fee/loan summary lines: 'Total Overdraft Fees $0.00 $20.00', 'Credit Limit $5,800.00'
             if _PEND_HEAD.match(text):
-                pending_sec = True; cur = None; continue
-            if pending_sec and (_POST_HEAD.match(text) or _PEND_NONE.match(text)):
+                pending_sec = True; pend_hdr = None; cur = None; continue
+            if pending_sec and (not _date_parts(l, 0) and not re.search(r'[.,]\d\d\b(?![./]\d)', text) and _POST_HEAD.match(_HEAD_DATES.sub(' ', text).strip()) or _PEND_NONE.match(text)):
                 pending_sec = False; cur = None; continue
             if CHECK_SUMMARY.search(text):
                 check_summary = True; cur = None; continue
@@ -1484,7 +1497,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         flip = -1 if is_card and not has_bal_col else 1
         if abs(opening + flip * total - closing) < 0.01:
             for t in txs:
-                if t.pop('_held', None) and t.get('note') == _PEND_NOTE:
+                if t.pop('_held', None) and t.get('note') == _PEND_NOTE and held:
                     t['note'] = _PEND_IN
         elif abs(opening + flip * (total - held) - closing) < 0.01:
             total = round(total - held, 2)
