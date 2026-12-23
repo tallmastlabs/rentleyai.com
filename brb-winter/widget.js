@@ -243,7 +243,7 @@ function target(a,from){const w=wreck;const heads=()=>folk.filter(f=>!f.gone&&f.
  if(a.k==='bar'){const i=w.bars[1].s<2?1:0;if(w.bars[i].s>=2)return null;const b=w.bars[i],r=i?R(20,b.s?300:640):R(100,b.s?500:1200);return{k:'bar',i,x:PH[i][0]+r*cos(b.a),y:PH[i][1]+26+r*sin(b.a)}}
  return null}
 const tpos=b=>{if(b.l){const [x,y]=pos(b.l);return[x+b.dx,y+b.dy]}if(b.tg.k==='head')return[b.tg.f.x+4*b.tg.f.flip,b.tg.f.y-140*b.tg.f.z];return[b.tg.x,b.tg.y]};
-function toss(q){let tg=null,l=q.l;if(!l&&!q.kill){tg=target(q.aim,q.f);if(tg&&tg.l){l=tg.l;tg=null}}if(!l&&!tg)l=pick();if(!l&&!tg&&mode==='clear')tg=target({k:'tree'},q.f);if(!l&&!tg)return false;const f=q.f,x0=f?f.x+f.flip*40*f.z:clamp((l?l.x:tg.x||960)+R(-620,620),60,1860),y0=f?f.y-166*f.z:1190,big=q.big?1.9:q.loud?1.45:1;const dx=R(-52,52),dy=R(-84,84);let dm=2;if(l){if(!q.kill){dm=min(1/hp()*(q.loud?1.6:1),max(budget,.03));budget-=dm}l.inc+=dm}
+function toss(q){let tg=null,l=q.l;if(!l&&!q.kill&&!q.sure){tg=target(q.aim,q.f);if(tg&&tg.l){l=tg.l;tg=null}}if(!l&&!tg)l=pick();if(!l&&!tg&&mode==='clear')tg=target({k:'tree'},q.f);if(!l&&!tg)return false;const f=q.f,x0=f?f.x+f.flip*40*f.z:clamp((l?l.x:tg.x||960)+R(-620,620),60,1860),y0=f?f.y-166*f.z:1190,big=q.big?1.9:q.loud?1.45:1;const dx=R(-52,52),dy=R(-84,84);let dm=2;if(l){if(!q.kill){dm=q.sure?1.2:min(1/hp()*(q.loud?1.6:1),max(budget,.03));budget=max(-.5,budget-dm)}l.inc+=dm}
  balls.push({l,tg,msg:q.msg,col:f?f.col:'',loud:q.loud,far:tg&&tg.far,name:q.name,id:q.id,uid:q.uid,t:0,dur:q.dur||(f?R(.40,.52):R(.44,.54)),x0,y0,hand:!!f,dx,dy,arc:f?R(60,190):R(170,330),big,seed:R(99),rot:R(TAU),vr:R(-9,9),dm,replay:q.replay,x:x0,y:y0,s:f?.45:3});snd('throw',(x0-960)/960);return true}
 function smash(b){const [X,Y]=tpos(b),k=b.tg.k,w=wreck,pw=b.far?.45:b.loud?1.4:1;
  for(let i=0;i<14*pw;i++){const a=R(TAU),v=R(120,620)*pw;part({x:X,y:Y,vx:cos(a)*v,vy:sin(a)*v-160*pw,size:R(2,7)*pw,life:R(.5,1.1),c:[.86,.94,1.12],a:.95,drag:2.2,k:3})}
@@ -275,7 +275,7 @@ function hit(b){const l=b.l;if(!l)return smash(b);l.inc=max(0,l.inc-b.dm);const 
  l.hits.unshift({x:clamp(b.dx,-60,60),y:clamp(b.dy,-96,96),s:1,r:0,to:46+l.dmg*150});l.hits.length=min(6,l.hits.length);l.hits.forEach(h=>h.to=max(h.to,40+l.dmg*150));
  shakeA=max(shakeA,.22*pw);kick=max(kick,.007*pw);if(!b.replay){if(l.dmg>.55&&!calm)stop=.045;combo=comboT>0?combo+1:1;comboT=2.4;comboPop=1;charge(b.name,b.uid,l.dmg>=.999?l.ch:'')}snd('hit',(X-960)/960,.8+R(.4));if(l.dmg>.25)snd('crack',(X-960)/960);
  if(l.dmg>=.999)shatter(l,b,X,Y);else if(!b.replay)label(b.name,X,Y-64,0,b.uid,b.id,rate>60?null:b.msg,b.col)}
-function shatter(l,b,X,Y){l.alive=false;l.at=T;const [px,py]=pos(l);
+function shatter(l,b,X,Y){dry=0;l.alive=false;l.at=T;const [px,py]=pos(l);
  l.shards=l.cells.map(([cx,cy],i)=>{const dx=cx-b.dx,dy=cy-b.dy,d=hypot(dx,dy)+30,f=26000/d*(b.big>1?1.3:1);return{i,cx,cy,x:px+cx,y:py+cy,vx:dx/d*f*R(.7,1.3)+R(-50,50),vy:dy/d*f*R(.6,1.1)-R(60,300),rot:l.ang,vr:R(-4,4),tx:0,ty:0,vtx:R(-6,6),vty:R(-6,6),z:1,vz:R(-.12,.75),gy:R(985,1048)}});
  for(let i=0;i<70;i++){const a=R(TAU),v=R(80,980);part({x:px+R(-70,70),y:py+R(-100,100),vx:cos(a)*v,vy:sin(a)*v-240,size:R(3,13),life:R(.7,1.7),c:R(1)<.35?[.4,1.25,1.35]:[.75,.95,1.2],a:.95,g:1500,drag:.5,vr:R(-12,12),k:1})}
  for(let i=0;i<26;i++){const a=R(TAU),v=R(200,900);part({x:X,y:Y,vx:cos(a)*v,vy:sin(a)*v-120,size:R(2,4.5),life:R(.4,1.1),c:[neon[0]*3,neon[1]*3,neon[2]*3],a:1,g:900,drag:1.2,k:0})}
@@ -366,10 +366,11 @@ function onMsg(d){const text=String(d.text??d.renderedText??'').trim(),name=clea
  const mod=owner||d.tags?.mod==='1'||(Array.isArray(d.badges)&&d.badges.some(b=>b?.type==='moderator'));
  const t=low(text);if(t===low(F.pingCmd)&&mod){ping=4;return}if(t===low(F.backCmd)&&(owner||(mod&&!F.channelOnlyBack))){back();return}
  if(BOTS.has(key)||F.ignore.split(',').map(low).filter(Boolean).includes(key))return;if(!text)return;const need=low(F.word);if(need?!low(text).split(/\s+/).includes(need):text.startsWith('!'))return;
- gotChat=1;const now=performance.now()/1000+simNow;if(last[uid]&&now-last[uid]<F.userCooldown)return;last[uid]=now;log.push(now);lastMsg=T;const L0=text.replace(/[^\p{L}]/gu,'');const o={color:d.displayColor||d.tags?.color||'',msg:F.showMsg==='none'?null:note(text,d),aim:aimOf(text)||mAim(),loud:[...L0].length>=4&&L0===L0.toUpperCase()&&L0!==L0.toLowerCase(),first:d.first},id=String(d.msgId||'');throwFor(name,uid,id,o);
+ gotChat=1;const now=performance.now()/1000+simNow;if(last[uid]&&now-last[uid]<F.userCooldown)return;last[uid]=now;log.push(now);lastMsg=T;const L0=text.replace(/[^\p{L}]/gu,'');const aim=aimOf(text),sure=!aim&&mode==='play'&&rate<16&&++dry>=2;const o={sure,color:d.displayColor||d.tags?.color||'',msg:F.showMsg==='none'?null:note(text,d),aim:aim||(sure?null:mAim()),loud:[...L0].length>=4&&L0===L0.toUpperCase()&&L0!==L0.toLowerCase(),first:d.first},id=String(d.msgId||'');throwFor(name,uid,id,o);
  /* the finale is 15 seconds: in a tiny chat each message throws three */
- if(mode==='clear'&&rate<16)for(let i=0;i<2;i++)throwFor(name,uid,id,{...o,first:0,aim:null})}
-let simNow=0;
+ if(mode==='clear'&&rate<16)for(let i=0;i<2;i++)throwFor(name,uid,id,{...o,first:0,aim:null,sure:0})}
+/* tiny chat: messages since a letter last fell; the second one always breaks one, unless it asks for something else */
+let simNow=0,dry=0;
 function withdraw(id,bulk){if(bulk){mForget(id);if(champ===id){crownFor('');folk.forEach(dress)}}const m=o=>bulk?String(o.uid)===id:String(o.id)===id;for(const a of [queue,balls,labels,...folk.map(f=>f.pend)])for(let i=a.length;i--;)if(m(a[i])){if(a===balls){a[i].name='';a[i].msg=null}else a.splice(i,1)}
  for(const f of folk)if(bulk?String(f.uid)===id:String(f.id)===id){f.name='';f.say='';f.sayT=0;f.bub=null;if(!f.gone&&bulk)f.gone=.001}if(bulk){for(const b of bills)if(String(b.uid)===id)b.name='someone';for(const w of [...tally.values(),...podium])if(String(w.uid)===id)w.name='someone'}
  for(const l of letters)if(l.who&&(bulk?String(l.uid)===id:l.mid===id))l.who='someone';for(const k of kills)if(m(k))k.name='someone'}
