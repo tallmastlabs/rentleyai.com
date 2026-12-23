@@ -45,7 +45,9 @@ function splitLinks(u, before, after) {
 function trimEnd(u, starred) {
   for (;;) {
     const last = u.slice(-1);
-    if (/[.,;:!?'"”’»…。，、]/.test(last) || (starred && last === '*')) { u = u.slice(0, -1); continue; }
+    if (/[.,;:!?'"]/.test(last) || (starred && last === '*')) { u = u.slice(0, -1); continue; }
+    // These can end a title too (wiki/君の名は。 or ?q=“word”), so only after a plain character and without their opening half.
+    if (/[\x21-\x7e][”’»…。，、]$/.test(u) && !(last === '”' && u.includes('“')) && !(last === '’' && u.includes('‘')) && !(last === '»' && u.includes('«'))) { u = u.slice(0, -1); continue; }
     if (last === ')' && (u.match(/\(/g) || []).length < (u.match(/\)/g) || []).length) { u = u.slice(0, -1); continue; }
     if (last === ']' && (u.match(/\[/g) || []).length < (u.match(/\]/g) || []).length) { u = u.slice(0, -1); continue; }
     return u;

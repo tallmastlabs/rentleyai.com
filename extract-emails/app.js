@@ -10,7 +10,7 @@ const IMG = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i;
 const RE = /(?:^|[^\p{Script=Latin}0-9.!#$%&'+=?^_`~-])([\p{Script=Latin}0-9!#$%&'*+=?^_`~-]+(?:\.[\p{Script=Latin}0-9!#$%&'*+=?^_`~-]+)*@(?:[\p{Script=Latin}0-9](?:[\p{Script=Latin}0-9-]{0,61}[\p{Script=Latin}0-9])?\.)+(?:xn--[A-Za-z0-9-]{1,57}[A-Za-z0-9]|[A-Za-z]{2,24})(?![\p{Script=Latin}0-9_]))/gu;
 const WHOLE = /(?:mailto:(?:[^\s<>"?]*[,;])?|<)([\p{Script=Latin}0-9.!#$%&'*+/=?^_`{|}~-]*[/|{}])$/iu;
 
-const QUOTED = /["'([]\s*([\p{Script=Latin}0-9.!#$%&'*+/=?^_`{|}~-]*[/|{}])$/iu;
+const QUOTED = /["'“‘([>]\s*([\p{Script=Latin}0-9.!#$%&'*+/=?^_`{|}~-]*[/|{}])$/iu;
 const unescape = (v) => { try { return decodeURIComponent(v); } catch { return v; } };
 function decode(t) {
   return t.replace(/%40/gi, '@').replace(/&#0*64;|&#x0*40;|&commat;/gi, '@').replace(/&#0*46;|&#x0*2e;|&period;/gi, '.')
@@ -27,7 +27,7 @@ function extract(text, o) {
     const from = m.index + m[0].length - m[1].length; const whole = WHOLE.exec(clean.slice(Math.max(0, from - 1000), from));
     let e = ((whole ? whole[1] : '') + m[1]).replace(/^mailto:/i, '').replace(/^['`=]+|[.'`]+$/g, '');
     // "team/ops@x.com" or (team/ops@x.com), alone between quotes or brackets, is one address too.
-    const quoted = !whole && /^\s*["')\]]/.test(clean.slice(from + m[1].length, from + m[1].length + 9)) && QUOTED.exec(clean.slice(Math.max(0, from - 100), from));
+    const quoted = !whole && /^\s*["'”’)\]<]/.test(clean.slice(from + m[1].length, from + m[1].length + 9)) && QUOTED.exec(clean.slice(Math.max(0, from - 100), from));
     if (quoted) e = quoted[1] + e;
     // **bold@x.com** has stars on both sides. Stars only in front are a masked name (***son@x.com) and stay.
     if (clean[from + m[1].length] === '*') e = e.replace(/^\*+/, '');

@@ -73,8 +73,7 @@ const isMark = (l) => l.cells.length >= 2 && /^([•◦▪●○■\-–*]|\d{1,
 /**
  * Table rows from line `at` on. Lines with the same number of cells are rows as they stand.
  * After them, a line with another number of cells joins only as a row with empty cells: it follows at the table's own
- * row spacing, each of its cells sits under exactly one column of the full rows, and it doesn't put a word in a column
- * of numbers. Otherwise it is likely another table, a heading or a list.
+ * row spacing, each of its cells sits under exactly one column of the full rows, and its numbers stand under numbers. Otherwise it is likely another table, a heading or a list.
  */
 function tableRows(L, at) {
   // A first cell that is a bare number can be a quantity, not a list number.
@@ -83,14 +82,13 @@ function tableRows(L, at) {
   const number = (c) => /^\P{L}*\d\P{L}*$/u.test(c);
   let same = at + 1, step = Infinity;
   for (; same < L.length && L[same].cells.length === L[at].cells.length; same++) {
-    // Below a wide gap, a line of words, two of them in columns of numbers, is the heading of the next table.
-    if (down(same) > step * 2.2 && !/\d/.test(L[same].text) && L[same].cells.filter((c, i) => /\p{L}{2}/u.test(c) && !/^(free|none|nil|included|paid|tbd|void|zero|same)$/i.test(c) &&
-      L.slice(at + 1, same).every((l) => number(l.cells[i]))).length >= 2) break;
+    if (down(same) > step * 2.2 && L[same].text === L[at].text) break; // the same heading again below a gap: the next table
     if (down(same) > 0) step = Math.min(step, down(same));
   }
   let end = same; while (end < L.length && ok(L[end]) && down(end) > 0 && down(end) <= L[at].size * 4) {
     // Words only, with a number in the line below: the heading of another table.
     if (!/\d/.test(L[end].text) && L[end + 1]?.cells.length === L[end].cells.length && /\d/.test(L[end + 1].text)) break;
+    if (L[end].cells.length === 2 && /^1[.)]?$/.test(L[end].cells[0])) break; // a numbered list starts here
     end++;
   }
   for (let to = end; to > Math.max(same, at + 1); to--) {
@@ -100,20 +98,22 @@ function tableRows(L, at) {
     if (full.length < 2 && full[0] !== part[0]) continue;
     const cols = Array.from({ length: w }, (_, i) => [Math.min(...full.map((l) => l.spans[i][0])), Math.max(...full.map((l) => l.spans[i][1]))]);
     if (cols.some((c, i) => i && c[0] < cols[i - 1][1])) continue;
-    const body = full.slice(1); const nums = cols.map((_, i) => body.length > 0 && body.every((l) => number(l.cells[i])));
     const rows = part.map((l) => {
       if (l.cells.length === w) return l.cells;
-      if (isMark(l) && !nums[0]) return null; // a numbered list below the table
       const row = Array(w).fill('');
       for (const [i, [a, b]] of l.spans.entries()) {
         const under = cols.map((c, k) => (a < c[1] && b > c[0] ? k : -1)).filter((k) => k >= 0);
         if (under.length !== 1 || row[under[0]]) return null;
-        if (l !== part[0] && nums[under[0]] && /\p{L}/u.test(l.cells[i]) && !/\d|^n\/?a$/i.test(l.cells[i])) return null;
         row[under[0]] = l.cells[i];
       }
       return row;
     });
-    if (!rows.every(Boolean) || (part[0].cells.length < w && rows[0][0])) continue;
+    if (!rows.every(Boolean)) continue;
+    // Only numbers show that a shorter line belongs here: it needs one in a column of numbers, and no word in such a column.
+    const body = rows.slice(1); const nums = cols.map((_, i) => { const v = (full.length > 1 ? full.slice(1).map((l) => l.cells[i]) : body.map((r) => r[i])).filter(Boolean); return v.length > 0 && v.every(number); });
+    if (part.some((l, k) => k && l.cells.length < w && (!rows[k].some((c, i) => nums[i] && number(c)) ||
+      rows[k].some((c, i) => nums[i] && /\p{L}/u.test(c) && !/\d|^n\/?a$/i.test(c)) || (isMark(l) && !nums[0])))) continue;
+    if ((part[0].cells.length < w && rows[0][0])) continue;
     // One full line on top and a column nothing stands under: more likely a line of text above another table.
     if (full.length < 2 && cols.some((_, i) => rows.slice(1).every((r) => !r[i]))) continue;
     return rows;
