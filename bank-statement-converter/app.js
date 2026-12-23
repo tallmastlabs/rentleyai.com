@@ -126,25 +126,30 @@ function deskew(canvas) {
   return out;
 }
 
-// pdf.js waits for a screen update between drawing steps, and browsers stop those for a tab that isn't shown. While a page
-// is drawn for OCR, go on without one when the tab is hidden or none comes within half a second. (pdf.js's 'print' mode
-// doesn't wait either, but it leaves out marks meant for the screen only, such as a black box over a name.)
-async function draw(render) {
-  const real = window.requestAnimationFrame;
+// pdf.js waits for a screen update between drawing steps, and browsers stop those for a tab that isn't shown. While pages
+// are drawn for OCR, a step goes on without one when the tab is hidden or none comes within half a second; at all other
+// times this passes straight through. (pdf.js's 'print' mode doesn't wait either, but it leaves out marks meant for the
+// screen only, such as a black box over a name.)
+let drawing = 0;
+{
+  const ask = window.requestAnimationFrame.bind(window), drop = window.cancelAnimationFrame.bind(window), waiting = new Map();
   window.requestAnimationFrame = (step) => {
-    let timer, done = false;
-    const go = () => {
-      if (done) return;
-      done = true; clearTimeout(timer); document.removeEventListener('visibilitychange', hidden);
-      step(performance.now());
-    };
+    if (!drawing) return ask(step);
+    const go = () => { if (waiting.has(id)) { end(); step(performance.now()); } };
     const hidden = () => { if (document.hidden) { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); go(); }; c.port2.postMessage(0); } };
+    const id = ask(go), timer = setTimeout(go, 500);
+    // forget every way to go on, the browser's own included: a queued one would keep the page's picture in memory
+    const end = () => { waiting.delete(id); drop(id); clearTimeout(timer); document.removeEventListener('visibilitychange', hidden); };
+    waiting.set(id, end);
     document.addEventListener('visibilitychange', hidden);
-    timer = setTimeout(go, 500);
     hidden();
-    return real.call(window, go);
+    return id;
   };
-  try { return await render(); } finally { window.requestAnimationFrame = real; }
+  window.cancelAnimationFrame = (id) => (waiting.has(id) ? waiting.get(id)() : drop(id));
+}
+async function draw(render) {
+  drawing++;
+  try { return await render(); } finally { drawing--; }
 }
 
 async function ocrPage(page, dpi = 300, kind = 'best', say = status) {
