@@ -1,0 +1,160 @@
+"""Lasting tests for the files people import: accounts and currencies stay apart, nothing is made up.
+All statements are invented. Usage: python3 exports.py. Exit code 1 on a failure."""
+import importlib.util, io, os, re, sys, csv
+HERE = os.path.dirname(os.path.abspath(__file__))
+D = next(d for d in (os.path.join(HERE, '..', 'py'), os.path.join(HERE, '..', 'src')) if os.path.exists(os.path.join(d, 'export.py')))
+def load(n):
+    sp = importlib.util.spec_from_file_location(n, os.path.join(D, n + '.py')); m = importlib.util.module_from_spec(sp); sys.modules[n] = m; sp.loader.exec_module(m); return m
+b, e = load('bankparse'), load('export')
+W = 5.0
+def page(rows):
+    ws, y = [], 60
+    for r in rows:
+        for x, t in ([(40, r)] if isinstance(r, str) else r):
+            if x < 0: x = -x - len(t) * W
+            for w in t.split(' '):
+                if w: ws.append(b.Word(x, y, x + len(w) * W, y + 9, w))
+                x += (len(w) + 0.6) * W
+        y += 14
+    return ws
+def st(title, op, rows, cur='', close=True, bal=True, label=('Opening Balance', 'Closing Balance')):
+    out = [title, [(40, 'Date'), (110, 'Description'), (-380, 'Amount' + cur)] + ([(-540, 'Balance' + cur)] if bal else [])]
+    if op is not None: out.insert(1, f'{label[0]} {op:,.2f}')
+    n = op or 0
+    for d, t, a in rows:
+        n = round(n + a, 2)
+        out.append([(40, d), (110, t), (-380, f'{a:,.2f}')] + ([(-540, f'{n:,.2f}')] if bal else []))
+    return out + ([f'{label[1]} {n:,.2f}'] if close else [])
+def parse(*rows): return b.parse_pages([page(r) for r in rows])
+bad = []
+def ok(name, cond, got=''):
+    if not cond: bad.append(name); print('FAIL', name, got)
+tag = lambda t, x: re.findall(f'<{t}>([^\n]*)', x.decode('cp1252'))
+jan = st('Account Number: 000012345678 Statement 01/01/2026 to 01/31/2026', 100, [('01/05/2026', 'PAYROLL', 500), ('01/20/2026', 'RENT', -200)])
+feb = st('Account Number: 000012345678 Statement 02/01/2026 to 02/28/2026', 400, [('02/05/2026', 'PAYROLL', 500), ('02/20/2026', 'RENT', -200)])
+oth = st('Account Number: 000099998765 Statement 01/01/2026 to 01/31/2026', 50, [('01/06/2026', 'COFFEE', -5), ('01/21/2026', 'BOOKS', -20)])
+gbp = st('Statement 01/01/2026 to 31/01/2026', 80, [('15/01/2026', 'TESCO', -5), ('21/01/2026', 'BOOKS', -20)], ' (£)')
+J, F, O, G = ('jan.pdf', parse(jan)), ('feb.pdf', parse(feb)), ('other.pdf', parse(oth)), ('uk.pdf', parse(gbp))
+x = e.import_files([J], 'ofx')
+ok('one statement, one file', [n for n, _ in x] == ['jan.ofx'], x)
+ok('account number from the statement', tag('ACCTID', x[0][1]) == ['5678'], tag('ACCTID', x[0][1]))
+x = e.import_files([F, J], 'ofx')
+ok('two months of one account are joined', len(x) == 1 and tag('BALAMT', x[0][1]) == ['700.00'] and len(tag('TRNAMT', x[0][1])) == 4, [(n, tag('BALAMT', t)) for n, t in x])
+for fmt in ('ofx', 'xero', 'quickbooks'):
+    x = e.import_files([J, O, G], fmt)
+    ok('three accounts, three files: ' + fmt, len(x) == 3 and len({n for n, _ in x}) == 3, [n for n, _ in x])
+x = e.import_files([J, O, G], 'ofx')
+ok('currencies', [tag('CURDEF', t)[0] for _, t in x] == ['USD', 'USD', 'GBP'], [tag('CURDEF', t) for _, t in x])
+ok('ids differ', len({tag('ACCTID', t)[0] for _, t in x}) == 3, [tag('ACCTID', t) for _, t in x])
+two = parse(jan, oth)
+ok('two accounts found', two['summary'].get('sectionKind') == 'accounts', two['summary'])
+x = e.import_files([('both.pdf', two)], 'ofx')
+ok('two accounts in one PDF', [n for n, _ in x] == ['both-account-1.ofx', 'both-account-2.ofx'] and [tag('BALAMT', t)[0] for _, t in x] == ['400.00', '25.00'], [(n, tag('BALAMT', t)) for n, t in x])
+ok('account column', list(csv.reader(io.StringIO(e.to_csv([('both.pdf', two)]).decode('utf-8-sig'))))[1][0] == 'Account 1 (ending 5678)', '')
+ok('no extra columns for one statement', e.to_csv([J]).decode('utf-8-sig').startswith('Date,'), '')
+ok('file column', e.to_csv([J, O]).decode('utf-8-sig').splitlines()[1].startswith('jan.pdf,'), '')
+nob = parse(st('Statement 01/01/2026 to 01/31/2026', None, [('01/05/2026', 'PAYROLL', 500), ('01/20/2026', 'RENT', -200)], close=False, bal=False))
+x = e.import_files([('n.pdf', nob)], 'ofx')
+ok('no closing balance is made up', tag('BALAMT', x[0][1]) == [], tag('BALAMT', x[0][1]))
+z1 = parse(st('Statement 01/01/2026 to 01/31/2026', 100, [('01/05/2026', 'A', 5), ('01/20/2026', 'B', -2)]))
+z2 = parse(st('Statement 02/01/2026 to 02/28/2026', 103, [('02/05/2026', 'A', 5), ('02/20/2026', 'B', -2)]))
+z3 = parse(st('Statement 02/01/2026 to 02/28/2026', 777, [('02/05/2026', 'A', 5), ('02/20/2026', 'B', -2)]))
+ok('joined by balance', len(e.import_files([('a.pdf', z1), ('b.pdf', z2)], 'ofx')) == 1)
+ok('not joined without proof', len(e.import_files([('a.pdf', z1), ('b.pdf', z3)], 'ofx')) == 2)
+sh = st('Member Number 11 Account Number: 000000007890 Statement 01/01/2026 to 01/31/2026', 5, [('01/07/2026', 'DIVIDEND', 1), ('01/22/2026', 'FEE', -2)])
+x = e.import_files([('cu.pdf', parse(st('Account Number: 000000007890 Statement 01/01/2026 to 01/31/2026', 900, [('01/05/2026', 'PAY', 5), ('01/20/2026', 'GAS', -2)]), sh))], 'ofx')
+ok('one member number, two accounts: ids differ', len(x) == 2 and len({tag('ACCTID', t)[0] for _, t in x}) == 2, [tag('ACCTID', t) for _, t in x])
+card = parse(['VISA CREDIT CARD STATEMENT', 'Statement Period: 03/01/2026 to 03/31/2026', 'Previous Balance 100.00', [(40, 'Date'), (110, 'Description'), (-380, 'Amount')],
+              [(40, '03/05'), (110, 'COFFEE SHOP'), (-380, '20.00')], [(110, '14.00 X 1.428571428 (EXCHG RATE)')], [(40, '03/10'), (110, 'PAYMENT THANK YOU'), (-380, '-50.00')], 'New Balance 70.00'])
+ok('rate line is not a purchase', [t['amount'] for t in card['transactions']] == [-20.0, 50.0] and card['summary']['reconciled'], card)
+x = e.import_files([('c.pdf', card)], 'ofx')
+ok('card debt is negative', tag('BALAMT', x[0][1]) == ['-70.00'] and b'CREDITCARDMSGSRSV1' in x[0][1], tag('BALAMT', x[0][1]))
+try:
+    import openpyxl
+except ImportError:
+    openpyxl = None
+if openpyxl:
+    J[1]['transactions'][0]['description'] = '=1+1 "X"'
+    ws = openpyxl.load_workbook(io.BytesIO(e.to_xlsx([J])))['Transactions']
+    ok('text that starts with =', ws['B2'].data_type == 's' and ws['B2'].value == '=1+1 "X"', (ws['B2'].data_type, ws['B2'].value))
+    ws = openpyxl.load_workbook(io.BytesIO(e.to_xlsx([('both.pdf', two), O])))['Transactions']
+    ok('file and account columns', [c.value for c in ws[1]][:3] == ['File', 'Account', 'Date'] and ws['B2'].value == 'Account 1 (ending 5678)')
+# found by the second model's check of 23 December 2026: statements that add up as one account but aren't
+yj = 'Statement Period: 01/01/2026 to 01/31/2026'
+HD = [(40, 'Date'), (110, 'Description'), (-380, 'Amount'), (-540, 'Balance')]
+def row(d, t, a, n=None, right=380): return [(40, d), (110, t), (-right, a)] + ([(-540, n)] if n else [])
+def out(name, rows, fmt='ofx'):
+    r = parse(rows); return r, e.import_files([(name + '.pdf', r)], fmt)
+def pair(o2, d2='01/09', open_=True):
+    n = f'{o2 + 2:,.2f}'
+    return [yj, 'Checking Account Number 11111111', 'Currency: USD'] + ['Opening Balance 100.00'] * open_ + [HD, row('01/05', 'CAFE', '-10.00', '90.00'), 'Closing Balance 90.00',
+            'Savings Account Number 22222222', 'Currency: GBP'] + [f'Opening Balance {o2:,.2f}'] * open_ + [HD, row(d2, 'INTEREST', '2.00', n), 'Closing Balance ' + n]
+for name, rows in (('accounts active on different days', pair(200, '01/31')), ('the second opens where the first closes', pair(90)), ('no opening balances', pair(200, open_=False))):
+    r, x = out('t', rows)
+    ok('two accounts: ' + name, [(tag('CURDEF', t), tag('ACCTID', t), tag('BALAMT', t)[0][:2]) for _, t in x] == [(['USD'], ['1111'], '90'), (['GBP'], ['2222'], '92' if '90' in name or 'closes' in name else '20')], [(tag('CURDEF', t), tag('ACCTID', t), tag('BALAMT', t)) for _, t in x])
+r, x = out('t', [yj, 'Account Number 11111111', 'Opening Balance 100.00', HD, row('01/02', 'TRANSFER TO', '-10.00', '90.00'), [(110, 'Savings Account Number 22222222')], HD, row('01/05', 'CAFE', '-5.00', '85.00'), 'Closing Balance 85.00'])
+ok("a payee's account number doesn't split the statement", len(x) == 1, [n for n, _ in x])
+h1 = parse(['Account Number 12345678', 'Statement Period: 01/01/2026 to 01/15/2026', HD[:3], row('01/03', 'CAFE', '-5.00'), row('01/15', 'PHONE BILL', '-20.00')])
+h2 = parse(['Account Number 12345678', 'Statement Period: 01/15/2026 to 01/31/2026', HD[:3], row('01/15', 'PHONE BILL', '-20.00'), row('01/20', 'SHOP', '-7.00')])
+hs = [('h1.pdf', h1), ('h2.pdf', h2)]
+ok('overlapping statements stay apart, with a warning', len(e.import_files(hs, 'xero')) == 2 and any('share 1 row ' in n for n in e.notes(hs, 'xlsx')), e.notes(hs, 'xlsx'))
+ok('no warning without shared rows', e.notes([J, F, O], 'xlsx') == [], e.notes([J, F, O], 'xlsx'))
+r, x = out('t', [yj, 'Opening Balance 100.00', HD[:3], row('01/03', 'CAFE', '-5.00', right=410), row('01/04', 'HOTEL EUR 100.00 @ 1.1000', '-110.00', right=410), row('01/06', 'REFUND HOTEL EUR 100.00 @ 1.1000', '110.00', right=410), 'Closing Balance 95.00'])
+ok('a purchase with its rate and amount on one line', [t['amount'] for t in r['transactions']] == [-5, -110, 110], r['transactions'])
+r, x = out('t', [yj, 'Opening Balance £100.00', HD, row('01/03', 'CAFE', '-£5.00', '£95.00'), row('01/04', 'HOTEL', '-£10.00', '£85.00'), [(110, 'Original currency: USD')], row('01/06', 'SHOP', '-£15.00', '£70.00'), [(110, 'Original currency: USD')], 'Closing Balance £70.00'])
+ok('the currency of a purchase is not the account currency', tag('CURDEF', x[0][1]) == ['GBP'], tag('CURDEF', x[0][1]))
+r, x = out('t', ['CREDIT CARD STATEMENT', yj, 'Previous Balance -100.00', HD, row('01/03', 'SHOP', '-20.00', '-120.00'), row('01/06', 'PAYMENT THANK YOU', '20.00', '-100.00'), 'New Balance -100.00'])
+ok('a debt printed as negative stays negative', tag('BALAMT', x[0][1]) == ['-100.00'] and b'CREDITCARD' in x[0][1], tag('BALAMT', x[0][1]))
+r, x = out('t', ['Checking Account 12345678', yj, 'Opening Balance 500.00', HD[:3], row('01/03', 'VISA CREDIT CARD AUTOPAY THANK YOU', '-100.00'), row('01/06', 'DEPOSIT', '100.00'), 'Closing Balance 500.00'])
+ok('paying a card does not make it a card statement', tag('BALAMT', x[0][1]) == ['500.00'] and b'CREDITCARD' not in x[0][1], tag('BALAMT', x[0][1]))
+r, x = out('t', ['PREPAID VISA CARD', 'Cardmember since 2020', yj, 'Opening Balance 100.00', HD[:3], row('01/03', 'MERCHANT REFUND', '20.00'), 'Closing Balance 120.00'])
+ok('a prepaid card holds own money', tag('BALAMT', x[0][1]) == ['120.00'] and tag('TRNAMT', x[0][1]) == ['20.00'], x)
+n1 = parse(['Account Number 77712345', yj, 'Opening Balance 10.00', HD, row('01/03', 'A', '5.00', '15.00'), 'Closing Balance 15.00'])
+n2 = parse(['Account Number 88812345', 'Statement Period: 03/01/2026 to 03/31/2026', 'Opening Balance 900.00', HD, row('03/03', 'B', '5.00', '905.00'), 'Closing Balance 905.00'])
+ok('same last four digits, two accounts', len(e.import_files([('n1.pdf', n1), ('n2.pdf', n2)], 'ofx')) == 2)
+r = parse([yj, 'PENDING TRANSACTIONS', HD[:3], [(40, '01/30'), (110, 'HOTEL HOLD')], [(-380, '-75.00')], 'POSTED', row('01/02', 'PAYROLL', '200.00'), row('01/08', 'GROCERIES', '-40.00')])
+ok('pending notes', [bool(t.get('note')) for t in r['transactions']] == [True, False, False], r['transactions'])
+r['transactions'][0]['amount'] = None
+ok('rows left out of OFX are named', any(n.startswith('1 row without') for n in e.notes([('p.pdf', r)], 'ofx')), e.notes([('p.pdf', r)], 'ofx'))
+ok('the file with no currency is named', any('p.ofx' in n and 'uk.ofx' not in n for n in e.notes([('p.pdf', r), G], 'ofx')), e.notes([('p.pdf', r), G], 'ofx'))
+r, x = out('t', [yj, 'Opening Balance 500.00', HD, row('01/03', 'CAFE', '-5.00', '495.00'), [(40, '01/04'), (110, 'HOTEL EUR 100.00 @ 1.1000')], [(-380, '-110.00'), (-540, '385.00')], row('01/06', 'SHOP', '-5.00', '380.00'), 'Closing Balance 380.00'])
+ok('a rate on the first line, the amount on the next', [(t['date'][-2:], t['amount']) for t in r['transactions']] == [('03', -5), ('04', -110), ('06', -5)], r['transactions'])
+r, x = out('t', ['PREPAID VISA CARD', yj, 'Previous Balance 100.00', 'Purchases and other debits', HD[:3], row('01/03', 'MERCHANT REFUND', '20.00'), 'New Balance 80.00'])
+ok('a prepaid card stays one when only debt arithmetic fits', b'CREDITCARD' not in x[0][1], x)
+def users(h): return ['CREDIT CARD STATEMENT', yj, 'Previous Balance 50.00', 'ALEX ' + h + '1111', HD[:3], row('01/03', 'SHOP', '20.00'), 'SAM ' + h + '2222', HD[:3], row('01/05', 'CAFE', '5.00'), 'New Balance 75.00']
+for h in ('Card ending ', 'Account ending in '):
+    r, x = out('t', users(h))
+    ok('two cardholders, one account: ' + h, len(x) == 1 and tag('BALAMT', x[0][1]) == ['-75.00'] and tag('TRNAMT', x[0][1]) == ['-20.00', '-5.00'], [(tag('BALAMT', t), tag('TRNAMT', t)) for _, t in x])
+def visa(per, op, rows, cl): return ['VISA CREDIT CARD STATEMENT', 'Account Number 4444333322221111', 'Statement Period: ' + per, f'Previous Balance {op}', HD[:3]] + rows + [f'New Balance {cl}']
+mar = parse(visa('03/01/2026 to 03/31/2026', '100.00', [row('03/05', 'SHOP', '10.00')], '110.00'))
+apr = parse(visa('04/01/2026 to 04/30/2026', '110.00', [row('04/05', 'PHONE SHOP', '15.00'), [(110, 'VERIZON PREPAID')], row('04/09', 'PAYMENT THANK YOU', '-60.00')], '65.00'))
+x = e.import_files([('march.pdf', mar), ('april.pdf', apr)], 'ofx')
+ok("a shop's 'prepaid' doesn't change the statement", len(x) == 1 and tag('TRNAMT', x[0][1]) == ['-10.00', '-15.00', '60.00'], [(n, tag('TRNAMT', t)) for n, t in x])
+r, x = out('t', [yj, 'Opening Balance 500.00', HD[:3], row('01/01', 'CAFE', '-5.00'), [(40, '01/02'), (110, 'HOTEL PARIS EXCHANGE RATE 1.1000')], [(110, 'PARIS FRANCE'), (-380, '-110.00')], 'Closing Balance 385.00'])
+ok('a rate on the first line, the amount after more text', [(t['date'][-2:], t['amount']) for t in r['transactions']] == [('01', -5), ('02', -110)], r['transactions'])
+r, x = out('t', ['PREPAID VISA CARD', yj, 'Opening Balance 100.00', 'Purchases and Refunds', HD[:3], row('01/03', 'MERCHANT REFUND', '20.00'), 'Closing Balance 120.00'])
+ok('a refund under Purchases and Refunds', tag('TRNAMT', x[0][1]) == ['20.00'], r['transactions'])
+r, x = out('t', ['Business Checking', 'Account Number 000000567890', yj, 'Beginning Balance 500.00', 'ATM & DEBIT CARD WITHDRAWALS', HD[:3], row('01/03', 'CARD PURCHASE', '100.00'), 'ATM & DEBIT CARD SUMMARY', 'ALEX DOE Card 5678', 'ELECTRONIC WITHDRAWALS', HD[:3], row('01/05', 'POWER CO', '15.00'), 'Ending Balance 385.00'])
+ok('a debit card summary does not split the account', len(x) == 1 and tag('BALAMT', x[0][1]) == ['385.00'] and tag('TRNAMT', x[0][1]) == ['-100.00', '-15.00'], [(n, tag('TRNAMT', t)) for n, t in x])
+r, x = out('t', [yj, 'Opening Balance £100.00', HD, row('01/03', 'CAFE', '-5.00', '95.00'), [(110, 'Merchant currency: EUR')], row('01/06', 'SHOP', '-15.00', '80.00'), 'Closing Balance £80.00'])
+ok("a merchant's currency is not the account's", tag('CURDEF', x[0][1]) == ['GBP'], tag('CURDEF', x[0][1]))
+r, x = out('t', [yj, 'Opening Balance USD 100.00', HD, row('01/03', 'CAFE £3.50', '-5.00', '95.00'), row('01/04', 'BOOK £4.50', '-6.00', '89.00'), row('01/06', 'SHOP £9.00', '-12.00', '77.00'), 'Closing Balance USD 77.00'])
+ok('prices in descriptions are not the account currency', tag('CURDEF', x[0][1]) == ['USD'] and r['summary'].get('currency') == 'USD', r['summary'].get('currency'))
+r, x = out('t', [yj, 'Opening Balance 100.00', HD[:2] + [(-360, 'Amount')], row('01/03', 'PAYROLL', '500.00', right=410), [(110, 'INTEREST CREDIT @ 4.2500%'), (-410, '3.95')], 'Closing Balance 603.95'])
+ok('an interest rate is not an exchange rate', [t['amount'] for t in r['transactions']] == [500, 3.95], r['transactions'])
+r = parse([yj, 'Opening Balance 300.00', HD, row('01/03', 'CAFE', '-25.00', '275.00'), 'Daily Balance: 275.00', row('01/05', 'CAFE', '-5.00', '270.00'), 'Daily Balance: 270.00', 'Closing Balance 270.00'])
+ok('daily balance lines are not rows', [t['amount'] for t in r['transactions']] == [-25, -5] and r['summary']['reconciled'], r['transactions'])
+r, x = out('t', visa('03/01/2026 to 03/31/2026', '100.00', [[(40, '03/05'), (110, 'CORNER STORE')], [(110, 'PREPAID CARD RELOAD'), (-380, '15.00')], row('03/09', 'PAYMENT THANK YOU', '-60.00')], '55.00'))
+ok('a purchase that wraps onto PREPAID CARD', tag('TRNAMT', x[0][1]) == ['-15.00', '60.00'] and b'CREDITCARD' in x[0][1], tag('TRNAMT', x[0][1]))
+r, x = out('t', [yj, 'Opening Balance 500.00', HD[:3], row('01/03', 'WITHDRAWAL', '-100.00'), [(110, 'Credit Card Payment')], row('01/06', 'DEPOSIT', '100.00'), 'Closing Balance 500.00'])
+ok('Credit Card Payment under a row', tag('BALAMT', x[0][1]) == ['500.00'] and b'CREDITCARD' not in x[0][1], tag('BALAMT', x[0][1]))
+def zero(per, m): return parse(['Account Number 000000567890', 'Statement Period: ' + per, 'Beginning Balance 0.00', HD, row(m + '/03', 'DEPOSIT', '50.00', '50.00'), row(m + '/09', 'RENT', '-50.00', '0.00'), 'Ending Balance 0.00'])
+zs = [('mar.pdf', zero('03/01/2026 to 03/31/2026', '03')), ('apr.pdf', zero('04/01/2026 to 04/30/2026', '04'))]
+ok('months that close and open at zero', len(e.import_files(zs, 'ofx')) == 1, [n for n, _ in e.import_files(zs, 'ofx')])
+r, x = out('t', [yj, 'Opening Balance £100.00', HD, row('01/03', 'PARIS CAFE', '-5.00', '95.00'), [(110, 'Currency: EUR')], row('01/06', 'SHOP', '-15.00', '80.00'), 'Closing Balance £80.00'])
+r2, x2 = out('t', ['Account Currency: GBP', yj, 'Opening Balance 100.00', HD, row('01/03', 'PARIS CAFE', '-5.00', '95.00'), [(110, 'Currency: EUR')], row('01/06', 'SHOP', '-15.00', '80.00'), 'Closing Balance 80.00'])
+ok('Currency: EUR under a purchase', tag('CURDEF', x[0][1]) == tag('CURDEF', x2[0][1]) == ['GBP'], (tag('CURDEF', x[0][1]), tag('CURDEF', x2[0][1])))
+for shop in ('H&M', 'BP'):
+    r, x = out('t', [yj, 'Opening Balance 500.00', HD[:3], row('01/01', 'CAFE', '-5.00'), [(40, '01/02'), (110, shop + ' EUR 100.00 @ 1.1000')], [(-380, '-110.00')], 'Closing Balance 385.00'])
+    ok('a short shop name with a rate: ' + shop, [(t['date'][-2:], t['amount']) for t in r['transactions']] == [('01', -5), ('02', -110)], r['transactions'])
+print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)
