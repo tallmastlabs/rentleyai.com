@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leave this browser out of our visit counts</title><meta name="robots" content="noindex">
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:34rem;margin:0 auto;padding:12vh 20px;color:#1c1c1a;background:#faf8f2}h1{font-size:1.6rem;line-height:1.25}button{font:inherit;padding:12px 18px;border-radius:10px;border:1px solid #777;background:#fff;color:inherit}@media(prefers-color-scheme:dark){body{background:#17201b;color:#f2efe6}button{background:#24302a}}</style>
+</head><body>
+<h1 id="say" role="status">Checking this browser</h1>
+<p id="more"></p>
+<p><button id="flip" type="button" hidden></button></p>
+<script>
+// Opening this page marks the browser as ours: see visits.js. Nothing is sent anywhere.
+(function(){
+  var say=document.getElementById('say'),more=document.getElementById('more'),flip=document.getElementById('flip');
+  function get(){try{return localStorage.getItem('skipgc')==='t'}catch(e){return null}}
+  function set(on){try{on?localStorage.setItem('skipgc','t'):localStorage.removeItem('skipgc')}catch(e){}}
+  function show(){
+    var on=get();
+    if(on===null){say.textContent='This browser can’t remember the setting';more.textContent='It blocks storage, probably because this is a private window. Open this page in a normal window.';return}
+    say.textContent=on?'Done. Your visits from this browser aren’t counted.':'Your visits from this browser are counted.';
+    more.textContent=on?'Do this once in each browser on each device. An iPhone can forget it after a week without a visit, so open this page again now and then.':'';
+    flip.textContent=on?'Count my visits again':'Stop counting my visits';flip.hidden=false;
+  }
+  flip.onclick=function(){set(!get());show()};
+  set(true);show();
+})();
+</script></body></html>

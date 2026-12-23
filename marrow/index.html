@@ -130,4 +130,4 @@ $('again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}on=Array(N).f
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.on.length==N&&(s.step||s.on.includes(false)||(s.first||[])[0]===false)){on=s.on;step=s.step;done=s.done;first=s.first||[];$('intro').hidden=true;var b0=s.begin}}catch(e){}
 clue();if(b0)last=begin=b0;draw();if(done)show();
 const cover=()=>{const c=['intro','zoom','end'].some(x=>!$(x).hidden);['card','house','bar'].forEach(x=>$(x).inert=c)};cover();new MutationObserver(cover).observe($('app'),{subtree:true,attributes:true,attributeFilter:['hidden']});
-</script><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
+</script><script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="/visits.js"></script></body></html>

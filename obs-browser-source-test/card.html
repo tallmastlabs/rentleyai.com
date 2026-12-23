@@ -164,7 +164,7 @@ if(obs&&!preview){
   try{seen=localStorage.getItem('obs-test-counted')}catch(e){}
   if(seen!==day){
     window.goatcounter={no_onload:true};
-    var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://rentleyai.goatcounter.com/count';
+    var s=document.createElement('script');s.async=true;s.src='/visits.js';s.dataset.goatcounter='https://rentleyai.goatcounter.com/count';
     s.onload=function(){if(!window.goatcounter.count)return;window.goatcounter.count({path:'obs-test-in-obs',title:'Test card loaded in OBS',event:true});try{localStorage.setItem('obs-test-counted',day)}catch(e){}};
     document.head.appendChild(s)
   }
