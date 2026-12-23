@@ -156,6 +156,7 @@ async function imageDoc(files) {
   }
   return {
     numPages: bmps.length,
+    destroy: async () => bmps.forEach((b) => b.close()),
     async getPage(i) {
       const b = bmps[i - 1], W = 612, H = 612 * b.height / b.width;
       return {
@@ -172,19 +173,26 @@ const parse = (p, input) => JSON.parse(p.globals.get('run')(JSON.stringify(input
 const REREADS = [[300, 'fast'], [350, 'best'], [350, 'fast'], [200, 'best'], [200, 'fast'], [250, 'best'], [250, 'fast']];
 const unsure = (sm) => sm.reconciled === false || (sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
 
+// The bytes of a chosen file, or a FileProblem when it is unreadable, empty or not a PDF. Runs before any upload too.
+async function pdfBytes(file) {
+  let data;
+  try { data = new Uint8Array(await file.arrayBuffer()); }
+  catch (e) { throw new FileProblem(`${file.name} can't be read. If it is a folder, choose the PDFs inside it. If not, choose the file again.`); }
+  if (!data.length) throw new FileProblem(`${file.name} is empty (0 bytes). Download or save it again, then choose the new copy.`);
+  if (!/\.pdf$/i.test(file.name) && !new TextDecoder('latin1').decode(data.subarray(0, 1024)).includes('%PDF-')) throw new FileProblem(NOT_OURS(file.name));
+  return data;
+}
+
 // First reading of one file: { r, again }. `again` is set when a scan doesn't add up: it reads the scanned pages
 // in the other ways and returns a reading that does add up, or null. `live()` turns false when newer files were chosen.
-async function convert(file, live) {
+// The opened document goes on the `open` list; whoever called closes it.
+async function convert(file, live, open) {
   const say = (m) => { if (live()) status(m); };
   let doc;
   if (file.images) doc = await imageDoc(file.images);
   else {
     const lib = await loadPdfjs();
-    let data;
-    try { data = new Uint8Array(await file.arrayBuffer()); }
-    catch (e) { throw new FileProblem(`${file.name} can't be read. If it is a folder, choose the PDFs inside it. If not, choose the file again.`); }
-    if (!data.length) throw new FileProblem(`${file.name} is empty (0 bytes). Download or save it again, then choose the new copy.`);
-    if (!/\.pdf$/i.test(file.name) && !new TextDecoder('latin1').decode(data.subarray(0, 1024)).includes('%PDF-')) throw new FileProblem(NOT_OURS(file.name));
+    const data = await pdfBytes(file);
     let noPassword = false;
     const task = lib.getDocument({ data, verbosity: 0, worker: pdfWorker });
     task.onPassword = (cb, reason) => {
@@ -198,6 +206,7 @@ async function convert(file, live) {
       throw e;
     }
   }
+  open.push(doc);
   const pages = [], ocr = [];
   for (let i = 1; i <= doc.numPages; i++) {
     say(`${file.name}: reading page ${i} of ${doc.numPages}...`);
@@ -245,6 +254,8 @@ async function convert(file, live) {
 const money = (v) => (v === null || v === undefined ? '' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 // rows we changed or flagged while reading a scan; QuickBooks, Xero and OFX files have no column for that note
 const noted = (r) => r.transactions.filter((t) => t.note).length;
+// the balances agree, but the statement also prints totals for money in or out and those differ
+const offTotals = (s) => s.reconciled === true && s.printedTotalsCheck === 'mismatch';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function render() {
@@ -256,13 +267,15 @@ function render() {
     const s = r.summary;
     const badge = checking ? `<span class="bad">First reading, not checked yet: ${s.reconciled === false ? "the rows don't add up to the printed balances or totals" : 'one of the printed balances could not be read'}. We are reading the scan again and will update this if a reading adds up.</span>`
       : s.reconciled === true ? (s.accounts ? `<span class="ok">Each of the ${s.accounts.length || s.accounts} ${s.sectionKind === 'periods' ? 'statements in this file' : 'accounts'} reconciled to the penny</span>` : s.openingBalance == null ? '<span class="ok">Matches the printed totals to the penny</span>' : '<span class="ok">Reconciled to the penny</span>')
+      : s.reconciled === false && !s.rowsFailingBalanceCheck && s.openingBalance == null && s.closingBalance == null ? `<span class="bad">Does not reconcile: the rows don't add up to the printed totals for money in and out.</span>`
       : s.reconciled === false && !s.rowsFailingBalanceCheck ? `<span class="bad">Does not reconcile: every row matches its printed balance, but the rows don't reach the closing balance${s.difference ? ` (off by ${money(s.difference)})` : ''}. Some transactions are missing, or the statement shows only part of the period.</span>`
       : s.reconciled === false ? `<span class="bad">Does not reconcile: ${s.rowsFailingBalanceCheck} row(s) disagree with the printed balance${s.difference ? `, off by ${money(s.difference)}` : ''}. Red rows below.</span>`
       : s.ocrPages && (s.openingBalance == null) !== (s.closingBalance == null) ? '<span class="bad">Could not read both the opening and closing balance on this scan, so the rows could not be checked. Compare them with the statement before importing.</span>'
       : (s.ocrPages ? '<span class="bad">No balances or totals printed, so the rows from this scan could not be checked. Compare them with the statement before importing.</span>' : '<span class="mut">No opening/closing balance printed, so no total check</span>');
     const rows = r.transactions.map((t) => `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}</td><td class="n">${money(t.debit)}</td><td class="n">${money(t.credit)}</td><td class="n">${money(t.balance)}</td></tr>`).join('');
     const k = noted(r);
-    const care = (k ? `<br><span class="bad">We changed or flagged ${k} row${k > 1 ? 's' : ''} while reading this file. Compare ${k > 1 ? 'them' : 'it'} with your statement: look for the grey notes below.</span>` : '')
+    const care = (offTotals(s) ? `<br><span class="bad">The printed totals for money in or out differ from the rows below${s.openingBalance == null ? '' : `, although the balances agree`}. Compare them with your statement.</span>` : '')
+      + (k ? `<br><span class="bad">We changed or flagged ${k} row${k > 1 ? 's' : ''} while reading this file. Compare ${k > 1 ? 'them' : 'it'} with your statement: look for the grey notes below.</span>` : '')
       + (s.ocrPages && s.reconciled === true ? '<br><span class="mut">Adding up checks the amounts, not the dates, and it can miss pending items that cancel out. Compare the dates with your scan.</span>' : '');
     box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3>
 <p>${s.transactions} transactions, ${esc(s.firstDate || '?')} to ${esc(s.lastDate || '?')}, ${s.pages} page(s)${s.ocrPages ? `, ${s.ocrPages} scanned` : ''}. ${s.openingBalance == null && s.closingBalance == null ? '' : `Opening ${money(s.openingBalance)} · `}in ${money(s.totalCredits)} · out ${money(s.totalDebits)}${s.openingBalance == null && s.closingBalance == null ? '' : ` · closing ${money(s.closingBalance)}`}. ${badge}${s.accounts && s.reconcileNote && /not read/.test(s.reconcileNote) ? ` <span class="mut">${esc(s.reconcileNote.split(". ").slice(1).join(". "))}</span>` : ""}${s.datesToCheck ? ` <span class="bad">${s.datesToCheck} date(s) look out of place next to the rows around them; see the notes.</span>` : ""}${care}</p>
@@ -304,7 +317,9 @@ async function download(fmt) {
   const ok = results.filter((x) => x.r.transactions.length);
   if (!ok.length) return;
   const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';
-  const early = results.some((x) => x.checking) ? ' This is the first reading: the scan is still being checked.' : '';
+  const unfinished = () => (mine.left ? ` ${mine.left === 1 ? 'One more file is' : `${mine.left} more files are`} still being read and not in it.` : '')
+    + (mine.some((x) => x.checking) ? ' This is the first reading: the scan is still being checked.' : '');
+  const early = unfinished();
   p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, x.r])));
   const call = {
     xlsx: 'export.to_xlsx([(n, r) for n, r in json.loads(_files)])',
@@ -314,7 +329,8 @@ async function download(fmt) {
     ofx: "export.to_ofx([t for n, r in json.loads(_files) for t in r['transactions']], json.loads(_files)[-1][1]['summary'], json.loads(_files)[0][1]['summary'].get('statementType') == 'credit card')",
   }[fmt];
   const out = p.runPython(call).toJs();
-  results.forEach((x) => { x.saved = true; }); // files without rows too: a later check may find some
+  // remember what was saved, so that later rows ask for a new download; files without rows count too
+  const saved = () => { mine.saved = true; mine.again = ''; mine.forEach((x) => { x.saved = true; }); };
   const ext = { xlsx: '.xlsx', csv: '.csv', quickbooks: '-quickbooks.csv', xero: '-xero.csv', ofx: '.ofx' }[fmt];
   const k = ['quickbooks', 'xero', 'ofx'].includes(fmt) ? ok.reduce((n, x) => n + noted(x.r), 0) : 0;
   const warn = k ? ` Check first: ${k} row${k > 1 ? 's have a note' : ' has a note'} above that this file format can't show.` : '';
@@ -323,14 +339,16 @@ async function download(fmt) {
     // QuickBooks Online takes at most 1,000 lines per upload, so save one file per upload.
     for (let k = 0; k < out.length; k++) {
       save(out[k], `${base}-quickbooks-part${k + 1}.csv`, type);
+      if (!k) saved();
       await new Promise((ok) => setTimeout(ok, 400));
     }
     try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-quickbooks', title: 'quickbooks', event: true }); } catch (e) {}
-    if (mine !== results || (early && !results.some((x) => x.checking))) return; // a newer message is up
+    if (mine !== results || early !== unfinished()) return; // a newer message is up
     status(`Saved ${out.length} QuickBooks files (QuickBooks Online takes up to 1,000 lines per upload). Upload them one after another.${usedServer ? '' : ' Nothing left your device.'}${early}${warn}`);
     return;
   }
   save(fmt === 'quickbooks' ? out[0] : out, base + ext, type);
+  saved();
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-' + fmt, title: fmt, event: true }); } catch (e) {}
   status('Saved ' + base + ext + '.' + (usedServer ? '' : ' Nothing left your device.') + early + warn);
 }
@@ -392,6 +410,14 @@ function showCheck(text, stopLabel, stop) {
 
 let run = 0;
 async function handle(files) {
+  const open = [], job = { checks: null };
+  try { await convertAll(files, open, job); }
+  finally {
+    await job.checks; // a reading that is being stopped may still need its page
+    open.forEach((d) => Promise.resolve(d.destroy()).catch(() => {}));
+  }
+}
+async function convertAll(files, open, job) {
   const given = files;
   const mine = ++run, live = () => mine === run; // newer files take over; this run then goes quiet
   // photos chosen together are pages of one statement, in file-name order
@@ -399,12 +425,19 @@ async function handle(files) {
   files = files.filter((f) => !isImage(f));
   if (imgs.length) files.push({ name: imgs.length === 1 ? imgs[0].name : `${imgs.length} photos (${imgs[0].name} to ${imgs[imgs.length - 1].name})`, images: imgs });
   results = [];
-  usedServer = !!packOn();
+  // decided once for all the files of a run: ticking the box halfway never uploads the rest, unticking it stops uploads
+  const server = usedServer = !!packOn();
   $('#ai').hidden = true; window.rentleyBankResults = [];
   showCheck('');
   render();
+  results.left = files.length; results.again = '';
   for (const f of files) {
-    const read = async () => (packOn() && !f.images ? { r: await serverConvert(f) } : convert(f, live));
+    const read = async () => {
+      if (!server || f.images) return convert(f, live, open);
+      await pdfBytes(f);
+      return live() ? (packOn() ? { r: await serverConvert(f) } : convert(f, live, open)) : null;
+    };
+    const had = open.length;
     try {
       let got;
       try { got = await read(); }
@@ -420,14 +453,20 @@ async function handle(files) {
       }
       if (!live()) return;
       const { r, again } = got;
+      if (!again) open.splice(had).forEach((d) => Promise.resolve(d.destroy()).catch(() => {}));
       const source = f.images ? {} : { sourceBytes: f.size, sourceSha256: await sha256Hex(f) };
       if (!live()) return;
       const stamp = (x) => { Object.assign(x.summary, { convertedAt: new Date().toISOString().slice(0, 19) + 'Z' }, source); return x; };
+      results.left--;
       results.push({ name: f.name, r: stamp(r), again, stamp, checking: !!again });
+      if (results.saved && r.transactions.length) results.again = 'More rows were ready after you saved: download again below.';
       render();
+      if (r.transactions.length && !server) loadXl().catch(() => {}); // ready before a visitor goes offline
     } catch (e) {
       if (!live()) return;
+      results.left--;
       results.push({ name: f.name, r: { transactions: [], summary: { transactions: 0, pages: 0, ocrPages: 0 } }, error: String(e.message || e), file: e instanceof FileProblem });
+      render();
       status(e instanceof FileProblem ? e.message : `${f.name}: ${e.message || e}`);
       console.error(e);
       continue;
@@ -435,24 +474,24 @@ async function handle(files) {
   }
   const count = () => results.reduce((k, x) => k + x.r.transactions.length, 0);
   const ev = (path) => { try { window.goatcounter && window.goatcounter.count({ path, title: path, event: true }); } catch (e) {} };
-  let counted = false, redo = false;
+  let counted = false;
   const todo = results.filter((x) => x.again);
   if (todo.length) {
     // the first reading is on the page with its downloads; keep checking the scan behind it
     const n1 = count();
     if (n1) { ev('bsc-converted'); counted = true; }
-    status(n1 ? `First reading: ${n1} transactions. You can download now, but ${todo.length > 1 ? `${todo.length} scans aren't` : "the scan isn't"} checked yet.` : 'The first reading found no transactions.');
+    status(n1 ? `First reading: ${n1} transactions. You can download now, but ${todo.length > 1 ? `${todo.length} scans aren't` : "the scan isn't"} checked yet.${results.again && ` ${results.again}`}` : 'The first reading found no transactions.');
     let stopped = false, stop;
     const halt = new Promise((ok) => { stop = () => { stopped = true; ok(); }; });
     const going = () => live() && !stopped;
     const label = n1 ? (todo.length > 1 ? 'Stop, use these readings' : 'Stop, use this reading') : 'Stop';
-    const checks = (async () => {
+    const checks = job.checks = (async () => {
       for (const x of todo) {
         let better = null;
         try { better = await x.again(going, (at) => { if (going()) showCheck(`Reading ${todo.length > 1 ? x.name : 'the scan'} again: ${at}.`, label, stop); }); }
         catch (e) { console.warn('check failed, keeping the first reading', e); }
         if (!going()) return;
-        if (better) { x.r = x.stamp(better); if (x.saved) redo = true; }
+        if (better) { x.r = x.stamp(better); if (x.saved) results.again = 'A later reading of your scan adds up and replaced the one you saved: download it again below.'; }
         x.checking = false;
         render();
       }
@@ -484,13 +523,13 @@ async function handle(files) {
     ev('bsc-load-failed');
     return;
   }
-  if (n && !usedServer) loadXl().catch(() => {});
   // the verdict and the rows sit under the download notes, a long way down on a phone, so say it here too
   const got = results.filter((x) => !x.error), sums = got.map((x) => x.r.summary.reconciled);
-  const verdict = sums.every((v) => v === true) ? ' They add up to the printed balances or totals.'
+  const verdict = got.some((x) => offTotals(x.r.summary)) ? (got.length > 1 ? ' At least one file prints totals that differ from its rows: see the red note below.' : " They add up to the printed balances, but the printed totals for money in or out differ. Compare them with your statement.")
+    : sums.every((v) => v === true) ? ' They add up to the printed balances or totals.'
     : sums.includes(false) ? (got.length > 1 ? " At least one file doesn't add up to its printed balances or totals." : " They don't add up to the printed balances or totals.")
     : got.length > 1 ? " Some files couldn't be checked against printed balances." : " They couldn't be checked against printed balances.";
-  status(n ? `Done: ${n} transactions.${verdict} ${redo ? 'A later reading of your scan adds up and replaced the one you saved: download it again below.' : 'Pick a format below.'}${failed.length ? ` ${failed.length === 1 ? 'One file was' : `${failed.length} files were`} not converted: see the reason below.` : ''}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
+  status(n ? `Done: ${n} transactions.${verdict} ${results.again || 'Pick a format below.'}${failed.length ? ` ${failed.length === 1 ? 'One file was' : `${failed.length} files were`} not converted: see the reason below.` : ''}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
   if (n) { const see = document.createElement('a'); see.href = '#results'; see.textContent = 'See the rows'; $('#status').append(' ', see, '.'); }
 }
 
