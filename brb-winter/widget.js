@@ -366,7 +366,9 @@ function onMsg(d){const text=String(d.text??d.renderedText??'').trim(),name=clea
  const mod=owner||d.tags?.mod==='1'||(Array.isArray(d.badges)&&d.badges.some(b=>b?.type==='moderator'));
  const t=low(text);if(t===low(F.pingCmd)&&mod){ping=4;return}if(t===low(F.backCmd)&&(owner||(mod&&!F.channelOnlyBack))){back();return}
  if(BOTS.has(key)||F.ignore.split(',').map(low).filter(Boolean).includes(key))return;if(!text)return;const need=low(F.word);if(need?!low(text).split(/\s+/).includes(need):text.startsWith('!'))return;
- gotChat=1;const now=performance.now()/1000+simNow;if(last[uid]&&now-last[uid]<F.userCooldown)return;last[uid]=now;log.push(now);lastMsg=T;const L0=text.replace(/[^\p{L}]/gu,'');throwFor(name,uid,String(d.msgId||''),{color:d.displayColor||d.tags?.color||'',msg:F.showMsg==='none'?null:note(text,d),aim:aimOf(text)||mAim(),loud:[...L0].length>=4&&L0===L0.toUpperCase()&&L0!==L0.toLowerCase(),first:d.first})}
+ gotChat=1;const now=performance.now()/1000+simNow;if(last[uid]&&now-last[uid]<F.userCooldown)return;last[uid]=now;log.push(now);lastMsg=T;const L0=text.replace(/[^\p{L}]/gu,'');const o={color:d.displayColor||d.tags?.color||'',msg:F.showMsg==='none'?null:note(text,d),aim:aimOf(text)||mAim(),loud:[...L0].length>=4&&L0===L0.toUpperCase()&&L0!==L0.toLowerCase(),first:d.first},id=String(d.msgId||'');throwFor(name,uid,id,o);
+ /* the finale is 15 seconds: in a tiny chat each message throws three */
+ if(mode==='clear'&&rate<16)for(let i=0;i<2;i++)throwFor(name,uid,id,{...o,first:0,aim:null})}
 let simNow=0;
 function withdraw(id,bulk){if(bulk){mForget(id);if(champ===id){crownFor('');folk.forEach(dress)}}const m=o=>bulk?String(o.uid)===id:String(o.id)===id;for(const a of [queue,balls,labels,...folk.map(f=>f.pend)])for(let i=a.length;i--;)if(m(a[i])){if(a===balls){a[i].name='';a[i].msg=null}else a.splice(i,1)}
  for(const f of folk)if(bulk?String(f.uid)===id:String(f.id)===id){f.name='';f.say='';f.sayT=0;f.bub=null;if(!f.gone&&bulk)f.gone=.001}if(bulk){for(const b of bills)if(String(b.uid)===id)b.name='someone';for(const w of [...tally.values(),...podium])if(String(w.uid)===id)w.name='someone'}
@@ -402,7 +404,7 @@ function snd(k,pan=0,v=1){if(F.volume<=0||window.ICE_TEST)return;audio();if(!AC)
 
 /* ---------- simulation ---------- */
 function step(rdt){real+=rdt;if(tour){tourT+=rdt;if(!gotChat&&(tourGap-=rdt)<0){tourGap=R(.6,1.7);const t=SAY[sayN++%SAY.length];throwFor(FAKE[R(FAKE.length)|0],'','',{msg:F.showMsg==='none'?null:note(t,{}),aim:aimOf(t),loud:t===t.toUpperCase()&&t.length>3})}}simNow=window.ICE_TEST?real:0;slow+= (slowTo-slow)*(1-exp(-rdt*(mode==='back'?14:7)));stop=max(0,stop-rdt);const dt=rdt*(stop>0&&mode==='play'?.04:slow);T+=dt;kick*=exp(-rdt*9);comboT=max(0,comboT-rdt);comboPop*=exp(-rdt*8);billPop*=exp(-rdt*7);billShow+=(bill-billShow)*(1-exp(-rdt*6));for(const b of bills)b.t+=rdt;stepFolk(dt,rdt);mStep(dt,rdt);modeT+=rdt;ping=max(0,ping-rdt);
- const now=performance.now()/1000+simNow;while(log.length&&now-log[0]>60)log.shift();let q=0;for(let i=log.length;i--&&now-log[i]<10;)q++;rate+=(clamp(max(log.length,q*6),4,600)-rate)*(1-exp(-rdt*.6));
+ const now=performance.now()/1000+simNow;while(log.length&&now-log[0]>60)log.shift();let q=0;for(let i=log.length;i--&&now-log[i]<10;)q++;rate+=(clamp(max(log.length,q>1?q*6:0),4,600)-rate)*(1-exp(-rdt*.6));
  stepWreck(dt);wind=.012*sin(T*.7)+.010*sin(T*1.31+1)+.030*max(0,sin(T*.21))**6;
  gapT-=dt;budget=min(1.1,budget+dt*11/(max(.5,F.minutesToClear)*60)*(1+min(1,rate/250)));while(open()&&queue.length&&balls.length+wait()<12&&gapT<=0){const q=queue[0];if(q.big||q.crowd){if(!toss(q))break}else{const f=join(q);f.pend.push(q);f.hot=real;if(f.act!=='throw'&&f.act!=='note'&&f.act!=='lost'){if(f.act==='pop'&&f.t<.3){}startNote(f)}}queue.shift();gapT=queue.length>6?.045:.09}
  for(let i=balls.length;i--;){const b=balls[i];b.t+=dt/b.dur;const u=min(1,b.t),[X,Y]=tpos(b);const ox=b.x,oy=b.y;const e=1-(1-u)*(1-u)*.35-(1-u)*.65;b.x=mix(b.x0,X,e);b.y=mix(b.y0,Y,e)-b.arc*4*e*(1-e)*.55;b.s=b.far?mix(.5,.17,u)+.35*sin(PI*u):b.hand?(mix(.45,.95,u)+.62*sin(PI*u))*(b.loud?1.4:1):mix(2.7,.92,1-(1-u)**1.7)*b.big*(b.replay?.8:1);b.vx=(b.x-ox)/max(dt,.001);b.vy=(b.y-oy)/max(dt,.001);b.rot+=b.vr*dt;
@@ -557,7 +559,7 @@ const M_={
 };
 /* a mended sign may never read B_CK */
 const mOk=l=>!letters.some((q,i)=>q.ch==='A'&&q!==l&&!q.alive&&[[-1,'B'],[1,'C'],[2,'K']].every(([d,c])=>{const w=letters[i+d];return w&&w.ch===c&&(w.alive||w===l)}));
-function* mFix(){const n=letters.filter(l=>!l.alive).length;if(n<3||n>8||T-lastMsg<4||T<m.fixT)return;let k=0;for(const l of letters.filter(l=>!l.alive&&l.form>=0&&mOk(l)).sort((a,b)=>abs(a.x-m.x)-abs(b.x-m.x)).slice(0,2)){yield* M_.mend(l);if(!k++)mCap('unpaid work',2);yield* mw(.5)}m.fixT=T+20}
+function* mFix(){const n=letters.filter(l=>!l.alive).length;if(n<3||n>8||T-lastMsg<20||m.fixed===wreck)return;m.fixed=wreck;let k=0;for(const l of letters.filter(l=>!l.alive&&l.form>=0&&mOk(l)).sort((a,b)=>abs(a.x-m.x)-abs(b.x-m.x)).slice(0,1)){yield* M_.mend(l);if(!k++)mCap('unpaid work',2);yield* mw(.5)}}
 let mBag=[];
 function* mShow(){if(m.first){m.first=0;yield* mGo(260,120);m.hf=1;mCap('a moose. he just lives here.',3);yield* mw(2.4);yield* mIdle(2);m.last='lick';yield* M_.lick();yield* mIdle(R(3,4.5));m.last='sneeze';yield* M_.sneeze();yield* mIdle(1.6);m.last='lights';yield* M_.lights()}
  for(;;){if(m.x<100||mRow()[0]&&m.x>mRow()[0].x-340)yield* mGo(mHome());yield* mIdle(R(3,5));yield* mFix();if(!mBag.length)mBag=['lick','sneeze','lights','nap','scratch','lens'].sort(()=>R()-.5);let k=mBag.pop();if(k===m.last)k=mBag.pop()||'nap';m.last=k;yield* M_[k]()}}
@@ -569,7 +571,8 @@ function* mFall(b){const d0=b.x0<m.x?1:-1,key=b.uid||b.name||'?',c=(m.hits.get(k
  const x0=m.x,d=x0<330?1:x0>1590?-1:d0,x1=clamp(x0+d*150,170,1750),r0=m.rot,sp=d*m.flip*TAU;m.bf=10;m.hf=4;m.nt=.1;yield* mw(.86,u=>{m.x=mix(x0,x1,u);m.up=230*4*u*(1-u)*.9;m.rot=mix(r0,sp,u);if(u>.5)m.hf=8});m.rot=0;m.up=0;yield* mSit(2);if(f&&!f.gone)mTurn(f.x<m.x?-1:1);yield* mUp();m.down=0;yield* mw(.5)}
 function mUnlit(){if(m.took){const {w,o}=m.took;if(w===wreck)for(const i of o)w.bulbs[i]=1;m.took=null}if(m.lit){for(let i=0;i<14;i++){const [x,y]=mp(MJ.tip[m.hf][i%12]);part({x,y,vx:R(-260,260),vy:R(-420,-60),size:R(4,8),life:R(.6,1.1),c:[2,1,.3],a:1,g:1200,drag:.6,k:1})}snd('pop',mPan())}m.lit=0}
 const mTarget={k:'moose',get x(){return mp([110,-20])[0]},get y(){return mp([110,-20])[1]}};
-const mAim=()=>{if(!m.on||m.flee||m.down||m.wait<0||!m.busy&&(!m.lone||m.x<60))return null;m.wait=3.6;return{k:'moose'}};
+/* one snowball in seven goes his way by itself: with one or two people typing, more than that and the sign never breaks */
+let mSkip=2;const mAim=()=>{if(--mSkip>0||!m.on||m.flee||m.down||m.wait<0||!m.busy&&(!m.lone||m.x<60))return null;m.wait=3.6;mSkip=7;return{k:'moose'}};
 function mHit(b){m.wait=0;if(!m.on)return;m.gen=mFall(b);m.gen.next()}
 const mForget=id=>m.hits.delete(id);
 function mReset(){Object.assign(m,{on:0,busy:0,wait:0,gen:null,tg:null,ball:null,fog:null,snow:0,zz:0,dizzy:0,cap:'',capT:0,lit:0,took:null,big:0,z:1.06,y:986,x:MOFF,rot:0,up:0,nr:0,nt:0,nv:0,sx:1,sy:1,bf:0,hf:0,flee:0,down:0})}
