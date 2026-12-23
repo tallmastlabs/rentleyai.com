@@ -77,11 +77,12 @@ def by_account(files):
                 continue
             gap = (_day(b['firstDate']) - _day(a['lastDate'])).days
             na, nb = a.get('accountEnding'), b.get('accountEnding')
-            chain = a.get('closingBalance') and b.get('openingBalance') is not None and abs(a['closingBalance'] - b['openingBalance']) < 0.006 and -3 <= gap <= 62
+            chain = a.get('closingBalance') is not None and b.get('openingBalance') is not None and abs(a['closingBalance'] - b['openingBalance']) < 0.006 and -3 <= gap <= 62
             # members of a credit union can have one number for several accounts: balances that don't follow on mean two accounts
             broken = gap <= 10 and a.get('closingBalance') is not None and b.get('openingBalance') is not None and not chain
             same_no = na and nb and na == nb and gap >= 1 and not broken and g['part'] is None and u['part'] is None
-            if same_no or (chain and not (na and nb and na != nb)):
+            # two accounts can both stand at zero: that alone proves nothing
+            if same_no or (chain and (abs(a['closingBalance']) > 0.005 or na and na == nb) and not (na and nb and na != nb)):
                 best = g
                 if chain:
                     break

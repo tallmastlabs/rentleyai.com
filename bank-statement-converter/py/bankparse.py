@@ -69,10 +69,36 @@ _FX_LINE = re.compile(r'\bexch(ange|g|\.)?\s*rate\b|(^|\s)[x×@]\s*\d+[.,]\d{4,}
 _FX_NAME = re.compile(r'^[A-Z. ]*\b(dollars?|pounds?(\s+sterling)?|euros?|pesos?|yen|yuan|won|rand|rupees?|francs?|kron[aeo]r?|krona|real|lira|dirhams?|shekels?|baht|zloty|forint)$', re.I)
 
 
+def _under_rows(ls):
+    """One page's lines as (line, kind): 'row' starts with a date, 'more' stands further right under a row and
+    continues its description, 'head' is anything else."""
+    left, out = None, []
+    for l in ls:
+        if _date_parts(l, 0) and len(l) > 1 and re.search(r'[A-Za-z]', ' '.join(w.t for w in l[1:])) and not re.match(r'\W*(to|through|thru|until|and|[-–])\b', ' '.join(w.t for w in l[_date_parts(l, 0)[3]:]) + ' ', re.I):
+            left = l[0].x0; out.append((l, 'row'))
+        elif left is not None and l[0].x0 > left + 15 and not _header_roles(l):
+            out.append((l, 'more'))
+        else:
+            out.append((l, 'head'))
+    return out
+
+
+def _heading_lines(pages):
+    """The text of the lines that aren't transactions, and how many of them stand above the first one."""
+    heads, first = [], None
+    for p in pages:
+        for l, kind in _under_rows(lines_of(p)):
+            if kind == 'head':
+                heads.append(' '.join(w.t for w in l))
+            elif first is None:
+                first = len(heads)
+    return heads, len(heads) if first is None else first
+
+
 def _names_shop(desc):
     """Is there more in a rate line's text than the currency and the rate ('EURO X (EXCHG RATE)')?"""
     rest, n = re.subn(r'\b(dollars?|pounds?|sterling|euros?|pesos?|yen|yuan|won|rand|rupees?|francs?|kron[aeo]r?|krona|real|lira|dirhams?|shekels?|baht|zloty|forint)\b', ' ', desc, flags=re.I)
-    rest = re.findall(r'[A-Za-z]{3,}', re.sub(r'\b(exch\w*|rate|(' + '|'.join(_CUR_CODES) + r'))\b', ' ', rest, flags=re.I))
+    rest = re.findall(r"[A-Za-z][A-Za-z&.'-]*[A-Za-z]", re.sub(r'\b(exch\w*|rate|(' + '|'.join(_CUR_CODES) + r'))\b', ' ', rest, flags=re.I))
     return len(rest) > (1 if n else 0)      # 'CANADIAN DOLLAR 24.99 X ...' names no shop
 
 
@@ -694,11 +720,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     style = number_style(all_tokens)
     fulltext = ' '.join(all_tokens)
     # a row that pays a credit card doesn't make the statement a card's: only lines that aren't rows say what it is
-    rowish = lambda l: _date_parts(l, 0) and any(re.search(r'\d[.,]\d\d\b', w.t) for w in l[1:])
-    all_lines = [l for p in pages for l in lines_of(p)]
-    first = next((k for k, l in enumerate(all_lines) if rowish(l)), len(all_lines))
-    heads = [' '.join(w.t for w in l) for l in all_lines if not rowish(l)]
-    prepaid = any(_PREPAID.match(' '.join(w.t for w in l)) for l in all_lines[:first])        # below the first row it can be a shop's text
+    heads, first = _heading_lines(pages)
+    prepaid = any(_PREPAID.match(x) and not re.search(r'\d[.,]\d\d\b', x) for x in heads[:first])        # below the first row it can be a shop's text
     is_card = bool(CARD_HINT.search(' '.join(heads))) and not prepaid
     if is_card and re.search(r'beginning\s+balance', fulltext, re.I) and re.search(r'\b(share|checking|savings)\b|deposits\s+and\s+other\s+(additions|credits)|withdrawals\s+and\s+other\s+(subtractions|debits)', fulltext, re.I):
         is_card = False   # credit union statement with a credit line or loan section, not a card statement
@@ -1695,7 +1718,9 @@ def _currency(pages):
     # what the account itself says beats the currencies of single purchases: 'Paid in (£)', 'Currency: GBP'
     own, dollar = collections.Counter(), False
     for ws in pages:
-        for l in lines_of(ws):
+        for l, kind in _under_rows(lines_of(ws)):
+            if kind == 'more':
+                continue        # 'Currency: EUR' under a purchase in Paris
             hr = _header_roles(l)
             if hr and not any(re.search(r'\d', w.t) for w in l):
                 t = ' '.join(w.t for w in l)
