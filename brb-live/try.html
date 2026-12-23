@@ -80,7 +80,7 @@ window.ICE_DEMO=true;
 window.requestAnimationFrame=function(f){if(window.__off){held.push(f);return 0}return R(f)};
 var c=document.createElement('canvas');if(!c.getContext('webgl2'))document.documentElement.className='nogl';
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){window.__off=!e[e.length-1].isIntersecting;if(!window.__off)held.splice(0).forEach(function(f){R(f)})}).observe(document.querySelector('.stage'));
-var sent=false;window.started=function(){if(sent)return;sent=true;var n=0;(function go(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'brb-winter-demo-start',title:'Snowball demo played',event:true});else if(n++<20)setTimeout(go,1000)})()}})();
+var sent=false;window.started=function(){if(sent)return;sent=true;var n=0;(function go(){var g=window.goatcounter;try{g=g||parent.goatcounter}catch(e){}if(g&&g.count)g.count({path:'brb-live-demo-start',title:'Free snowball demo played',event:true});else if(n++<20)setTimeout(go,1000)})()}})();
 </script>
 <script src="/brb-winter/widget.js"></script>
 <script>
