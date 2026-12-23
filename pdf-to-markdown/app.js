@@ -20,7 +20,7 @@ function pageLines(items, pageH) {
     const t = it.transform, size = Math.hypot(t[2], t[3]) || it.height || 10, x = t[4], y = t[5];
     const newLine = !cur || Math.abs(y - cur.y) > size * 0.5 || x < cur.xEnd - size * 2;
     if (newLine && it.str.trim()) {
-      cur = { parts: [], y, x, xEnd: x, sizes: [], top: pageH - y };
+      cur = { parts: [], spans: [[x, x]], y, x, xEnd: x, sizes: [], top: pageH - y };
       lines.push(cur);
     }
     if (!cur) continue;
@@ -31,19 +31,21 @@ function pageLines(items, pageH) {
       cur.xEnd = Math.max(cur.xEnd, x + (it.width || 0));
     } else if (it.str) {
       const gap = x - cur.xEnd;
-      if (cur.parts.length && (cur.tab || gap > size * 1.5)) cur.parts.push('\t');
+      if (cur.parts.length && (cur.tab || gap > size * 1.5)) { cur.parts.push('\t'); cur.spans.push([x, x]); }
       else if (cur.parts.length && gap > size * 0.25 && !/\s$/.test(cur.parts[cur.parts.length - 1]) && !/^\s/.test(it.str)) cur.parts.push(' ');
       cur.parts.push(it.str);
       for (let i = 0; i < it.str.replace(/\s/g, '').length; i++) cur.sizes.push(size);
       cur.xEnd = Math.max(cur.xEnd, x + (it.width || 0));
+      cur.spans[cur.spans.length - 1][1] = cur.xEnd;
       cur.tab = false;
     }
     if (it.hasEOL) cur = null;
   }
   return lines.map((l) => {
     const s = l.sizes.slice().sort((a, b) => a - b);
-    const cells = l.parts.join('').split('\t').map((c) => c.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    return { text: cells.join(' '), cells, size: s.length ? s[s.length >> 1] : 10, y: l.y, x: l.x, top: l.top };
+    const all = l.parts.join('').split('\t').map((c, i) => ({ c: c.replace(/\s+/g, ' ').trim(), span: l.spans[i] || [l.x, l.x] })).filter((x) => x.c);
+    const cells = all.map((x) => x.c);
+    return { text: cells.join(' '), cells, spans: all.map((x) => x.span), size: s.length ? s[s.length >> 1] : 10, y: l.y, x: l.x, top: l.top };
   }).filter((l) => l.text);
 }
 
@@ -67,6 +69,44 @@ function dropFurniture(pages) {
   return dropped;
 }
 
+const isMark = (l) => l.cells.length >= 2 && /^([•◦▪●○■\-–*]|\d{1,2}[.)]?)$/.test(l.cells[0]);
+/**
+ * Table rows from line `at` on. Lines with the same number of cells are rows as they stand. A line with fewer cells
+ * is a row with empty ones when each of its cells sits under exactly one column of the full rows, it follows at the
+ * table's own row spacing, and it doesn't put a word in a column of numbers: otherwise it is likely another table.
+ */
+function tableRows(L, at) {
+  // A first cell that is a bare number can be a quantity, not a list number.
+  const ok = (l) => l.cells.length >= 2 && (!isMark(l) || l.cells.length > 2 || /^\d+$/.test(l.cells[0]));
+  let same = at + 1, step = Infinity; const down = (k) => L[k - 1].y - L[k].y;
+  for (; same < L.length && L[same].cells.length === L[at].cells.length && down(same) < step * 2.2; same++) if (down(same) > 0) step = Math.min(step, down(same));
+  let end = same;
+  for (; end < L.length && ok(L[end]) && down(end) > 0; end++) {
+    if (down(end) > step * 1.4) break;
+    step = Math.min(step, down(end));
+  }
+  for (let to = end; to > Math.max(same, at + 1); to--) {
+    const part = L.slice(at, to); const w = Math.max(...part.map((l) => l.cells.length)); const full = part.filter((l) => l.cells.length === w);
+    if (full.length < 2 && full[0] !== part[0]) continue;
+    const cols = Array.from({ length: w }, (_, i) => [Math.min(...full.map((l) => l.spans[i][0])), Math.max(...full.map((l) => l.spans[i][1]))]);
+    if (cols.some((c, i) => i && c[0] < cols[i - 1][1])) continue;
+    const body = full.slice(1); const nums = cols.map((_, i) => body.length > 0 && body.every((l) => /^\P{L}*\d\P{L}*$/u.test(l.cells[i])));
+    const rows = part.map((l) => {
+      if (l.cells.length === w) return l.cells;
+      const row = Array(w).fill('');
+      for (const [i, [a, b]] of l.spans.entries()) {
+        const under = cols.map((c, k) => (a < c[1] && b > c[0] ? k : -1)).filter((k) => k >= 0);
+        if (under.length !== 1 || row[under[0]]) return null;
+        if (l !== part[0] && nums[under[0]] && /\p{L}/u.test(l.cells[i]) && !/\d|^n\/?a$/i.test(l.cells[i])) return null;
+        row[under[0]] = l.cells[i];
+      }
+      return row;
+    });
+    if (rows.every(Boolean) && (part[0].cells.length === w || !rows[0][0])) return rows;
+  }
+  return L.slice(at, same).map((l) => l.cells);
+}
+
 function toMarkdown(pages, opts) {
   const all = pages.flatMap((p) => p.lines);
   const tally = new Map();
@@ -83,18 +123,17 @@ function toMarkdown(pages, opts) {
     const L = p.lines;
     for (let li = 0; li < L.length; li++) {
       const l = L[li];
-      // Table: 2+ consecutive lines split into the same number (2+) of cells by wide gaps.
-      const nc = l.cells.length;
-      const mark = nc >= 2 && /^([•◦▪●○■\-–*]|\d{1,2}[.)]?)$/.test(l.cells[0]);
-      if (nc >= 2 && !mark) {
-        let j = li; while (j < L.length && L[j].cells.length === nc) j++;
-        if (j - li >= 2) {
+      // Table: 2+ consecutive lines split into cells by wide gaps.
+      const mark = isMark(l);
+      if (l.cells.length >= 2 && !mark) {
+        const rows = tableRows(L, li);
+        if (rows.length >= 2) {
           flush();
           const row = (c) => '| ' + c.map((x) => x.replace(/\|/g, '\\|')).join(' | ') + ' |';
-          out.push(row(L[li].cells), '|' + ' --- |'.repeat(nc));
-          for (let k = li + 1; k < j; k++) out.push(row(L[k].cells));
+          out.push(row(rows[0]), '|' + ' --- |'.repeat(rows[0].length));
+          for (const x of rows.slice(1)) out.push(row(x));
           out.push('');
-          tables++; prev = L[j - 1]; li = j - 1; continue;
+          li += rows.length - 1; tables++; prev = L[li]; continue;
         }
       }
       if (mark) { flush(); para = (/\d/.test(l.cells[0]) ? l.cells[0].replace(/[.)]?$/, '.') : '-') + ' ' + l.cells.slice(1).join(' '); prev = l; continue; }
