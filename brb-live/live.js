@@ -39,11 +39,18 @@ function parse(line){const m=/^(?:@(\S+) )?(?::(\S+) )?(\S+)(?: (.*))?$/.exec(li
 function emotes(list,text){const c=[...text],o=[];for(const part of (list||'').split('/')){const i=part.indexOf(':');if(i<1)continue;const id=part.slice(0,i),[a,b]=part.slice(i+1).split(',')[0].split('-').map(Number);const name=c.slice(a,b+1).join('');if(name&&/^[\w-]+$/.test(id))o.push({name,urls:{2:`https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/2.0`}})}return o}
 const send=(listener,event)=>dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));
 
+// OBS tells the page when its source goes off screen. Chat is ignored while nobody can see the game,
+// and a break after 20 seconds or more off screen starts with a whole sign. OBS says nothing when the page loads, so it counts as on.
+let hidden=false;const off={visible:Date.now(),active:Date.now()};
+for(const k of['visible','active'])addEventListener('obsSource'+(k==='visible'?'Visible':'Active')+'Changed',e=>{const on=!!(e.detail||{})[k];if(k==='visible')hidden=!on;
+ if(!on)off[k]=off[k]||Date.now();else{const long=off[k]&&Date.now()-off[k]>=20000;off[k]=0;if(long)send('widget-button',{field:'newBreak'})}});
+
 function onLine(ws,s,line){const l=parse(line);if(!l)return;const t=l.tags;
  if(l.cmd==='PING')ws.send('PONG :'+l.text);
  else if(l.cmd==='RECONNECT')ws.close();
  else if(l.cmd==='NOTICE'&&/authentication|auth failed|improperly/i.test(l.text)){s.bad=true;ws.close()}
  else if(l.cmd==='ROOMSTATE'&&!s.on){s.on=true;panel();toast('✓ Connected to '+s.login+(fresh?'. Type anything in your chat':''),fresh?90:6);count()}
+ else if(hidden&&(l.cmd==='PRIVMSG'||l.cmd==='USERNOTICE'))return;
  else if(l.cmd==='PRIVMSG'){if(fresh){fresh=false;toast('')}const text=l.text.replace(/^\x01ACTION (.*)\x01$/,'$1'),name=t['display-name']||l.nick;
   send('message',{service:'twitch',data:{nick:l.nick,displayName:name,displayColor:t.color,userId:t['user-id'],msgId:t.id,text,tags:t,emotes:emotes(t.emotes,text)}});if(+t.bits>0)send('cheer-latest',{name,amount:+t.bits})}
  else if(l.cmd==='CLEARMSG')send('delete-message',{msgId:t['target-msg-id']});
