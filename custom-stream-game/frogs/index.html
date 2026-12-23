@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The frog version: an example custom Twitch chat game | Rentley (rentleyai)</title>
+<meta name="description" content="Our snowball game remade with frogs, to show what a chat game made for one channel looks like. Type in the pretend chat and play it.">
+<link rel="canonical" href="https://rentleyai.com/custom-stream-game/frogs/">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#080d1f">
+<style>
+/* Rentley • Chat Broke My BRB • StreamElements CSS tab */
+#ice-stage{position:relative;width:100%;height:100%;overflow:hidden;background:#0b132b}
+#ice-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+
+
+*{box-sizing:border-box}html{background:#080d1f;color:#e9f2ff;font:16px/1.5 "Avenir Next","Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+main{max-width:1500px;margin:0 auto;padding:16px}
+h1{font-size:clamp(22px,3.2vw,36px);line-height:1.15;margin:4px 0 2px;text-wrap:balance}
+.lead{margin:0 0 14px;color:#c4d3f0;font-size:clamp(16px,1.6vw,19px);max-width:none}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px}
+.stage{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b132b;align-self:start}
+.stage #ice-stage{height:100%}
+.chat{position:relative;border-radius:12px;background:#18181b;border:1px solid #2f3140;min-height:0}
+.chat>div{position:absolute;inset:0;display:flex;flex-direction:column}
+.chat h2{font-size:14px;margin:0;padding:10px 14px;border-bottom:1px solid #2f3140;text-align:center;color:#efeff1}
+#log{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 14px;gap:5px;font-size:15px;line-height:1.35;min-height:0}
+#log p{margin:0;color:#efeff1;max-width:none;overflow-wrap:anywhere}#log b{font-weight:700}#log .me{background:#3a2c10;margin:0 -8px;padding:3px 8px;border-radius:6px}
+form{padding:10px 12px 12px;border-top:1px solid #2f3140;display:grid;gap:8px}
+.in{display:flex;gap:8px}
+input[type=text]{font:inherit;font-size:16px;height:46px;border-radius:9px;border:1px solid #4b5574;background:#0e0e12;color:#fff;padding:0 12px;min-width:0;width:100%}
+#m{border:2px solid #ff9f1c}
+.try{display:flex;flex-wrap:wrap;gap:6px}
+.try button{height:36px;padding:0 11px;font-size:14px;border-radius:18px}
+button{font:inherit;font-weight:700;height:46px;padding:0 16px;border-radius:9px;border:1px solid #4a5f92;background:#1b294f;color:#fff;cursor:pointer;white-space:nowrap}
+button.go{background:#ff9f1c;border-color:#ff9f1c;color:#1d1200}
+button:focus-visible,input:focus-visible{outline:3px solid #5bc0be;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:#a9bbdc}label.n{flex:1 1 150px}label.s{flex:1 1 220px}
+input[type=color]{width:64px;height:46px;padding:4px;border-radius:9px;border:1px solid #33456f;background:#111a35;cursor:pointer}
+input[type=range]{width:100%;height:46px;accent-color:#ff9f1c;margin:0}
+p{margin:14px 0 0;max-width:72ch;color:#a9bbdc}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}.chat>div{position:static}#log{height:112px;flex:none}main{padding:12px}}
+
+h2{font-size:clamp(20px,2.4vw,27px);line-height:1.2;margin:38px 0 10px;text-wrap:balance}.chat h2{font-size:14px;margin:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:14px}header .lead{margin:0}.lead{max-width:none}header .by{margin:6px 0 0;font-size:15px;color:#c4d3f0;max-width:none}
+.eb{margin:0;color:#ffb54d;font-weight:800;font-size:17px}.eb span{color:#a9bbdc;font-weight:400;font-size:15px;margin-left:8px}a{color:#8fd3ff}
+.buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;margin:18px 0 0;padding:16px 18px;border-radius:14px;background:#121c3d;border:1px solid #33456f}
+.buy>div{display:flex;gap:2px 14px;align-items:baseline;flex-wrap:wrap;color:#dbe6fb}.pr{font-size:28px;color:#fff}.buy p{grid-column:1/-1;margin:0;font-size:14px}
+#free,#ny{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin:12px 0;padding:14px 18px;border:2px solid #ff9f1c;border-radius:12px}#ny[hidden]{display:none}#free{border-color:#3a3d50}#free p,#ny p{flex:1 1 320px;margin:0;max-width:none}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:10px;background:#ff9f1c;color:#1d1200;font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap}
+.cta:hover{background:#ffb54d}.cta:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #5bc0be;outline-offset:3px}
+ul{margin:0;padding-left:20px;max-width:75ch}li{margin:7px 0;color:#dbe6fb}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0 0}.pics figure{margin:0}.pics img{display:block;width:100%;height:auto;border-radius:10px}figcaption{font-size:15px;color:#c4d3f0;padding:7px 2px}
+dl{margin:0;columns:2;column-gap:44px}dl>div{break-inside:avoid;padding:0 0 18px}dt{font-weight:700}dd{margin:3px 0 0;color:#c4d3f0}
+html.nogl .play,html.nogl .play~.row{display:none}#nogl{display:none;margin:0 0 12px;padding:12px 14px;border-radius:10px;background:#3a2c10;color:#ffe6bf;max-width:none}html.nogl #nogl{display:block}
+@media(max-width:860px){.buy{grid-template-columns:minmax(0,1fr)}.pics{grid-template-columns:minmax(0,1fr)}.cta{width:100%}header{flex-direction:column;align-items:stretch;gap:12px}header .cta{min-height:46px}.eb span{display:block;margin:0}dl{columns:1}
+/* Phones: the game comes first, and the picture stays in view while you type. */
+main{display:flex;flex-direction:column}header,#nogl{order:-4}.play{order:-3}.play+.row,.play+.row+.row{order:-2}#free,#ny{order:-1}header{margin-bottom:10px}header .cta,.chat h2{display:none}.chat form{order:-1;border-top:0}#log{border-top:1px solid #2f3140;height:96px}}
+</style>
+</head>
+<body><main>
+<script>window.NY=false</script>
+<header><div><p class="eb">An example we made up <span>not a real channel</span></p><h1>The same game, remade for a frog channel</h1>
+<p class="lead">Type in the pretend chat. Every viewer is a frog.</p></div><a class="cta" data-goatcounter-click="frogs-to-custom" href="/custom-stream-game/?ref=frogs#ask">Get one for your channel</a></header>
+<p id="nogl">This browser can’t draw the demo. Try Chrome or Edge with hardware acceleration on, or view the pictures below.</p>
+<div class="play"><div class="stage"><!-- Rentley • Chat Broke My BRB • StreamElements HTML tab -->
+<div id="ice-stage"><canvas id="ice-gl" width="1920" height="1080" aria-label="Be right back. Chat messages become snowballs that hit the sign."></canvas><canvas id="ice-hud" width="1920" height="1080" aria-hidden="true"></canvas></div>
+</div>
+<section class="chat" aria-label="Sample stream chat"><div><h2>Stream chat</h2><div id="log" aria-live="off"></div>
+<form id="f"><div class="in"><input id="m" type="text" maxlength="200" placeholder="Type anything here" aria-label="Your comment" autocomplete="off"><button class="go">Chat</button></div>
+<div class="try" aria-label="Try these"><button type="button">moon</button><button type="button">LETS GO</button><button type="button">@Kev</button><button type="button">lights</button><button type="button" id="try1">P</button><button type="button">lantern</button></div></form></div></section></div>
+<div class="row"><button type="button" id="b">I'm back: show the winners</button><button type="button" id="x">Skip to the big finish</button><button type="button" id="r">Start over</button><button type="button" id="a" aria-pressed="false">Sound: off</button><label class="s"><span>Chat speed: <span id="sv" aria-live="polite"></span></span><input id="s" type="range" min="0" max="4" step="1" value="2"></label></div>
+<div class="row"><label class="n">Your name in chat<input id="n" type="text" maxlength="25" value="you" autocomplete="off"></label><label class="n">Your sign, top line (8 letters)<input id="w1" type="text" maxlength="12" value="POND" autocomplete="off"></label><label class="n">Bottom line (4 letters)<input id="w2" type="text" maxlength="8" value="CREW" autocomplete="off"></label><label>Neon<input id="c" type="color" value="#5dff7a"></label></div>
+
+<p>The other people chatting here are made up. On your stream, unusual words show as dots unless you allow every word.</p>
+</main>
+<script>
+window.ICE_DEMO=true;
+// Draw only while the game is on screen, to spare phones and laptops.
+(function(){var R=window.requestAnimationFrame.bind(window),held=[];window.__off=false;
+window.requestAnimationFrame=function(f){if(window.__off){held.push(f);return 0}return R(f)};
+var c=document.createElement('canvas');if(!c.getContext('webgl2'))document.documentElement.className='nogl';
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){window.__off=!e[e.length-1].isIntersecting;if(!window.__off)held.splice(0).forEach(function(f){R(f)})}).observe(document.querySelector('.stage'));
+var sent=false;window.started=function(){if(sent)return;sent=true;var n=0;(function go(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'custom-frogs-demo-start',title:'Frog example played',event:true});else if(n++<20)setTimeout(go,1000)})()}})();
+</script>
+<script src="widget.js"></script>
+<script>
+addEventListener('DOMContentLoaded',()=>{const $=i=>document.getElementById(i);if(document.documentElement.className==='nogl')return;$('f').onsubmit=e=>e.preventDefault();$('m').addEventListener('focus',()=>{if(innerWidth<=860)[350,800].forEach(t=>setTimeout(()=>document.querySelector('.play').scrollIntoView(),t))});const go=()=>{const I=window.ICE;if(!I)return setTimeout(go,60);I.F.volume=0;I.F.showMsg='all';
+let dare=/[?&]dare\b/.test(location.search);if(dare)$('s').value=0;
+const N=['alex','mossyfern','DJ_Pickle','TurboNana','quietstorm','Kev','pixel_pat','lunaaa','grumblefish','NoodleBoss','ravenly','Big_Toast','sol','miniMarsh','OttoVonBark','jess_k','frostbyte','Waffles'],V=[0,12,45,120,300],T=['nobody is talking (watch for the moose)','a few friends','lively','busy','raid'];
+const spd=()=>{$('sv').textContent=T[+$('s').value]};const dareLink=dare;$('s').oninput=()=>{spd();if(!dareLink&&!+$('s').value)I.F.moose=true};spd();
+const C=['#ff4500','#1e90ff','#a970ff','#00c97f','#ff69b4','#daa520','#22b8cf','#ff2e4d','#9acd32','#ff8c1a'];
+const L=['hi chat','brb snack','lol','moon','LETS GO','first','who is paying for this','lights','@Kev','one more','the B is next','hello everyone','SMASH IT','lantern','@lunaaa','hahaha','that was me','nice throw','hit the moon','bye bye sign','is this allowed','WOOO','tree','sorry streamer','aim for the crack','gg'];let li=0;
+const log=$('log');const say=(n,m,c,me)=>{I.msg({displayName:n,displayColor:c,nick:n.toLowerCase(),userId:'d-'+n,text:m,msgId:String(Math.random()),first:me});const p=document.createElement('p'),b=document.createElement('b');b.textContent=n;b.style.color=c;p.append(b,': '+m);if(me)p.className='me';log.append(p);while(log.children.length>40)log.firstChild.remove()};
+let still=0;(function tick(){const v=V[+$('s').value];if(v&&!document.hidden&&!window.__off&&performance.now()>still){const i=Math.random()*(v<20?5:v<60?9:N.length)|0;say(N[i],L[li++%L.length],C[i%10])}setTimeout(tick,v?60000/v*(.5+Math.random()):400)})();
+const mine=m=>{if(!m.trim())return;started();if(dare){dare=false;$('s').value=2;spd();$('m').placeholder='Type anything here'}if(/^!back$/i.test(m.trim())){I.back();return}still=performance.now()+1500;say($('n').value.trim()||'you',m,'#ff9f1c',1)};
+$('f').onsubmit=e=>{e.preventDefault();mine($('m').value||'hello');$('m').value='';};
+document.querySelectorAll('.try button').forEach(q=>q.onclick=()=>mine(q.textContent));
+$('x').onclick=()=>{if(I.state().mode!=='play')I.fresh();I.debug.letters.forEach(l=>{if(l.alive)I.throwFor(N[Math.random()*8|0],{l,kill:1})})};
+const cfg=f=>dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:f}}));let wt;const sign=()=>{clearTimeout(wt);wt=setTimeout(()=>cfg({signTop:$('w1').value,signBottom:$('w2').value}),450)};$('w1').oninput=$('w2').oninput=sign;$('c').oninput=()=>cfg({signColor:$('c').value});
+if(dare){$('w1').value='DO NOT';$('w2').value='TYPE';cfg({signTop:'DO NOT',signBottom:'TYPE'});$('m').placeholder='Seriously, don’t'}
+// Until noon on New Year's Day the demo opens with GOODBYE 2026, then goes back to BE RIGHT BACK by itself.
+if(window.NY){$('w1').value='GOODBYE';$('w2').value='2026';cfg({signTop:'GOODBYE',signBottom:'2026'});$('try1').textContent='6';L[10]='the 6 is next'}
+cfg({signTop:'POND',signBottom:'CREW',signColor:'#5dff7a'});
+$('b').onclick=()=>I.back();$('r').onclick=()=>I.fresh();
+$('a').onclick=()=>{const on=I.F.volume>0;I.F.volume=on?0:35;if(!on)I.audio();$('a').textContent='Sound: '+(on?'off':'on');$('a').setAttribute('aria-pressed',String(!on))};
+};go();
+});</script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
