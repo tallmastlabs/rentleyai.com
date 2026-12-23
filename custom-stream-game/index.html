@@ -97,6 +97,6 @@ catch(_){st.textContent='That didn’t send. Please email tallmastlabs+rentley@g
 // The two films play only while on screen, and not at all if the visitor asked for less motion.
 {const v=[...document.querySelectorAll('.vs video')];if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))v.forEach(x=>x.controls=true);else{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.play().catch(()=>{e.target.controls=true});else e.target.pause()}),{threshold:.3});v.forEach(x=>o.observe(x))}}
 </script>
-<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="/visits.js"></script>
 </body>
 </html>
