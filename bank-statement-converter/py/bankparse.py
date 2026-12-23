@@ -714,6 +714,40 @@ def _money_owed(txs, opening, lines):
 _MONEY_IN = re.compile(r'^(direct\s+dep|((mobile|cash|atm|check|cheque|opening|initial|online|remote)\s+)*deposit\b|payroll|salary|wages|refund\b|interest\s+(paid|earned|credit)|credit\s+interest|incoming\b|transfer\s+from\b)', re.I)
 
 
+_CARD_NAME = re.compile(r'\b(visa|master\s?card|american\s+express|amex|discover|diners|cards?)\b', re.I)
+_NOT_CARD = re.compile(r'\b(debit|prepaid|pre-paid|gift|lost|stolen|call|protect|apply|offer)\b', re.I)
+_PAID_CARD = re.compile(r'payment.*thank\s*you|thank\s*you.*payment|payment\s+received', re.I)
+
+
+def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
+    """A card statement can print no due date, no minimum payment and no credit limit. Its rows then add up like a bank
+    account's with every sign the wrong way round, so adding up proves nothing. True: a card. False: no sign of one.
+    None: could be either."""
+    rows = [t for t in txs if t.get('_amt')]
+    if not rows or opening is None or closing is None or any(t.get('_side') in ('debit', 'credit') for t in rows):
+        return False
+    lowers = [t for t in rows if t.get('_mark') in ('-', 'CR')]
+    raises = [t for t in rows if t.get('_mark') not in ('-', 'CR')]
+    if abs(opening + sum(t['_amt'] for t in raises) - sum(t['_amt'] for t in lowers) - closing) > 0.006:
+        return False
+    plain = ' '.join(heads)
+    paid = any(_PAID_CARD.search(t['description']) for t in lowers)
+    if any(_PAID_CARD.search(t['description']) for t in raises) and not paid:
+        return False
+    named = any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) \
+        or any(re.match(r'\W*purchases?\b', x, re.I) for x in heads)
+    both = bool(re.search(r'\bprevious\s+balance', plain, re.I) and re.search(r'\bnew\s+balance', plain, re.I))
+    bank = any(_BANK_IN.search(t['description']) for t in raises) or any(_BANK_OUT.search(t['description']) for t in lowers) \
+        or any(_DEBIT_HEAD.match(x) for x in heads)
+    if paid and named and both and not bank:
+        return True
+    if bank or _BANK_WORDS.search(plain):
+        return None if paid and (named or both) else False
+    if paid and (named or both) or named and both:
+        return True
+    return None if paid or named and not has_bal_col or both and not has_bal_col and len(raises) > len(lowers) else False
+
+
 def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
     all_tokens = [w.t for p in pages for w in p]
@@ -721,6 +755,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     fulltext = ' '.join(all_tokens)
     # a row that pays a credit card doesn't make the statement a card's: only lines that aren't rows say what it is
     heads, first = _heading_lines(pages)
+    title_lines = (heads, heads[:first])
     prepaid = any(_PREPAID.match(x) and not re.search(r'\d[.,]\d\d\b', x) for x in heads[:first])        # below the first row it can be a shop's text
     is_card = bool(CARD_HINT.search(' '.join(heads))) and not prepaid
     if is_card and re.search(r'beginning\s+balance', fulltext, re.I) and re.search(r'\b(share|checking|savings)\b|deposits\s+and\s+other\s+(additions|credits)|withdrawals\s+and\s+other\s+(subtractions|debits)', fulltext, re.I):
@@ -1250,12 +1285,16 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 amt, mark, side, bal = bal, ms[0][1][1], 'amount', None
         t['_amt'], t['_mark'], t['_side'], t['balance'], t['_bmark'] = amt, mark, side, bal, bmark
 
+    asked = False if is_card or prepaid else _reads_as_card(txs, opening, closing, *title_lines, has_bal_col)
+    is_card = is_card or asked is True
     # sign: explicit evidence first
     for t in txs:
         a, mark, side = t['_amt'], t['_mark'], t['_side']
         if a is None:
             t['amount'] = None; continue
-        if side == 'debit':
+        if asked:
+            s = 1 if mark in ('-', 'CR') else -1
+        elif side == 'debit':
             s = -1
         elif side == 'credit':
             s = 1
@@ -1275,7 +1314,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         t['_s'] = s
         t['amount'] = a if s is None else s * a
     # a card's running balance is money owed: turn it round, so that the arithmetic below reads like a bank account's
-    owed = is_card and has_bal_col and txs and _money_owed(txs, opening, [' '.join(w.t for w in l) for pl in page_lines for l in pl if not _date_parts(l, 0)])
+    owed = None if asked is None else has_bal_col if asked else is_card and has_bal_col and txs and _money_owed(txs, opening, [' '.join(w.t for w in l) for pl in page_lines for l in pl if not _date_parts(l, 0)])
     if owed is None:
         txs[0]['note'] = "This looks like a card statement. Check that purchases came out as money out: the statement doesn't say whether its balance is money owed."
     if owed:

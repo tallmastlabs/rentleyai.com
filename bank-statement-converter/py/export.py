@@ -118,6 +118,11 @@ def _names(groups, files):
     return out
 
 
+def _posted(txs):
+    """Pending rows may still change or vanish, and come back on the next statement: books must not get them twice."""
+    return [t for t in txs if not (t.get('note') or '').startswith('Listed as pending')]
+
+
 def notes(files, fmt):
     """What the buyer has to know about the files just saved: a list of sentences."""
     out = []
@@ -133,11 +138,14 @@ def notes(files, fmt):
             if k:
                 out.append(f"{whole[i][0]} and {whole[j][0]} share {k} row{'s' if k > 1 else ''} with the same date, amount and text: "
                            "if they are the same account, delete the copies so nothing is booked twice.")
+    groups = by_account(files)
+    wait = sum(len(g['txs']) - len(_posted(g['txs'])) for g in groups)
+    if wait and fmt in ('quickbooks', 'xero', 'ofx'):
+        out.append(f"{wait} pending row{'s are' if wait > 1 else ' is'} left out: {'they' if wait > 1 else 'it'} will be on the next statement once posted.")
     if fmt != 'ofx':
         return out
-    groups = by_account(files)
     names = _names(groups, files)
-    lost = sum(1 for g in groups for t in g['txs'] if t['amount'] is None or not t['date'])
+    lost = sum(1 for g in groups for t in _posted(g['txs']) if t['amount'] is None or not t['date'])
     if lost:
         out.append(f"{lost} row{'s' if lost > 1 else ''} without a readable amount or date {'are' if lost > 1 else 'is'} not in the OFX file: add {'them' if lost > 1 else 'it'} by hand.")
     unk = [n + '.ofx' for n, g in zip(names, groups) if not g['summary'].get('currency')]
@@ -149,11 +157,12 @@ def notes(files, fmt):
 
 def import_files(files, fmt):
     """QuickBooks, Xero and OFX files hold one account each: [(file name, bytes)], one per account (QuickBooks: per
-    1,000 lines too). fmt: 'quickbooks', 'xero' or 'ofx'."""
+    1,000 lines too). fmt: 'quickbooks', 'xero' or 'ofx'. Pending rows are left out."""
     groups, out, ids = by_account(files), [], set()
     ends = {'quickbooks': '-quickbooks', 'xero': '-xero', 'ofx': ''}[fmt]
     ext = '.ofx' if fmt == 'ofx' else '.csv'
     for i, (base, g) in enumerate(zip(_names(groups, files), groups), 1):
+        g = {**g, 'txs': _posted(g['txs'])}
         if fmt == 'quickbooks':
             parts = to_quickbooks_csv_parts(g['txs'])
             out += [(base + ends + (f'-part{k}' if len(parts) > 1 else '') + ext, x) for k, x in enumerate(parts, 1)]

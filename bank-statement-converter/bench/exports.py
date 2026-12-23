@@ -114,7 +114,7 @@ n2 = parse(['Account Number 88812345', 'Statement Period: 03/01/2026 to 03/31/20
 ok('same last four digits, two accounts', len(e.import_files([('n1.pdf', n1), ('n2.pdf', n2)], 'ofx')) == 2)
 r = parse([yj, 'PENDING TRANSACTIONS', HD[:3], [(40, '01/30'), (110, 'HOTEL HOLD')], [(-380, '-75.00')], 'POSTED', row('01/02', 'PAYROLL', '200.00'), row('01/08', 'GROCERIES', '-40.00')])
 ok('pending notes', [bool(t.get('note')) for t in r['transactions']] == [True, False, False], r['transactions'])
-r['transactions'][0]['amount'] = None
+r['transactions'][1]['amount'] = None
 ok('rows left out of OFX are named', any(n.startswith('1 row without') for n in e.notes([('p.pdf', r)], 'ofx')), e.notes([('p.pdf', r)], 'ofx'))
 ok('the file with no currency is named', any('p.ofx' in n and 'uk.ofx' not in n for n in e.notes([('p.pdf', r), G], 'ofx')), e.notes([('p.pdf', r), G], 'ofx'))
 r, x = out('t', [yj, 'Opening Balance 500.00', HD, row('01/03', 'CAFE', '-5.00', '495.00'), [(40, '01/04'), (110, 'HOTEL EUR 100.00 @ 1.1000')], [(-380, '-110.00'), (-540, '385.00')], row('01/06', 'SHOP', '-5.00', '380.00'), 'Closing Balance 380.00'])
@@ -157,4 +157,29 @@ ok('Currency: EUR under a purchase', tag('CURDEF', x[0][1]) == tag('CURDEF', x2[
 for shop in ('H&M', 'BP'):
     r, x = out('t', [yj, 'Opening Balance 500.00', HD[:3], row('01/01', 'CAFE', '-5.00'), [(40, '01/02'), (110, shop + ' EUR 100.00 @ 1.1000')], [(-380, '-110.00')], 'Closing Balance 385.00'])
     ok('a short shop name with a rate: ' + shop, [(t['date'][-2:], t['amount']) for t in r['transactions']] == [('01', -5), ('02', -110)], r['transactions'])
+# which way round is money? A card statement can print no due date, minimum payment or limit
+def way(title, rows, op='100.00', cl='187.46', words=('Previous Balance', 'New Balance'), cols=HD[:3]):
+    r = parse([title, yj, f'{words[0]} {op}', f'{words[1]} {cl}', cols] + rows)
+    return r['summary']['statementType'], r['summary']['reconciled'], [t['amount'] for t in r['transactions']]
+buys = [row('03/13', 'CAFE TORONTO', '29.20'), row('03/20', 'RYOKAN KYOTO', '134.26'), row('04/01', 'SHOE STORE', '24.00')]
+paid = [row('03/06', 'PAYMENT THANK YOU', '-100.00')] + buys
+card = ('credit card', True, [100, -29.2, -134.26, -24])
+for t in ('EXAMPLE BANK VISA', 'EXAMPLE MASTERCARD', 'EXAMPLE AMERICAN EXPRESS', 'EXAMPLE CARD', 'EXAMPLE BANK'):
+    x = way(t, paid); ok('card without a due date: ' + t, x == card, x)
+x = way('EXAMPLE BANK VISA', paid, words=('Opening Balance', 'Closing Balance')); ok('card with opening and closing balance', x == card, x)
+x = way('EXAMPLE BANK VISA', [row('03/06', 'PAYMENT RECEIVED', '100.00 CR')] + buys); ok('card payment marked CR', x == card, x)
+x = way('EXAMPLE BANK VISA', buys, '0.00'); ok('card without a payment', x == ('credit card', True, card[2][1:]), x)
+x = way('EXAMPLE BANK', buys, '0.00'); ok('nothing says whether it is a card: no claim', x[1] is None, x)
+b1 = [row('03/06', 'RENT', '-100.00')] + [row('03/13', 'PAYROLL ACME', '187.46')]
+for t in ('EXAMPLE BANK', 'EXAMPLE CHECKING', 'EXAMPLE BANK VISA DEBIT CARD ACCOUNT'):
+    x = way(t, b1); ok('bank account with a new balance: ' + t, x == ('bank', True, [-100, 187.46]), x)
+x = way('EXAMPLE BANK', [row('03/06', 'CREDIT CARD PAYMENT THANK YOU', '-100.00'), row('03/13', 'PAYROLL ACME', '187.46')], words=('Opening Balance', 'Closing Balance'))
+ok('bank account that pays a card', x[0] == 'bank' and x[2] == [-100, 187.46], x)
+x = way('EXAMPLE BANK', [row('03/06', 'PAYMENT RECEIVED FROM J DOE', '187.46'), row('03/13', 'RENT', '-100.00')]); ok('payment received by a business', x == ('bank', True, [187.46, -100]), x)
+r = parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Posted transactions', row('03/01', 'CAFE', '-5.00'), 'Closing Balance 495.00', 'Pending transactions', row('03/09', 'HOTEL HOLD', '-75.00')])
+ok('a pending row is read', [t['amount'] for t in r['transactions']] == [-5, -75], r['transactions'])
+for f in ('quickbooks', 'xero', 'ofx'):
+    x = e.import_files([('p.pdf', r)], f); ok('pending rows stay out of ' + f, len(x) == 1 and b'CAFE' in x[0][1] and b'HOTEL' not in x[0][1], x)
+    ok('and the page says so: ' + f, any('1 pending row is left out' in n for n in e.notes([('p.pdf', r)], f)), e.notes([('p.pdf', r)], f))
+ok('pending rows stay in the CSV, with a note', b'HOTEL' in e.to_csv([('p.pdf', r)]) and not any('pending' in n for n in e.notes([('p.pdf', r)], 'csv')), '')
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)
