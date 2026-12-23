@@ -31,6 +31,18 @@
 		history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash)
 	} catch (e) {}
 
+	// The two mystery games sit in closed-off frames that can't see the mark and count by themselves: tell them.
+	if (why_ours()) {
+		var tell = function() {
+			Array.prototype.forEach.call(document.querySelectorAll('iframe[sandbox]'), function(f) {
+				var say = function() { if (f.contentWindow) f.contentWindow.postMessage('rentley-ours', '*') }
+				f.addEventListener('load', say)
+				say()
+			})
+		}
+		document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', tell) : tell()
+	}
+
 	window.goatcounter = window.goatcounter || {}
 
 	// Load settings from data-goatcounter-settings.
@@ -264,12 +276,12 @@
 
 	// Make it easy to skip your own views.
 	if (location.hash === '#toggle-goatcounter') {
-		if (localStorage.getItem('skipgc') === 't') {
-			localStorage.removeItem('skipgc', 't')
+		if (store(function(s) { return s.getItem('skipgc') }) === 't') {
+			store(function(s) { s.removeItem('skipgc') })  // RENTLEY 3
 			alert('GoatCounter tracking is now ENABLED in this browser.')
 		}
 		else {
-			localStorage.setItem('skipgc', 't')
+			store(function(s) { s.setItem('skipgc', 't') })
 			alert('GoatCounter tracking is now DISABLED in this browser until ' + location + ' is loaded again.')
 		}
 	}

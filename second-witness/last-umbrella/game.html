@@ -15,7 +15,11 @@ button,select{font:inherit;cursor:pointer;border-radius:9px;min-height:46px;colo
     b.type="button";b.addEventListener("click",fn);return b;
   }
   let page=0,round,picks,reason,turn=null;const sent={};
-  function count(name){if(sent[name])return;sent[name]=1;try{new Image().src="https://rentleyai.goatcounter.com/count?p="+encodeURIComponent("sw-umbrella-"+name)+"&t="+encodeURIComponent("Last Umbrella "+name)+"&e=true&rnd="+Math.random().toString(36).slice(2,8);}catch(_){}}
+  // Our own visits aren't counted (see /visits.js). In the closed-off frame the page around it says so.
+  var ours=navigator.webdriver||/\bClaude\//.test(navigator.userAgent);
+  try{ours=ours||localStorage.getItem('skipgc')==='t'}catch(_){}
+  addEventListener('message',function(e){if(e.source===parent&&e.data==='rentley-ours')ours=true});
+  function count(name){if(ours||sent[name])return;sent[name]=1;try{new Image().src="https://rentleyai.goatcounter.com/count?p="+encodeURIComponent("sw-umbrella-"+name)+"&t="+encodeURIComponent("Last Umbrella "+name)+"&e=true&rnd="+Math.random().toString(36).slice(2,8);}catch(_){}}
   function draw(kicker,title,copy){
     turn=null;
     game.replaceChildren();

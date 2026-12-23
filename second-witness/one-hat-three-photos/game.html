@@ -220,7 +220,11 @@ details a.more{display:inline-block;min-height:2.75rem;padding:.65rem 0;color:in
   const answer = roles.A.valid.find(i => roles.B.valid.includes(i));
   let picks, openCard = null, phase = '';
   const sent = {};
-  function count(name){if(sent[name])return;sent[name]=1;try{new Image().src='https://rentleyai.goatcounter.com/count?p='+encodeURIComponent('sw-hat-'+name)+'&t='+encodeURIComponent('One Hat '+name)+'&e=true&rnd='+Math.random().toString(36).slice(2,8);}catch(_){}}
+  // Our own visits aren't counted (see /visits.js). In the closed-off frame the page around it says so.
+  var ours=navigator.webdriver||/\bClaude\//.test(navigator.userAgent);
+  try{ours=ours||localStorage.getItem('skipgc')==='t'}catch(_){}
+  addEventListener('message',function(e){if(e.source===parent&&e.data==='rentley-ours')ours=true});
+  function count(name){if(ours||sent[name])return;sent[name]=1;try{new Image().src='https://rentleyai.goatcounter.com/count?p='+encodeURIComponent('sw-hat-'+name)+'&t='+encodeURIComponent('One Hat '+name)+'&e=true&rnd='+Math.random().toString(36).slice(2,8);}catch(_){}}
   function node(tag,cls='',txt='') {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
