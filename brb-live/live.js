@@ -22,14 +22,28 @@ const keep=(j,old)=>({access:j.access_token,refresh:j.refresh_token||old&&old.re
 const session=()=>turn(async()=>{let t=get();if(!t)return null;
  if(t.until-Date.now()>300000){const v=await check(t.access);if(v)return{...t,login:v.login}}
  const r=await post('token',{grant_type:'refresh_token',refresh_token:t.refresh});
- if(!r.ok){if(r.status===400||r.status===401){put(null);return null}throw Error('refresh '+r.status)}
+ if(!r.ok){if(r.status===400||r.status===401){
+  // OBS gives a file from the computer no locks. Then another copy may have just used this code: wait for the sign-in it is saving.
+  for(let i=0;!navigator.locks&&i<10;i++){await wait(2);const n=load();if(n&&n.refresh!==t.refresh){const v=await check(n.access);return v?{...n,login:v.login}:null}}
+  put(null);return null}throw Error('refresh '+r.status)}
  t=keep(r.j,t);put(t);const v=await check(t.access);if(!v){put(null);return null}return{...t,login:v.login}});
 
-async function askCode(){for(;;){const r=await post('device',{scopes:'chat:read'});if(!r.ok){panel('Twitch did not answer','Trying again in 20 seconds.');await wait(20);continue}
-  const d=r.j,end=Date.now()+(d.expires_in||1800)*1000;let gap=d.interval||5;panel(null,null,d.user_code);
-  while(Date.now()<end){await wait(gap);let p;try{p=await post('token',{scopes:'chat:read',device_code:d.device_code,grant_type:GRANT})}catch(_){continue}
+// A viewer who reads the code could sign in first and point the game at another channel, so it never shows while OBS is streaming.
+let air=false;
+for(const k of['Starting','Started'])addEventListener('obsStreaming'+k,()=>{air=true});
+addEventListener('obsStreamingStopped',()=>{air=false});
+const look=()=>{try{window.obsstudio.getStatus(s=>{if(s)air=!!s.streaming})}catch(_){}};
+
+// Asks for a code and waits. Stops as soon as another copy of the source has signed in.
+async function askCode(){const had=get(),other=()=>{const n=load();return n&&n.access!==(had&&had.access)};look();await wait(1);
+ for(;;){if(other())return panel();look();if(air){panel('Be right back');await wait(2);continue}
+  const r=await post('device',{scopes:'chat:read'});if(!r.ok){panel(air?'Be right back':'Twitch did not answer',air?'':'Trying again in 20 seconds.');await wait(20);continue}
+  const d=r.j,end=Date.now()+(d.expires_in||1800)*1000;let gap=d.interval||5,next=Date.now()+gap*1000,shown;
+  while(Date.now()<end){if(shown!==air){shown=air;air?panel('Be right back'):panel(null,null,d.user_code)}
+   await wait(.5);if(other())return panel();look();if(Date.now()<next)continue;
+   let p;try{p=await post('token',{scopes:'chat:read',device_code:d.device_code,grant_type:GRANT})}catch(_){next=Date.now()+gap*1000;continue}
    if(p.ok){put(keep(p.j));fresh=true;return}
-   const m=String(p.j.message||'');if(/slow/i.test(m))gap+=5;else if(!/pending/i.test(m)&&p.status<500)break}}}
+   const m=String(p.j.message||'');if(/slow/i.test(m))gap+=5;else if(!/pending/i.test(m)&&p.status<500)break;next=Date.now()+gap*1000}}}
 
 function panel(title,sub,code){const b=$('panel');b.hidden=!title&&!code;$('pt').textContent=code?'Where you’re signed in to Twitch, open':title||'';$('pu').hidden=$('pc').hidden=!code;$('pc').textContent=code||'';$('ps').textContent=code?'Type this code and press Authorize. Twitch then shows a list of apps: that means it worked, so close it.':sub||''}
 // After a first sign-in the green line stays until the first message, so the streamer sees that it worked.
