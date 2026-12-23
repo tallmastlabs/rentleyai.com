@@ -41,9 +41,10 @@ const send=(listener,event)=>dispatchEvent(new CustomEvent('onEventReceived',{de
 
 // OBS tells the page when its source goes off screen. Chat is ignored while nobody can see the game,
 // and a break after 20 seconds or more off screen starts with a whole sign. OBS says nothing when the page loads, so it counts as on.
-let hidden=false;const off={visible:Date.now(),active:Date.now()};
+// If its first word is "off", it was on until now; if it is "on", it was off since the page loaded.
+let hidden=false;const off={visible:Date.now(),active:Date.now()},told={};
 for(const k of['visible','active'])addEventListener('obsSource'+(k==='visible'?'Visible':'Active')+'Changed',e=>{const on=!!(e.detail||{})[k];if(k==='visible')hidden=!on;
- if(!on)off[k]=off[k]||Date.now();else{const long=off[k]&&Date.now()-off[k]>=20000;off[k]=0;if(long)send('widget-button',{field:'newBreak'})}});
+ if(!on)off[k]=told[k]&&off[k]||Date.now();else{const long=off[k]&&Date.now()-off[k]>=20000;off[k]=0;if(long)send('widget-button',{field:'newBreak'})}told[k]=true});
 
 function onLine(ws,s,line){const l=parse(line);if(!l)return;const t=l.tags;
  if(l.cmd==='PING')ws.send('PONG :'+l.text);
