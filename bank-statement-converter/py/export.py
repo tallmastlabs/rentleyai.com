@@ -14,8 +14,118 @@ def _csv(rows, header):
     return b.getvalue().encode('utf-8-sig')
 
 
-def to_csv(txs):
-    return _csv([[t.get(c) for c in COLS] for t in txs], HEAD)
+def _two(res):
+    """Does this file hold several accounts (not several months of one)?"""
+    sm = res['summary']
+    return sm.get('sectionKind') == 'accounts' and isinstance(sm.get('accounts'), list) and len(sm['accounts']) > 1
+
+
+def _acct_name(res, k):
+    a = next((a for a in res['summary']['accounts'] if a.get('account') == k), {})
+    return f"Account {k}" + (f" (ending {a['accountEnding']})" if a.get('accountEnding') else '')
+
+
+def _extra(files):
+    """The File and Account columns: only there when needed to tell rows apart."""
+    f, a = len(files) > 1, any(_two(r) for _, r in files)
+    return (['File'] if f else []) + (['Account'] if a else []), \
+        lambda name, res, t: ([name] if f else []) + ([_acct_name(res, t.get('account')) if _two(res) else ''] if a else [])
+
+
+def to_csv(files):
+    """files: list of (name, result)."""
+    head, lead = _extra(files)
+    return _csv([lead(n, r, t) + [t.get(c) for c in COLS] for n, r in files for t in r['transactions']], head + HEAD)
+
+
+def _day(d):
+    return dt.date.fromisoformat(d) if d else None
+
+
+def by_account(files):
+    """One entry per account: [{'file', 'names', 'txs', 'summary', 'card', 'part'}]. Accounts in one PDF stay apart.
+    Files are joined only when they are months of the same account: the same printed number, or one file's closing
+    balance is the next one's opening balance. When that can't be seen, they stay apart."""
+    units = []
+    for name, res in files:
+        sm = res['summary']
+        if _two(res):
+            for a in sm['accounts']:
+                txs = [t for t in res['transactions'] if t.get('account') == a['account']]
+                if txs:
+                    units.append({'names': [name], 'txs': txs, 'summary': {**a, 'currency': a.get('currency') or sm.get('currency')},
+                                  'card': (a.get('statementType') or sm.get('statementType')) == 'credit card', 'part': a['account']})
+        elif res['transactions']:
+            s2 = dict(sm)
+            if sm.get('sectionKind') == 'periods':
+                ps = sorted((a for a in sm['accounts'] if a.get('lastDate')), key=lambda a: a['lastDate'])
+                if ps:
+                    s2['openingBalance'], s2['closingBalance'] = ps[0].get('openingBalance'), ps[-1].get('closingBalance')
+            units.append({'names': [name], 'txs': list(res['transactions']), 'summary': s2, 'card': sm.get('statementType') == 'credit card', 'part': None})
+    units.sort(key=lambda u: u['summary'].get('firstDate') or '')
+    out = []
+    for u in units:
+        b, best = u['summary'], None
+        for g in out:
+            a = g['summary']
+            if g['card'] != u['card'] or a.get('currency') != b.get('currency'):
+                continue
+            if not (a.get('lastDate') and b.get('firstDate')):
+                continue
+            gap = (_day(b['firstDate']) - _day(a['lastDate'])).days
+            na, nb = a.get('accountEnding'), b.get('accountEnding')
+            chain = a.get('closingBalance') and b.get('openingBalance') is not None and abs(a['closingBalance'] - b['openingBalance']) < 0.006 and -3 <= gap <= 62
+            # members of a credit union can have one number for several accounts: balances that don't follow on mean two accounts
+            broken = gap <= 10 and a.get('closingBalance') is not None and b.get('openingBalance') is not None and not chain
+            same_no = na and nb and na == nb and gap >= -3 and not broken and g['part'] is None and u['part'] is None
+            if same_no or (chain and not (na and nb and na != nb)):
+                best = g
+                if chain:
+                    break
+        if best:
+            a = best['summary']
+            best['names'] += [n for n in u['names'] if n not in best['names']]; best['txs'] += u['txs']
+            best['summary'] = {**a, 'lastDate': max(a['lastDate'], b.get('lastDate') or ''), 'closingBalance': b.get('closingBalance'),
+                               'accountEnding': a.get('accountEnding') or b.get('accountEnding')}
+        else:
+            out.append(u)
+    order = {n: i for i, (n, _) in enumerate(files)}
+    out.sort(key=lambda u: (min(order[n] for n in u['names']), u['part'] or 0))
+    return out
+
+
+def _stem(n):
+    return re.sub(r'\.[^.]+$', '', n)
+
+
+def import_files(files, fmt):
+    """QuickBooks, Xero and OFX files hold one account each: [(file name, bytes)], one per account (QuickBooks: per
+    1,000 lines too). fmt: 'quickbooks', 'xero' or 'ofx'."""
+    groups, out, used, ids = by_account(files), [], set(), set()
+    ends = {'quickbooks': '-quickbooks', 'xero': '-xero', 'ofx': ''}[fmt]
+    ext = '.ofx' if fmt == 'ofx' else '.csv'
+    for i, g in enumerate(groups, 1):
+        if len(groups) == 1:
+            base = _stem(files[0][0]) if len(files) == 1 else 'statements'
+        else:
+            base = _stem(g['names'][0]) + (f"-and-{len(g['names']) - 1}-more" if len(g['names']) > 1 else '')
+            if g['part']:
+                base += f"-account-{g['part']}"
+        while base in used:
+            base += f'-{i}'
+        used.add(base)
+        if fmt == 'quickbooks':
+            parts = to_quickbooks_csv_parts(g['txs'])
+            out += [(base + ends + (f'-part{k}' if len(parts) > 1 else '') + ext, x) for k, x in enumerate(parts, 1)]
+        elif fmt == 'xero':
+            out.append((base + ends + ext, to_xero_csv(g['txs'])))
+        else:
+            no = g['summary'].get('accountEnding') or '0000'
+            if no in ids:
+                no += f'-{i}'       # two accounts must never share an id: the importing program would merge them
+            ids.add(no)
+            out.append((base + ext, to_ofx(g['txs'], {**g['summary'], 'accountEnding': no}, g['card'])))
+    return out
 
 
 def _mdy(d):
@@ -67,7 +177,8 @@ def _esc(s):
 
 
 def to_ofx(txs, summary, card=False):
-    """OFX 1.02 (SGML). Imports into Xero, Wave, GnuCash, YNAB, Actual Budget. Quicken/QB Desktop want bank-issued QFX/QBO."""
+    """OFX 1.02 (SGML). Imports into Xero, Wave, GnuCash, YNAB, Actual Budget. Quicken/QB Desktop want bank-issued QFX/QBO.
+    One account per file."""
     now = dt.datetime.utcnow().strftime('%Y%m%d%H%M%S')
     d0 = (summary.get('firstDate') or '').replace('-', '') or now[:8]
     d1 = (summary.get('lastDate') or '').replace('-', '') or now[:8]
@@ -83,13 +194,19 @@ def to_ofx(txs, summary, card=False):
             _esc(t['description'][:32]), _esc(t['description'])))
     bal = summary.get('closingBalance')
     cur = summary.get('currency') or 'USD'
-    ledger = '<LEDGERBAL>\n<BALAMT>%.2f\n<DTASOF>%s120000\n</LEDGERBAL>\n' % (bal if bal is not None else 0.0, d1)
+    acctid = _esc(summary.get('accountEnding') or '0000')
+    op, net = summary.get('openingBalance'), sum(t['amount'] or 0 for t in txs)
+    if card and bal is not None:
+        # OFX wants a card's debt as a negative balance; the statement prints it as a positive one
+        bal = bal if op is not None and abs(op + net - bal) < 0.01 and abs(op - net - bal) >= 0.01 else 0.0 - bal
+    # no closing balance printed: leave it out, never make one up
+    ledger = '<LEDGERBAL>\n<BALAMT>%.2f\n<DTASOF>%s120000\n</LEDGERBAL>\n' % (bal, d1) if bal is not None else ''
     if card:
-        acct = '<CCACCTFROM>\n<ACCTID>0000\n</CCACCTFROM>\n'
+        acct = '<CCACCTFROM>\n<ACCTID>' + acctid + '\n</CCACCTFROM>\n'
         wrap = ('<CREDITCARDMSGSRSV1>\n<CCSTMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<CCSTMTRS>\n<CURDEF>' + cur + '\n' + acct,
                 '</CCSTMTRS>\n</CCSTMTTRNRS>\n</CREDITCARDMSGSRSV1>\n')
     else:
-        acct = '<BANKACCTFROM>\n<BANKID>000000000\n<ACCTID>0000\n<ACCTTYPE>CHECKING\n</BANKACCTFROM>\n'
+        acct = '<BANKACCTFROM>\n<BANKID>000000000\n<ACCTID>' + acctid + '\n<ACCTTYPE>CHECKING\n</BANKACCTFROM>\n'
         wrap = ('<BANKMSGSRSV1>\n<STMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<STMTRS>\n<CURDEF>' + cur + '\n' + acct,
                 '</STMTRS>\n</STMTTRNRS>\n</BANKMSGSRSV1>\n')
     head = ('OFXHEADER:100\nDATA:OFXSGML\nVERSION:102\nSECURITY:NONE\nENCODING:USASCII\nCHARSET:1252\nCOMPRESSION:NONE\nOLDFILEUID:NONE\nNEWFILEUID:NONE\n\n'
@@ -105,8 +222,9 @@ def to_xlsx(files):
     wb = Workbook()
     ws = wb.active
     ws.title = 'Transactions'
-    multi = len(files) > 1
-    ws.append((['File'] if multi else []) + HEAD)
+    head, lead = _extra(files)
+    off = len(head)
+    ws.append(head + HEAD)
     for c in ws[1]:
         c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='2F6F4F')
     red = PatternFill('solid', fgColor='F8D7DA')
@@ -115,16 +233,18 @@ def to_xlsx(files):
             row = [t.get(c) for c in COLS]
             if row[0]:
                 row[0] = dt.date.fromisoformat(row[0])
-            ws.append(([name] if multi else []) + row)
+            ws.append(lead(name, res, t) + row)
             r = ws.max_row
-            off = 1 if multi else 0
+            for c in ws[r]:
+                if c.data_type == 'f':
+                    c.data_type = 's'       # text that starts with '=' is text, not a formula
             ws.cell(r, 1 + off).number_format = 'yyyy-mm-dd'
             for k in (4, 5, 6, 7):
                 ws.cell(r, k + off).number_format = '#,##0.00;[Red]-#,##0.00'
             if t.get('balanceCheck') == 'mismatch':
                 for k in range(1, len(row) + 1 + off):
                     ws.cell(r, k).fill = red
-    widths = ([28] if multi else []) + [12, 46, 14, 16, 16, 14, 14, 13, 6, 40]
+    widths = [28 if h == 'File' else 24 for h in head] + [12, 46, 14, 16, 16, 14, 14, 13, 6, 40]
     for i, w in enumerate(widths):
         ws.column_dimensions[ws.cell(1, i + 1).column_letter].width = w
     ws.freeze_panes = 'A2'
@@ -138,6 +258,13 @@ def to_xlsx(files):
     for name, res in files:
         sm = res['summary']
         s.append([name] + [sm.get(k) for k in keys])
+        if _two(res):
+            for a in sm['accounts']:
+                s.append([f"{name}: {_acct_name(res, a['account'])}"] + [a.get(k) for k in keys])
+    for row in s.iter_rows():
+        for c in row:
+            if c.data_type == 'f':
+                c.data_type = 's'
     s.append([])
     s.append(['reconciled = opening balance + every transaction = closing balance, and every printed running balance matches. '
               'Rows that fail the check are highlighted red on the Transactions sheet.'])

@@ -134,6 +134,17 @@ T('pound account, one purchase in dollars',['Statement Date: 30 September 2025',
 T('a code column that looks like a year',['Statement Period: 1 January 2026 to 31 January 2026','Opening Balance 100.00',H3,[(40,'03 Jan'),(80,'22'),(110,'RENT'),(A,'10.00'),(C,'90.00')],[(40,'04 Jan'),(80,'22'),(110,'CAFE'),(A,'10.00'),(C,'80.00')]])
 _q=b.parse_pages; b.parse_pages=lambda p,_q=_q: _q(p, ocr_pages=(0,))
 T('scan, misread deposit, no signs',[yr,'Opening Balance 100.00',HB,L('03/05','MONTHLY FEE','10.00'),L('03/05','DEPOSIT','60.00','170.00'),'Closing Balance 170.00'])
+# found by the buyer's test of 23 December 2026
+HC=H((A,'Amount'))
+T('exchange rate line on a card',['VISA CREDIT CARD STATEMENT',yr,'Previous Balance 0.00',HC,R('03/02','HOTEL LONDON',m=[(A,'34.81')]),[(X+6,'24.99 X 1.392957183 (EXCHG RATE)')],R('03/09','CORNER CAFE',m=[(A,'21.94')]),'New Balance 56.75'])
+T('exchange rate line under a dated currency name',['VISA CREDIT CARD STATEMENT',yr,HC,R('03/02','HOTEL LONDON',m=[(A,'34.81')]),[(D,'03/03'),(X+6,'POUND STERLING')],[(X+6,'24.99 X 1.392957183 (EXCHG RATE)')],R('03/09','CORNER CAFE',m=[(A,'21.94')])])
+T('real foreign fee stays a row',['VISA CREDIT CARD STATEMENT',yr,'Previous Balance 0.00',HC,R('03/02','HOTEL LONDON',m=[(A,'34.81')]),R('03/02','FOREIGN TRANSACTION FEE',m=[(A,'1.04')]),'New Balance 35.85'])
+T('amount inside a description',[yr,'Opening Balance 100.00',HB,R('03/02','PAYROLL REF 1,250.00 PART',m=[(A,'1,250.00'),(C,'1,350.00')]),R('03/05','REFUND SHOP 12.99',m=[(A,'12.99'),(C,'1,362.99')]),'Closing Balance 1,362.99'])
+T('page header with an amount',[yr,'Opening Balance 100.00',HB,R('03/02','PAYROLL',m=[(A,'50.00'),(C,'150.00')]),[(D,'Page header Account 1234 Total due 1,999.99')],HB,R('03/05','CAFE',m=[(A,'-5.00'),(C,'145.00')]),'Closing Balance 145.00'])
+T('pending item is marked',[yr,'PENDING TRANSACTIONS',HC,R('03/30','FUEL HOLD',m=[(A,'-75.00')]),'POSTED TRANSACTIONS',HB,R('03/02','PAYROLL',m=[(A,'200.00'),(C,'500.00')]),R('03/08','FUEL',m=[(A,'-40.00'),(C,'460.00')])])
+T('trailing plus',['Kontoauszug 03/2026',[(D,'Buchung'),(X,'Verwendungszweck'),(A,'Betrag'),(C,'Saldo')],'Anfangssaldo 01.03.2026 100,00',R('02.03.2026','GEHALT',m=[(A,'3.812,09+'),(C,'3.912,09')]),R('05.03.2026','MIETE',m=[(A,'450,00-'),(C,'3.462,09')]),'Endsaldo 31.03.2026 3.462,09'])
+T('balances right of the table',[yr,[(D,'Date'),(X,'Description'),(-330,'Deposits'),(-410,'Withdrawals')],[(X,'Previous balance'),(-540,'$1,000.00')],R('03/02','CHECK DEPOSIT',m=[(-330,'250.00')]),R('03/03','PET SHOP',m=[(-410,'19.99')]),[(X,'New balance'),(-540,'$1,230.01')]])
+T('card without a card hint',['EXAMPLE CARD '+yr,'Previous Balance $0.00','New Balance $56.75',HC,'PURCHASE',R('03/02','HOTEL LONDON',m=[(A,'34.81')]),R('03/09','CORNER CAFE',m=[(A,'21.94')])])
 b.parse_pages=_q
 
 WANT_FILE = os.path.join(HERE, 'faults-expected.json')

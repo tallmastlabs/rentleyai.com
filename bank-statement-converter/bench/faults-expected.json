@@ -265,7 +265,7 @@
   950.0,
   [
    "2026-03-05",
-   "FEE REF 03/04",
+   "FEE $0.00 REF 03/04",
    -50.0,
    950.0,
    null,
@@ -1220,7 +1220,7 @@
   80.0,
   [
    "2026-03-05",
-   "ATM FEE 03/04",
+   "ATM FEE $0.00 03/04",
    -20.0,
    80.0,
    null,
@@ -1525,7 +1525,7 @@
   70.0,
   [
    "2026-02-05",
-   "LONDON CAFE",
+   "LONDON CAFE £7.50",
    -10.0,
    90.0,
    null,
@@ -1533,7 +1533,7 @@
   ],
   [
    "2026-02-06",
-   "LONDON BOOKS",
+   "LONDON BOOKS £15.00",
    -20.0,
    70.0,
    null,
@@ -1827,6 +1827,203 @@
    170.0,
    null,
    true
+  ]
+ ],
+ "exchange rate line on a card": [
+  true,
+  0.0,
+  56.75,
+  [
+   "2026-03-02",
+   "HOTEL LONDON 24.99 X 1.392957183 (EXCHG RATE)",
+   -34.81,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-09",
+   "CORNER CAFE",
+   -21.94,
+   null,
+   null,
+   false
+  ]
+ ],
+ "exchange rate line under a dated currency name": [
+  null,
+  null,
+  null,
+  [
+   "2026-03-02",
+   "HOTEL LONDON POUND STERLING 24.99 X 1.392957183 (EXCHG RATE)",
+   -34.81,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-09",
+   "CORNER CAFE",
+   -21.94,
+   null,
+   null,
+   false
+  ]
+ ],
+ "real foreign fee stays a row": [
+  true,
+  0.0,
+  35.85,
+  [
+   "2026-03-02",
+   "HOTEL LONDON",
+   -34.81,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-02",
+   "FOREIGN TRANSACTION FEE",
+   -1.04,
+   null,
+   null,
+   false
+  ]
+ ],
+ "amount inside a description": [
+  true,
+  100.0,
+  1362.99,
+  [
+   "2026-03-02",
+   "PAYROLL REF 1,250.00 PART",
+   1250.0,
+   1350.0,
+   null,
+   false
+  ],
+  [
+   "2026-03-05",
+   "REFUND SHOP 12.99",
+   12.99,
+   1362.99,
+   null,
+   false
+  ]
+ ],
+ "page header with an amount": [
+  true,
+  100.0,
+  145.0,
+  [
+   "2026-03-02",
+   "PAYROLL",
+   50.0,
+   150.0,
+   null,
+   false
+  ],
+  [
+   "2026-03-05",
+   "CAFE",
+   -5.0,
+   145.0,
+   null,
+   false
+  ]
+ ],
+ "pending item is marked": [
+  null,
+  null,
+  null,
+  [
+   "2026-03-30",
+   "FUEL HOLD",
+   -75.0,
+   null,
+   null,
+   true
+  ],
+  [
+   "2026-03-02",
+   "PAYROLL",
+   200.0,
+   500.0,
+   null,
+   false
+  ],
+  [
+   "2026-03-08",
+   "FUEL",
+   -40.0,
+   460.0,
+   null,
+   false
+  ]
+ ],
+ "trailing plus": [
+  true,
+  100.0,
+  3462.09,
+  [
+   "2026-03-02",
+   "GEHALT",
+   3812.09,
+   3912.09,
+   null,
+   false
+  ],
+  [
+   "2026-03-05",
+   "MIETE",
+   -450.0,
+   3462.09,
+   null,
+   false
+  ]
+ ],
+ "balances right of the table": [
+  true,
+  1000.0,
+  1230.01,
+  [
+   "2026-03-02",
+   "CHECK DEPOSIT",
+   250.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-03",
+   "PET SHOP",
+   -19.99,
+   null,
+   null,
+   false
+  ]
+ ],
+ "card without a card hint": [
+  true,
+  0.0,
+  56.75,
+  [
+   "2026-03-02",
+   "HOTEL LONDON",
+   -34.81,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-09",
+   "CORNER CAFE",
+   -21.94,
+   null,
+   null,
+   false
   ]
  ]
 }
