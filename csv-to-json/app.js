@@ -21,7 +21,7 @@ function parseCsv(text, delimiter) {
   const rows = []; let row = []; let cell = ''; let q = false; let line = 1; let openLine = 0;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-    if (c === '\n' || (c === '\r' && text[i + 1] !== '\n')) line++;
+    if (c === '\r' || (c === '\n' && text[i - 1] !== '\r')) line++;
     if (q) {
       if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
       else cell += c;
