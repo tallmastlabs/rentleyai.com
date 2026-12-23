@@ -15,7 +15,7 @@ let memo=load();const get=()=>load()||memo,put=t=>{memo=t;save(t)};
 const turn=f=>navigator.locks?navigator.locks.request(KEY,f):f();
 
 async function post(path,body){const r=await fetch(ID+path,{method:'POST',body:new URLSearchParams({client_id:CLIENT_ID,...body})});let j={};try{j=await r.json()}catch(_){}return{ok:r.ok,status:r.status,j}}
-async function check(access){const r=await fetch(ID+'validate',{headers:{Authorization:'OAuth '+access}});if(r.status===401)return null;if(!r.ok)throw Error('validate '+r.status);return r.json()}
+async function check(access){const r=await fetch(ID+'validate',{headers:{Authorization:'OAuth '+access}});if(r.status===401){const n=load();if(n&&n.access!==access)throw Error('sign-in changed');return null}if(!r.ok)throw Error('validate '+r.status);return r.json()}
 const keep=(j,old)=>({access:j.access_token,refresh:j.refresh_token||old&&old.refresh,until:Date.now()+(j.expires_in||14000)*1000});
 
 // A working token and login name, or null when the streamer has to type a code.
@@ -28,19 +28,22 @@ const session=()=>turn(async()=>{let t=get();if(!t)return null;
   put(null);return null}throw Error('refresh '+r.status)}
  t=keep(r.j,t);put(t);const v=await check(t.access);if(!v){put(null);return null}return{...t,login:v.login}});
 
-// A viewer who reads the code could sign in first and point the game at another channel, so it never shows while OBS is streaming.
-let air=false;
-for(const k of['Starting','Started'])addEventListener('obsStreaming'+k,()=>{air=true});
-addEventListener('obsStreamingStopped',()=>{air=false});
-const look=()=>{try{window.obsstudio.getStatus(s=>{if(s)air=!!s.streaming})}catch(_){}};
+// A viewer who reads the code could sign in first and point the game at another channel, so it shows only while OBS says it is not streaming.
+// air: true streaming, false not, null not told yet. Outside OBS there is nothing to ask.
+let air=window.obsstudio?null:false,held=false,code='',unsure=0;
+const draw=()=>{if(code&&air===false)panel(null,null,code);else if(code&&air===null&&unsure>16)panel('One setting to change','In this source’s properties, set Page permissions to “Read access to OBS status information”.');else if(code||air)panel('Be right back')};
+for(const k of['Starting','Started'])addEventListener('obsStreaming'+k,()=>{held=air=true;if(asking)draw()});
+addEventListener('obsStreamingStopped',()=>{held=air=false;if(asking)draw()});
+let asking=false;
+const look=()=>{unsure++;try{window.obsstudio.getStatus(s=>{if(s&&!held)air=!!s.streaming})}catch(_){}};
 
 // Asks for a code and waits. Stops as soon as another copy of the source has signed in.
-async function askCode(){const had=get(),other=()=>{const n=load();return n&&n.access!==(had&&had.access)};look();await wait(1);
- for(;;){if(other())return panel();look();if(air){panel('Be right back');await wait(2);continue}
-  const r=await post('device',{scopes:'chat:read'});if(!r.ok){panel(air?'Be right back':'Twitch did not answer',air?'':'Trying again in 20 seconds.');await wait(20);continue}
-  const d=r.j,end=Date.now()+(d.expires_in||1800)*1000;let gap=d.interval||5,next=Date.now()+gap*1000,shown;
-  while(Date.now()<end){if(shown!==air){shown=air;air?panel('Be right back'):panel(null,null,d.user_code)}
-   await wait(.5);if(other())return panel();look();if(Date.now()<next)continue;
+async function askCode(){asking=true;try{await ask()}finally{asking=false;code=''}}
+async function ask(){const had=get(),other=()=>{const n=load();return n&&n.access!==(had&&had.access)};look();await wait(1);
+ for(;;){code='';if(other())return panel();look();if(air){draw();await wait(2);continue}
+  const r=await post('device',{scopes:'chat:read'});if(!r.ok){air===false?panel('Twitch did not answer','Trying again in 20 seconds.'):panel('Be right back');await wait(20);continue}
+  const d=r.j,end=Date.now()+(d.expires_in||1800)*1000;let gap=d.interval||5,next=Date.now()+gap*1000;code=d.user_code;
+  while(Date.now()<end){draw();await wait(.5);if(other())return panel();look();if(Date.now()<next)continue;
    let p;try{p=await post('token',{scopes:'chat:read',device_code:d.device_code,grant_type:GRANT})}catch(_){next=Date.now()+gap*1000;continue}
    if(p.ok){put(keep(p.j));fresh=true;return}
    const m=String(p.j.message||'');if(/slow/i.test(m))gap+=5;else if(!/pending/i.test(m)&&p.status<500)break;next=Date.now()+gap*1000}}}
