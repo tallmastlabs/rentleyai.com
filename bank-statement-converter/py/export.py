@@ -120,7 +120,7 @@ def _names(groups, files):
 
 def _posted(txs):
     """Pending rows may still change or vanish, and come back on the next statement: books must not get them twice."""
-    return [t for t in txs if not (t.get('note') or '').startswith('Listed as pending')]
+    return [t for t in txs if not t.get('pending')]
 
 
 def notes(files, fmt):
@@ -128,7 +128,7 @@ def notes(files, fmt):
     out = []
     # the same rows on two statements: importing both would book them twice
     whole = [(n, r) for n, r in files if not _two(r)]
-    rows = [collections.Counter((t['date'], t['amount'], t['description']) for t in r['transactions'] if t['amount']) for _, r in whole]
+    rows = [collections.Counter((t['date'], t['amount'], t['description']) for t in (r['transactions'] if fmt in ('xlsx', 'csv') else _posted(r['transactions'])) if t['amount']) for _, r in whole]
     for i, a in enumerate(rows):
         for j in range(i + 1, len(rows)):
             x, y = whole[i][1]['summary'], whole[j][1]['summary']
