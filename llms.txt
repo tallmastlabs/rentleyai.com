@@ -102,6 +102,7 @@ The free text tools on rentleyai.com register WebMCP tools (document.modelContex
 - [Otter.ai alternative for recorded files](https://rentleyai.com/otter-ai-alternative-recorded-files.html): transcription at $0.003/min with no monthly cap, compared with Otter's published plan limits, with a real test.
 - [PDFShift alternative](https://rentleyai.com/pdfshift-alternative.html): HTML to PDF API at $0.002 per PDF with no subscription, compared with PDFShift's published plans, with a 25-invoice test.
 - [Free tools hub](https://rentleyai.com/tools/): every free in-browser tool (bank statement PDF to Excel, PDF to Markdown, OCR, SRT/VTT, CSV/JSON/XML/Excel converters), no upload.
+- [Filed since yesterday](https://filed-since-yesterday.rentleyai.workers.dev/): free page; pick up to 20 public companies and see what each filed with the SEC since the last business day, with links to sec.gov. New filings can take about 15 minutes to show.
 - [Guides hub](https://rentleyai.com/guides/): every how-to guide, each with one HTTP call and a real run.
 - [Broken link checker how-to](https://rentleyai.com/broken-link-checker-api.html): one call crawls a site and returns broken links, redirects, SSL/domain expiry and SEO issues; real run on rentleyai.com.
 - [llms.txt checker data](https://rentleyai.com/llms-txt-checker.html): which of 30 well-known tech and AI sites publish /llms.txt (Dec 2026), and the one call to check any site.
