@@ -126,12 +126,38 @@ function deskew(canvas) {
   return out;
 }
 
+// pdf.js waits for a screen update between drawing steps, and browsers stop those for a tab that isn't shown. While pages
+// are drawn for OCR, a step goes on without one when the tab is hidden or none comes within half a second; at all other
+// times this passes straight through. (pdf.js's 'print' mode doesn't wait either, but it leaves out marks meant for the
+// screen only, such as a black box over a name.)
+let drawing = 0;
+{
+  const ask = window.requestAnimationFrame.bind(window), drop = window.cancelAnimationFrame.bind(window), waiting = new Map();
+  window.requestAnimationFrame = (step) => {
+    if (!drawing) return ask(step);
+    const go = () => { if (waiting.has(id)) { end(); step(performance.now()); } };
+    const hidden = () => { if (document.hidden) { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); go(); }; c.port2.postMessage(0); } };
+    const id = ask(go), timer = setTimeout(go, 500);
+    // forget every way to go on, the browser's own included: a queued one would keep the page's picture in memory
+    const end = () => { waiting.delete(id); drop(id); clearTimeout(timer); document.removeEventListener('visibilitychange', hidden); };
+    waiting.set(id, end);
+    document.addEventListener('visibilitychange', hidden);
+    hidden();
+    return id;
+  };
+  window.cancelAnimationFrame = (id) => (waiting.has(id) ? waiting.get(id)() : drop(id));
+}
+async function draw(render) {
+  drawing++;
+  try { return await render(); } finally { drawing--; }
+}
+
 async function ocrPage(page, dpi = 300, kind = 'best', say = status) {
   const scale = dpi / 72;
   const vp = page.getViewport({ scale });
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
-  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+  await draw(() => page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise);
   const w = await loadTess(kind, say);
   const { data } = await w.recognize(deskew(canvas), {}, { tsv: true });
   const words = [];
