@@ -6,10 +6,12 @@ const TRACK = /^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_eid|mc_
 const TEXT_RE = /\b(?:https?:\/\/|www\.)[^\s<>"'`{}|\\^]+/gi;
 const ATTR_RE = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 
+// One match can hold several links: "https://a.com,https://b.com" or a Markdown [link](link).
+const splitLinks = (u) => u.split(/\]\(|[,;)\]]+(?=(?:https?:\/\/|www\.))/i);
 function trimEnd(u) {
   for (;;) {
     const last = u.slice(-1);
-    if (/[.,;:!?'"]/.test(last)) { u = u.slice(0, -1); continue; }
+    if (/[.,;:!?'"*”’»…。，、]/.test(last)) { u = u.slice(0, -1); continue; }
     if (last === ')' && (u.match(/\(/g) || []).length < (u.match(/\)/g) || []).length) { u = u.slice(0, -1); continue; }
     if (last === ']' && (u.match(/\[/g) || []).length < (u.match(/\]/g) || []).length) { u = u.slice(0, -1); continue; }
     return u;
@@ -30,7 +32,7 @@ function extract(text, o) {
   const raws = [];
   for (const m of text.matchAll(ATTR_RE)) raws.push(m[1] ?? m[2] ?? m[3]);
   const plain = text.replace(ATTR_RE, ' ');
-  for (const m of plain.matchAll(TEXT_RE)) raws.push(trimEnd(m[0]));
+  for (const m of plain.matchAll(TEXT_RE)) for (const u of splitLinks(m[0])) raws.push(trimEnd(u));
   const seen = new Map(); let total = 0;
   for (const r of raws) { const n = normalize(r, base, o); if (!n) continue; total++; if (!seen.has(n.key)) seen.set(n.key, n); }
   const words = (s) => s.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);

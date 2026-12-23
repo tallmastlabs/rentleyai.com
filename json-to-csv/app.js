@@ -44,7 +44,17 @@ function findLists(j) {
   walk(j, '', 0);
   return out.filter((l) => !l.path.includes('[]')).sort((a, b) => b.n - a.n);
 }
-const at = (j, path) => (path ? path.split('.').reduce((o, k) => (o == null ? o : o[k]), j) : j);
+/** The value at "a.b.c". A key may itself hold a dot ("data.items"), so every way to split the path is tried. */
+function at(j, path) {
+  if (!path) return j;
+  if (j == null || typeof j !== 'object') return undefined;
+  if (Object.hasOwn(j, path)) return j[path];
+  for (let i = path.indexOf('.'); i > 0; i = path.indexOf('.', i + 1)) {
+    const k = path.slice(0, i); if (!Object.hasOwn(j, k)) continue;
+    const v = at(j[k], path.slice(i + 1)); if (v !== undefined) return v;
+  }
+  return undefined;
+}
 function flatten(obj, o, prefix = '', out = {}) {
   for (const [k, v] of Object.entries(obj ?? {})) {
     const key = prefix ? `${prefix}${o.sep}${k}` : k;

@@ -34,7 +34,7 @@ function xmlName(k, renamed) {
   return s;
 }
 const escT = (v) => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const escA = (v) => escT(v).replace(/"/g, '&quot;').replace(/\n/g, '&#10;');
+const escA = (v) => escT(v).replace(/"/g, '&quot;').replace(/\t/g, '&#9;').replace(/\n/g, '&#10;').replace(/\r/g, '&#13;');
 // o: {root, item, attrPrefix, textKey, indent, nulls: 'empty'|'omit'|'nil', decl}
 function toXml(data, o) {
   const renamed = new Map(); const out = [];

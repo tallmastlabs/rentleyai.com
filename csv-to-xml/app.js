@@ -15,6 +15,16 @@ function sniffDelimiter(text) {
   return best;
 }
 
+/** a, a, a_2 becomes a, a_3, a_2: a repeated heading never takes a name another column already has. */
+function uniqueNames(names) {
+  const taken = new Set(names); const seen = new Set();
+  return names.map((name) => {
+    if (!seen.has(name)) { seen.add(name); return name; }
+    let n = 2; while (taken.has(`${name}_${n}`)) n++;
+    const s = `${name}_${n}`; taken.add(s); seen.add(s); return s;
+  });
+}
+
 /** RFC 4180 CSV: quotes, doubled quotes, CRLF, newlines inside quotes. Returns {head, rows}. */
 function parseCsv(text, delimiter) {
   text = text.replace(/^﻿/, '');
@@ -37,13 +47,11 @@ function parseCsv(text, delimiter) {
   }
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   if (!rows.length) return { head: [], rows: [], delimiter: d, openLine: q ? openLine : 0 };
-  const seen = new Map();
-  const head = rows[0].map((h, i) => {
-    let name = h.trim() || `column${i + 1}`;
-    const n = seen.get(name) || 0; seen.set(name, n + 1);
-    return n ? `${name}_${n + 1}` : name;
-  });
-  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0 };
+  // Cells past the last heading get a column of their own (column5, ...), so nothing is dropped.
+  let width = rows[0].length; let wide = 0;
+  for (const r of rows.slice(1)) { let w = r.length; while (w > rows[0].length && r[w - 1].trim() === '') w--; if (w > rows[0].length) wide++; if (w > width) width = w; }
+  const head = uniqueNames(Array.from({ length: width }, (_, i) => (rows[0][i] ?? '').trim() || `column${i + 1}`));
+  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0, wide };
 }
 
 
@@ -51,7 +59,8 @@ function nest(obj) {
   const out = {};
   for (const [k, v] of Object.entries(obj)) {
     const parts = k.split('.').filter(Boolean);
-    if (parts.length < 2) { out[k] = v; continue; }
+    // With both "address" and "address.city", the dotted one keeps its full name, whichever comes first.
+    if (parts.length < 2 || parts.some((_, i) => i && Object.hasOwn(obj, parts.slice(0, i).join('.')))) { out[k] = v; continue; }
     let o = out; let ok = true;
     for (let i = 0; i < parts.length - 1; i++) {
       if (o[parts[i]] === undefined) o[parts[i]] = {};
@@ -71,7 +80,7 @@ function xmlName(k, renamed) {
   return s;
 }
 const escT = (v) => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const escA = (v) => escT(v).replace(/"/g, '&quot;').replace(/\n/g, '&#10;');
+const escA = (v) => escT(v).replace(/"/g, '&quot;').replace(/\t/g, '&#9;').replace(/\n/g, '&#10;').replace(/\r/g, '&#13;');
 // o: {root, item, attrPrefix, textKey, indent, nulls: 'empty'|'omit'|'nil', decl}
 function toXml(data, o) {
   const renamed = new Map(); const out = [];
@@ -129,7 +138,7 @@ function convert(text, o) {
     return o.nest && o.mode !== 'attributes' ? nest(x) : x;
   });
   const r = toXml(rows, { root: o.root, item: xmlName(o.row || 'row', new Map()), attrPrefix: '@', textKey: '\u0000none', indent: o.indent, nulls: 'empty', decl: o.decl });
-  return { ...r, count: rows.length, cols: p.head.length, delimiter: p.delimiter, openLine: p.openLine };
+  return { ...r, count: rows.length, cols: p.head.length, delimiter: p.delimiter, openLine: p.openLine, wide: p.wide || 0 };
 }
 const opts = () => ({ delim: $('#delim').value, root: $('#root').value.trim() || 'rows', row: $('#row').value.trim() || 'row', mode: $('#mode').value, empty: $('#empty').value, nest: $('#nest').checked, indent: Number($('#indent').value), decl: $('#decl').checked });
 let last = '', base = 'data';
@@ -143,7 +152,7 @@ function run() {
   $('#out').value = last.length > 2e6 ? last.slice(0, 2e6) + '\n… (preview cut at 2 MB; Download has everything)' : last;
   const ren = [...r.renamed].slice(0, 5).map(([a, b]) => `"${a}" → ${b}`).join(', ');
   const open = r.openLine ? `Check your file: the quote mark opened on line ${r.openLine.toLocaleString()} is never closed, so every line after it went into that one cell. Fix that line and try again. ` : '';
-  $('#status').textContent = open + `${r.count.toLocaleString()} rows, ${r.cols} columns (${DN[r.delimiter] || 'custom'}-separated), done in ${Math.round(performance.now() - t0)} ms.` + (r.renamed.size ? ` Column names that aren't legal XML names were renamed: ${ren}${r.renamed.size > 5 ? ' …' : ''}.` : '');
+  $('#status').textContent = open + `${r.count.toLocaleString()} rows, ${r.cols} columns (${DN[r.delimiter] || 'custom'}-separated), done in ${Math.round(performance.now() - t0)} ms.` + (r.wide ? ` ${r.wide.toLocaleString()} row${r.wide === 1 ? ' has' : 's have'} more cells than there are headings; the extra cells are in columns of their own at the end.` : '') + (r.renamed.size ? ` Column names that aren't legal XML names were renamed: ${ren}${r.renamed.size > 5 ? ' …' : ''}.` : '');
   $('#dl').disabled = $('#copy').disabled = false;
   if (!sent) { sent = true; ev('csv2xml-convert'); }
 }

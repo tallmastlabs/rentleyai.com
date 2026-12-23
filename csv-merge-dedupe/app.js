@@ -20,6 +20,16 @@ function sniffDelimiter(text) {
   return best;
 }
 
+/** a, a, a_2 becomes a, a_3, a_2: a repeated heading never takes a name another column already has. */
+function uniqueNames(names) {
+  const taken = new Set(names); const seen = new Set();
+  return names.map((name) => {
+    if (!seen.has(name)) { seen.add(name); return name; }
+    let n = 2; while (taken.has(`${name}_${n}`)) n++;
+    const s = `${name}_${n}`; taken.add(s); seen.add(s); return s;
+  });
+}
+
 /** RFC 4180 CSV: quotes, doubled quotes, CRLF, newlines inside quotes. Returns {head, rows}. */
 function parseCsv(text, delimiter) {
   text = text.replace(/^﻿/, '');
@@ -42,13 +52,11 @@ function parseCsv(text, delimiter) {
   }
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   if (!rows.length) return { head: [], rows: [], delimiter: d, openLine: q ? openLine : 0 };
-  const seen = new Map();
-  const head = rows[0].map((h, i) => {
-    let name = h.trim() || `column${i + 1}`;
-    const n = seen.get(name) || 0; seen.set(name, n + 1);
-    return n ? `${name}_${n + 1}` : name;
-  });
-  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0 };
+  // Cells past the last heading get a column of their own (column5, ...), so nothing is dropped.
+  let width = rows[0].length; let wide = 0;
+  for (const r of rows.slice(1)) { let w = r.length; while (w > rows[0].length && r[w - 1].trim() === '') w--; if (w > rows[0].length) wide++; if (w > width) width = w; }
+  const head = uniqueNames(Array.from({ length: width }, (_, i) => (rows[0][i] ?? '').trim() || `column${i + 1}`));
+  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0, wide };
 }
 
 function flatten(obj, prefix = '', out = {}, depth = 0) {

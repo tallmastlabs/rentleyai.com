@@ -3,11 +3,21 @@ const $ = (s) => document.querySelector(s);
 const ev = (n) => { try { window.goatcounter?.count?.({ path: n, title: n, event: true }); } catch (e) { /* ignore */ } };
 let book = null, base = 'data', sent = false;
 const ne = (c) => c !== '' && c != null;
+/** a, a, a_2 becomes a, a_3, a_2: a repeated heading never takes a name another column already has. */
+function uniqueNames(names) {
+  const taken = new Set(names); const seen = new Set();
+  return names.map((name) => {
+    if (!seen.has(name)) { seen.add(name); return name; }
+    let n = 2; while (taken.has(`${name}_${n}`)) n++;
+    const s = `${name}_${n}`; taken.add(s); seen.add(s); return s;
+  });
+}
 function nest(obj) {
   const out = {};
   for (const [k, v] of Object.entries(obj)) {
     const parts = k.split('.').filter(Boolean);
-    if (parts.length < 2) { out[k] = v; continue; }
+    // With both "address" and "address.city", the dotted one keeps its full name, whichever comes first.
+    if (parts.length < 2 || parts.some((_, i) => i && Object.hasOwn(obj, parts.slice(0, i).join('.')))) { out[k] = v; continue; }
     let o = out; let ok = true;
     for (let i = 0; i < parts.length - 1; i++) {
       if (o[parts[i]] === undefined) o[parts[i]] = {};
@@ -32,12 +42,7 @@ function sheetToJson(grid, o) {
   }
   // Skip title rows: single filled cell above a wider table.
   let k = 0; if (width > 2) while (k < rows.length - 1 && rows[k].filter(ne).length === 1) k++;
-  const seen = new Map();
-  const head = Array.from({ length: width }, (_, i) => {
-    const name = String(rows[k][i] ?? '').trim() || `column${i + 1}`;
-    const n = seen.get(name) ?? 0; seen.set(name, n + 1);
-    return n ? `${name}_${n + 1}` : name;
-  });
+  const head = uniqueNames(Array.from({ length: width }, (_, i) => String(rows[k][i] ?? '').trim() || `column${i + 1}`));
   const body = rows.slice(k + 1);
   const data = body.map((r) => {
     let obj = {};

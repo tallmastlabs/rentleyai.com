@@ -2,8 +2,9 @@
 const $ = (s) => document.querySelector(s);
 const ev = (n) => { try { window.goatcounter?.count?.({ path: n, title: n, event: true }); } catch (e) { /* ignore */ } };
 let sent = false;
+const NUMBER = /-?(?:\d[\d,]*\.?\d*|(?<![\w.])\.\d+)/;
 function sortLines(text, o) {
-  let lines = text.split(/\r?\n/);
+  let lines = text.split(/\r\n|\r|\n/);
   if (lines.length && lines[lines.length - 1] === '') lines.pop();
   if (o.trim) lines = lines.map((l) => l.trim());
   if (o.blanks) lines = lines.filter((l) => l.trim() !== '');
@@ -17,7 +18,7 @@ function sortLines(text, o) {
     az: (a, b) => coll.compare(key(a), key(b)),
     natural: (a, b) => coll.compare(key(a), key(b)),
     length: (a, b) => a.length - b.length || coll.compare(a, b),
-    number: (a, b) => { const na = parseFloat((a.match(/-?\d[\d,]*\.?\d*/) || [''])[0].replace(/,/g, '')); const nb = parseFloat((b.match(/-?\d[\d,]*\.?\d*/) || [''])[0].replace(/,/g, '')); return (isNaN(na) ? Infinity : na) - (isNaN(nb) ? Infinity : nb) || coll.compare(a, b); },
+    number: (a, b) => { const na = parseFloat((a.match(NUMBER) || [''])[0].replace(/,/g, '')); const nb = parseFloat((b.match(NUMBER) || [''])[0].replace(/,/g, '')); return (isNaN(na) ? Infinity : na) - (isNaN(nb) ? Infinity : nb) || coll.compare(a, b); },
   };
   if (o.mode === 'shuffle') { for (let i = lines.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [lines[i], lines[j]] = [lines[j], lines[i]]; } }
   else if (o.mode === 'reverse') lines.reverse();

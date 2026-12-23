@@ -4,10 +4,13 @@ const ev = (n) => { try { window.goatcounter?.count?.({ path: n, title: n, event
 let sent = false;
 const IMG = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i;
 // Latin letters with accents count as part of an address; other scripts don't, so 联系a@b.com still gives a@b.com.
-const RE = /(?<![\p{Script=Latin}0-9.!#$%&'*+/=?^_`{|}~-])[\p{Script=Latin}0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[\p{Script=Latin}0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[\p{Script=Latin}0-9](?:[\p{Script=Latin}0-9-]{0,61}[\p{Script=Latin}0-9])?\.)+(?:xn--[A-Za-z0-9-]{1,57}[A-Za-z0-9]|[A-Za-z]{2,24})(?![\p{Script=Latin}0-9_])/gu;
+// | / { } and * are allowed in an address on paper, but in real text they stand between or around addresses.
+const RE = /(?<![\p{Script=Latin}0-9.!#$%&'+=?^_`~-])[\p{Script=Latin}0-9!#$%&'+=?^_`~-]+(?:\.[\p{Script=Latin}0-9!#$%&'+=?^_`~-]+)*@(?:[\p{Script=Latin}0-9](?:[\p{Script=Latin}0-9-]{0,61}[\p{Script=Latin}0-9])?\.)+(?:xn--[A-Za-z0-9-]{1,57}[A-Za-z0-9]|[A-Za-z]{2,24})(?![\p{Script=Latin}0-9_])/gu;
 
 function decode(t) {
-  return t.replace(/%40/gi, '@').replace(/&#0*64;|&#x0*40;|&commat;/gi, '@').replace(/&#0*46;|&#x0*2e;|&period;/gi, '.');
+  return t.replace(/%40/gi, '@').replace(/&#0*64;|&#x0*40;|&commat;/gi, '@').replace(/&#0*46;|&#x0*2e;|&period;/gi, '.')
+    // "mailto:a@x.com?cc=b@x.com": the second address starts after the =
+    .replace(/(?:\?|&amp;|&)(?:to|cc|bcc)=/gi, ' ');
 }
 function extract(text, o) {
   const found = new Map(); let total = 0;
