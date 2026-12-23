@@ -724,12 +724,13 @@ _PAID_CARD = re.compile(r'payment.*thank\s*you|thank\s*you.*payment|payment\s+re
 _OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?card)\s+debit|(check|cheque|atm)\s*card|savings|che(cking|quing|que\s+account)|current\s+account)\b', re.I)
 _PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay from your checking account' stands on cards too
 
-_PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic|ach)\W+)?payment\W*$', re.I)
-_WAGES = re.compile(r'direct\s+dep|\binterest\s+(earned|paid)\b|\bcredit\s+interest\b|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
+_PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic|ach)\W+)?(payment|pa?y?mt)\W*$', re.I)
+_WAGES = re.compile(r'direct\s+dep|\binterest\s+(earned|paid|credit(ed)?|income)\b|\bcredit\s+interest\b|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
 
 _CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust', re.I)
-# 'Everyday Account', 'Everyday Account ending 5678'; not 'Your Visa account ending 1234'
-_ACCOUNT_LINE = re.compile(r'\W*((?!(card|credit|visa|master\w*|amex|american|express|discover|diners|your|this|my|the|new|statement)\b)[a-z]+\s+){1,3}account\b\W*((ending|number|no|in)\b\W*)*[\dx*\W]*$', re.I)
+# any line that names an account by a word of its own: 'Your Everyday Account ending 5678', 'Everyday Account Statement'; not 'Your account ending 1234'
+_ACCOUNT_LINE = re.compile(r"\b(?!(cards?|credit|your|this|my|the|an?|new|statement|of|for|to|and|on|in|with|by|per|from|or|member|cardmember|cardholder|customer|loyalty|rewards?|closing|open|online|charge)\b)[a-z][a-z'&-]+\s+(account|acct|a/c)\b", re.I)
+_INTEREST_IN = re.compile(r'\binterest\b(?!.*\b(charg|purchas|cash|advance|fee|balance|transfer))', re.I)
 _TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b|\b(payment|sent|received)\s+(to|from)\b|\b(zelle|venmo|e-?transfer|ach(?!\s+(payment|pmt))|bill\s*pay)\b', re.I)
 
 
@@ -759,12 +760,14 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     plain = ' '.join(heads)
     prev = bool(re.search(r'\bprevious\s+balance', plain, re.I))
     # without a card payment, only refunds, credits and plain payments may lower what is owed, and nothing is transferred
-    if not paid and (any(moved(t) for t in rows) or any(_ACCOUNT_LINE.match(x) for x in above)):
+    if not paid and (any(moved(t) for t in rows) or any(_ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) for x in above)
+                     or any(_INTEREST_IN.search(t['description']) for t in rows)):
         return False
     if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
         return None if title and prev and len(raises) > len(lowers) else False
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
-        return True if prev else None
+        # 'VISA Card ending 1234' under a bank's own heading may be the debit card of a bank account: then don't guess, and don't say it adds up
+        return True if prev and _CARD_NAME.search(above[0]) and not re.search(r'\d|\b(ending|debit)\b', above[0], re.I) else None
     pays = any(_BANK_OUT.search(t['description']) or _PAID_CARD.search(t['description']) and _CARD_NAME.search(t['description']) for t in lowers)      # 'Credit card payment - thank you' stands on both ends of it
     named = any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) or any(re.match(r'\W*purchases?\b', x, re.I) for x in heads)
     maybe = any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above)      # 'ACME CARDS LTD' is a customer
