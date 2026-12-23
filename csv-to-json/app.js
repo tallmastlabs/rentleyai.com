@@ -14,6 +14,16 @@ function sniffDelimiter(text) {
   return best;
 }
 
+/** a, a, a_2 becomes a, a_3, a_2: a repeated heading never takes a name another column already has. */
+function uniqueNames(names) {
+  const taken = new Set(names); const seen = new Set();
+  return names.map((name) => {
+    if (!seen.has(name)) { seen.add(name); return name; }
+    let n = 2; while (taken.has(`${name}_${n}`)) n++;
+    const s = `${name}_${n}`; taken.add(s); seen.add(s); return s;
+  });
+}
+
 /** RFC 4180 CSV: quotes, doubled quotes, CRLF, newlines inside quotes. Returns {head, rows}. */
 function parseCsv(text, delimiter) {
   text = text.replace(/^﻿/, '');
@@ -36,13 +46,11 @@ function parseCsv(text, delimiter) {
   }
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   if (!rows.length) return { head: [], rows: [], delimiter: d, openLine: q ? openLine : 0 };
-  const seen = new Map();
-  const head = rows[0].map((h, i) => {
-    let name = h.trim() || `column${i + 1}`;
-    const n = seen.get(name) || 0; seen.set(name, n + 1);
-    return n ? `${name}_${n + 1}` : name;
-  });
-  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0 };
+  // Cells past the last heading get a column of their own (column5, ...), so nothing is dropped.
+  let width = rows[0].length; let wide = 0;
+  for (const r of rows.slice(1)) { let w = r.length; while (w > rows[0].length && r[w - 1].trim() === '') w--; if (w > rows[0].length) wide++; if (w > width) width = w; }
+  const head = uniqueNames(Array.from({ length: width }, (_, i) => (rows[0][i] ?? '').trim() || `column${i + 1}`));
+  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0, wide };
 }
 
 
@@ -75,8 +83,9 @@ function typed(v, k) {
 function nest(obj) {
   const out = {};
   for (const [k, v] of Object.entries(obj)) {
-    const parts = k.split('.').filter(Boolean);
-    if (parts.length < 2) { out[k] = v; continue; }
+    const parts = k.split('.');
+    // With both "address" and "address.city", the dotted one keeps its full name, whichever comes first.
+    if (parts.length < 2 || parts.includes('') || parts.some((_, i) => i && Object.prototype.hasOwnProperty.call(obj, parts.slice(0, i).join('.')))) { out[k] = v; continue; }
     let o = out; let ok = true;
     for (let i = 0; i < parts.length - 1; i++) {
       if (o[parts[i]] === undefined) o[parts[i]] = {};
@@ -93,16 +102,16 @@ function convert(text, o) {
   if (o.skipEmpty) rows = rows.filter((r) => Object.values(r).some((v) => v.trim() !== ''));
   const kinds = o.types ? columnKinds(p.head, rows) : null;
   const val = (v, h) => (kinds ? typed(v ?? '', kinds[h]) : (v ?? ''));
-  let data;
+  let data; let replaced = 0;
   if (o.shape === 'arrays') data = [p.head, ...rows.map((r) => p.head.map((h) => val(r[h], h)))];
   else if (o.shape === 'keyed' && p.head.length) {
     data = {}; const k = p.head[0];
-    for (const r of rows) { const obj = {}; for (const h of p.head) if (h !== k) obj[h] = val(r[h], h); data[r[k]] = o.nest ? nest(obj) : obj; }
+    for (const r of rows) { const obj = {}; for (const h of p.head) if (h !== k) obj[h] = val(r[h], h); if (Object.prototype.hasOwnProperty.call(data, r[k])) replaced++; data[r[k]] = o.nest ? nest(obj) : obj; }
   } else data = rows.map((r) => { const obj = {}; for (const h of p.head) obj[h] = val(r[h], h); return o.nest ? nest(obj) : obj; });
   let out;
   if (o.shape === 'lines') out = data.map((x) => JSON.stringify(x)).join('\n');
   else out = JSON.stringify(data, null, o.pretty ? 2 : 0);
-  return { out, rows: rows.length, cols: p.head.length, delimiter: p.delimiter, openLine: p.openLine };
+  return { out, rows: rows.length, cols: p.head.length, delimiter: p.delimiter, openLine: p.openLine, wide: p.wide || 0, replaced };
 }
 const NAMES = { ',': 'comma', ';': 'semicolon', '\t': 'tab', '|': 'pipe' };
 function run() {
@@ -115,7 +124,7 @@ function run() {
   $('#out').value = big ? r.out.slice(0, 2e6) + '\n… (preview cut at 2 MB; Download has everything)' : r.out;
   window.__last = r.out;
   const open = r.openLine ? `Check your file: the quote mark opened on line ${r.openLine.toLocaleString()} is never closed, so every line after it went into that one cell. Fix that line and try again. ` : '';
-  $('#status').textContent = open + `${r.rows.toLocaleString()} rows, ${r.cols} columns, ${NAMES[r.delimiter] || 'custom'} separated. Took ${Math.round(performance.now() - t0)} ms.`;
+  $('#status').textContent = open + `${r.rows.toLocaleString()} rows, ${r.cols} columns, ${NAMES[r.delimiter] || 'custom'} separated. Took ${Math.round(performance.now() - t0)} ms.` + (r.wide ? ` ${r.wide.toLocaleString()} row${r.wide === 1 ? ' has' : 's have'} more cells than there are headings; the extra cells are in columns of their own at the end.` : '') + (r.replaced ? ` ${r.replaced.toLocaleString()} row${r.replaced === 1 ? '' : 's'} had the same first column as an earlier row and replaced it. To keep every row, choose another shape.` : '');
   if (!sent && r.rows) { sent = true; ev('csvjson-convert'); }
 }
 for (const id of ['#shape', '#types', '#nest', '#pretty', '#skipempty', '#delim']) $(id).onchange = run;
