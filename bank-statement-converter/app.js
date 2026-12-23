@@ -18,7 +18,7 @@ async function loadPdfjs() {
 }
 
 function loadScript(src) {
-  return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+  return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('part of the converter did not download; check your connection')); document.head.appendChild(s); });
 }
 
 let pyLoading = null;
@@ -32,7 +32,7 @@ async function loadPyOnce(say) {
   say('Loading the converter (first time only, about 10 MB, then cached)...');
   if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
   const py = await loadPyodide({ indexURL: PYODIDE });
-  const [a, b] = await Promise.all(['py/bankparse.py', 'py/export.py'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
+  const [a, b] = await Promise.all(['py/bankparse.py?v=20261223b', 'py/export.py'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
   py.FS.mkdirTree('/rentley');
   py.FS.writeFile('/rentley/bankparse.py', a);
   py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
@@ -197,7 +197,7 @@ async function imageDoc(files) {
 const parse = (p, input) => JSON.parse(p.globals.get('run')(JSON.stringify(input)));
 // Other ways to read a scan that doesn't add up, tried in this order after the first reading.
 const REREADS = [[300, 'fast'], [350, 'best'], [350, 'fast'], [200, 'best'], [200, 'fast'], [250, 'best'], [250, 'fast']];
-const unsure = (sm) => sm.reconciled === false || (sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
+const unsure = (sm) => sm.reconciled === false || (!sm.signUnsure && sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
 
 // The bytes of a chosen file, or a FileProblem when it is unreadable, empty or plainly not a PDF.
 async function pdfBytes(file) {
@@ -300,6 +300,7 @@ function render() {
       : s.reconciled === false && !s.rowsFailingBalanceCheck && s.openingBalance == null && s.closingBalance == null ? `<span class="bad">Does not reconcile: the rows don't add up to the printed totals for money in and out.</span>`
       : s.reconciled === false && !s.rowsFailingBalanceCheck ? `<span class="bad">Does not reconcile: every row matches its printed balance, but the rows don't reach the closing balance${s.difference ? ` (off by ${money(s.difference)})` : ''}. Some transactions are missing, or the statement shows only part of the period.</span>`
       : s.reconciled === false ? `<span class="bad">Does not reconcile: ${s.rowsFailingBalanceCheck} row(s) disagree with the printed balance${s.difference ? `, off by ${money(s.difference)}` : ''}. Red rows below.</span>`
+      : s.signUnsure ? `<span class="bad">${esc(s.reconcileNote)}</span>`
       : s.ocrPages && (s.openingBalance == null) !== (s.closingBalance == null) ? '<span class="bad">Could not read both the opening and closing balance on this scan, so the rows could not be checked. Compare them with the statement before importing.</span>'
       : (s.ocrPages ? '<span class="bad">No balances or totals printed, so the rows from this scan could not be checked. Compare them with the statement before importing.</span>' : '<span class="mut">No opening/closing balance printed, so no total check</span>');
     const rows = r.transactions.map((t) => `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}</td><td class="n">${money(t.debit)}</td><td class="n">${money(t.credit)}</td><td class="n">${money(t.balance)}</td></tr>`).join('');
@@ -320,7 +321,7 @@ function render() {
 function offerHelp(done) {
   const read = results.filter((x) => !x.error);
   // the server can only help a scan whose balances are printed: a failed check, or one balance read and the other missed
-  const scan = read.some(({ r: { summary: s } }) => s.ocrPages && (s.reconciled === false || (s.reconciled !== true && (s.openingBalance == null) !== (s.closingBalance == null))));
+  const scan = read.some(({ r: { summary: s } }) => s.ocrPages && (s.reconciled === false || (s.reconciled !== true && !s.signUnsure && (s.openingBalance == null) !== (s.closingBalance == null))));
   const wrong = read.some((x) => x.r.summary.reconciled === false || !x.r.transactions.length);
   const show = done && (scan || wrong);
   $('#help').hidden = !show;
@@ -402,9 +403,11 @@ async function packBalance(note = '') {
 }
 async function serverConvert(file, live) {
   status(`${file.name}: converting on the server (scans can take a minute)...`);
-  const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', headers: { 'X-License-Key': packKey() }, body: file });
+  const sent = (m) => Object.assign(new Error(m), { sent: true });
+  const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', headers: { 'X-License-Key': packKey() }, body: file })
+    .catch(() => { throw sent('The connection to the server was lost. Check your pages left before you choose the file again'); });
   const d = await r.json().catch(() => ({ error: `Server error ${r.status}` }));
-  if (d.error && !d.transactions) throw new Error(d.error);
+  if (d.error && !d.transactions) throw sent(d.error);
   packBalance(live() ? ` (this file: ${d.pagesCharged})` : '');
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
   return { transactions: d.transactions || [], summary: { ocrPages: 0, ...d.summary } };
@@ -478,7 +481,7 @@ async function convertAll(files, open, job) {
       try { got = await read(); }
       catch (e1) {
         if (!live()) return;
-        if (e1 instanceof FileProblem) throw e1;
+        if (e1 instanceof FileProblem || e1.sent) throw e1; // a file that went to the server is never sent a second time on its own
         // first runs sometimes fail while the converter downloads; try the file once more before giving up
         console.warn('retrying after', e1);
         status(`${f.name}: something went wrong loading the converter, trying again...`);
@@ -489,7 +492,9 @@ async function convertAll(files, open, job) {
       if (!live()) return;
       const { r, again } = got;
       if (!again) open.splice(had).forEach((d) => Promise.resolve(d.destroy()).catch(() => {}));
-      const source = f.images ? {} : { sourceBytes: f.size, sourceSha256: await sha256Hex(f) };
+      const parts = f.images || [f], hashes = [];
+      for (const p of parts) hashes.push(await sha256Hex(p));
+      const source = { sourceBytes: parts.reduce((k, p) => k + p.size, 0), sourceSha256: hashes.every(Boolean) ? hashes.join(' ') : null };
       if (!live()) return;
       const stamp = (x) => { Object.assign(x.summary, { convertedAt: new Date().toISOString().slice(0, 19) + 'Z' }, source); return x; };
       results.left--;
@@ -555,7 +560,7 @@ async function convertAll(files, open, job) {
   }
   if (!n && failed.length) {
     // a load or read error, not an empty statement: say so and offer a retry with the same files
-    $('#status').textContent = `The converter could not finish (${failed.find((x) => !x.file).error}). This is usually a slow or interrupted download. `;
+    $('#status').textContent = `The converter could not finish (${failed.find((x) => !x.file).error}). ${server ? '' : 'This is usually a slow or interrupted download. '}`;
     const a = document.createElement('a'); a.href = '#'; a.textContent = 'Try again';
     a.addEventListener('click', (e) => { e.preventDefault(); handle(given); });
     $('#status').append(a, '.');
@@ -580,6 +585,8 @@ drop.addEventListener('drop', (e) => { const f = [...e.dataTransfer.files]; if (
 document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => { const mine = results; download(b.dataset.fmt).catch((e) => { if (mine === results) status('Export failed: ' + e.message); }); }));
 $('#sample').addEventListener('click', async (e) => {
   e.preventDefault();
-  const b = await fetch('/samples/sample-bank-statement.pdf').then((r) => r.blob());
+  let b;
+  try { b = await fetch('/samples/sample-bank-statement.pdf').then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }); }
+  catch (e1) { status('The sample could not be downloaded. Check your connection and try again.'); return; }
   handle([new File([b], 'sample-bank-statement.pdf', { type: 'application/pdf' })]);
 });
