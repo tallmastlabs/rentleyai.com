@@ -57,7 +57,7 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 <p id="dm" role="status"></p>
 <p id="pc-only">On your computer, there’s a button here that you drag into OBS.</p>
 <details id="paste"><summary>Rather paste, or nothing happened?</summary>
-<p>Copy the address. In OBS, press + under Sources, pick <b>Browser</b> and press OK. Replace what’s in <b>URL</b> with the address, set <b>Width</b> to 1920 and <b>Height</b> to 1080, and press OK. On Windows, dragging doesn’t work if OBS runs as administrator, but pasting does.</p>
+<p>Copy the address. In OBS, press + under Sources, pick <b>Browser</b>, then press OK or Add a new Browser. Replace what’s in <b>URL</b> with the address, set <b>Width</b> to 1920 and <b>Height</b> to 1080, and press OK. On Windows, dragging doesn’t work if OBS runs as administrator, but pasting does.</p>
 <input id="u" readonly aria-label="Your address for OBS"><button id="copy">Copy the address for OBS</button></details></li>
 <li>A code appears on the picture. In the browser where you’re already signed in to Twitch, open <a href="https://www.twitch.tv/activate" target="_blank" rel="noopener">twitch.tv/activate</a>, type the code and press Authorize. Rentley made this app in December, so Twitch may warn you that it’s new and not run by Twitch. It asks for one thing, to view your chat. You can remove it at any time under Connections in your Twitch settings.</li>
 <li><b>Twitch then shows a page called Connections, with a list of apps. That means it worked.</b> Don’t connect anything there, just close it. The picture in OBS says “Connected” with your channel’s name. OBS remembers it, so you do this once.</li>
@@ -94,6 +94,7 @@ $('share').onclick=function(){var b=$('share'),u='https://rentleyai.com/free';hi
 if(ended){$('over').hidden=false;$('setup').hidden=$('go').hidden=true;$('phone').style.display='none';return}
 function make(){$('vv').textContent=$('v').value;$('u').value='https://rentleyai.com/brb-live/?obs&'+new URLSearchParams({top:$('t').value.trim(),bottom:$('b').value.trim(),volume:$('v').value});$('drag').href=$('u').value+'&layer-name=Chat%20Broke%20My%20BRB'}
 ['t','b','v'].forEach(function(i){$(i).oninput=make});make();
+$('drag').onpointerdown=function(){getSelection().removeAllRanges()};
 var dragged;$('drag').ondragstart=function(){if(!dragged){dragged=1;hit('brb-live-drag','Started dragging the free game into OBS')}};$('drag').ondragend=function(){$('paste').open=true;$('dm').textContent='Now press Yes in OBS. If OBS didn’t ask, try again or paste instead:'};
 $('drag').onclick=function(e){e.preventDefault();$('dm').textContent='Hold the mouse button down on it and drag it onto the big preview in OBS.'};
 $('copy').onclick=function(){var b=$('copy');$('u').select();(navigator.clipboard?navigator.clipboard.writeText($('u').value):Promise.reject()).catch(function(){document.execCommand('copy')}).then(function(){b.textContent='Copied. Paste it into OBS';setTimeout(function(){b.textContent='Copy the address for OBS'},4000)});if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'brb-live-copy',title:'Copied the free OBS address',event:true})}
