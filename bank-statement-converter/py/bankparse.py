@@ -105,7 +105,8 @@ def _names_shop(desc):
 _PEND_NOTE = 'Listed as pending: not posted to the account yet. Leave it out if it appears again on the next statement.'
 _PEND_IN = 'Listed as pending, but the closing balance printed on the statement already counts it.'
 _PEND_HEAD = re.compile(r'^\s*pending\s*(transactions?|activity|items?|purchases?|charges?)?\s*(\(\s*\d+\s*\))?\s*:?\s*$', re.I)
-_POST_HEAD = re.compile(r'^\s*(?:(posted|completed|cleared|booked)|(posted|completed|cleared|recent|account|all)?\s*(transactions?|activity|items?|purchases?))(\s+(history|details?))?\s*(\(\s*\d+\s*\))?\s*:?\s*$', re.I)
+_POST_HEAD = re.compile(r"^(?=(\W*[^\W\d_][\w'&/-]*){1,6}\W*(\(?\d+\)?\W*)?$)(?!.*\b(pending|processing|authori[sz]\w+|not\s+(yet\s+)?posted|unposted)\b)"
+                        r".*\b(posted|completed|cleared|booked|settled|processed|(transactions?|activity|items?|purchases?|payments?|deposits?|withdrawals?|credits?|debits?)(\s+(history|details?))?\W*(\(?\d+\)?\W*)?$)", re.I)
 _PEND_NONE = re.compile(r'^\W*(there\s+are\s+|you\s+have\s+)?no\s+pending\b(?!.*\d[.,]\d\d)', re.I)
 FOOTER = re.compile(r'^page\s+\d+(\s+of\s+\d+)?$|^\d+\s+of\s+\d+$|^\d{1,3}$', re.I)
 
@@ -717,10 +718,13 @@ _MONEY_IN = re.compile(r'^(direct\s+dep|((mobile|cash|atm|check|cheque|opening|i
 
 
 _CARD_NAME = re.compile(r'\b(visa|master\s?card|american\s+express|amex|discover\s+(card|it)|diners\s+club)\b', re.I)
-_NOT_CARD = re.compile(r'\b(debit|prepaid|pre-paid|gift|lost|stolen|call|protect|apply|offer)\b', re.I)
+_NOT_CARD = re.compile(r'\b(debit|prepaid|pre-paid|gift|lost|stolen|call|protect|apply|offer|accept\w*|(check|cheque|atm|cash|bank)\s+card)\b', re.I)
 _PAID_CARD = re.compile(r'payment.*thank\s*you|thank\s*you.*payment|payment\s+received', re.I)
-_OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?card)\s+debit|savings|che(cking|que\s+account)|current\s+account)\b', re.I)
-_PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer|your)\b', re.I)       # 'Pay from your checking account' stands on cards too
+_OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?card)\s+debit|(check|cheque|atm)\s+card|savings|che(cking|que\s+account)|current\s+account)\b', re.I)
+_PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay from your checking account' stands on cards too
+
+_PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic)\W+)?payment\W*$', re.I)
+_WAGES = re.compile(r'direct\s+dep|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
 
 
 def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
@@ -730,6 +734,8 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     rows = [t for t in txs if t.get('_amt')]
     if not rows or opening is None or closing is None or any(t.get('_side') in ('debit', 'credit') for t in rows):
         return False
+    # 'VISA PLATINUM' as a title, not in a sentence
+    title = any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) and len(re.findall(r'[A-Za-z]{2,}', x)) <= 8 for x in above)
     lower = lambda t: t.get('_mark') in ('-', 'CR')
     if not any(abs(opening + sum(-t['_amt'] if lower(t) else t['_amt'] for t in some) - closing) < 0.006 for some in (rows, [t for t in rows if not t.get('_held')])):
         return False
@@ -738,13 +744,16 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if any(_PAID_CARD.search(t['description']) for t in raises) and not paid:
         return False
     if any(_OWN_MONEY.search(x) and not _PAY_FROM.search(x) for x in above) or any(_DEBIT_HEAD.match(x) for x in heads) \
-            or any(_BANK_IN.search(t['description']) for t in raises) or any(_BANK_OUT.search(re.sub(r'credit\s+card\s+(?=payment|pmt)', '', t['description'], flags=re.I)) for t in lowers):
+            or any((_WAGES if title else _BANK_IN).search(t['description']) for t in raises) or any(_BANK_OUT.search(re.sub(r'credit\s+card\s+(?=payment|pmt)', '', t['description'], flags=re.I)) for t in lowers):
         return False
-    pays = any(_BANK_OUT.search(t['description']) for t in lowers)      # 'Credit card payment - thank you' stands on both ends of it
     plain = ' '.join(heads)
+    prev = bool(re.search(r'\bprevious\s+balance', plain, re.I))
+    if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
+        return True if prev else None
+    pays = any(_BANK_OUT.search(t['description']) for t in lowers)      # 'Credit card payment - thank you' stands on both ends of it
     named = any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) or any(re.match(r'\W*purchases?\b', x, re.I) for x in heads)
     maybe = any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above)      # 'ACME CARDS LTD' is a customer
-    both = bool(re.search(r'\bprevious\s+balance', plain, re.I) and re.search(r'\bnew\s+balance', plain, re.I))
+    both = prev and bool(re.search(r'\bnew\s+balance', plain, re.I))
     more = len(raises) > len(lowers)
     if pays:
         return True if paid and named and both else None if named or both else False
@@ -1292,7 +1301,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 amt, mark, side, bal = bal, ms[0][1][1], 'amount', None
         t['_amt'], t['_mark'], t['_side'], t['balance'], t['_bmark'] = amt, mark, side, bal, bmark
 
-    asked = False if is_card or prepaid else _reads_as_card(txs, opening, closing, *title_lines, has_bal_col)
+    asked = False if is_card or prepaid else _reads_as_card(txs, opening, closing if closing is not None or not txs else txs[-1].get('balance'), *title_lines, has_bal_col)
     is_card = is_card or asked is True
     # sign: explicit evidence first
     for t in txs:
@@ -1470,7 +1479,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     total = round(sum(t['amount'] for t in txs if t['amount'] is not None), 2)
     reconciled = None
     held = round(sum(t['amount'] or 0 for t in txs if t.get('_held')), 2)
-    if held and opening is not None and closing is not None:
+    if any(t.get('_held') for t in txs) and opening is not None and closing is not None:
         # does the printed closing balance count the pending rows? Then they belong to it; if not, it adds up without them
         flip = -1 if is_card and not has_bal_col else 1
         if abs(opening + flip * total - closing) < 0.01:
@@ -1512,8 +1521,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     'balanceCheck': t.get('balanceCheck'), 'page': t['page'], **({'note': t['note']} if t.get('note') else {}), **({'pending': True} if t.get('_held') else {})})
     dates = [t['date'] for t in txs if t['date']]
     summary = {'transactions': len(out), 'openingBalance': opening, 'closingBalance': closing,
-               'totalCredits': round(sum(t['credit'] or 0 for t in out), 2), 'totalDebits': round(sum(t['debit'] or 0 for t in out), 2),
-               'netChange': total, 'reconciled': reconciled, 'rowsFailingBalanceCheck': mism,
+               'totalCredits': round(sum(t['credit'] or 0 for t in out if not t.get('pending')), 2),
+               'totalDebits': round(sum(t['debit'] or 0 for t in out if not t.get('pending')), 2),
+               'netChange': total if not any(t.get('pending') for t in out) else round(sum(t['amount'] or 0 for t in out if not t.get('pending')), 2), 'reconciled': reconciled, 'rowsFailingBalanceCheck': mism,
                'firstDate': min(dates).isoformat() if dates else None, 'lastDate': max(dates).isoformat() if dates else None,
                'statementType': 'credit card' if is_card else 'bank', 'numberFormat': style, 'dayFirstDates': dayfirst}
     if order_unsure and any(d[0] != d[1] for d in num_dates):
@@ -1697,7 +1707,7 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages):
             if not r['summary'].get('reconciled'):
                 # nothing in this section settles its signs: the whole statement showed more rows to judge them by
                 r['transactions'] = res['transactions'][k:k + n]
-                got = [t['amount'] or 0 for t in r['transactions']]
+                got = [t['amount'] or 0 for t in r['transactions'] if not t.get('pending')]
                 r['summary'].update(totalCredits=round(sum(a for a in got if a > 0), 2), totalDebits=round(-sum(a for a in got if a < 0), 2), netChange=round(sum(got), 2))
             k += n
     txs, accts = [], []
