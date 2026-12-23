@@ -60,7 +60,7 @@
   }
   const numStr = (n) => (Number.isInteger(n) ? String(n) : String(Number(n.toPrecision(15))));
 
-  // Returns [{ sheet, head, rows }] for every visible sheet that has data.
+  // Returns [{ sheet, head, ids, rows }] for every visible sheet that has data.
   // opts.typed (with raw): number cells come back as JS numbers and TRUE/FALSE as booleans; text cells stay strings.
   // opts.raw: return every sheet as {sheet, grid} (rows of cells, empty rows kept between filled ones), no header guessing.
   async function readXlsx(buf, opts = {}) {
@@ -114,14 +114,18 @@
       if (!filled.length) continue;
       const width = Math.max(...filled.map((r) => { let w = 0; r.forEach((c, i) => { if (ne(c)) w = i + 1; }); return w; }));
       if (width > 2) { let k = 0; while (k < filled.length - 1 && filled[k].filter(ne).length === 1) k++; filled = filled.slice(k); }
-      const seen = new Map();
-      const head = Array.from({ length: width }, (_, i) => {
-        const name = String(filled[0][i] ?? '').trim() || `column${i + 1}`;
-        const n = seen.get(name) ?? 0; seen.set(name, n + 1);
-        return n ? `${name}_${n + 1}` : name;
+      const seen = new Map(); const ids = []; // ids: a heading, the nth repeat of one, or a column without a heading
+      const names = Array.from({ length: width }, (_, i) => String(filled[0][i] ?? '').trim());
+      const taken = new Set(names.map((h, i) => h || `column${i + 1}`)); const used = new Set();
+      const head = names.map((h, i) => {
+        const base = h || `column${i + 1}`; const n = h ? (seen.get(h) ?? 0) + 1 : 1; if (h) seen.set(h, n);
+        ids.push({ kind: h ? (n === 1 ? 'name' : 'repeat') : 'none', base, n });
+        if (!used.has(base)) { used.add(base); return base; }
+        let x = 2; while (taken.has(`${base}_${x}`)) x++;
+        taken.add(`${base}_${x}`); return `${base}_${x}`;
       });
       const rows = filled.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
-      if (rows.length) out.push({ sheet: s.name, head, rows });
+      if (rows.length) out.push({ sheet: s.name, head, ids, rows });
     }
     return out;
   }

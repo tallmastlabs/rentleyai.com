@@ -1419,7 +1419,10 @@
       const status=cfg.diag?(cfg.bad?'Check command fields':s.hits?'Chat received  ·  '+s.hits:'Waiting for '+cfg.cmd.ping):
         s.saves+' caught  ·  '+s.loot+' cut  /  Best  '+book.record+' caught, '+book.best+' cut'+(s.leaders[0]?'     ★  '+s.leaders[0].join('  ·  '):'')+
         '     '+cfg.cmd.swap+' to switch     '+(storage==='session'?'Session only':'Break '+s.round);
-      txt(status,960,1041,37,'#c4d1e5',650,'center',1800)
+      // Free version only: its own address, 8 seconds a minute, never while a letter is falling or with a message up.
+      const site=!live(s)&&!notice&&!cfg.diag&&s.hits&&t%60>52&&window.BRB_GAME?.site;
+      if(site)txt('Want this on your stream? It’s free: '+site,960,1041,37,cream,750,'center',1800);
+      else txt(status,960,1041,37,'#c4d1e5',650,'center',1800)
     }
   }
 

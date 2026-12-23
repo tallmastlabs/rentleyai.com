@@ -20,6 +20,16 @@ function sniffDelimiter(text) {
   return best;
 }
 
+/** a, a, a_2 becomes a, a_3, a_2: a repeated heading never takes a name another column already has. */
+function uniqueNames(names) {
+  const taken = new Set(names); const seen = new Set();
+  return names.map((name) => {
+    if (!seen.has(name)) { seen.add(name); return name; }
+    let n = 2; while (taken.has(`${name}_${n}`)) n++;
+    const s = `${name}_${n}`; taken.add(s); seen.add(s); return s;
+  });
+}
+
 /** RFC 4180 CSV: quotes, doubled quotes, CRLF, newlines inside quotes. Returns {head, rows}. */
 function parseCsv(text, delimiter) {
   text = text.replace(/^﻿/, '');
@@ -42,13 +52,17 @@ function parseCsv(text, delimiter) {
   }
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   if (!rows.length) return { head: [], rows: [], delimiter: d, openLine: q ? openLine : 0 };
-  const seen = new Map();
-  const head = rows[0].map((h, i) => {
-    let name = h.trim() || `column${i + 1}`;
-    const n = seen.get(name) || 0; seen.set(name, n + 1);
-    return n ? `${name}_${n + 1}` : name;
+  // Cells past the last heading get a column of their own (column5, ...), so nothing is dropped.
+  let width = rows[0].length; let wide = 0;
+  for (const r of rows.slice(1)) { let w = r.length; while (w > rows[0].length && r[w - 1].trim() === '') w--; if (w > rows[0].length) wide++; if (w > width) width = w; }
+  const head = uniqueNames(Array.from({ length: width }, (_, i) => (rows[0][i] ?? '').trim() || `column${i + 1}`));
+  // What each column is, for matching it with other files: a heading, the nth repeat of one, or a column without a heading.
+  const times = new Map();
+  const ids = head.map((h, i) => {
+    const base = (rows[0][i] ?? '').trim(); if (!base) return { kind: 'none', base: `column${i + 1}`, n: 1 };
+    const n = (times.get(base) || 0) + 1; times.set(base, n); return { kind: n === 1 ? 'name' : 'repeat', base, n };
   });
-  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0 };
+  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0, wide, ids };
 }
 
 function flatten(obj, prefix = '', out = {}, depth = 0) {
@@ -61,15 +75,17 @@ function flatten(obj, prefix = '', out = {}, depth = 0) {
   return out;
 }
 
+/** A long id such as 9007199254740993 is rounded when read as a number: keep its own digits, as text. */
+const exact = (k, v, ctx) => (typeof v === 'number' && !Number.isSafeInteger(v) && /^-?\d+$/.test(ctx?.source || '') ? ctx.source : v);
 function parseFile(name, text) {
   const t = text.replace(/^﻿/, '').trimStart();
   if (/\.jsonl?$/i.test(name) || t.startsWith('[') || t.startsWith('{')) {
     let items;
-    if (t.startsWith('[')) items = JSON.parse(t);
+    if (t.startsWith('[')) items = JSON.parse(t, exact);
     else {
-      try { const j = JSON.parse(t); const lists = j && typeof j === 'object' ? Object.values(j).filter((v) => Array.isArray(v) && v.length && v.every((x) => x && typeof x === 'object')) : [];
+      try { const j = JSON.parse(t, exact); const lists = j && typeof j === 'object' ? Object.values(j).filter((v) => Array.isArray(v) && v.length && v.every((x) => x && typeof x === 'object')) : [];
         items = Array.isArray(j?.items) ? j.items : Array.isArray(j?.data) ? j.data : lists.length === 1 ? lists[0] : [j]; }
-      catch { items = t.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l)); }
+      catch { items = t.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l, exact)); }
     }
     const rows = items.map((x) => (x && typeof x === 'object' ? flatten(x) : { value: x }));
     const head = []; const hs = new Set();
@@ -77,7 +93,7 @@ function parseFile(name, text) {
     return { head, rows, kind: 'JSON' };
   }
   const p = parseCsv(text, /\.tsv$/i.test(name) ? '\t' : '');
-  return { head: p.head, rows: p.rows, openLine: p.openLine, kind: p.delimiter === '\t' ? 'TSV' : p.delimiter === ',' ? 'CSV' : `CSV (${p.delimiter})` };
+  return { head: p.head, rows: p.rows, openLine: p.openLine, wide: p.wide, ids: p.ids, kind: p.delimiter === '\t' ? 'TSV' : p.delimiter === ',' ? 'CSV' : `CSV (${p.delimiter})` };
 }
 
 // ---------- normalising ----------
@@ -118,14 +134,18 @@ function lev(a, b, max) {
   }
   return prev[b.length];
 }
-const digitsOf = (s) => s.replace(/\D/g, '');
+const digitsOf = (s) => s.replace(/[^\d\u0001]/g, '');
+const numbersOf = (s) => s.split('\u0001').map((c) => (c.match(/\d+/g) || []).join(' ')).join('\u0001');
 /** Near match: numbers must be identical (so ID 10041 never matches 10042), the rest within the edit budget. */
-const similar = (a, b, t) => {
-  if (digitsOf(a) !== digitsOf(b)) return false;
-  const m = Math.max(a.length, b.length); if (!m) return true; if (Math.min(a.length, b.length) < 4) return false;
+const similar = (a, b, t, sorted = false) => {
+  // With the words sorted, 234-10001 and 1000-1234 have the same digits in a row: compare number by number there.
+  if (sorted ? numbersOf(a) !== numbersOf(b) : digitsOf(a) !== digitsOf(b)) return false;
+  const size = (s) => s.replace(/\u0001+/g, ' ').trim().length; // empty columns don't add to the budget
+  const m = Math.max(size(a), size(b)); if (!m) return true; if (Math.min(size(a), size(b)) < 4) return false;
   const max = Math.floor(m * (1 - t)); return lev(a, b, max) <= max;
 };
-const tokenSort = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').sort().join(' ');
+// Word order inside a column doesn't matter; which column a word is in does.
+const tokenSort = (s) => s.split('\u0001').map((c) => c.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').sort().join(' ')).join('\u0001');
 /**
  * Groups near-identical keys without chaining: a key joins a group only if it is similar to that
  * group's first key. Candidates come from neighbours in three sorted orders (as-is, word-sorted, reversed).
@@ -145,7 +165,7 @@ function fuzzyGroups(keys, threshold, window = 8) {
     rep[i] = i;
     for (const j of cand[i]) {
       if (j >= i || rep[j] !== j) continue; // only earlier group leaders
-      if (similar(keys[i], keys[j], threshold) || similar(ts[i], ts[j], threshold)) { rep[i] = j; break; }
+      if (similar(keys[i], keys[j], threshold) || similar(ts[i], ts[j], threshold, true)) { rep[i] = j; break; }
     }
   }
   return new Map(keys.map((k, i) => [k, keys[rep[i]]]));
@@ -155,21 +175,67 @@ function fuzzyGroups(keys, threshold, window = 8) {
 const files = []; // {name, head, rows, kind}
 let result = null; // {columns, kept, dupes}
 
+/**
+ * Which column each heading goes to, decided once for all files, so a heading means the same column everywhere.
+ * Loose: headings that differ only in case, spaces, _ - or . share a column, except those that stand side by side
+ * in some file ("First Name" and "first_name"): each of those keeps its own, and so do its repeats.
+ * A second "code" is called code_2. A file with a real "code_2" shares that column, unless some file has both.
+ * Returns the column names, a heading-to-column map for each file, and what each column is made of (for keeping ticks).
+ */
 function columnsUnion(matchLoose) {
-  const cols = []; const map = new Map(); // key -> display name
-  for (const f of files) for (const h of f.head) {
-    const k = matchLoose ? headerKey(h) : h;
-    if (!map.has(k)) { map.set(k, h); cols.push(h); }
+  const key = (s) => (matchLoose && headerKey(s)) || s;
+  const all = files.map((f) => f.head.map((h, i) => f.ids?.[i] || { kind: 'name', base: h, n: 1 }));
+  const apart = new Set();
+  for (const heads of all) {
+    const seen = new Map();
+    for (const { kind, base } of heads) {
+      if (kind !== 'name') continue;
+      if (seen.has(key(base))) apart.add(base).add(seen.get(key(base))); else seen.set(key(base), base);
+    }
   }
-  return { cols, canon: (h) => map.get(matchLoose ? headerKey(h) : h) };
+  const first = new Map(); const same = new Map(); // key -> first spelling; heading -> the heading it shares a column with
+  for (const { kind, base } of all.flat()) {
+    if (kind !== 'name' || same.has(base)) continue;
+    if (!first.has(key(base))) first.set(key(base), base);
+    same.set(base, apart.has(base) ? base : first.get(key(base)));
+  }
+  const groups = new Map(); // one per column, in the order they first appear
+  const where = all.map((heads, fi) => heads.map((h) => {
+    const base = h.kind === 'none' ? h.base : same.get(h.base); const id = JSON.stringify([h.kind === 'none', base, h.n]);
+    if (!groups.has(id)) groups.set(id, { id, base, n: h.n, none: h.kind === 'none', files: new Set(), parts: new Set() });
+    const g = groups.get(id); g.files.add(fi); g.parts.add(JSON.stringify([h.kind === 'none', h.base, h.n])); return id;
+  }));
+  const joined = new Map();
+  for (const g of groups.values()) {
+    if (g.n < 2) continue;
+    const name = `${g.base}_${g.n}`; const real = same.get(name) ?? first.get(key(name)); if (real === undefined) continue;
+    const to = groups.get(JSON.stringify([false, real, 1]));
+    // Two headings kept apart ("a" and "A") must not meet again through their repeats.
+    if ([...g.files].some((x) => to.files.has(x)) || (to.from !== undefined && to.from !== g.base)) continue;
+    to.from = g.base;
+    for (const x of g.files) to.files.add(x); for (const x of g.parts) to.parts.add(x);
+    joined.set(g.id, to);
+  }
+  const taken = new Set([...groups.values()].filter((g) => !g.none && g.n === 1).map((g) => g.base));
+  const cols = []; const parts = [];
+  for (const id of new Set(where.flat())) {
+    const g = joined.get(id) || groups.get(id); if (g.name !== undefined) continue;
+    g.name = g.base;
+    if (g.n > 1 || g.none) { let n = g.n; while (taken.has(g.name = n > 1 ? `${g.base}_${n}` : g.base)) n++; taken.add(g.name); }
+    cols.push(g.name); parts.push(g.parts);
+  }
+  const maps = files.map((f, fi) => new Map(f.head.map((h, i) => [h, (joined.get(where[fi][i]) || groups.get(where[fi][i])).name])));
+  return { cols, maps, parts };
 }
+/** A name of our own for an added column that no column in the files has. */
+const freeName = (name, cols) => { let s = name; for (let n = 2; cols.includes(s); n++) s = `${name}_${n}`; return s; };
 
 function renderFiles() {
   const ul = $('#filelist');
   ul.innerHTML = '';
   for (const [i, f] of files.entries()) {
     const li = document.createElement('li');
-    li.textContent = `${f.name}: ${f.rows.length.toLocaleString()} rows, ${f.head.length} columns (${f.kind}) `;
+    li.textContent = `${f.name}: ${f.rows.length.toLocaleString()} rows, ${f.head.length} columns (${f.kind})${f.wide ? `. ${f.wide.toLocaleString()} row${f.wide === 1 ? ' has' : 's have'} more cells than there are headings: the extra cells are in added columns` : ''} `;
     const x = document.createElement('button'); x.className = 'link'; x.textContent = 'remove';
     x.onclick = () => { files.splice(i, 1); renderFiles(); };
     li.appendChild(x); ul.appendChild(li);
@@ -182,12 +248,13 @@ function renderFiles() {
 }
 
 function renderKeyPicker() {
-  const { cols } = columnsUnion($('#loose').checked);
-  const box = $('#keys'); const prev = new Set([...box.querySelectorAll('input:checked')].map((i) => i.value));
+  const { cols, parts } = columnsUnion($('#loose').checked);
+  // A column can get another name, or split in two, when a file is added or removed: keep the tick on what it holds.
+  const box = $('#keys'); const prev = new Set([...box.querySelectorAll('input:checked')].flatMap((i) => [...i.parts]));
   box.innerHTML = '';
-  for (const c of cols) {
+  for (const [at, c] of cols.entries()) {
     const l = document.createElement('label'); l.className = 'chip';
-    const i = document.createElement('input'); i.type = 'checkbox'; i.value = c; i.checked = prev.has(c);
+    const i = document.createElement('input'); i.type = 'checkbox'; i.value = c; i.parts = parts[at]; i.checked = [...parts[at]].some((x) => prev.has(x));
     l.appendChild(i); l.append(' ' + c); box.appendChild(l);
   }
 }
@@ -200,7 +267,7 @@ async function addFiles(list) {
       if (/\.xls[xm]?$/i.test(file.name)) {
         const sheets = await window.readXlsx(await file.arrayBuffer());
         if (!sheets.length) { $('#status').textContent = `${file.name}: no rows found.`; continue; }
-        for (const s of sheets) files.push({ name: sheets.length > 1 ? `${file.name} [${s.sheet}]` : file.name, head: s.head, rows: s.rows, kind: 'Excel' });
+        for (const s of sheets) files.push({ name: sheets.length > 1 ? `${file.name} [${s.sheet}]` : file.name, head: s.head, ids: s.ids, rows: s.rows, kind: 'Excel' });
         ev('csvmd-add-xlsx');
       } else {
         const text = await file.text();
@@ -222,19 +289,21 @@ async function addFiles(list) {
 function merge() {
   const t0 = performance.now();
   const loose = $('#loose').checked;
-  const { cols, canon } = columnsUnion(loose);
+  const { cols, maps } = columnsUnion(loose);
   const keys = [...$('#keys').querySelectorAll('input:checked')].map((i) => i.value);
   const o = { trim: $('#trim').checked, ignoreCase: $('#icase').checked, urls: $('#urls').checked, digits: $('#digits').checked };
   const keepLast = $('#keep').value === 'last';
   const addSource = $('#source').checked;
   const skipBlankKeys = $('#blankkeys').checked;
-  const columns = addSource ? [...cols, 'source_file'] : cols;
+  const sourceCol = freeName('source_file', cols);
+  const columns = addSource ? [...cols, sourceCol] : cols;
+  const dupCol = freeName('duplicate_of', columns);
 
   const all = []; const fileOf = [];
   files.forEach((f, fi) => { for (const r of f.rows) {
     const out = {};
-    for (const [k, v] of Object.entries(r)) { const c = canon(k); if (out[c] == null || out[c] === '') out[c] = v; }
-    if (addSource) out.source_file = f.name;
+    for (const [k, v] of Object.entries(r)) out[maps[fi].get(k)] = v;
+    if (addSource) out[sourceCol] = f.name;
     all.push(out); fileOf.push(fi);
   } });
   const keyOf = (r) => {
@@ -258,8 +327,8 @@ function merge() {
     const k = canonKey ? canonKey.get(raw) : raw;
     if (!idx.has(k)) { idx.set(k, { at: kept.length, raw }); kept.push(r); return; }
     const hit = idx.get(k); if (hit.raw !== raw) fuzzyHits++;
-    if (keepLast) { dupes.push({ ...kept[hit.at], duplicate_of: show(r) }); kept[hit.at] = r; hit.raw = raw; }
-    else dupes.push({ ...r, duplicate_of: show(kept[hit.at]) });
+    if (keepLast) { dupes.push({ ...kept[hit.at], [dupCol]: show(r) }); kept[hit.at] = r; hit.raw = raw; }
+    else dupes.push({ ...r, [dupCol]: show(kept[hit.at]) });
   });
   // Compare: the last file against all earlier files, on the same keys.
   let added = [], gone = [];
@@ -267,14 +336,15 @@ function merge() {
     const last = files.length - 1; const kOf = (n) => { const raw = rawKeys[n]; return raw == null ? null : (canonKey ? canonKey.get(raw) : raw); };
     const inLast = new Set(), inEarlier = new Set();
     all.forEach((r, n) => { const k = kOf(n); if (k != null) (fileOf[n] === last ? inLast : inEarlier).add(k); });
-    const seenA = new Set(), seenG = new Set();
+    const seenA = new Map(), seenG = new Map();
     all.forEach((r, n) => {
       const k = kOf(n); if (k == null) return;
-      if (fileOf[n] === last) { if (!inEarlier.has(k) && !seenA.has(k)) { seenA.add(k); added.push(r); } }
-      else if (!inLast.has(k) && !seenG.has(k)) { seenG.add(k); gone.push(r); }
+      if (fileOf[n] === last) { if (!inEarlier.has(k) && (keepLast || !seenA.has(k))) seenA.set(k, r); }
+      else if (!inLast.has(k) && (keepLast || !seenG.has(k))) seenG.set(k, r);
     });
+    added = [...seenA.values()]; gone = [...seenG.values()];
   }
-  result = { columns, kept, dupes, fuzzyHits, added, gone };
+  result = { columns, dupCol, kept, dupes, fuzzyHits, added, gone };
   const ms = Math.round(performance.now() - t0);
   $('#out').hidden = false;
   $('#summary').innerHTML = '';
@@ -386,7 +456,7 @@ function download(name, text, type) {
 $('#dl-csv').onclick = () => { download('merged-deduped.csv', '﻿' + toCsv(result.columns, result.kept), 'text/csv'); ev('csvmd-download-csv'); };
 $('#dl-tsv').onclick = () => { download('merged-deduped.tsv', toCsv(result.columns, result.kept, '\t'), 'text/tab-separated-values'); ev('csvmd-download-tsv'); };
 $('#dl-json').onclick = () => { download('merged-deduped.json', JSON.stringify(result.kept.map((r) => Object.fromEntries(result.columns.map((c) => [c, r[c] ?? '']))), null, 1), 'application/json'); ev('csvmd-download-json'); };
-$('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCsv([...result.columns, 'duplicate_of'], result.dupes), 'text/csv'); ev('csvmd-download-dupes'); };
+$('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCsv([...result.columns, result.dupCol], result.dupes), 'text/csv'); ev('csvmd-download-dupes'); };
 $('#dl-new').onclick = () => { download('new-rows.csv', '\ufeff' + toCsv(result.columns, result.added), 'text/csv'); ev('csvmd-download-new'); };
 $('#dl-gone').onclick = () => { download('missing-rows.csv', '\ufeff' + toCsv(result.columns, result.gone), 'text/csv'); ev('csvmd-download-gone'); };
 $('#merge').onclick = merge;
