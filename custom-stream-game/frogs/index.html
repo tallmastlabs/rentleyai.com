@@ -86,7 +86,7 @@ var c=document.createElement('canvas');if(!c.getContext('webgl2'))document.docum
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){window.__off=!e[e.length-1].isIntersecting;if(!window.__off)held.splice(0).forEach(function(f){R(f)})}).observe(document.querySelector('.stage'));
 var sent=false;window.started=function(){if(sent)return;sent=true;var n=0;(function go(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'custom-frogs-demo-start',title:'Frog example played',event:true});else if(n++<20)setTimeout(go,1000)})()}})();
 </script>
-<script src="widget.js"></script>
+<script src="widget.js?v=1.1"></script>
 <script>
 addEventListener('DOMContentLoaded',()=>{const $=i=>document.getElementById(i);if(document.documentElement.className==='nogl')return;$('f').onsubmit=e=>e.preventDefault();$('m').addEventListener('focus',()=>{if(innerWidth<=860)[350,800].forEach(t=>setTimeout(()=>document.querySelector('.play').scrollIntoView(),t))});const go=()=>{const I=window.ICE;if(!I)return setTimeout(go,60);I.F.volume=0;I.F.showMsg='all';
 let dare=/[?&]dare\b/.test(location.search);if(dare)$('s').value=0;
