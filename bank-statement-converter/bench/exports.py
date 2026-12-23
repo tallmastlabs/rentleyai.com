@@ -117,4 +117,17 @@ ok('pending notes', [bool(t.get('note')) for t in r['transactions']] == [True, F
 r['transactions'][0]['amount'] = None
 ok('rows left out of OFX are named', any(n.startswith('1 row without') for n in e.notes([('p.pdf', r)], 'ofx')), e.notes([('p.pdf', r)], 'ofx'))
 ok('the file with no currency is named', any('p.ofx' in n and 'uk.ofx' not in n for n in e.notes([('p.pdf', r), G], 'ofx')), e.notes([('p.pdf', r), G], 'ofx'))
+r, x = out('t', [yj, 'Opening Balance 500.00', HD, row('01/03', 'CAFE', '-5.00', '495.00'), [(40, '01/04'), (110, 'HOTEL EUR 100.00 @ 1.1000')], [(-380, '-110.00'), (-540, '385.00')], row('01/06', 'SHOP', '-5.00', '380.00'), 'Closing Balance 380.00'])
+ok('a rate on the first line, the amount on the next', [(t['date'][-2:], t['amount']) for t in r['transactions']] == [('03', -5), ('04', -110), ('06', -5)], r['transactions'])
+r, x = out('t', ['PREPAID VISA CARD', yj, 'Previous Balance 100.00', 'Purchases and other debits', HD[:3], row('01/03', 'MERCHANT REFUND', '20.00'), 'New Balance 80.00'])
+ok('a prepaid card stays one when only debt arithmetic fits', b'CREDITCARD' not in x[0][1], x)
+def users(h): return ['CREDIT CARD STATEMENT', yj, 'Previous Balance 50.00', 'ALEX ' + h + '1111', HD[:3], row('01/03', 'SHOP', '20.00'), 'SAM ' + h + '2222', HD[:3], row('01/05', 'CAFE', '5.00'), 'New Balance 75.00']
+for h in ('Card ending ', 'Account ending in '):
+    r, x = out('t', users(h))
+    ok('two cardholders, one account: ' + h, len(x) == 1 and tag('BALAMT', x[0][1]) == ['-75.00'] and tag('TRNAMT', x[0][1]) == ['-20.00', '-5.00'], [(tag('BALAMT', t), tag('TRNAMT', t)) for _, t in x])
+def visa(per, op, rows, cl): return ['VISA CREDIT CARD STATEMENT', 'Account Number 4444333322221111', 'Statement Period: ' + per, f'Previous Balance {op}', HD[:3]] + rows + [f'New Balance {cl}']
+mar = parse(visa('03/01/2026 to 03/31/2026', '100.00', [row('03/05', 'SHOP', '10.00')], '110.00'))
+apr = parse(visa('04/01/2026 to 04/30/2026', '110.00', [row('04/05', 'PHONE SHOP', '15.00'), [(110, 'VERIZON PREPAID')], row('04/09', 'PAYMENT THANK YOU', '-60.00')], '65.00'))
+x = e.import_files([('march.pdf', mar), ('april.pdf', apr)], 'ofx')
+ok("a shop's 'prepaid' doesn't change the statement", len(x) == 1 and tag('TRNAMT', x[0][1]) == ['-10.00', '-15.00', '60.00'], [(n, tag('TRNAMT', t)) for n, t in x])
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)

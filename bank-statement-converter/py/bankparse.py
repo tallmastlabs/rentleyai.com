@@ -605,7 +605,7 @@ _CARD_SURE = re.compile(r'minimum\s+payment\s+due|payment\s+due\s+date|new\s+bal
 _CARD_HEAD = re.compile(r'^\W*(\w+\s+){0,4}credit\s+card\s+(statement|account)(\s+(summary|details|activity|number|ending)\b.*)?\W*$', re.I)
 _CARD_MAYBE = re.compile(r'credit\s+limit|available\s+credit|minimum\s+payment|credit\s+card\s+(statement|account)', re.I)
 _DEBIT_HEAD = re.compile(r'^\W*(\w+\s+){0,4}(prepaid|debit)\s+((?!your|the|this|my\b)\w+\s+)?(card|(master\s?card|visa)(\s+card)?)\s+(statements?|accounts?)\b', re.I)
-_PREPAID = re.compile(r'^\W*(?!.*\b(your|get|try|apply|offer)\b)(\w+\s+){0,4}prepaid\b(\W+\w+){0,6}\W*$', re.I)       # a prepaid card holds the buyer's own money
+_PREPAID = re.compile(r'^\W*(?!.*\b(your|get|try|apply|offer|buy)\b)(\w+\s+){0,4}prepaid\s+(\w+\s+){0,2}(cards?|visa|master\s?card|debit|accounts?)\b(\W+\w+){0,6}\W*$', re.I)       # a prepaid card holds the buyer's own money
 _BANK_WORDS = re.compile(r'\b(checking|savings|share\s+draft|current\s+account|sort\s+code|overdraft|deposits?|withdrawals?|paid\s+in|paid\s+out|money\s+in|money\s+out)\b', re.I)
 _PAYS_CARD = re.compile(r'thank\s*you|payment\s+received|auto\s*pay\s+payment|online\s+payment\s+received', re.I)
 _CARD_COST = re.compile(r'\b(interest\s+charged?|finance\s+charge|late\s+(payment\s+)?fee|cash\s+advance)\b', re.I)
@@ -685,9 +685,12 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     style = number_style(all_tokens)
     fulltext = ' '.join(all_tokens)
     # a row that pays a credit card doesn't make the statement a card's: only lines that aren't rows say what it is
-    heads = [' '.join(w.t for w in l) for p in pages for l in lines_of(p)
-             if not (_date_parts(l, 0) and any(re.search(r'\d[.,]\d\d\b', w.t) for w in l[1:]))]
-    is_card = bool(CARD_HINT.search(' '.join(heads))) and not any(_PREPAID.match(x) for x in heads)
+    rowish = lambda l: _date_parts(l, 0) and any(re.search(r'\d[.,]\d\d\b', w.t) for w in l[1:])
+    all_lines = [l for p in pages for l in lines_of(p)]
+    first = next((k for k, l in enumerate(all_lines) if rowish(l)), len(all_lines))
+    heads = [' '.join(w.t for w in l) for l in all_lines if not rowish(l)]
+    prepaid = any(_PREPAID.match(' '.join(w.t for w in l)) for l in all_lines[:first])        # below the first row it can be a shop's text
+    is_card = bool(CARD_HINT.search(' '.join(heads))) and not prepaid
     if is_card and re.search(r'beginning\s+balance', fulltext, re.I) and re.search(r'\b(share|checking|savings)\b|deposits\s+and\s+other\s+(additions|credits)|withdrawals\s+and\s+other\s+(subtractions|debits)', fulltext, re.I):
         is_card = False   # credit union statement with a credit line or loan section, not a card statement
     # some statements print a '-' after every number, headers included ('Amount-  Balance-'): then it means nothing
@@ -867,7 +870,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     after_total = False     # after a section's 'Total ...' line, until the next dated row
     for pi, lines in enumerate(page_lines):
         prev_y = None; last_cont = None
-        for l in _split_multi(lines, style):
+        rows_ = _split_multi(lines, style)
+        for li, l in enumerate(rows_):
             hr = _header_roles(l)
             if hr and (check_summary or daily_bal) and not any(c[0] == 'desc' for c in hr):
                 continue        # 'Number  Date  Amount' / 'Date  Amount': the check summary's or daily balance table's own header
@@ -1013,6 +1017,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             fx = _FX_LINE.search(text) if txs else None
             if fx and dp and monies and text.rfind(monies[-1][0].t) >= fx.end():
                 fx = None       # 'HOTEL EUR 100.00 @ 1.1000   110.00': a purchase with its own amount, not the line under one
+            if fx and dp and li + 1 < len(rows_) and not _date_parts(rows_[li + 1], 0) and re.search(r'[A-Za-z]{4}', re.sub(r'exch\w*|rate', '', desc, flags=re.I)) \
+                    and not _FX_NAME.match(desc) and sum(1 for w in rows_[li + 1] if parse_money(w.t, style)) >= 1 and sum(1 for w in rows_[li + 1] if not parse_money(w.t, style)) <= 1:
+                fx, monies = None, []       # the same purchase with its own amount on the next line
+                desc = ' '.join(w.t for w in l[nd:])
             if fx and (cols or not dp and not (cur is not None and cur.get('_pending'))):
                 # the rate line under a foreign purchase: its amount is the foreign one, never a second purchase
                 mc = [c for c in (cols or []) if c[0] in ('debit', 'credit', 'amount', 'balance')]
@@ -1380,7 +1388,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         # a card statement's balance is money owed: purchases (negative here) raise it
         expect = opening - total if is_card and not has_bal_col else opening + total     # (with a balance column it is already turned round)
         reconciled = abs(expect - closing) < 0.01 and mism == 0
-        if not reconciled and not is_card and not has_bal_col and mism == 0 and total and abs(opening - total - closing) < 0.01 \
+        if not reconciled and not is_card and not prepaid and not has_bal_col and mism == 0 and total and abs(opening - total - closing) < 0.01 \
                 and re.search(r'\bcard\b', ' '.join(all_tokens[:60]), re.I) and re.search(r'\bnew\s+balance\b', fulltext, re.I) \
                 and any(re.match(r'\s*purchases?\b', ' '.join(w.t for w in l), re.I) for pl in page_lines for l in pl) \
                 and not _BANK_WORDS.search(fulltext):
@@ -1547,7 +1555,8 @@ def _parse_accounts(pages, page_width=612, ocr_pages=()):
     res = _parse_core(pages, page_width, ocr_pages)
     ctx = res.pop('_ctx', None)
     cuts = _account_sections(pages)
-    more = _account_sections(pages, True)
+    # cardholders on one card account have numbers of their own: they share its balance and stay together
+    more = _account_sections(pages, True) if res['summary']['statementType'] != 'credit card' else cuts
     if more != cuts:
         two = _split_accounts(pages, more, res, ctx, True, page_width, ocr_pages)
         if two:
