@@ -173,7 +173,7 @@ const parse = (p, input) => JSON.parse(p.globals.get('run')(JSON.stringify(input
 const REREADS = [[300, 'fast'], [350, 'best'], [350, 'fast'], [200, 'best'], [200, 'fast'], [250, 'best'], [250, 'fast']];
 const unsure = (sm) => sm.reconciled === false || (sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
 
-// The bytes of a chosen file, or a FileProblem when it is unreadable, empty or not a PDF. Runs before any upload too.
+// The bytes of a chosen file, or a FileProblem when it is unreadable, empty or plainly not a PDF.
 async function pdfBytes(file) {
   let data;
   try { data = new Uint8Array(await file.arrayBuffer()); }
@@ -183,29 +183,33 @@ async function pdfBytes(file) {
   return data;
 }
 
+// Opens a PDF with pdf.js. Only a file that really opens is ever uploaded, so this runs before an upload too (`upload`).
+async function openPdf(file, live, upload) {
+  const lib = await loadPdfjs();
+  const data = await pdfBytes(file);
+  let noPassword = false;
+  const task = lib.getDocument({ data, verbosity: 0, worker: pdfWorker });
+  task.onPassword = (cb, reason) => {
+    // the server takes no password, and a file that was replaced by a newer one must not ask for one
+    const p = upload || !live() ? null : prompt(reason === 2 ? 'Wrong password, try again:' : `"${file.name}" is password-protected. Password (used only in this tab):`);
+    if (p === null) { noPassword = true; task.destroy(); } else cb(p);
+  };
+  try { return await task.promise; }
+  catch (e) {
+    if (!noPassword) Promise.resolve(task.destroy()).catch(() => {}); // frees the shared worker from this file
+    if (noPassword && upload) throw new FileProblem(`${file.name} is locked, so it was not sent to the server. Untick the page pack and choose it again: it is then converted in this browser, which asks for the password.`);
+    if (noPassword) throw new FileProblem(`${file.name} is locked, and it can't be read without its password. Choose it again to enter the password.`);
+    if (e.name === 'InvalidPDFException') throw new FileProblem(`${file.name} can't be opened: it is damaged, or it isn't really a PDF. Download it from your bank again, or open it in a PDF reader and save a new copy.`);
+    throw e;
+  }
+}
+
 // First reading of one file: { r, again }. `again` is set when a scan doesn't add up: it reads the scanned pages
 // in the other ways and returns a reading that does add up, or null. `live()` turns false when newer files were chosen.
 // The opened document goes on the `open` list; whoever called closes it.
 async function convert(file, live, open) {
   const say = (m) => { if (live()) status(m); };
-  let doc;
-  if (file.images) doc = await imageDoc(file.images);
-  else {
-    const lib = await loadPdfjs();
-    const data = await pdfBytes(file);
-    let noPassword = false;
-    const task = lib.getDocument({ data, verbosity: 0, worker: pdfWorker });
-    task.onPassword = (cb, reason) => {
-      const p = prompt(reason === 2 ? 'Wrong password, try again:' : `"${file.name}" is password-protected. Password (used only in this tab):`);
-      if (p === null) { noPassword = true; task.destroy(); } else cb(p);
-    };
-    try { doc = await task.promise; }
-    catch (e) {
-      if (noPassword) throw new FileProblem(`${file.name} is locked, and it can't be read without its password. Choose it again to enter the password.`);
-      if (e.name === 'InvalidPDFException') throw new FileProblem(`${file.name} can't be opened: it is damaged, or it isn't really a PDF. Download it from your bank again, or open it in a PDF reader and save a new copy.`);
-      throw e;
-    }
-  }
+  const doc = file.images ? await imageDoc(file.images) : await openPdf(file, live);
   open.push(doc);
   const pages = [], ocr = [];
   for (let i = 1; i <= doc.numPages; i++) {
@@ -366,12 +370,13 @@ async function packBalance() {
     $('#packInfo').textContent = d.error ? d.error : `${d.pagesLeft} of ${d.pages} pages left`;
   } catch (e) { $('#packInfo').textContent = 'Could not reach the pack server.'; }
 }
-async function serverConvert(file) {
+async function serverConvert(file, live) {
   status(`${file.name}: converting on the server (scans can take a minute)...`);
   const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', headers: { 'X-License-Key': packKey() }, body: file });
   const d = await r.json().catch(() => ({ error: `Server error ${r.status}` }));
   if (d.error && !d.transactions) throw new Error(d.error);
-  $('#packInfo').textContent = `${d.pagesLeft} pages left (this file: ${d.pagesCharged})`;
+  if (live()) $('#packInfo').textContent = `${d.pagesLeft} pages left (this file: ${d.pagesCharged})`;
+  else packBalance(); // newer files are running: ask for the balance instead of showing an old one
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
   return { transactions: d.transactions || [], summary: { ocrPages: 0, ...d.summary } };
 }
@@ -409,6 +414,7 @@ function showCheck(text, stopLabel, stop) {
 }
 
 let run = 0;
+const MORE = 'More rows were ready after you saved: download again below.';
 async function handle(files) {
   const open = [], job = { checks: null };
   try { await convertAll(files, open, job); }
@@ -434,8 +440,8 @@ async function convertAll(files, open, job) {
   for (const f of files) {
     const read = async () => {
       if (!server || f.images) return convert(f, live, open);
-      await pdfBytes(f);
-      return live() ? (packOn() ? { r: await serverConvert(f) } : convert(f, live, open)) : null;
+      await (await openPdf(f, live, true)).destroy();
+      return live() ? (packOn() ? { r: await serverConvert(f, live) } : convert(f, live, open)) : null;
     };
     const had = open.length;
     try {
@@ -459,7 +465,7 @@ async function convertAll(files, open, job) {
       const stamp = (x) => { Object.assign(x.summary, { convertedAt: new Date().toISOString().slice(0, 19) + 'Z' }, source); return x; };
       results.left--;
       results.push({ name: f.name, r: stamp(r), again, stamp, checking: !!again });
-      if (results.saved && r.transactions.length) results.again = 'More rows were ready after you saved: download again below.';
+      if (results.saved && r.transactions.length) results.again = MORE;
       render();
       if (r.transactions.length && !server) loadXl().catch(() => {}); // ready before a visitor goes offline
     } catch (e) {
@@ -491,7 +497,11 @@ async function convertAll(files, open, job) {
         try { better = await x.again(going, (at) => { if (going()) showCheck(`Reading ${todo.length > 1 ? x.name : 'the scan'} again: ${at}.`, label, stop); }); }
         catch (e) { console.warn('check failed, keeping the first reading', e); }
         if (!going()) return;
-        if (better) { x.r = x.stamp(better); if (x.saved) results.again = 'A later reading of your scan adds up and replaced the one you saved: download it again below.'; }
+        if (better) {
+          if (x.saved && x.r.transactions.length) results.again = 'A later reading of your scan adds up and replaced the one you saved: download it again below.';
+          else if (results.saved) results.again = MORE;
+          x.r = x.stamp(better);
+        }
         x.checking = false;
         render();
       }
