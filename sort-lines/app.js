@@ -2,6 +2,8 @@
 const $ = (s) => document.querySelector(s);
 const ev = (n) => { try { window.goatcounter?.count?.({ path: n, title: n, event: true }); } catch (e) { /* ignore */ } };
 let sent = false;
+// é can be stored as one character or as e plus an accent (files from a Mac): both count as the same letter.
+const nfc = (s) => s.normalize('NFC');
 // The first number in a line: 1,200.50, -3 or .5 (but not the .5 in v.5). No lookbehind: Safari before 16.4 can't load it.
 const NUMBER = /(-\.\d+)|(?:^|[^\w.-])(\.\d+)|(-?\d[\d,]*\.?\d*)/;
 const firstNumber = (l) => { const m = l.match(NUMBER); return m ? parseFloat((m[1] || m[2] || m[3]).replace(/,/g, '')) : NaN; };
@@ -27,7 +29,7 @@ function sortLines(text, o) {
   else lines.sort(by[o.mode] || by.az);
   if (o.desc && o.mode !== 'shuffle' && o.mode !== 'reverse') lines.reverse();
   let removed = 0;
-  if (o.dedupe) { const seen = new Set(); const out = []; for (const l of lines) { const k = o.icase ? l.toLowerCase() : l; if (seen.has(k)) { removed++; continue; } seen.add(k); out.push(l); } lines = out; }
+  if (o.dedupe) { const seen = new Set(); const out = []; for (const l of lines) { const k = nfc(o.icase ? l.toLowerCase() : l); if (seen.has(k)) { removed++; continue; } seen.add(k); out.push(l); } lines = out; }
   return { lines, removed };
 }
 function run() {

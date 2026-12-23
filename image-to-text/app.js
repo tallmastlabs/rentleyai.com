@@ -49,7 +49,9 @@ function joinResults(rs) {
 function status(s) { $('status').textContent = s; }
 
 async function handle(files) {
-  files = Array.from(files || []).filter((f) => IMG.test(f.name) || /^image\//.test(f.type));
+  const given = Array.from(files || []);
+  files = given.filter((f) => IMG.test(f.name) || /^image\//.test(f.type));
+  const skipped = given.filter((f) => !files.includes(f)).map((f) => f.name);
   if (!files.length) { status('Please choose an image: PNG, JPG, WebP, GIF, BMP or TIFF. For PDFs use the PDF to Markdown tool.'); return; }
   $('out').hidden = true; results = [];
   const lang = $('lang').value, t0 = performance.now();
@@ -81,7 +83,7 @@ async function handle(files) {
   $('cta-why').innerHTML = why.map((x) => '<li>' + x + '</li>').join('');
   $('cta').classList.toggle('strong', !!(empty || (conf != null && conf < 70) || files.length > 3));
   $('out').hidden = false;
-  status(empty === results.length ? 'No text found. See the box below.' : 'Done. Copy or download the text below.');
+  status((empty === results.length ? 'No text found. See the box below.' : 'Done. Copy or download the text below.') + (skipped.length ? ` Skipped, not an image: ${skipped.join(', ')}.` : ''));
   if (empty) ev('ocr-empty');
 }
 
