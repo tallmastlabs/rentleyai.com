@@ -71,26 +71,31 @@ function dropFurniture(pages) {
 
 const isMark = (l) => l.cells.length >= 2 && /^([•◦▪●○■\-–*]|\d{1,2}[.)]?)$/.test(l.cells[0]);
 /**
- * Table rows from line `at` on. Lines with the same number of cells are rows as they stand. A line with fewer cells
- * is a row with empty ones when each of its cells sits under exactly one column of the full rows, it follows at the
- * table's own row spacing, and it doesn't put a word in a column of numbers: otherwise it is likely another table.
+ * Table rows from line `at` on. Lines with the same number of cells are rows as they stand.
+ * After them, a line with another number of cells joins only as a row with empty cells: it follows at the table's own
+ * row spacing, each of its cells sits under exactly one column of the full rows, and it doesn't put a word in a column
+ * of numbers. Otherwise it is likely another table, a heading or a list.
  */
 function tableRows(L, at) {
   // A first cell that is a bare number can be a quantity, not a list number.
   const ok = (l) => l.cells.length >= 2 && (!isMark(l) || l.cells.length > 2 || /^\d+$/.test(l.cells[0]));
-  let same = at + 1, step = Infinity; const down = (k) => L[k - 1].y - L[k].y;
-  for (; same < L.length && L[same].cells.length === L[at].cells.length && down(same) < step * 2.2; same++) if (down(same) > 0) step = Math.min(step, down(same));
-  let end = same;
-  for (; end < L.length && ok(L[end]) && down(end) > 0; end++) {
-    if (down(end) > step * 1.4) break;
-    step = Math.min(step, down(end));
+  const down = (k) => L[k - 1].y - L[k].y;
+  const number = (c) => /^\P{L}*\d\P{L}*$/u.test(c);
+  let same = at + 1, step = Infinity;
+  for (; same < L.length && L[same].cells.length === L[at].cells.length; same++) {
+    // Below a wide gap, a line with words where every row above has numbers is the heading of the next table.
+    if (down(same) > step * 2.2 && L[same].cells.some((c, i) => !/\d/.test(c) && L.slice(at + 1, same).every((l) => number(l.cells[i])))) break;
+    if (down(same) > 0) step = Math.min(step, down(same));
   }
+  let end = same; while (end < L.length && ok(L[end]) && down(end) > 0 && down(end) <= L[at].size * 4) end++;
   for (let to = end; to > Math.max(same, at + 1); to--) {
     const part = L.slice(at, to); const w = Math.max(...part.map((l) => l.cells.length)); const full = part.filter((l) => l.cells.length === w);
+    const gaps = part.slice(1).map((_, i) => down(at + 1 + i)); const step = Math.min(...gaps.filter((g) => g > 0));
+    if (gaps.some((g, i) => at + 1 + i >= same && g > step * 1.15 + 0.5)) continue;
     if (full.length < 2 && full[0] !== part[0]) continue;
     const cols = Array.from({ length: w }, (_, i) => [Math.min(...full.map((l) => l.spans[i][0])), Math.max(...full.map((l) => l.spans[i][1]))]);
     if (cols.some((c, i) => i && c[0] < cols[i - 1][1])) continue;
-    const body = full.slice(1); const nums = cols.map((_, i) => body.length > 0 && body.every((l) => /^\P{L}*\d\P{L}*$/u.test(l.cells[i])));
+    const body = full.slice(1); const nums = cols.map((_, i) => body.length > 0 && body.every((l) => number(l.cells[i])));
     const rows = part.map((l) => {
       if (l.cells.length === w) return l.cells;
       const row = Array(w).fill('');
@@ -102,7 +107,10 @@ function tableRows(L, at) {
       }
       return row;
     });
-    if (rows.every(Boolean) && (part[0].cells.length === w || !rows[0][0])) return rows;
+    if (!rows.every(Boolean) || (part[0].cells.length < w && rows[0][0])) continue;
+    // One full line on top and a column nothing stands under: more likely a line of text above another table.
+    if (full.length < 2 && cols.some((_, i) => rows.slice(1).every((r) => !r[i]))) continue;
+    return rows;
   }
   return L.slice(at, same).map((l) => l.cells);
 }

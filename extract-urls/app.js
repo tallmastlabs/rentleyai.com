@@ -8,17 +8,35 @@ const ATTR_RE = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 
 // One match can hold several links: "https://a.com,https://b.com" or a Markdown [link](link).
 // A list of addresses inside a query value (?sites=a.com,www.b.com) or a path belongs to that one link.
+const FILE = /\.(?:html?|php|aspx?|jsp|pdf|png|jpe?g|gif|webp|svg|zip|csv|txt|xml|json|js|css|docx?|xlsx?|mp[34])$/i;
+const isHost = (v) => /^[\w-]+(?:\.[\w-]+)*\.[a-z]{2,24}(?:[/:].*)?$/i.test(v);
 const inside = (link, next) => {
-  const rest = link.replace(/^(?:https?:\/\/)?[^/?#]*/i, ''); const q = rest.search(/[?#]/);
-  if (q < 0) return /\/(?:https?:|www\.)[^/]*$/i.test(rest);
-  return /^www\./i.test(next) || rest.slice(q + 1).split(/[&=]/).pop().split(/[,;]/).some((v) => /^(?:https?(?::|%3a)|www\.)/i.test(v) || /^[\w-]+(?:\.[\w-]+)*\.[a-z]{2,24}(?:[/:].*)?$/i.test(v));
+  const rest = link.replace(/^(?:https?:\/\/)?[^/?#]*/i, ''); const q = rest.search(/[?#]/); const www = /^www\./i.test(next);
+  if (q < 0) return /\/(?:https?:|www\.)[^/]*$/i.test(rest) || (www && rest.split(/[/,;]/).slice(1).some((v) => isHost(v) && !FILE.test(v)));
+  // An address in the query that has a query of its own: everything after it can belong to either, so nothing is cut.
+  if (/[=,;](?:https?(?::|%3a)|www\.)[^&?]*\?/i.test(rest.slice(q + 1))) return true;
+  return www || rest.slice(q + 1).split(/[&=]/).pop().split(/[,;]/).some((v) => /^(?:https?(?::|%3a)|www\.)/i.test(v) || isHost(v));
 };
-function splitLinks(u) {
+// before: the two characters in front. <link> and the (link) of [text](link) hold exactly one.
+function splitLinks(u, before, after) {
+  if (before.endsWith('<') && after === '>') return [u];
+  if (before === '](') {
+    let open = 0;
+    for (let i = 0; i < u.length; i++) {
+      if (u[i] === '(') open++;
+      else if (u[i] === ')' && --open < 0) {
+        const rest = u.slice(i + 1); const at = rest.search(/https?:\/\/|www\./i);
+        return [u.slice(0, i), ...(at < 0 ? [] : splitLinks(rest.slice(at), rest.slice(Math.max(0, at - 2), at), after))];
+      }
+    }
+  }
   const out = []; let from = 0;
   for (const m of u.matchAll(/\]\(|[,;)\]]+(?=(?:https?:\/\/|www\.))/gi)) {
-    const link = u.slice(from, m.index);
-    if (m[0] !== '](' && inside(link, u.slice(m.index + m[0].length))) continue;
-    out.push(link); from = m.index + m[0].length;
+    if (m.index < from) continue;
+    const link = u.slice(from, m.index); const next = m.index + m[0].length;
+    if (m[0] === '](') { out.push(link, ...splitLinks(u.slice(next), '](', after)); return out; }
+    if (inside(link, u.slice(next))) continue;
+    out.push(link + m[0].match(/^[)\]]*/)[0]); from = next; // trimEnd drops a bracket that was never opened
   }
   out.push(u.slice(from)); return out;
 }
@@ -47,7 +65,7 @@ function extract(text, o) {
   const raws = [];
   for (const m of text.matchAll(ATTR_RE)) raws.push(m[1] ?? m[2] ?? m[3]);
   const plain = text.replace(ATTR_RE, ' ');
-  for (const m of plain.matchAll(TEXT_RE)) for (const u of splitLinks(m[0])) raws.push(trimEnd(u, plain[m.index - 1] === '*'));
+  for (const m of plain.matchAll(TEXT_RE)) for (const u of splitLinks(m[0], plain.slice(Math.max(0, m.index - 2), m.index), plain[m.index + m[0].length])) raws.push(trimEnd(u, plain[m.index - 1] === '*'));
   const seen = new Map(); let total = 0;
   for (const r of raws) { const n = normalize(r, base, o); if (!n) continue; total++; if (!seen.has(n.key)) seen.set(n.key, n); }
   const words = (s) => s.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);

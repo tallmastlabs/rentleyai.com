@@ -10,10 +10,14 @@ const IMG = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i;
 const RE = /(?:^|[^\p{Script=Latin}0-9.!#$%&'+=?^_`~-])([\p{Script=Latin}0-9!#$%&'*+=?^_`~-]+(?:\.[\p{Script=Latin}0-9!#$%&'*+=?^_`~-]+)*@(?:[\p{Script=Latin}0-9](?:[\p{Script=Latin}0-9-]{0,61}[\p{Script=Latin}0-9])?\.)+(?:xn--[A-Za-z0-9-]{1,57}[A-Za-z0-9]|[A-Za-z]{2,24})(?![\p{Script=Latin}0-9_]))/gu;
 const WHOLE = /(?:mailto:(?:[^\s<>"?]*[,;])?|<)([\p{Script=Latin}0-9.!#$%&'*+/=?^_`{|}~-]*[/|{}])$/iu;
 
+const QUOTED = /"([\p{Script=Latin}0-9.!#$%&'*+/=?^_`{|}~-]*[/|{}])$/iu;
+const unescape = (v) => { try { return decodeURIComponent(v); } catch { return v; } };
 function decode(t) {
   return t.replace(/%40/gi, '@').replace(/&#0*64;|&#x0*40;|&commat;/gi, '@').replace(/&#0*46;|&#x0*2e;|&period;/gi, '.')
-    // "mailto:a@x.com?cc=b@x.com": the second address starts after the =. A name such as team&cc=ops@x.com is left alone.
-    .replace(/[^\s<>"]+/g, (w) => { const i = w.search(/[@?]/); return i < 0 ? w : w.slice(0, i) + w.slice(i).replace(/(?:\?|&amp;|&)(?:to|cc|bcc)=/gi, ' mailto:'); });
+    // A mailto link may write + as %2B and the comma between two addresses as %2C.
+    .replace(/mailto:[^\s<>"?]*/gi, unescape)
+    // "mailto:a@x.com?cc=b@x.com": the second address starts after the =. Without a ? it is a name, such as team&cc=ops@x.com.
+    .replace(/\?[^\s<>"]+/g, (q) => q.replace(/(?:\?|&amp;|&)(?:to|cc|bcc)=([^&]*)/gi, (_, v) => ' mailto:' + unescape(v)));
 }
 function extract(text, o) {
   const found = new Map(); let total = 0;
@@ -22,6 +26,9 @@ function extract(text, o) {
     // In mailto:team/ops@x.com or <team/ops@x.com> the whole name is the address: there / | { } don't separate two.
     const from = m.index + m[0].length - m[1].length; const whole = WHOLE.exec(clean.slice(Math.max(0, from - 1000), from));
     let e = ((whole ? whole[1] : '') + m[1]).replace(/^mailto:/i, '').replace(/^['`=]+|[.'`]+$/g, '');
+    // "team/ops@x.com" alone between quotes is one address too.
+    const quoted = !whole && clean[from + m[1].length] === '"' && QUOTED.exec(clean.slice(Math.max(0, from - 100), from));
+    if (quoted) e = quoted[1] + e;
     // **bold@x.com** has stars on both sides. Stars only in front are a masked name (***son@x.com) and stay.
     if (clean[from + m[1].length] === '*') e = e.replace(/^\*+/, '');
     const [local, domain] = [e.slice(0, e.lastIndexOf('@')), e.slice(e.lastIndexOf('@') + 1)];

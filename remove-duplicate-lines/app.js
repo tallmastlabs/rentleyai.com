@@ -2,6 +2,8 @@
 const $ = (s) => document.querySelector(s);
 const ev = (n) => { try { window.goatcounter?.count?.({ path: n, title: n, event: true }); } catch (e) { /* ignore */ } };
 let onlyDupes = false; let sent = false;
+// é can be stored as one character or as e plus an accent (files from a Mac): both count as the same letter.
+const nfc = (s) => s.normalize('NFC');
 
 function dedupe(text, o) {
   const lines = text.split(/\r\n|\r|\n/);
@@ -10,7 +12,7 @@ function dedupe(text, o) {
   for (const raw of lines) {
     const shown = o.trim ? raw.trim() : raw;
     if (o.empty && shown.trim() === '') continue;
-    const key = o.icase ? shown.toLowerCase() : shown;
+    const key = nfc(o.icase ? shown.toLowerCase() : shown);
     const hit = seen.get(key);
     if (hit) hit.n++; else { const e = { line: shown, n: 1 }; seen.set(key, e); order.push(e); }
   }

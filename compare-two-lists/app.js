@@ -2,6 +2,8 @@
 const $ = (s) => document.querySelector(s);
 const ev = (n) => { try { window.goatcounter?.count?.({ path: n, title: n, event: true }); } catch (e) { /* ignore */ } };
 let sent = false;
+// é can be stored as one character or as e plus an accent (files from a Mac): both count as the same letter.
+const nfc = (s) => s.normalize('NFC');
 
 function items(text, o) {
   const map = new Map(); let lines = 0;
@@ -9,7 +11,7 @@ function items(text, o) {
     const shown = o.trim ? raw.trim() : raw;
     if (shown.trim() === '') continue;
     lines++;
-    const key = o.icase ? shown.toLowerCase() : shown;
+    const key = nfc(o.icase ? shown.toLowerCase() : shown);
     if (!map.has(key)) map.set(key, shown);
   }
   return { map, lines };

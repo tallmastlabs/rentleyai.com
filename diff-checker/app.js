@@ -50,7 +50,7 @@ function inline(a, b) {
 }
 function compare(left, right, o) {
   const la = left.split(/\r?\n/), lb = right.split(/\r?\n/);
-  const key = (s) => { let t = s; if (o.trim) t = t.replace(/\s+/g, ' ').trim(); if (o.icase) t = t.toLowerCase(); return t; };
+  const key = (s) => { let t = s; if (o.trim) t = t.replace(/\s+/g, ' ').trim(); if (o.icase) t = t.toLowerCase(); return t.normalize('NFC'); /* é as one character or as e plus an accent */ };
   const ka = la.map(key), kb = lb.map(key);
   let ops = diff(ka, kb);
   if (!ops) ops = [...la.map((_, a) => ({ t: '-', a })), ...lb.map((_, b) => ({ t: '+', b }))];
