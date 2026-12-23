@@ -69,7 +69,12 @@ dl{margin:0;columns:2;column-gap:48px}dl>div{break-inside:avoid;padding:0 0 20px
 <p>Something broken or unclear? <a href="/feedback/">Tell us here</a>.</p>
 </main>
 <script>
-document.getElementById('play').onclick=()=>{const f=document.createElement('iframe');f.src='play/';f.title='Baby Gumball demo';f.allow='autoplay; fullscreen; screen-wake-lock';document.getElementById('stage').replaceChildren(f);f.onload=()=>f.focus();let n=0;(function go(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'gumball-demo-start',title:'Gumball demo played',event:true});else if(n++<20)setTimeout(go,1000)})()};
+// Visitors from our three films (/reveal/, /stuck/, /lastball/) are also counted by film: visit, demo start, click to a shop.
+const FILM=(new URLSearchParams(location.search).get('utm_source')||'').match(/^film-(reveal|stuck|lastball)$/)?.[1];
+const film=e=>{if(!FILM)return;let n=0;(function go(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:`gumball-${e}-from-${FILM}`,title:`Gumball ${e} from ${FILM} film`,event:true});else if(n++<20)setTimeout(go,1000)})()};
+film('visit');
+if(FILM)for(const a of document.querySelectorAll('.buy a[data-goatcounter-click]')){const s=a.dataset.goatcounterClick==='gumball-buy-etsy'?'etsy':'gumroad';if(s==='gumroad')a.href+='&utm_campaign=film-'+FILM;a.addEventListener('click',()=>film('to-'+s))}
+document.getElementById('play').onclick=()=>{film('demo');const f=document.createElement('iframe');f.src='play/';f.title='Baby Gumball demo';f.allow='autoplay; fullscreen; screen-wake-lock';document.getElementById('stage').replaceChildren(f);f.onload=()=>f.focus();let n=0;(function go(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'gumball-demo-start',title:'Gumball demo played',event:true});else if(n++<20)setTimeout(go,1000)})()};
 </script>
 <script src="/follow.js" defer></script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
