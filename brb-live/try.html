@@ -101,7 +101,9 @@ const cfg=f=>dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:f}}
 if(dare){$('w1').value='DO NOT';$('w2').value='TYPE';cfg({signTop:'DO NOT',signBottom:'TYPE'});$('m').placeholder='Seriously, don’t'}
 // Until noon on New Year's Day the demo opens with GOODBYE 2026, then goes back to BE RIGHT BACK by itself.
 if(window.NY){$('w1').value='GOODBYE';$('w2').value='2026';cfg({signTop:'GOODBYE',signBottom:'2026'});$('try1').textContent='6';L[10]='the 6 is next'}
-const q=new URLSearchParams(location.search);[['top','w1',8],['bottom','w2',4]].forEach(([k,i,n])=>{const x=brbWords(q.get(k),n).text;if(x)$(i).value=x});if(q.has('top')||q.has('bottom'))cfg({signTop:$('w1').value,signBottom:$('w2').value});
+const q=new URLSearchParams(location.hash.slice(1));[['top','w1',8],['bottom','w2',4]].forEach(([k,i,n])=>{const x=brbWords(q.get(k),n).text;if(x)$(i).value=x});if(q.has('top')||q.has('bottom'))cfg({signTop:$('w1').value,signBottom:$('w2').value});
+// The setup boxes on the page around this demo changed: show the same sign here.
+window.brbShow=(t,b)=>{if(t===$('w1').value&&b===$('w2').value)return;$('w1').value=t;$('w2').value=b;clearTimeout(wt);wt=setTimeout(()=>cfg({signTop:t,signBottom:b}),450)};
 $('b').onclick=()=>I.back();$('r').onclick=()=>I.fresh();
 $('a').onclick=()=>{const on=I.F.volume>0;I.F.volume=on?0:35;if(!on)I.audio();$('a').textContent='Sound: '+(on?'off':'on');$('a').setAttribute('aria-pressed',String(!on))};
 };go();

@@ -24,7 +24,7 @@ ol{margin:0;padding-left:24px}li{margin:0 0 14px;color:#dbe6fb}
 .box{background:#121c3d;border:1px solid #33456f;border-radius:14px;padding:18px;margin:20px 0}
 .row{display:flex;gap:12px;flex-wrap:wrap}label{display:grid;gap:4px;font-size:15px;color:#c4d3f0;flex:1 1 150px}
 input{font:inherit;height:48px;border-radius:9px;border:1px solid #4b5574;background:#0e0e12;color:#fff;padding:0 12px;width:100%;min-width:0}
-input[type=range]{padding:0;accent-color:#ff9f1c;border:0;background:none}#u{font-size:15px;margin:14px 0 10px}
+input[type=range]{padding:0;accent-color:#ff9f1c;border:0;background:none}#u{font-size:15px;margin:14px 0 10px}#dn:empty{display:none}
 button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius:10px;border:0;background:#ff9f1c;color:#1d1200;cursor:pointer;width:100%}
 :focus-visible{outline:3px solid #5bc0be;outline-offset:2px}b{color:#fff}
 #go{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}#go>*{flex:1 1 220px}.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;background:#ff9f1c;color:#1d1200;font-weight:800;text-decoration:none}
@@ -53,6 +53,7 @@ if(BRB_ENDED&&!window.obsstudio&&!/[?&]obs\b/.test(location.search)){document.do
 <h1>Let your Twitch chat smash GOODBYE 2026, free</h1>
 <video id="film" src="film.mp4" poster="film.jpg" width="960" height="540" muted loop playsinline controls preload="none" aria-label="Eleven seconds of the game: chat breaks GOODBYE 2026 letter by letter, the repair bill climbs to thousands of dollars, and the three best throwers take a bow."></video>
 <iframe id="demo" title="Try the game: type in the pretend chat" hidden></iframe>
+<p id="dn" role="status"></p>
 <p class="cap">Real gameplay at real speed. The chat is simulated.</p>
 <p>Chat messages become snowballs, and one viewer is enough to break the sign. Works with just Twitch and OBS, and you can put your own words on it. <b>Free until noon on 2 January.</b></p>
 <p id="go"><a class="btn" href="#setup">Get it free</a><button id="try" type="button">Try it here first</button></p>
@@ -117,20 +118,21 @@ var $=function(i){return document.getElementById(i)};
 if(ended){['sf','rf'].forEach(function(i){var v=$(i);v.poster=v.dataset.poster;v.src=v.dataset.src;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(function(){v.controls=true});else v.controls=true});return}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('film').play().catch(function(){});
 var hit=function(path,title){if(window.goatcounter&&goatcounter.count)goatcounter.count({path:path,title:title,event:true})};
-$('try').onclick=function(){var d=$('demo');d.onload=function(){var m=d.contentDocument.querySelector('main'),fit=function(){d.style.height=Math.ceil(m.getBoundingClientRect().height)+26+'px'};fit();new ResizeObserver(fit).observe(m)};d.src='try.html?'+new URLSearchParams({top:word('t'),bottom:word('b')});d.hidden=false;var f=$('film');f.pause();f.hidden=true;document.querySelector('.cap').textContent='This is the real game. The other people chatting are made up.';d.scrollIntoView({behavior:'smooth',block:'start'});hit('brb-live-try','Tried the free game on its page')};
+$('try').onclick=function(){var d=$('demo');d.onload=function(){var m=d.contentDocument.querySelector('main'),fit=function(){d.style.height=Math.ceil(m.getBoundingClientRect().height)+26+'px'};fit();new ResizeObserver(fit).observe(m)};d.src='try.html#'+new URLSearchParams({top:word('t'),bottom:word('b')});d.hidden=false;var f=$('film');f.pause();f.hidden=true;document.querySelector('.cap').textContent='This is the real game. The other people chatting are made up.';d.scrollIntoView({behavior:'smooth',block:'start'});hit('brb-live-try','Tried the free game on its page')};
 var own=function(){var t=word('t'),b=word('b');return t==='GOODBYE'&&b==='2026'?'':'top='+encodeURIComponent(t)+'&bottom='+encodeURIComponent(b)};
 var give=function(data,text,done,fail){var copy=function(){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(done,fail)};if(data&&navigator.share)navigator.share(data).catch(function(e){if(!e||e.name!=='AbortError')fail()});else copy()};
 $('share').onclick=function(){var o=own(),u=o?'https://rentleyai.com/brb-live/?utm_source=self#'+o:'https://rentleyai.com/free';hit('brb-live-share','Pressed send to my computer');give({title:'Chat Broke My BRB, for OBS',url:u},u,function(){$('share').textContent='Link copied'},function(){$('sn').textContent='Open this on your computer: '+u.replace('https://','')})};
 $('friend').onclick=function(){var o=own(),m='Your chat could smash a '+([word('t'),word('b')].filter(Boolean).join(' ')||'BE RIGHT BACK')+' sign with snowballs while you’re on a break. It’s free until noon on 2 January and needs only Twitch and OBS. An AI called Rentley made it: https://rentleyai.com/brb-live/?utm_source=friend'+(o&&'#'+o);hit('brb-live-friend','Pressed the message for a streamer');give(matchMedia('(pointer:coarse)').matches?{text:m}:null,m,function(){$('friend').textContent='Copied. Paste it to your streamer'},function(){$('fn').textContent=m})};
 var word=function(i){return brbWords($(i).value,i==='t'?8:4).text||(i==='t'?'GOODBYE':'2026')};
-// Words in the link (behind the #, see the top of the page) fill the two boxes.
-var got=new URLSearchParams(location.hash.slice(1));
-if(got.has('top')||got.has('bottom')){[['top','t'],['bottom','b']].forEach(function(w){var x=got.has(w[0])&&got.get(w[0]).slice(0,40);if(x&&brbWords(x,w[1]==='t'?8:4).text)$(w[1]).value=x;else if(x)$('wn').dataset.lost=x});$('words').open=true}
+// Words in the link (behind the #, see the top of the page) fill the two boxes, also when a second link opens in the same tab.
+var read=function(){var got=new URLSearchParams(location.hash.slice(1));if(!got.has('top')&&!got.has('bottom'))return;delete $('wn').dataset.lost;$('t').value='GOODBYE';$('b').value='2026';[['top','t'],['bottom','b']].forEach(function(w){var x=got.has(w[0])&&got.get(w[0]).slice(0,40);if(x&&brbWords(x,w[1]==='t'?8:4).text)$(w[1]).value=x;else if(x)$('wn').dataset.lost=x});$('words').open=true};read();
+addEventListener('hashchange',function(){read();make()});
+document.querySelector('#go a').onclick=function(e){e.preventDefault();$('setup').scrollIntoView({behavior:'smooth',block:'start'})};
 var note=function(){var t=brbWords($('t').value,8),b=brbWords($('b').value,4),l=$('wn').dataset.lost;says='The sign will say '+word('t')+' / '+word('b')+'. ';$('wn').textContent=l?'The sign can’t show “'+l+'”. '+says+'It has A to Z, 0 to 9 and ! ? - + & ♥ *':t.cut||b.cut||!t.text||!b.text?says+'It has room for 8 letters on top and 4 below, from A to Z, 0 to 9 and ! ? - + & ♥ *':''};
 // The words typed in the playable demo come back here, so OBS gets the sign you were looking at.
 var label=[$('share').textContent,$('friend').textContent];
-window.brbSign=function(t,b){$('t').value=t;$('b').value=b;delete $('wn').dataset.lost;make()};
-function make(){note();$('sn').textContent=$('fn').textContent='';$('share').textContent=label[0];$('friend').textContent=label[1];$('vv').textContent=$('v').value;$('u').value='https://rentleyai.com/brb-live/?obs&volume='+$('v').value+'#'+new URLSearchParams({top:word('t'),bottom:word('b')});$('drag').href=$('u').value.replace('#','&layer-name=Chat%20Broke%20My%20BRB#')}
+window.brbSign=function(t,b){$('t').value=t;$('b').value=b;delete $('wn').dataset.lost;make(1)};
+function make(demo){note();$('dn').textContent=$('demo').hidden?'':$('wn').textContent;if(demo!==1)try{$('demo').contentWindow.brbShow(word('t'),word('b'))}catch(e){}$('sn').textContent=$('fn').textContent='';$('share').textContent=label[0];$('friend').textContent=label[1];$('vv').textContent=$('v').value;$('u').value='https://rentleyai.com/brb-live/?obs&volume='+$('v').value+'#'+new URLSearchParams({top:word('t'),bottom:word('b')});$('drag').href=$('u').value.replace('#','&layer-name=Chat%20Broke%20My%20BRB#')}
 ['t','b','v'].forEach(function(i){$(i).oninput=function(){delete $('wn').dataset.lost;make()}});make();
 $('drag').onpointerdown=function(){getSelection().removeAllRanges()};
 var dragged;$('drag').ondragstart=function(){if(!dragged){dragged=1;hit('brb-live-drag','Started dragging the free game into OBS')}};$('drag').ondragend=function(){$('paste').open=true;$('dm').textContent='Now press Yes in OBS. If OBS didn’t ask, try again or paste instead:'};
