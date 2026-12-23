@@ -82,7 +82,9 @@ async function run(){let back=1;for(;;){try{let s=await session();if(!s){await a
   await wait(back)}}
 
 const words=(k,d,n)=>{const v=Q.get(k);return v===null?d:v.trim().slice(0,n)};
-window.startOverlay=function(ended){document.documentElement.className='obs';if(ended)return;
+window.startOverlay=function(ended){document.documentElement.className='obs';
+ // after the end date: a still picture, so the streamer's break screen is never empty
+ if(ended){const i=new Image();i.src='/brb-live/after.jpg';i.alt='BE RIGHT BACK';i.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;margin:0;border-radius:0';$('live').replaceChildren(i);return}
  const s=document.createElement('script');s.src=G.src||'/brb-winter/widget.js';s.onload=()=>{
   const v=Number(Q.get('volume')),vol=Q.get('volume')===null||!(v>=0&&v<=100)?20:v;
   dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:G.fields?G.fields(Q,vol):{signTop:words('top','GOODBYE',8),signBottom:words('bottom','2026',4),volume:vol,moose:Q.get('moose')!=='0',credit:true}}}));
