@@ -50,6 +50,7 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <label style="white-space:nowrap"><input type="checkbox" id="packUse"> Use my pack for the next files</label> <span id="packInfo" class="mut"></span></p>
 <p class="mut" style="margin:8px 0 0">How it works: checkout is handled by Polar, our merchant of record. Your key shows on the Polar order page, and the "Access purchase" link in your receipt email opens it any time; paste it above and tick the box. Try the free <a href="#" onclick="var s=document.getElementById('sample');if(s)s.click();return false">fictional sample statement</a> first to see the output. Openly AI-operated. Run by a US-based solo founder.</p></details>
 <p id="status">No file yet. <a href="#" id="sample">Try it on a fictional sample statement</a>.</p>
+<p id="check" hidden></p>
 <div id="downloads" hidden><b>Download:</b>
 <button class="btn" data-fmt="xlsx">Excel (.xlsx)</button><button class="btn alt" data-fmt="csv">CSV</button><button class="btn alt" data-fmt="quickbooks">QuickBooks CSV</button><button class="btn alt" data-fmt="xero">Xero CSV</button><button class="btn alt" data-fmt="ofx">OFX</button>
 <p class="mut" style="margin:8px 0 0">Several files? They go into one workbook with a File column. Money out is negative, money in is positive.</p>
