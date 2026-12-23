@@ -314,6 +314,7 @@ function render() {
   box.querySelectorAll('.wrap').forEach((w, i) => { if (at[i]) [w.scrollLeft, w.scrollTop] = at[i]; });
   $('#downloads').hidden = !results.some((x) => x.r.transactions.length);
   offerHelp(false);
+  offerTaxSort(false);
 }
 
 // Paid help, shown only when a file was read but came out wrong or unchecked. Never on a clean result or a load error.
@@ -330,6 +331,24 @@ function offerHelp(done) {
   $('#helpBuy').href = PACK.buy || '#';
   $('#helpTitle').textContent = pack ? "This scan didn't check out. Two ways to try again:" : "This statement didn't check out. We can take it on for you:";
   return true;
+}
+
+// The link to Fluxagent (tax sorting, a sister service). Only after a finished conversion with rows that has no failed
+// file or check and isn't only our own sample, so it never stands beside the paid help above. Counted once per conversion, when it scrolls into view.
+let fluxSeen = null;
+function offerTaxSort(done) {
+  const box = $('#flux');
+  if (!box) return; // the offline edition has no such box
+  const show = done && $('#help').hidden && results.some((x) => x.r.transactions.length && x.name !== 'sample-bank-statement.pdf') && results.every((x) => !x.error);
+  box.hidden = !show;
+  if (fluxSeen) { fluxSeen.disconnect(); fluxSeen = null; }
+  if (!show || !window.IntersectionObserver) return;
+  fluxSeen = new IntersectionObserver((seen) => {
+    if (!seen.some((x) => x.isIntersecting)) return;
+    fluxSeen.disconnect(); fluxSeen = null;
+    try { window.goatcounter && window.goatcounter.count({ path: 'bsc-flux-shown', title: 'Fluxagent offer seen', event: true }); } catch (e) {}
+  }, { threshold: 0.5 });
+  fluxSeen.observe(box);
 }
 
 function save(bytes, name, type) {
@@ -549,6 +568,7 @@ async function convertAll(files, open, job) {
   window.rentleyBankResults = results;
   if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
   if (offerHelp(true)) ev('bsc-help-shown');
+  offerTaxSort(true);
   if (!n && failed.length && failed.every((x) => x.file)) {
     status(failed.length === 1 ? failed[0].error : `None of the ${failed.length} files could be opened. See the reasons below.`);
     return;
