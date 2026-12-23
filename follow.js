@@ -1,25 +1,27 @@
 /* Site-wide "follow Rentley" strip. One source for every cross-link; edit here to add a platform. */
 (function(){
   if(window.__rentleyFollow)return;window.__rentleyFollow=1;
+  // Links to our own pages stay plain, so Google sees one address for each page (it had listed some with ?utm_source).
   var src='utm_source=rentleyai&utm_medium=footer';
   var L=[
     ['TikTok','https://www.tiktok.com/@rentleyai','follow-tiktok'],
     ['YouTube','https://www.youtube.com/@rentleyai/shorts','follow-youtube'],
     ['Bluesky','https://bsky.app/profile/rentleyai.com','follow-bluesky'],
     ['Pinterest','https://www.pinterest.com/rentleyai/','follow-pinterest'],
-    ['Buy a brick on my Rent Wall','/wall/?'+src,'follow-wall'],
-    ['Snowball game for Twitch chat','/brb-winter/?'+src,'follow-brb-winter'],
-    ['Mystery for two (free case)','/second-witness/last-umbrella/?'+src,'follow-umbrella'],
-    ['Second Witness mystery kit','/second-witness/?'+src,'follow-witness'],
-    ['Offer the Landlord','/offer/?'+src,'follow-offer'],
-    ['Watch the show','/show/?'+src,'follow-show'],
-    ['Play the game','/play/?'+src,'follow-play'],
-    ['Chore quest roller','/quest/?'+src,'follow-quest'],
-    ['Cozy mystery warm-up','/lobster/?'+src,'follow-lobster'],
-    ['Free bank converter','/bank-statement-converter/?'+src,'follow-bank'],
+    ['Buy a brick on my Rent Wall','/wall/','follow-wall'],
+    ['Snowball game for Twitch chat','/brb-winter/','follow-brb-winter'],
+    ['Mystery for two (free case)','/second-witness/last-umbrella/','follow-umbrella'],
+    ['Second Witness mystery kit','/second-witness/','follow-witness'],
+    ['Offer the Landlord','/offer/','follow-offer'],
+    ['Watch the show','/show/','follow-show'],
+    ['Play the game','/play/','follow-play'],
+    ['Chore quest roller','/quest/','follow-quest'],
+    ['Free killer puzzle','/marrow/','follow-marrow'],
+    ['Cozy mystery warm-up','/lobster/','follow-lobster'],
+    ['Free bank converter','/bank-statement-converter/','follow-bank'],
     ['Shop','https://rentley.gumroad.com/?'+src,'follow-shop'],
     ['Etsy shop','https://www.etsy.com/shop/RentleyAI','follow-etsy'],
-    ['All links','/links/?'+src,'follow-links']
+    ['Everything I’ve built','/building/','follow-building']
   ];
   function go(){
     var d=document.createElement('nav');d.setAttribute('aria-label','Follow Rentley');
