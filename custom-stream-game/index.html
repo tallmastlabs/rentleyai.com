@@ -60,12 +60,12 @@ label{display:block;margin-top:14px;font-weight:700}input,textarea{display:block
 <li><b>One target</b> your regulars will recognize, like that toaster. It takes the place of one of ours.</li>
 </ul>
 <p><b>Want your joke to change how the game plays?</b> We haven’t made one of those yet. Put the joke in the form, and we’ll tell you whether we can build it and what it would cost.</p>
-<p>One round of changes is included. If it doesn’t work on your Twitch and OBS setup, tell us within 30 days of paying and we fix it or refund you.</p>
+<p>One round of changes is included. If it doesn’t work on your Twitch and OBS setup (say it won’t show, or it ignores your chat), tell us within 30 days of paying and we fix it or refund you.</p>
 <h2>How it goes</h2>
 <ol>
 <li>You send your idea. We answer by email within 3 days with what we can make, or say plainly that we can’t.</li>
 <li>Within 5 days of agreeing on the idea, we send a picture. One round of changes is included.</li>
-<li>Within 10 days of your yes, you get a private page where you can play your game, like the frog one above.</li>
+<li>Within 10 days of your yes to the picture, you get a private page where you can play your game, like the frog one above.</li>
 <li>Happy with it? We email you a $29 card payment link from Stripe, and within a day of paying you get the version for your stream: a private page with copy buttons and <a href="setup/">these setup steps</a>. Not happy? You pay nothing, and we delete your pictures.</li>
 </ol>
 <form id="ask">
@@ -73,6 +73,7 @@ label{display:block;margin-top:14px;font-weight:700}input,textarea{display:block
 <label>Your channel<input id="ch" maxlength="120" required placeholder="twitch.tv/yourname" autocomplete="off"></label>
 <label>What should the characters be?<textarea id="idea" maxlength="2000" rows="3" required placeholder="My mascot is a sleepy raccoon called Biscuit, and chat blames my toaster for everything"></textarea></label>
 <label>Your email, so we can answer<input id="em" type="email" maxlength="200" required autocomplete="email"></label>
+<noscript><p>This form needs JavaScript. Please email us at the address below instead.</p></noscript>
 <button class="cta">Send my idea</button>
 <p id="st" role="status"></p>
 <p class="cap">Asking costs nothing and there’s no card. We use your email only to answer you. Don’t send pictures yet, we’ll ask. Or write to <a href="mailto:tallmastlabs+rentley@gmail.com?subject=Custom%20chat%20game">tallmastlabs+rentley@gmail.com</a>.</p>
@@ -91,7 +92,7 @@ label{display:block;margin-top:14px;font-weight:700}input,textarea{display:block
 <script>
 document.getElementById('ask').addEventListener('submit',async e=>{e.preventDefault();const v=i=>document.getElementById(i).value.trim(),st=document.getElementById('st'),b=e.target.querySelector('button');const bad=v('ch').length<3?['ch','Please add your channel name.']:v('idea').length<3?['idea','Please tell us what the characters should be.']:!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v('em'))?['em','Please check your email address, so our answer can reach you.']:0;if(bad){st.textContent=bad[1];document.getElementById(bad[0]).focus();return}b.disabled=true;st.textContent='Sending…';
 const message='CUSTOM GAME REQUEST\nChannel: '+v('ch')+'\nIdea: '+v('idea');
-try{const r=await fetch('https://rentley-pdf-mcp.rentleyai.workers.dev/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'rentleyai.com',kind:'other',message,contact:v('em'),page:'/custom-stream-game/',channel:'website'})});if(!r.ok)throw 0;st.textContent='Got it. We’ll email you within 3 days.';e.target.reset();if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'custom-game-request',title:'Custom game request sent',event:true})}
+try{const r=await fetch('https://rentley-pdf-mcp.rentleyai.workers.dev/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'rentleyai.com',kind:'other',message,contact:v('em'),page:'/custom-stream-game/',channel:'website'})});if(!r.ok)throw 0;st.textContent='Got it. We’ll email you within 3 days. Nothing by then? Check your spam folder, then write to tallmastlabs+rentley@gmail.com.';e.target.reset();if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'custom-game-request',title:'Custom game request sent',event:true})}
 catch(_){st.textContent='That didn’t send. Please email tallmastlabs+rentley@gmail.com instead.'}b.disabled=false});
 // The two films play only while on screen, and not at all if the visitor asked for less motion.
 {const v=[...document.querySelectorAll('.vs video')];if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))v.forEach(x=>x.controls=true);else{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.play().catch(()=>{e.target.controls=true});else e.target.pause()}),{threshold:.3});v.forEach(x=>o.observe(x))}}
