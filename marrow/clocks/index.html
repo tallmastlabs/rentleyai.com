@@ -77,7 +77,7 @@ let sent={};try{if(SRC!='selftest')sent=JSON.parse(localStorage.getItem(KEY+'-se
 const QK='marrow-queue';let mem=[],pumping=false;
 const rd=()=>{try{return JSON.parse(localStorage.getItem(QK))||[]}catch(e){return mem}},wr=q=>{mem=q;try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){}};
 const alone=f=>navigator.locks?navigator.locks.request(QK,f).catch(()=>{}):Promise.resolve(f());
-function pump(){if(pumping)return;pumping=true;let k=0;(function go(){if(window.goatcounter&&goatcounter.count){pumping=false;alone(()=>{const q=rd();wr([]);q.forEach(e=>goatcounter.count({...e,event:true}))})}else if(k++<480)setTimeout(go,250);else pumping=false})()}
+function pump(){if(pumping)return;pumping=true;let k=0;(function go(){if(window.goatcounter&&goatcounter.count){pumping=false;alone(async()=>{let q;while((q=rd()).length){wr(q.slice(1));goatcounter.count({...q[0],event:true});await new Promise(r=>setTimeout(r,400))}})}else if(k++<480)setTimeout(go,250);else pumping=false})()}
 function G(n){try{if(SRC!='selftest')sent={...sent,...JSON.parse(localStorage.getItem(KEY+'-sent'))}}catch(e){}if(sent[n])return;sent[n]=1;try{if(SRC!='selftest')localStorage.setItem(KEY+'-sent',JSON.stringify(sent))}catch(e){}wr([...rd(),{path:ID+'-'+n+'-from-'+SRC,title:D.title+': '+n+' ('+SRC+')'}]);pump()}
 if(rd().length)pump();if(SRC=='selftest')$('one').href='/marrow/?utm_source=selftest';
 let first=[],last='',begin='';const quiet=()=>{$('msg').textContent='';document.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint'))};
