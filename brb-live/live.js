@@ -98,7 +98,7 @@ async function run(){let back=1;for(;;){try{let s=await session();if(!s){await a
    back=up>60000?1:Math.min(back*2,60)}catch(e){console.warn('retrying',e);back=Math.min(back*2,60);if(!get())panel('Waiting for the internet','Trying again on its own.')}
   await wait(back)}}
 
-const words=(k,d,n)=>{const v=Q.get(k);return v===null?d:v.trim().slice(0,n)};
+const words=(k,d,n)=>{const v=Q.get(k);return v===null?d:v.trim().slice(0,n*3)};
 window.startOverlay=function(ended){document.documentElement.className='obs';
  // after the end date: a still picture, so the streamer's break screen is never empty
  if(ended){const i=new Image();i.src='/brb-live/after.jpg';i.alt='BE RIGHT BACK';i.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#0b132b;margin:0;border-radius:0';$('live').replaceChildren(i);return}
