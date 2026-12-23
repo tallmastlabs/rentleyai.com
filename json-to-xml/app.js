@@ -44,6 +44,7 @@ function toXml(data, o) {
       if (o.nulls === 'omit') return;
       out.push(`${pad(d)}<${name}${o.nulls === 'nil' ? ' xsi:nil="true"' : ''}/>${nl}`); return;
     }
+    if (Array.isArray(v) && !v.length) { if (o.nulls !== 'omit') out.push(`${pad(d)}<${name}/>${nl}`); return; }
     if (Array.isArray(v)) { for (const x of v) el(Array.isArray(x) ? name : name, x, d); return; }
     if (typeof v !== 'object') { const t = escT(v); out.push(t === '' ? `${pad(d)}<${name}/>${nl}` : `${pad(d)}<${name}>${t}</${name}>${nl}`); return; }
     let attrs = ''; const kids = []; let text = null;

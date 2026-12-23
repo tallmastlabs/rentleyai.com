@@ -24,13 +24,14 @@ function sniffDelimiter(text) {
 function parseCsv(text, delimiter) {
   text = text.replace(/^﻿/, '');
   const d = delimiter || sniffDelimiter(text);
-  const rows = []; let row = []; let cell = ''; let q = false;
+  const rows = []; let row = []; let cell = ''; let q = false; let line = 1; let openLine = 0;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
+    if (c === '\n' || (c === '\r' && text[i + 1] !== '\n')) line++;
     if (q) {
       if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
       else cell += c;
-    } else if (c === '"' && cell === '') q = true;
+    } else if (c === '"' && cell === '') { q = true; openLine = line; }
     else if (c === d) { row.push(cell); cell = ''; }
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++;
@@ -40,14 +41,14 @@ function parseCsv(text, delimiter) {
     } else cell += c;
   }
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-  if (!rows.length) return { head: [], rows: [], delimiter: d };
+  if (!rows.length) return { head: [], rows: [], delimiter: d, openLine: q ? openLine : 0 };
   const seen = new Map();
   const head = rows[0].map((h, i) => {
     let name = h.trim() || `column${i + 1}`;
     const n = seen.get(name) || 0; seen.set(name, n + 1);
     return n ? `${name}_${n + 1}` : name;
   });
-  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d };
+  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0 };
 }
 
 function flatten(obj, prefix = '', out = {}, depth = 0) {
@@ -76,7 +77,7 @@ function parseFile(name, text) {
     return { head, rows, kind: 'JSON' };
   }
   const p = parseCsv(text, /\.tsv$/i.test(name) ? '\t' : '');
-  return { head: p.head, rows: p.rows, kind: p.delimiter === '\t' ? 'TSV' : p.delimiter === ',' ? 'CSV' : `CSV (${p.delimiter})` };
+  return { head: p.head, rows: p.rows, openLine: p.openLine, kind: p.delimiter === '\t' ? 'TSV' : p.delimiter === ',' ? 'CSV' : `CSV (${p.delimiter})` };
 }
 
 // ---------- normalising ----------
@@ -192,6 +193,7 @@ function renderKeyPicker() {
 }
 
 async function addFiles(list) {
+  let open = '';
   for (const file of list) {
     $('#status').textContent = `Reading ${file.name}...`;
     try {
@@ -204,13 +206,14 @@ async function addFiles(list) {
         const text = await file.text();
         const p = parseFile(file.name, text);
         if (!p.rows.length) { $('#status').textContent = `${file.name}: no rows found.`; continue; }
+        if (p.openLine) open += ` Check ${file.name}: the quote mark opened on line ${p.openLine.toLocaleString()} is never closed, so every line after it went into that one cell. Fix that line and try again.`;
         files.push({ name: file.name, ...p });
       }
     } catch (e) {
       $('#status').textContent = `${file.name}: could not read it (${e.message}).`;
       continue;
     }
-    $('#status').textContent = `${files.length} file${files.length > 1 ? 's' : ''} ready. Pick options and press Merge.`;
+    $('#status').textContent = `${files.length} file${files.length > 1 ? 's' : ''} ready. Pick options and press Merge.${open}`;
   }
   if (list.length) ev('csvmd-add-files');
   renderFiles();

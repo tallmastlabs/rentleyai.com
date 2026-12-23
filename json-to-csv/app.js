@@ -33,7 +33,7 @@ function parse(text) {
 function findLists(j) {
   const out = [];
   const walk = (v, path, depth) => {
-    if (depth > 6 || v === null || typeof v !== 'object') return;
+    if (depth > 40 || v === null || typeof v !== 'object') return;
     if (Array.isArray(v)) {
       if (v.length && v.some((x) => x && typeof x === 'object' && !Array.isArray(x))) out.push({ path, n: v.length });
       if (v[0] && typeof v[0] === 'object') walk(v[0], path + '[]', depth + 1);
