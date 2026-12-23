@@ -50,9 +50,9 @@ function findLists(j) {
 function at(j, path) {
   if (!path) return j;
   if (j == null || typeof j !== 'object') return undefined;
-  if (Object.hasOwn(j, path)) return j[path];
+  if (Object.prototype.hasOwnProperty.call(j, path)) return j[path];
   for (let i = path.indexOf('.'); i > 0; i = path.indexOf('.', i + 1)) {
-    const k = path.slice(0, i); if (!Object.hasOwn(j, k)) continue;
+    const k = path.slice(0, i); if (!Object.prototype.hasOwnProperty.call(j, k)) continue;
     const v = at(j[k], path.slice(i + 1)); if (v !== undefined) return v;
   }
   return undefined;

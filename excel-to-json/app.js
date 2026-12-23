@@ -17,7 +17,7 @@ function nest(obj) {
   for (const [k, v] of Object.entries(obj)) {
     const parts = k.split('.');
     // With both "address" and "address.city", the dotted one keeps its full name, whichever comes first.
-    if (parts.length < 2 || parts.includes('') || parts.some((_, i) => i && Object.hasOwn(obj, parts.slice(0, i).join('.')))) { out[k] = v; continue; }
+    if (parts.length < 2 || parts.includes('') || parts.some((_, i) => i && Object.prototype.hasOwnProperty.call(obj, parts.slice(0, i).join('.')))) { out[k] = v; continue; }
     let o = out; let ok = true;
     for (let i = 0; i < parts.length - 1; i++) {
       if (o[parts[i]] === undefined) o[parts[i]] = {};

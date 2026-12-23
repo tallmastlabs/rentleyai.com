@@ -60,7 +60,7 @@ function nest(obj) {
   for (const [k, v] of Object.entries(obj)) {
     const parts = k.split('.');
     // With both "address" and "address.city", the dotted one keeps its full name, whichever comes first.
-    if (parts.length < 2 || parts.includes('') || parts.some((_, i) => i && Object.hasOwn(obj, parts.slice(0, i).join('.')))) { out[k] = v; continue; }
+    if (parts.length < 2 || parts.includes('') || parts.some((_, i) => i && Object.prototype.hasOwnProperty.call(obj, parts.slice(0, i).join('.')))) { out[k] = v; continue; }
     let o = out; let ok = true;
     for (let i = 0; i < parts.length - 1; i++) {
       if (o[parts[i]] === undefined) o[parts[i]] = {};
@@ -72,8 +72,8 @@ function nest(obj) {
   return out;
 }
 // A JSON key is not always a legal XML name: fix it the same way every time, and say so.
-const NAME_START = /^[A-Za-z_\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/;
-const NOT_NAME = /[^A-Za-z0-9_.\-\u00B7\u0300-\u036F\u203F\u2040\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/g;
+const NAME_START = /^[A-Za-z_\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}]/u;
+const NOT_NAME = /[^A-Za-z0-9_.\-\u00B7\u0300-\u036F\u203F\u2040\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}]/gu;
 function xmlName(k, renamed) {
   let s = String(k).replace(NOT_NAME, '_');
   if (!NAME_START.test(s)) s = '_' + s;
@@ -82,13 +82,25 @@ function xmlName(k, renamed) {
   return s;
 }
 const escT = (v) => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '&#13;');
-/** Two names can become the same one ("a b" and "a_b"). An element can't have an attribute twice, so the changed one gets _2. */
-function attrNames(keys, renamed) {
-  const legal = new Map(keys.map((k) => [k, xmlName(k, renamed)])); const taken = new Set(keys.filter((k) => legal.get(k) === k));
-  for (const k of keys) {
-    const s = legal.get(k); if (s === k) continue;
-    let u = s; for (let n = 2; taken.has(u); n++) u = `${s}_${n}`;
-    taken.add(u); legal.set(k, u); renamed.set(k, u);
+/**
+ * Attribute names, decided once for the whole document so an attribute is called the same everywhere. An element can't
+ * have one twice, so where two names in one element become the same ("a b" and "a_b"), the changed one gets _2.
+ * lists: the attribute names of each element.
+ */
+function attrNames(lists, renamed) {
+  const legal = new Map(); const clash = new Set();
+  for (const keys of lists) {
+    const here = new Map();
+    for (const k of keys) {
+      if (!legal.has(k)) legal.set(k, xmlName(k, renamed));
+      const s = legal.get(k); if (here.has(s)) clash.add(k).add(here.get(s)); else here.set(s, k);
+    }
+  }
+  const all = new Set(legal.values()); const used = new Set([...legal].filter(([k, s]) => k === s || !clash.has(k)).map(([, s]) => s));
+  for (const [k, s] of legal) {
+    if (s === k || !clash.has(k)) continue;
+    let u = s; for (let n = 2; used.has(u) || (n > 2 && all.has(u)); n++) u = `${s}_${n}`;
+    used.add(u); legal.set(k, u); renamed.set(k, u);
   }
   return legal;
 }
@@ -97,6 +109,15 @@ const escA = (v) => escT(v).replace(/"/g, '&quot;').replace(/\t/g, '&#9;').repla
 function toXml(data, o) {
   const renamed = new Map(); const out = [];
   const nl = o.indent ? '\n' : ''; const pad = (d) => (o.indent ? ' '.repeat(o.indent * d) : '');
+  const isAttr = (k, x) => o.attrPrefix && k.startsWith(o.attrPrefix) && k.length > o.attrPrefix.length && (x === null || typeof x !== 'object');
+  const lists = [];
+  const look = (v) => {
+    if (v === null || typeof v !== 'object') return;
+    if (!Array.isArray(v)) { const a = Object.entries(v).filter(([k, x]) => isAttr(k, x)).map(([k]) => k.slice(o.attrPrefix.length)); if (a.length) lists.push(a); }
+    for (const x of Object.values(v)) look(x);
+  };
+  if (o.attrPrefix && !o.attrNames) look(data);
+  const names = o.attrNames || attrNames(lists, renamed);
   const el = (name, v, d) => {
     if (v === null || v === undefined) {
       if (o.nulls === 'omit') return;
@@ -105,8 +126,6 @@ function toXml(data, o) {
     if (Array.isArray(v)) { for (const x of v) el(Array.isArray(x) ? name : name, x, d); return; }
     if (typeof v !== 'object') { const t = escT(v); out.push(t === '' ? `${pad(d)}<${name}/>${nl}` : `${pad(d)}<${name}>${t}</${name}>${nl}`); return; }
     let attrs = ''; const kids = []; let text = null;
-    const isAttr = (k, x) => o.attrPrefix && k.startsWith(o.attrPrefix) && k.length > o.attrPrefix.length && (x === null || typeof x !== 'object');
-    const names = o.attrNames || (o.attrPrefix ? attrNames(Object.entries(v).filter(([k, x]) => isAttr(k, x)).map(([k]) => k.slice(o.attrPrefix.length)), renamed) : null);
     for (const [k, x] of Object.entries(v)) {
       if (isAttr(k, x)) { if (x != null) attrs += ` ${names.get(k.slice(o.attrPrefix.length))}="${escA(x)}"`; }
       else if (k === o.textKey && (x === null || typeof x !== 'object')) text = x;
@@ -129,7 +148,7 @@ function toXml(data, o) {
     out.push(`<${root}${needNil ? ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"' : ''}>${nl}`);
     for (const x of data) el(Array.isArray(x) ? o.item : o.item, x, 1);
     out.push(`</${root}>${nl}`);
-  } else if (data !== null && typeof data === 'object' && Object.keys(data).length === 1 && !Array.isArray(Object.values(data)[0]) && o.useSingleKey && !(o.attrPrefix && Object.keys(data)[0].startsWith(o.attrPrefix))) {
+  } else if (data !== null && typeof data === 'object' && Object.keys(data).length === 1 && !Array.isArray(Object.values(data)[0]) && o.useSingleKey && !(Object.values(data)[0] !== null && isAttr(...Object.entries(data)[0]))) {
     const [k, v] = Object.entries(data)[0];
     const before = out.length; el(xmlName(k, renamed), v, 0);
     if (needNil && out[before]) out[before] = out[before].replace(/^(<[^\s/>]+)/, '$1 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"');
@@ -151,7 +170,7 @@ function convert(text, o) {
     }
     return o.nest && o.mode !== 'attributes' ? nest(x) : x;
   });
-  const early = new Map(); const names = o.mode === 'attributes' ? attrNames(p.head, early) : null; // one name per column, the same in every row
+  const early = new Map(); const names = o.mode === 'attributes' ? attrNames([p.head], early) : null; // one name per column, the same in every row
   const r = toXml(rows, { attrNames: names, root: o.root, item: xmlName(o.row || 'row', new Map()), attrPrefix: '@', textKey: '\u0000none', indent: o.indent, nulls: 'empty', decl: o.decl });
   for (const [k, v] of early) r.renamed.set(k, v);
   return { ...r, count: rows.length, cols: p.head.length, delimiter: p.delimiter, openLine: p.openLine, wide: p.wide || 0 };

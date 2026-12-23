@@ -135,10 +135,13 @@ function lev(a, b, max) {
   return prev[b.length];
 }
 const digitsOf = (s) => s.replace(/[^\d\u0001]/g, '');
+const numbersOf = (s) => s.split('\u0001').map((c) => (c.match(/\d+/g) || []).join(' ')).join('\u0001');
 /** Near match: numbers must be identical (so ID 10041 never matches 10042), the rest within the edit budget. */
-const similar = (a, b, t) => {
-  if (digitsOf(a) !== digitsOf(b)) return false;
-  const m = Math.max(a.length, b.length); if (!m) return true; if (Math.min(a.length, b.length) < 4) return false;
+const similar = (a, b, t, sorted = false) => {
+  // With the words sorted, 234-10001 and 1000-1234 have the same digits in a row: compare number by number there.
+  if (sorted ? numbersOf(a) !== numbersOf(b) : digitsOf(a) !== digitsOf(b)) return false;
+  const size = (s) => (sorted ? s.replace(/\u0001+/g, ' ').trim() : s).length; // empty columns don't add to the budget
+  const m = Math.max(size(a), size(b)); if (!m) return true; if (Math.min(size(a), size(b)) < 4) return false;
   const max = Math.floor(m * (1 - t)); return lev(a, b, max) <= max;
 };
 // Word order inside a column doesn't matter; which column a word is in does.
@@ -162,7 +165,7 @@ function fuzzyGroups(keys, threshold, window = 8) {
     rep[i] = i;
     for (const j of cand[i]) {
       if (j >= i || rep[j] !== j) continue; // only earlier group leaders
-      if (similar(keys[i], keys[j], threshold) || similar(ts[i], ts[j], threshold)) { rep[i] = j; break; }
+      if (similar(keys[i], keys[j], threshold) || similar(ts[i], ts[j], threshold, true)) { rep[i] = j; break; }
     }
   }
   return new Map(keys.map((k, i) => [k, keys[rep[i]]]));
@@ -175,31 +178,52 @@ let result = null; // {columns, kept, dupes}
 /**
  * Which column each heading goes to, decided once for all files, so a heading means the same column everywhere.
  * Loose: headings that differ only in case, spaces, _ - or . share a column, except those that stand side by side
- * in some file ("First Name" and "first_name"): each of those keeps its own.
+ * in some file ("First Name" and "first_name"): each of those keeps its own, and so do its repeats.
+ * A second "code" is called code_2. A file with a real "code_2" shares that column, unless some file has both.
+ * Returns the column names, a heading-to-column map for each file, and what each column is made of (for keeping ticks).
  */
 function columnsUnion(matchLoose) {
-  const all = files.map((f) => f.head.map((h, i) => {
-    const id = f.ids?.[i] || { kind: 'name', base: h, n: 1 };
-    return { ...id, exact: JSON.stringify([id.kind === 'none' ? 'none' : 'name', id.base, id.n]), like: JSON.stringify([id.kind === 'none' ? 'none' : 'name', matchLoose && id.kind !== 'none' ? headerKey(id.base) || id.base : id.base, id.n]) };
-  }));
+  const key = (s) => (matchLoose && headerKey(s)) || s;
+  const all = files.map((f) => f.head.map((h, i) => f.ids?.[i] || { kind: 'name', base: h, n: 1 }));
   const apart = new Set();
   for (const heads of all) {
     const seen = new Map();
-    for (const h of heads) { if (seen.has(h.like)) { apart.add(h.exact); apart.add(seen.get(h.like)); } else seen.set(h.like, h.exact); }
-  }
-  const taken = new Set(all.flat().filter((h) => h.kind === 'name').map((h) => h.base));
-  const cols = []; const own = new Map(); const shared = new Map();
-  const maps = files.map((f, fi) => new Map(f.head.map((h, i) => {
-    const x = all[fi][i]; let c = own.get(x.exact) ?? shared.get(x.like);
-    if (c === undefined || (apart.has(x.exact) && !own.has(x.exact))) {
-      c = x.base;
-      if (x.kind !== 'name') { let n = x.n; while (n > 1 ? taken.has(c = `${x.base}_${n}`) : taken.has(x.base)) n++; taken.add(c); }
-      cols.push(c); own.set(x.exact, c);
-      if (!shared.has(x.like)) shared.set(x.like, c);
+    for (const { kind, base } of heads) {
+      if (kind !== 'name') continue;
+      if (seen.has(key(base))) apart.add(base).add(seen.get(key(base))); else seen.set(key(base), base);
     }
-    return [h, c];
-  })));
-  return { cols, maps };
+  }
+  const first = new Map(); const same = new Map(); // key -> first spelling; heading -> the heading it shares a column with
+  for (const { kind, base } of all.flat()) {
+    if (kind !== 'name' || same.has(base)) continue;
+    if (!first.has(key(base))) first.set(key(base), base);
+    same.set(base, apart.has(base) ? base : first.get(key(base)));
+  }
+  const groups = new Map(); // one per column, in the order they first appear
+  const where = all.map((heads, fi) => heads.map((h) => {
+    const base = h.kind === 'none' ? h.base : same.get(h.base); const id = JSON.stringify([h.kind === 'none', base, h.n]);
+    if (!groups.has(id)) groups.set(id, { id, base, n: h.n, none: h.kind === 'none', files: new Set(), parts: new Set() });
+    const g = groups.get(id); g.files.add(fi); g.parts.add(JSON.stringify([h.kind === 'none', h.base, h.n])); return id;
+  }));
+  const joined = new Map();
+  for (const g of groups.values()) {
+    if (g.n < 2) continue;
+    const name = `${g.base}_${g.n}`; const real = same.get(name) ?? first.get(key(name)); if (real === undefined) continue;
+    const to = groups.get(JSON.stringify([false, real, 1]));
+    if ([...g.files].some((x) => to.files.has(x))) continue;
+    for (const x of g.files) to.files.add(x); for (const x of g.parts) to.parts.add(x);
+    joined.set(g.id, to);
+  }
+  const taken = new Set([...groups.values()].filter((g) => !g.none && g.n === 1).map((g) => g.base));
+  const cols = []; const parts = [];
+  for (const id of new Set(where.flat())) {
+    const g = joined.get(id) || groups.get(id); if (g.name !== undefined) continue;
+    g.name = g.base;
+    if (g.n > 1 || g.none) { let n = g.n; while (taken.has(g.name = n > 1 ? `${g.base}_${n}` : g.base)) n++; taken.add(g.name); }
+    cols.push(g.name); parts.push(g.parts);
+  }
+  const maps = files.map((f, fi) => new Map(f.head.map((h, i) => [h, (joined.get(where[fi][i]) || groups.get(where[fi][i])).name])));
+  return { cols, maps, parts };
 }
 /** A name of our own for an added column that no column in the files has. */
 const freeName = (name, cols) => { let s = name; for (let n = 2; cols.includes(s); n++) s = `${name}_${n}`; return s; };
@@ -222,12 +246,13 @@ function renderFiles() {
 }
 
 function renderKeyPicker() {
-  const { cols } = columnsUnion($('#loose').checked);
-  const box = $('#keys'); const prev = new Set([...box.querySelectorAll('input:checked')].map((i) => i.value));
+  const { cols, parts } = columnsUnion($('#loose').checked);
+  // A column can get another name, or split in two, when a file is added or removed: keep the tick on what it holds.
+  const box = $('#keys'); const prev = new Set([...box.querySelectorAll('input:checked')].flatMap((i) => [...i.parts]));
   box.innerHTML = '';
-  for (const c of cols) {
+  for (const [at, c] of cols.entries()) {
     const l = document.createElement('label'); l.className = 'chip';
-    const i = document.createElement('input'); i.type = 'checkbox'; i.value = c; i.checked = prev.has(c);
+    const i = document.createElement('input'); i.type = 'checkbox'; i.value = c; i.parts = parts[at]; i.checked = [...parts[at]].some((x) => prev.has(x));
     l.appendChild(i); l.append(' ' + c); box.appendChild(l);
   }
 }
@@ -240,7 +265,7 @@ async function addFiles(list) {
       if (/\.xls[xm]?$/i.test(file.name)) {
         const sheets = await window.readXlsx(await file.arrayBuffer());
         if (!sheets.length) { $('#status').textContent = `${file.name}: no rows found.`; continue; }
-        for (const s of sheets) files.push({ name: sheets.length > 1 ? `${file.name} [${s.sheet}]` : file.name, head: s.head, rows: s.rows, kind: 'Excel' });
+        for (const s of sheets) files.push({ name: sheets.length > 1 ? `${file.name} [${s.sheet}]` : file.name, head: s.head, ids: s.ids, rows: s.rows, kind: 'Excel' });
         ev('csvmd-add-xlsx');
       } else {
         const text = await file.text();
