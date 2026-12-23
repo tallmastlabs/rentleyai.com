@@ -2,7 +2,8 @@
 All statements are invented. Usage: python3 faults.py [path to bankparse.py]. Exit code 1 when a case changes."""
 import importlib.util, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-PATH = sys.argv[1] if len(sys.argv) > 1 else next(p for p in (os.path.join(HERE, '..', 'py', 'bankparse.py'), os.path.join(HERE, '..', 'src', 'bankparse.py')) if os.path.exists(p))
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+PATH = ARGS[0] if ARGS else next(p for p in (os.path.join(HERE, '..', 'py', 'bankparse.py'), os.path.join(HERE, '..', 'src', 'bankparse.py')) if os.path.exists(p))
 sp=importlib.util.spec_from_file_location('bankparse',PATH);b=importlib.util.module_from_spec(sp);sys.modules['bankparse']=b;sp.loader.exec_module(b)
 W=5.0
 def page(rows):
@@ -79,6 +80,30 @@ T('guess first, later chain wrong',[yr,HB,L('03/05','SHOP','10.00','90.00'),L('0
 T('02/30 bad date',[yr,'Opening Balance 100.00',HB,L('03/05','SHOP','-10.00','90.00'),L('02/30','SHOP2','-10.00','80.00'),'Closing Balance 80.00'])
 T('new bal label two money',[yr,'Opening Balance 100.00',H2+[(C,'Balance')],R('03/05','SHOP',m=[(A,'10.00'),(C,'90.00')]),R('03/31','Totals',m=[(A,'10.00'),(B,'5.00')])])
 T('card limit only, title-less',['Credit limit 5,000.00',yr,'Previous Balance 100.00',HB,L('03/05','ACME','20.00','120.00'),L('03/06','JOE','30.00','150.00'),'New Balance 150.00'])
+
+# found by ChatGPT and by random statements in the check before release
+LB=[(D,'Date'),(X,'Description'),(330,'Amount'),(420,'Balance')]
+def K(d,x,a,bal): return [(D,d),(X,x),(330,a),(420,bal)]
+T('left-aligned signed column, no opening',[yr,LB,K('03/05','DIRECT DEPOSIT','10,000.00','10,500.00'),K('03/06','RENT','-1,200.00','9,300.00'),K('03/07','REFUND CAFE','20.00','9,320.00')])
+T('left-aligned unsigned column, no opening',[yr,LB,K('03/05','ACME','10,000.00','10,500.00'),K('03/06','RENT','1,200.00','9,300.00'),K('03/07','CAFE','20.00','9,320.00')])
+T('bank account paying a card',[yr,'Checking Account','Opening Balance 500.00',HB,L('03/05','VISA CREDIT CARD AUTOPAY THANK YOU','-100.00','400.00'),L('03/06','GROCERY STORE','-20.00','380.00'),'Closing Balance 380.00'])
+T('bank account paying a card, no bank words',[yr,'Opening Balance 500.00',HB,L('03/05','VISA CREDIT CARD AUTOPAY THANK YOU','-100.00','400.00'),L('03/06','GROCERY STORE','-20.00','380.00'),'Closing Balance 380.00'])
+T('bank account, card advert',[yr,'Pay your credit card statement online','Previous Balance 100.00',HB,L('03/05','ACME','-20.00','80.00'),L('03/06','JOE','50.00','130.00'),'New Balance 130.00'])
+T('two-up with currency',[yr,'Opening Balance 100.00',HA,[(40,'03/05'),(90,'BOOKSTORE'),(-200,'-10.00'),(205,'USD'),(280,'03/07'),(330,'CAFE'),(-440,'-5.00'),(445,'USD')],[(40,'03/06'),(90,'REFUND'),(-200,'+10.00'),(205,'USD'),(280,'03/08'),(330,'GROCERY'),(-440,'-15.00'),(445,'USD')],'Closing Balance 80.00'])
+T('dated category totals',[yr,'Opening Balance 100.00',HA,L('03/05','POS PURCHASE CAFE','-20.00'),L('03/06','ACH REFUND','20.00'),L('03/31','Total POS Purchases','-20.00'),L('03/31','Total ACH Deposits','20.00'),'Closing Balance 100.00'])
+T('previous statement date',['Previous Statement Date: 12/31/2025','01/01/2026 - 01/31/2026','Opening Balance 100.00',HB,L('01/05','ACME','-20.00','80.00'),'Closing Balance 80.00'])
+T('US statement quoting a pound rate',['Statement Date: February 28, 2026','Exchange rate £1 = $1.27','Opening Balance $100.00',HB,L('02/05/2026','ACME','-$20.00','$80.00'),'Closing Balance $80.00'])
+T('fee and its reversal, no signs',[yr,'Opening Balance 100.00',HA,L('03/05','CASH DEPOSIT FEE','5.00'),L('03/06','REVERSAL CASH DEPOSIT FEE','5.00'),'Closing Balance 100.00'])
+T('all money in, no signs',[yr,'Opening Balance 100.00',HA,L('03/05','ACME','5.00'),L('03/06','JOE','7.00'),'Closing Balance 112.00'])
+T('independent subtotal',[yr,HA,'Deposits',L('03/05','PAY','500.00'),'Total Deposits 500.00','Withdrawals',L('03/06','RENT','300.00'),'Total Withdrawals 300.00','Checks',L('03/07','CHECK 101','100.00'),'Subtotal Checks 100.00'])
+T('card paid to zero',['Credit Card Statement',yr,'Previous Balance 100.00',HB,L('03/05','PAYMENT THANK YOU','-100.00','0.00'),'New Balance 0.00'])
+T('card with beginning and ending balance',['Credit Card Statement',yr,'Beginning Balance 100.00',HB,L('03/05','ACME','20.00','120.00'),L('03/06','JOE','30.00','150.00'),'Ending Balance 150.00'])
+T('card, no opening, unsigned payment first',['Credit Card Statement',yr,HB,L('03/05','PAYMENT THANK YOU','50.00','150.00'),L('03/06','PURCHASE','20.00','170.00'),'New Balance 170.00'])
+T('new balance shoes and refund',[yr,'Opening Balance 100.00',HA,L('03/05','NEW BALANCE 0123','-60.00'),L('03/06','NEW BALANCE 0123','60.00'),L('03/07','CAFE','-5.00'),'Closing Balance 95.00'])
+T('fee note with a date, no words after',[yr,'Opening Balance 100.00',HB,R('03/05','ATM FEE $0.00 03/04',m=[(A,'-20.00'),(C,'80.00')]),'Closing Balance 80.00'])
+T('period backwards month first',['Statement Period: 11/11/2024 to 10/12/2024','Opening Balance 100.00',HB,L('27 Nov','ACME','-20.00','80.00'),L('05 Dec','JOE','-10.00','70.00'),'Closing Balance 70.00'])
+T('period backwards month first, numbers',['Statement Period: 03/07/2025 to 01/08/2025','Opening Balance 100.00',HB,L('04/07/2025','ACME','-20.00','80.00'),L('01/08/2025','JOE','-10.00','70.00'),'Closing Balance 70.00'])
+T('period month first',['Statement Period: 11/11/2024 to 12/10/2024','Opening Balance 100.00',HB,L('11/12','ACME','-20.00','80.00'),L('12/05','JOE','-10.00','70.00'),'Closing Balance 70.00'])
 
 WANT_FILE = os.path.join(HERE, 'faults-expected.json')
 if '--write' in sys.argv:

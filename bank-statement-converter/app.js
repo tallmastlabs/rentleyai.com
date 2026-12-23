@@ -298,14 +298,15 @@ function render() {
     const badge = checking ? `<span class="bad">First reading, not checked yet: ${s.reconciled === false ? "the rows don't add up to the printed balances or totals" : 'one of the printed balances could not be read'}. We are reading the scan again and will update this if a reading adds up.</span>`
       : s.reconciled === true ? (s.accounts ? `<span class="ok">Each of the ${s.accounts.length || s.accounts} ${s.sectionKind === 'periods' ? 'statements in this file' : 'accounts'} reconciled to the penny</span>` : s.openingBalance == null ? '<span class="ok">Matches the printed totals to the penny</span>' : '<span class="ok">Reconciled to the penny</span>')
       : s.reconciled === false && !s.rowsFailingBalanceCheck && s.openingBalance == null && s.closingBalance == null ? `<span class="bad">Does not reconcile: the rows don't add up to the printed totals for money in and out.</span>`
-      : s.reconciled === false && !s.rowsFailingBalanceCheck ? `<span class="bad">Does not reconcile: every row matches its printed balance, but the rows don't reach the closing balance${s.difference ? ` (off by ${money(s.difference)})` : ''}. Some transactions are missing, or the statement shows only part of the period.</span>`
+      : s.reconciled === false && !s.rowsFailingBalanceCheck ? `<span class="bad">Does not reconcile: ${r.transactions.some((t) => t.balanceCheck === 'ok') ? 'the rows match their printed balances, but they' : 'the rows'} don't reach the closing balance${s.difference ? ` (off by ${money(s.difference)})` : ''}. A row may be missing or misread, money in and money out may be mixed up, or the statement shows only part of the period.</span>`
       : s.reconciled === false ? `<span class="bad">Does not reconcile: ${s.rowsFailingBalanceCheck} row(s) disagree with the printed balance${s.difference ? `, off by ${money(s.difference)}` : ''}. Red rows below.</span>`
       : s.signUnsure ? `<span class="bad">${esc(s.reconcileNote)}</span>`
       : s.ocrPages && (s.openingBalance == null) !== (s.closingBalance == null) ? '<span class="bad">Could not read both the opening and closing balance on this scan, so the rows could not be checked. Compare them with the statement before importing.</span>'
       : (s.ocrPages ? '<span class="bad">No balances or totals printed, so the rows from this scan could not be checked. Compare them with the statement before importing.</span>' : '<span class="mut">No opening/closing balance printed, so no total check</span>');
     const rows = r.transactions.map((t) => `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}</td><td class="n">${money(t.debit)}</td><td class="n">${money(t.credit)}</td><td class="n">${money(t.balance)}</td></tr>`).join('');
     const k = noted(r);
-    const care = (offTotals(s) ? `<br><span class="bad">The printed totals for money in or out differ from the rows below${s.openingBalance == null ? '' : `, although the balances agree`}. Compare them with your statement.</span>` : '')
+    const care = (s.dateOrderUnsure ? `<br><span class="bad">This statement doesn't show whether its dates put the day or the month first. We read them ${s.dayFirstDates ? 'day' : 'month'} first: check the dates.</span>` : '')
+      + (offTotals(s) ? `<br><span class="bad">The printed totals for money in or out differ from the rows below${s.openingBalance == null ? '' : `, although the balances agree`}. Compare them with your statement.</span>` : '')
       + (k ? `<br><span class="bad">We changed or flagged ${k} row${k > 1 ? 's' : ''} while reading this file. Compare ${k > 1 ? 'them' : 'it'} with your statement: look for the grey notes below.</span>` : '')
       + (s.ocrPages && s.reconciled === true ? '<br><span class="mut">Adding up checks the amounts, not the dates, and it can miss pending items that cancel out. Compare the dates with your scan.</span>' : '');
     box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3>
@@ -406,11 +407,12 @@ async function serverConvert(file, live) {
   const sent = (m) => Object.assign(new Error(m), { sent: true });
   const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', headers: { 'X-License-Key': packKey() }, body: file })
     .catch(() => { throw sent('The connection to the server was lost. Check your pages left before you choose the file again'); });
-  const d = await r.json().catch(() => ({ error: `Server error ${r.status}` }));
-  if (d.error && !d.transactions) throw sent(d.error);
+  const d = await r.json().catch(() => null);
+  // from here on the file has been sent: every problem must carry the 'sent' mark, or the caller would send it again
+  if (!d || !Array.isArray(d.transactions)) throw sent(d && d.error ? String(d.error) : `Server error ${r.status}. Check your pages left before you choose the file again`);
   packBalance(live() ? ` (this file: ${d.pagesCharged})` : '');
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
-  return { transactions: d.transactions || [], summary: { ocrPages: 0, ...d.summary } };
+  return { transactions: d.transactions, summary: { ocrPages: 0, ...d.summary } };
 }
 if (PACK.buy) {
   $('#pack').hidden = false; $('#packBuy').href = PACK.buy;
