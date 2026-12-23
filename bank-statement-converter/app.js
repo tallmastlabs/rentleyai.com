@@ -363,13 +363,15 @@ const PACK = { buy: 'https://buy.polar.sh/polar_cl_cE24NxhB9QI683cPubQpg1eJszJir
 const packKey = () => (localStorage.getItem('bsc-pack-key') || '').trim();
 let usedServer = false;
 const packOn = () => PACK.buy && $('#packUse') && $('#packUse').checked && packKey();
-let packSeq = 0; // the newest answer about the balance wins; an older one that arrives late is dropped
-async function packBalance() {
+// The balance is only ever shown from here, and only the newest question's answer is shown. Every conversion asks again
+// when it finishes, so conversions and answers that arrive in another order can't leave an old number on the page.
+let packSeq = 0;
+async function packBalance(note = '') {
   const seq = ++packSeq, info = (t) => { if (seq === packSeq) $('#packInfo').textContent = t; };
   const k = packKey(); if (!k) { if (!/[?&]paid=/.test(location.search)) $('#packInfo').textContent = ''; return; }
   try {
     const d = await fetch(PACK.api + '/v1/balance', { headers: { 'X-License-Key': k } }).then((r) => r.json());
-    info(d.error ? d.error : `${d.pagesLeft} of ${d.pages} pages left`);
+    info(d.error ? d.error : `${d.pagesLeft} of ${d.pages} pages left${note}`);
   } catch (e) { info('Could not reach the pack server.'); }
 }
 async function serverConvert(file, live) {
@@ -377,8 +379,7 @@ async function serverConvert(file, live) {
   const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', headers: { 'X-License-Key': packKey() }, body: file });
   const d = await r.json().catch(() => ({ error: `Server error ${r.status}` }));
   if (d.error && !d.transactions) throw new Error(d.error);
-  if (live()) { packSeq++; $('#packInfo').textContent = `${d.pagesLeft} pages left (this file: ${d.pagesCharged})`; }
-  else packBalance(); // newer files are running: ask for the balance instead of showing an old one
+  packBalance(live() ? ` (this file: ${d.pagesCharged})` : '');
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
   return { transactions: d.transactions || [], summary: { ocrPages: 0, ...d.summary } };
 }
