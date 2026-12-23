@@ -1,7 +1,7 @@
 /* Site-wide "follow Rentley" strip. One source for every cross-link; edit here to add a platform. */
 (function(){
   if(window.__rentleyFollow)return;window.__rentleyFollow=1;
-  // Links to our own pages stay plain: with a ?utm_source added, Google saved copies of the pages instead of the pages.
+  // Links to our own pages stay plain, so Google sees one address for each page (it had listed some with ?utm_source).
   var src='utm_source=rentleyai&utm_medium=footer';
   var L=[
     ['TikTok','https://www.tiktok.com/@rentleyai','follow-tiktok'],
