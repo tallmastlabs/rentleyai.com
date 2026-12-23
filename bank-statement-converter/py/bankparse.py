@@ -725,10 +725,12 @@ _OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?ca
 _PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay from your checking account' stands on cards too
 
 _PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic|ach)\W+)?payment\W*$', re.I)
-_WAGES = re.compile(r'direct\s+dep|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
+_WAGES = re.compile(r'direct\s+dep|\binterest\s+(earned|paid)\b|\bcredit\s+interest\b|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
 
 _CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust', re.I)
-_TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b|\b(payment|sent|received)\s+(to|from)\b|\b(zelle|venmo|e-?transfer|ach|bill\s*pay)\b', re.I)
+# 'Everyday Account', 'Everyday Account ending 5678'; not 'Your Visa account ending 1234'
+_ACCOUNT_LINE = re.compile(r'\W*((?!(card|credit|visa|master\w*|amex|american|express|discover|diners|your|this|my|the|new|statement)\b)[a-z]+\s+){1,3}account\b\W*((ending|number|no|in)\b\W*)*[\dx*\W]*$', re.I)
+_TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b|\b(payment|sent|received)\s+(to|from)\b|\b(zelle|venmo|e-?transfer|ach(?!\s+(payment|pmt))|bill\s*pay)\b', re.I)
 
 
 def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
@@ -757,7 +759,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     plain = ' '.join(heads)
     prev = bool(re.search(r'\bprevious\s+balance', plain, re.I))
     # without a card payment, only refunds, credits and plain payments may lower what is owed, and nothing is transferred
-    if not paid and (any(moved(t) for t in rows) or any(re.match(r'\W*((?!card\b|visa\b)[a-z]+\s+){1,3}account\W*$', x, re.I) for x in above)):
+    if not paid and (any(moved(t) for t in rows) or any(_ACCOUNT_LINE.match(x) for x in above)):
         return False
     if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
         return None if title and prev and len(raises) > len(lowers) else False
@@ -1013,9 +1015,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             if pending_sec:
                 bare = re.sub(r'\W*[$£€]?\s?\d[\d,.]*[.,]\d\d\b(?![./]\d)\W*$', '', text)       # 'Deposits and additions $300.00'
                 plain_ = _HEAD_DATES.sub(' ', bare).strip()
-                if _PEND_NONE.match(text) or not _date_parts(l, 0) and not re.search(r'[.,]\d\d\b(?![./]\d)', bare) and not re.search(r'\bpending\b', text, re.I) \
+                if _PEND_NONE.match(text) or not re.match(r'\W*(sub|grand\s+)?-?totals?\b', text, re.I) and not _date_parts(l, 0) and not re.search(r'[.,]\d\d\b(?![./]\d)', bare) and not re.search(r'\bpending\b', text, re.I) \
                         and (_POST_HEAD.match(plain_) or CREDIT_SEC.match(text) or DEBIT_SEC.match(text)):
-                    pending_sec = False; _list_ended(txs); cur = None
+                    pending_sec = False; cur = None
+                    if _POST_HEAD.match(plain_) and bare == text or _PEND_NONE.match(text):
+                        _list_ended(txs)        # 'Credits $300.00' may just as well be a total under the last row
                     if _PEND_NONE.match(text):
                         continue        # any other heading may also say which way its rows go: 'Deposits and additions'
             if CHECK_SUMMARY.search(text):
@@ -1523,8 +1527,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             for t in txs:
                 t.pop('_held', None)        # it adds up neither way: leave nothing out, the notes stay
     else:
-        for t in txs:
-            if t.get('_open'):
+        last = max([i for i, t in enumerate(txs) if not t.get('_held')], default=-1)
+        for i, t in enumerate(txs):
+            if t.get('_open') or i > last:
                 t.pop('_held', None)        # no balances, and nothing says where the pending list ends: these may be posted rows
     if opening is not None and closing is not None:
         # a card statement's balance is money owed: purchases (negative here) raise it

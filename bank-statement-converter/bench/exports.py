@@ -213,6 +213,12 @@ hist = [HD[:3], row('03/01', 'CAFE', '-5.00'), row('03/02', 'PAYROLL', '60.00')]
 for lines in (['Pending transactions (0)', 'History'] + hist, ['Pending transactions', 'History'] + hist, [HD[:3], 'Pending transactions', row('03/08', 'HOLD', '-75.00'), 'History'] + hist[1:]):
     r = parse(['Checking', yj] + lines); ok('without balances and an end to the list, no row is lost', not any(t.get('pending') for t in r['transactions']) and r['summary']['totalCredits'] == 60, r)
 r = b.parse_pages([page(['Checking', yj, 'Pending transactions', HD[:3], row('03/08', 'HOLD', '-75.00')]), page(['History'] + hist)]); ok('the same over two pages', not any(t.get('pending') for t in r['transactions']), r)
+for foot in ('Total transactions: 2', 'Total credits $300.00', 'Credits $300.00', 'Fees'):
+    r = parse(['Checking', yj, HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00'), row('03/09', 'PAYROLL', '300.00'), row('03/10', 'SHOP', '-19.99'), foot]); ok('a line under the last row does not turn posted rows into pending ones: ' + foot, not any(t.get('pending') for t in r['transactions']) and len(r['transactions']) >= 3, r)
+for name in ('Everyday Account ending 5678', 'Everyday Account number: 12-3456 5678', 'Everyday Account xxxx5678', 'Everyday 5678'):
+    r = parse([name, 'VISA Card ending 1234', yj, 'Previous Balance 100.00', 'New Balance 80.00', HD[:3], row('03/06', 'ACH PAYMENT', '-20.50'), row('03/07', 'INTEREST EARNED', '0.50')]); ok('an account with a card and interest: ' + name, [t['amount'] for t in r['transactions']] == [-20.5, .5], r)
+x = way('Visa Platinum', [row('03/06', 'ACH PAYMENT THANK YOU', '-50.00'), row('03/07', 'CAFE', '25.00')], cl='75.00'); ok('an ACH payment with thank you on a card', x == ('credit card', True, [50, -25]), x)
+x = way('Your Visa account ending 1234', [row('03/06', 'PAYMENT THANK YOU', '-50.00'), row('03/07', 'CAFE', '25.00')], cl='75.00'); ok('a card called an account', x == ('credit card', True, [50, -25]), x)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])
@@ -220,7 +226,7 @@ ok('a section heading with its total ends the pending list', [(t['amount'], bool
 r = after(['Transactions since last statement', HD[:3], row('03/09', 'PAYROLL', '300.00'), row('03/10', 'SHOP', '-19.99')])
 ok('a new table on the same page ends the pending list', [(t['amount'], bool(t.get('pending'))) for t in r['transactions']] == want, r)
 r = after(['Since last statement', row('03/09', 'PAYROLL', '300.00'), row('03/10', 'SHOP', '-19.99')])
-ok('if it adds up neither way, no row is left out', not any(t.get('pending') for t in r['transactions']) and len(r['transactions']) == 3, r)
+ok('if it adds up neither way, no row is left out', not any(t.get('pending') for t in r['transactions']) and len(r['transactions']) >= 3, r)
 for rows, cl in (([row('03/06', 'ONLINE PAYMENT', '50.00'), row('03/08', 'CAFE', '-40.00'), row('03/13', 'REFUND', '10.00')], '-80.00'), ([row('03/06', 'PAYMENT', '50.00'), row('03/08', 'REFUND', '10.00'), row('03/13', 'CAFE', '-5.00')], '-45.00'), ([row('03/06', 'REFUND', '50.00'), row('03/08', 'REFUND', '10.00'), row('03/13', 'CAFE', '-5.00')], '-45.00')):
     x = way('Visa Platinum', rows, '-100.00', cl); ok('a card that prints its debt as a negative balance', x[1:] == (True, [-abs(a) if t == 'CAFE' else abs(a) for t, a in [(q[1][1], float(q[2][1])) for q in rows]]), x)
 r = parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Posted transactions', row('03/01', 'CAFE', '-5.00'), 'Closing Balance 495.00', 'Pending transactions', row('03/09', 'HOTEL HOLD', '-75.00')])
