@@ -10,10 +10,10 @@ const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min
 
 const $ = (s) => document.querySelector(s);
 const status = (m) => { $('#status').textContent = m; };
-let pdfjs, py, tess, results = [];
+let pdfjs, pdfWorker, py, tess, results = [];
 
 async function loadPdfjs() {
-  if (!pdfjs) { const m = await import(PDFJS); m.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; pdfjs = m; }
+  if (!pdfjs) { const m = await import(PDFJS); m.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; pdfWorker = new m.PDFWorker(); pdfjs = m; } // one worker for every file, so the next one opens offline too
   return pdfjs;
 }
 
@@ -47,6 +47,20 @@ def run(js):
     return json.dumps(r)
 `);
   return py;
+}
+
+// The Excel writer (openpyxl and et_xmlfile, about 270 KB) comes from this site. It is fetched after the first result,
+// so saving as Excel still works if the visitor then goes offline.
+let xlLoading = null, xlReady = false;
+function loadXl() {
+  if (!xlLoading) xlLoading = (async () => {
+    const p = await loadPy();
+    const wheels = await Promise.all(['whl/et_xmlfile-2.0.0-py3-none-any.whl', 'whl/openpyxl-3.1.5-py2.py3-none-any.whl'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.arrayBuffer(); })));
+    for (const w of wheels) p.unpackArchive(w, 'whl');
+    p.runPython('import importlib; importlib.invalidate_caches(); import openpyxl');
+    xlReady = true;
+  })().catch((e) => { xlLoading = null; throw e; }); // a failed load is forgotten so the next click starts clean
+  return xlLoading;
 }
 
 let tessFast = null;
@@ -163,7 +177,7 @@ async function convert(file, live) {
     const data = new Uint8Array(await file.arrayBuffer());
     if (!data.length) throw new FileProblem(`${file.name} is empty (0 bytes). Download or save it again, then choose the new copy.`);
     let noPassword = false;
-    const task = lib.getDocument({ data, verbosity: 0 });
+    const task = lib.getDocument({ data, verbosity: 0, worker: pdfWorker });
     task.onPassword = (cb, reason) => {
       const p = prompt(reason === 2 ? 'Wrong password, try again:' : `"${file.name}" is password-protected. Password (used only in this tab):`);
       if (p === null) { noPassword = true; task.destroy(); } else cb(p);
@@ -270,11 +284,7 @@ async function download(fmt) {
   const p = await loadPy();
   const ok = results.filter((x) => x.r.transactions.length);
   if (!ok.length) return;
-  if (fmt === 'xlsx' && !p.globals.get('_xl_ready')) {
-    status('Loading the Excel writer (first time only)...');
-    await p.loadPackage('micropip');
-    await p.runPythonAsync("import micropip\nawait micropip.install('openpyxl')\n_xl_ready = True");
-  }
+  if (fmt === 'xlsx' && !xlReady) { status('Loading the Excel writer (first time only)...'); await loadXl(); }
   const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';
   const early = ok.some((x) => x.checking) ? ' This is the first reading: the scan is still being checked.' : '';
   ok.forEach((x) => { x.saved = true; });
@@ -455,7 +465,14 @@ async function handle(files) {
     ev('bsc-load-failed');
     return;
   }
-  status(n ? `Done: ${n} transactions. ${redo ? 'A later reading of your scan adds up and replaced the one you saved: download it again below.' : 'Pick a format below.'}${failed.length ? ` ${failed.length === 1 ? 'One file was' : `${failed.length} files were`} not converted: see the reason below.` : ''}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
+  if (n && !usedServer) loadXl().catch(() => {});
+  // the verdict and the rows sit under the download notes, a long way down on a phone, so say it here too
+  const got = results.filter((x) => !x.error), sums = got.map((x) => x.r.summary.reconciled);
+  const verdict = sums.every((v) => v === true) ? ' They add up to the printed balances or totals.'
+    : sums.includes(false) ? (got.length > 1 ? " At least one file doesn't add up to its printed balances." : " They don't add up to the printed balances.")
+    : got.length > 1 ? " Some files couldn't be checked against printed balances." : " They couldn't be checked against printed balances.";
+  status(n ? `Done: ${n} transactions.${verdict} ${redo ? 'A later reading of your scan adds up and replaced the one you saved: download it again below.' : 'Pick a format below.'}${failed.length ? ` ${failed.length === 1 ? 'One file was' : `${failed.length} files were`} not converted: see the reason below.` : ''}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
+  if (n) { const see = document.createElement('a'); see.href = '#results'; see.textContent = 'See the rows'; $('#status').append(' ', see, '.'); }
 }
 
 const drop = $('#drop');
