@@ -366,7 +366,7 @@ def _clean_ocr_line(l):
     return out
 
 
-_CHECK_NO = re.compile(r'^#?\d{2,8}\*?$')
+_CHECK_NO = re.compile(r'^#?\d{2,8}[*+,.]?$')
 
 
 def _split_multi(lines, style):
@@ -596,7 +596,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
 
     # '03 Jan 24 HOUR FITNESS': is '24' a year or the shop's name? A year agrees with the statement's other years,
     # or most rows print one. Otherwise move the number off the date so that it reads as text.
-    lead = [l for pl in page_lines for l in pl if len(l) > 2 and re.fullmatch(r'\d{1,2}', l[0].t) and _mon(l[1].t.strip(',.'))]
+    lead = [l for pl in page_lines for l in pl if len(l) > 2 and re.fullmatch(r'\d{1,2}', l[0].t) and _mon(l[1].t.strip(',.'))
+            and not YEAR.match(l[2].t.strip(',.'))]
     yy = [l for l in lead if re.fullmatch(r'\d{2}', l[2].t) and (_date_parts(l, 0) or (0, 0, 0, 0))[3] == 3]
     if yy:
         years = {int(y) for t in all_tokens for y in re.findall(r'(?<![\d.,])(?:19|20)\d{2}(?![\d.,])', t)}
@@ -739,7 +740,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 dx = [c for c in cols if c[0] == 'desc']
                 desc_x = dx[0][1] if dx else desc_x
                 continue
-            if cols and cols[0][0] == 'ref' and len(l) > 2 and _CHECK_NO.match(l[0].t) and _date_parts(l, 1):
+            if cols and cols[0][0] == 'ref' and not check_summary and len(l) > 2 and _CHECK_NO.match(l[0].t) and _date_parts(l, 1):
                 n = _date_parts(l, 1)[3]
                 l = l[1:1 + n] + [l[0]] + l[1 + n:]         # 'Number  Date  Amount': the date leads, the check number follows
             text = ' '.join(w.t for w in l)
@@ -769,7 +770,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 # 'Summary by Check Number' repeats checks already listed as transactions; it ends at the next dated row,
                 # the next column header or the next balance line
                 dcol = next((c[1] for c in (cols or []) if c[0] == 'date'), None)
-                if (l and _date_parts(l, 0) and (abs(l[0].x0 - dcol) < 15 if dcol is not None else l[0].x0 < page_width * 0.3)) \
+                if (l and l[0].x0 != -1 and _date_parts(l, 0) and (abs(l[0].x0 - dcol) < 15 if dcol is not None else l[0].x0 < page_width * 0.3)) \
                         or OPEN_BAL.search(text) or CLOSE_BAL.search(text):
                     check_summary = False
                 else:
@@ -1022,8 +1023,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 # two numbers both nearest the Amount column: the rightmost is the amount, the other is
                 # a reference in the description ('Deposit ref 1,250.00   300.00   731.50')
                 amt, mark, side = v, mk_, r
+                t['_x1'] = w.x1
         if amt is None and bal is not None and len(ms) == 1:
             hdr_ok = cols_ and any(c[0] == 'balance' for c in cols_) and any(c[0] in ('debit', 'credit', 'amount') for c in cols_)
+            t['_x1'] = ms[0][0].x1
             if not (hdr_ok and ocr_pages and (t['page'] - 1) in ocr_pages):
                 amt, mark, side, bal = bal, ms[0][1][1], 'amount', None
         t['_amt'], t['_mark'], t['_side'], t['balance'], t['_bmark'] = amt, mark, side, bal, bmark
@@ -1073,7 +1076,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     for i, t in enumerate(txs):
         if t.get('amount') is None:
             if t.get('balance') is not None and prev is not None:
-                t['amount'] = round(t['balance'] - prev, 2); t['_amt'] = abs(t['amount']); t['_s'] = 1 if t['amount'] >= 0 else -1
+                t['amount'] = round(t['balance'] - prev, 2); t['_amt'] = abs(t['amount']); t['_x1'] = -1e9; t['_s'] = 1 if t['amount'] >= 0 else -1
                 t['note'] = 'Amount unreadable on the scan; worked out from the printed balances.'
                 if t['amount'] == 0:
                     t['_zero'] = True        # a balance line ("Ending balance on ..."), not a transaction
@@ -1084,11 +1087,24 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             plus, minus = abs(prev + a - b) < 0.006, abs(prev - a - b) < 0.006
             if plus != minus:
                 t['amount'] = a if plus else -a
-                t['_s'] = 1 if plus else -1
+                t['_s'] = 1 if plus else -1; t['_chain'] = True
         if b is not None:
             prev = b
         elif prev is not None and t.get('_s') is not None:
             prev = round(prev + t['amount'], 2)
+    # a bank that keeps money in and money out in columns of their own, under a heading we could not read: where the
+    # balances settled the other rows, the column settles this one
+    edge = {1: [], -1: []}
+    for t in txs:
+        if t.get('_s') and t.get('_chain'):
+            edge[t['_s']].append(t['_x1'])
+    for t in txs:
+        if t.get('_amt') is not None and t.get('_s') is None and len(edge[1]) >= 1 and len(edge[-1]) >= 1:
+            near = {k: min(abs(x - t['_x1']) for x in edge[k]) for k in edge}
+            far = min(abs(x - y) for x in edge[1] for y in edge[-1])
+            k = min(near, key=near.get)
+            if far > 15 and near[k] < 4:
+                t['_s'] = k; t['amount'] = k * t['_amt']
     # one Amount column where money out carries a minus sign: an unsigned amount there is money in
     signed_out = not is_card and any(t.get('_mark') == '-' and t.get('_side') == 'amount' for t in txs)
     for t in txs:
