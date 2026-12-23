@@ -751,6 +751,9 @@
   // chatter's cut command starts the next break; the streamer's does at once.
   const resultsHold=20;
   let chatFrom=0,chatOpen=false;
+  // Free version: viewers see a stream several seconds late, so their right answer can land after the letter.
+  // When it does, the next cuts take that much longer, up to 16 seconds. lost = the last letter nobody caught.
+  let lost=null;
   function reset(t){
     state={...equipment(),mode:'ready',since:t,began:t,i:0,mask:0,loot:0,saves:0,cargo:[],rows:[],
       earned:0,awarded:false,shot:null,best:null,wantsBack:false,priorChamp:book.champ,priorRanks:book.players.map(p=>({...p})),
@@ -835,6 +838,10 @@
     // An order alone, a destination or a late arrival can never cause a save.
     const dx=pos(q.lane)-at(s.route,q.land).x;
     const caught=abs(dx)<=s.reach;
+    // Aimed right but the ride was still on its way: the same cure.
+    const aimed=!caught&&s.aim!==null&&abs(s.aim-pos(q.lane))<=s.reach;
+    if(aimed)cfg.cut=Math.min(16,cfg.cut+1.5);
+    lost=caught||aimed?null:q;
     q.dx=dx;q.kind=caught?'save':'crash';q.saveBy=caught?s.pilot:null;
     q.score=caught?10+q.i:1000+abs(dx)+q.i;
     q.hit=caught?q.land:q.release+s.flight*Math.sqrt((ground-40-332)/(ride.rim-46-332));
@@ -946,6 +953,10 @@
       say('Next break opens for chat in '+Math.ceil(chatFrom-t)+' s',t,Math.min(1.6,chatFrom-t));
       s.cool.cut=t;
       return
+    }
+    if(name==='catch'&&!live(s)&&lost&&i===lost.lane&&t-lost.land<15){
+      cfg.cut=Math.min(16,cfg.cut+t-lost.land+2.5);lost=null;
+      say('Right lane, a bit late. More time from now on',t,3);return
     }
     if(t-(s.cool[name]??-100)<cfg.cooldown)return;
     if(name==='cut'&&s.mode==='ready'){cut(i??s.i,player(d),t,true);s.cool.cut=t}
