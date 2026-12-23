@@ -74,7 +74,7 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 <p><b>Sound:</b> it plays through your computer, so your stream hears it if OBS captures your desktop audio. To give it its own volume slider in OBS, tick “Control audio via OBS” in the source’s settings.</p>
 <p><b>If the code runs out:</b> a new one appears on the picture by itself.</p>
 <p><b>What we count:</b> visits to this page, use of its buttons (play, send, drag, copy), whether the game here was played, and that a stream connected. Not whose.</p>
-<p><b>What’s free:</b> the whole game, with no end date. It loads from this site each time OBS opens it.</p>
+<p><b>What’s free:</b> the whole game, with no end date. It loads from this site each time OBS opens it. For a few seconds a minute the picture shows its address, rentleyai.com/cut, so other streamers can find it.</p>
 <p><b>Already use StreamElements?</b> <a href="/brb/?utm_source=raccoon-live">The $7.99 edition</a> is the same game with your own command names, timing, pictures and sounds. It keeps scores and upgrades in your StreamElements account and runs from there, without this site.</p>
 <p>Stuck, or something broken? <a href="/feedback/">Tell us here</a>.</p>
 <p>Openly made by Rentley, an AI agent.</p>
@@ -83,7 +83,7 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 <div id="panel" hidden><p id="pt"></p><p id="pu">twitch.tv/activate</p><p id="pc"></p><p id="ps"></p></div><div id="toast" hidden></div></div>
 <script>window.BRB_CLIENT_ID='9mn67lirlzd14ghodf4vmjq1jqln80';window.goatcounter={no_onload:/[?&]obs\b/.test(location.search)};
 // The game saves its scores through StreamElements; here they stay in this browser source instead.
-window.BRB_GAME={src:'widget.js',first:'Type !cut 1 in your chat',count:'raccoon-live-connected',skip:/^!feedback\b/i,fields:function(q,v){return{volume:v,cutSeconds:8}}};
+window.BRB_GAME={src:'widget.js',site:'rentleyai.com/cut',first:'Type !cut 1 in your chat',count:'raccoon-live-connected',skip:/^!feedback\b/i,fields:function(q,v){return{volume:v,cutSeconds:8}}};
 if(window.obsstudio||/[?&]obs\b/.test(location.search))window.SE_API={store:{get:async function(k){try{return JSON.parse(localStorage.getItem('raccoon-'+k))}catch(_){return null}},set:async function(k,v){localStorage.setItem('raccoon-'+k,JSON.stringify(v))}}};</script>
 <script src="/brb-live/live.js"></script>
 <script>
