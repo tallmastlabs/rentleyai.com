@@ -369,7 +369,7 @@ def _clean_ocr_line(l):
 _CHECK_NO = re.compile(r'^#?\d{2,8}[*+,.]?$')
 
 
-_CCY = re.compile(r'^(usd|eur|gbp|cad|aud|nzd|inr|chf|cr|dr|od)\.?$', re.I)
+_CCY = re.compile(r'^(usd|eur|gbp|cad|aud|nzd|inr|chf|sgd|hkd|zar|nok|sek|dkk|pln|czk|huf|mxn|brl|jpy|cny|rmb|myr|rm|thb|php|idr|krw|ils|aed|sar|qar|kwd|try|ron|bgn|ngn|kes|ghs|egp|pkr|bdt|lkr|vnd|twd|cr|dr|od)\.?$', re.I)
 
 
 def _split_multi(lines, style):
@@ -390,10 +390,16 @@ def _split_multi(lines, style):
                 cuts.append(k - 1 if num_first and _CHECK_NO.match(l[k - 1].t) else k); seen_money = False
         if cuts and not num_first:
             # 'ATM FEE $0.00 03/04   -20.00  80.00': a date with no description after it, on a line that has one before it
-            words = lambda seg: any(re.search(r'[A-Za-z]{2}', w.t) and not _CCY.match(w.t) and not _mon(w.t.strip(',.')) for w in seg)
+            def words(seg):
+                n = (_date_parts(seg, 0) or (0, 0, 0, 0))[3]
+                return any((re.search(r'[A-Za-z]{2}', w.t) and not _CCY.match(w.t)) or (re.fullmatch(r'#?\d{2,}[*+,.]?', w.t)) for w in seg[n:])
             ends = cuts[1:] + [len(l)]
+            def zero(k):      # the number just before the would-be second date is a '0.00'
+                m = [parse_money(w.t, style) for w in l[:k]]
+                m = [x for x in m if x]
+                return bool(m) and m[-1][0] == 0
             if words(l[:cuts[0]]):
-                cuts = [k for k, e in zip(cuts, ends) if words(l[k:e])]
+                cuts = [k for k, e in zip(cuts, ends) if not zero(k) or words(l[k:e])]
         if cuts:
             prev = 0
             for k in cuts + [len(l)]:
@@ -452,7 +458,7 @@ accounts period cycle as of on at the for this your from to and in out by with p
 debits debit checks check cheques cheque fees fee charges charge charged payments payment purchases purchase interest additions subtractions
 adjustments transactions transaction items item number amount amounts due card cards cash advances advance transfers transfer electronic atm
 service services money paid received brought carried forward date day days month year ytd current available ledger daily activity posted
-overdraft returned item nsf usd eur gbp cad aud inr nzd chf cr dr page continued owed owing outstanding
+overdraft bank incoming outgoing misc miscellaneous net returned item nsf usd eur gbp cad aud inr nzd chf cr dr page continued owed owing outstanding
 pos ach eft wire wires zelle teller branch mobile online bill pay point sale sales refunds refund reversals direct signature pin recurring""".split())
 _SURE_LABEL = re.compile(r'\b(opening|beginning|b[a-z]ginning|previous|closing|ending|starting|last statement)\s+(balance|bal\b)|\b(brought|carried)\s+forward|\b[bc]/f\b'
                          r'|balance\s+(at|on|from|last)\b|kontostand|saldo|solde', re.I)
@@ -477,6 +483,24 @@ def _role_of(w, cols_):
     return best
 
 
+def _sums_rows_above(monies, roles, txs):
+    """Is a 'Total ...' row the sum of the rows just above it ('TOTAL JOHN SMITH', 'Total Bank Transfers')?"""
+    want = [(rl, m[1][0]) for m, rl in zip(monies, roles) if rl != 'balance' and m[1][0]]
+    if not want:
+        return False
+    got, rows = {}, 0
+    for t in reversed(txs):
+        if not t.get('_monies'):
+            continue
+        rows += 1
+        for w, v in t['_monies']:
+            rl = _role_of(w, t['_cols'])
+            got[rl] = got.get(rl, 0) + v[0]
+        if (rows > 1 or len(want) > 1) and all(abs(got.get(rl, 0) - v) < 0.006 for rl, v in want):
+            return True
+    return False
+
+
 def _is_purchase_row(text, desc, dated, monies, cols, txs, opening):
     """A row whose description reads like a summary line but is a transaction: 'TOTAL WINE', 'NEW BALANCE SHOES',
     'GRAND OPENING BONUS'. A dated row needs a word no summary line uses; a row without its own date must also carry on
@@ -488,6 +512,8 @@ def _is_purchase_row(text, desc, dated, monies, cols, txs, opening):
     if with_bal and set(roles) == {'balance'}:
         return False        # only a balance is printed: a summary line
     rest = _label_rest(desc)
+    if dated and re.match(r'\s*(grand\s+|sub-?\s?)?totals?\b', desc, re.I) and _sums_rows_above(monies, roles, txs):
+        return False
     chains = False
     if with_bal and roles.count('balance') == 1 and len(monies) >= 2:
         prev = opening
@@ -573,6 +599,7 @@ def _period_order(periods, num_dates, text_dates, default):
 _CARD_SURE = re.compile(r'minimum\s+payment\s+due|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 _CARD_HEAD = re.compile(r'^\W*(\w+\s+){0,4}credit\s+card\s+(statement|account)(\s+(summary|details|activity|number|ending)\b.*)?\W*$', re.I)
 _CARD_MAYBE = re.compile(r'credit\s+limit|available\s+credit|minimum\s+payment|credit\s+card\s+(statement|account)', re.I)
+_DEBIT_HEAD = re.compile(r'^\W*(\w+\s+){0,4}(prepaid|debit)\s+(\w+\s+)?card\s+(statement|account)', re.I)
 _BANK_WORDS = re.compile(r'\b(checking|savings|share\s+draft|current\s+account|sort\s+code|overdraft|deposits?|withdrawals?|paid\s+in|paid\s+out|money\s+in|money\s+out)\b', re.I)
 _PAYS_CARD = re.compile(r'thank\s*you|payment\s+received|auto\s*pay\s+payment|online\s+payment\s+received', re.I)
 _CARD_COST = re.compile(r'\b(interest\s+charged?|finance\s+charge|late\s+(payment\s+)?fee|cash\s+advance)\b', re.I)
@@ -609,7 +636,11 @@ def _money_owed(txs, opening, lines):
     prints_both = re.search(r'previous\s+balance', plain, re.I) and re.search(r'new\s+balance', plain, re.I)
     if _BANK_WORDS.search(plain):
         # a bank account that mentions a card, or a card that mentions a bank account: only clear rows may turn the signs
-        return True if sure and yes > 1 and not no else None if sure and yes > no else False
+        if sure and not any(_DEBIT_HEAD.match(x) for x in lines):
+            return True if yes > 1 and not no else False if no > yes else None
+        return False
+    if any(_DEBIT_HEAD.match(x) for x in lines):
+        return False
     if sure:
         return True if yes >= no else None
     if maybe:
@@ -619,7 +650,7 @@ def _money_owed(txs, opening, lines):
     return None if yes > no else False
 
 
-_MONEY_IN = re.compile(r'^(direct\s+dep|(mobile|cash|atm|check|cheque|opening|initial|online)?\s*deposit\b|payroll|salary|wages|refund\b|interest\s+(paid|earned|credit)|credit\s+interest|transfer\s+from\b)', re.I)
+_MONEY_IN = re.compile(r'^(direct\s+dep|(mobile|cash|atm|check|cheque|opening|initial|online)?\s*deposit\b|payroll|salary|wages|refund\b|interest\s+(paid|earned|credit)|credit\s+interest|incoming\b|transfer\s+from\b)', re.I)
 
 
 def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
@@ -659,7 +690,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             v = 2000 + int(l[2].t)
             agree = not years or v in years or any(abs(v - y) <= 1 for y in years) and (v > min(years) or _mon(l[1].t.strip(',.')) >= 11)
             most = len(yy) * 2 >= len(lead) and len(lead) >= 3 and sum(1 for o in yy if abs(int(o[2].t) + 2000 - v) <= 1) * 2 >= len(lead)
-            if not most and (not agree or len(lead) >= 3):
+            same = len(lead) >= 2 and len(yy) == len(lead) and len({o[2].t for o in yy}) == 1 and all(y < v for y in years)     # 'Account opened in 2012'
+            hour = len(l) > 3 and re.match(r'(hours?|hrs?)\b', l[3].t, re.I)
+            if not most and (not agree or len(lead) >= 3 or hour) and (hour or not same):
                 w = l[2]
                 l[2] = Word(max(w.x0, l[1].x1 + (l[1].y1 - l[1].y0)), w.y0, w.x1, w.y1, w.t)
 
@@ -696,7 +729,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         dayfirst = False
     else:
         local = len(re.findall(r'[₹£]|\bRs\.?\s?\d', fulltext))
-        dayfirst = ctx[1] if ctx else (style == 'eu' or local > fulltext.count('$'))
+        dayfirst = ctx[1] if ctx else (style == 'eu' or local > fulltext.count('$') + len(re.findall(r'\bUSD\b|\bU\.?S\.?\s+dollars?\b', fulltext, re.I)))
         both = [(a, b) for a, b in stmt_dates if a is not None and a[4] == 'num' and b[4] == 'num']
         if both and not ctx:
             order, order_unsure = _period_order(both, num_dates, text_dates, dayfirst)
@@ -1159,22 +1192,23 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             prev = round(prev + t['amount'], 2)
     # a bank that keeps money in and money out in columns of their own, under a heading we could not read: where the
     # balances settled the other rows, the column settles this one
-    edge = {1: [], -1: []}
     signed_out = not is_card and any(t.get('_mark') == '-' and t.get('_side') == 'amount' for t in txs)
-    placed = [t for t in txs if t.get('_x0') is not None and t.get('_x1', -1) >= 0]
-    # one left-aligned or centred column looks like two when the numbers differ in width
-    one_col = len(placed) > 1 and min(max(f(t) for t in placed) - min(f(t) for t in placed) for f in (lambda t: t['_x0'], lambda t: (t['_x0'] + t['_x1']) / 2)) < 8
-    if not signed_out and not one_col:
-        for t in txs:
-            if t.get('_s') and t.get('_chain'):
-                edge[t['_s']].append(t['_x1'])
-    for t in txs:
-        if t.get('_amt') is not None and t.get('_s') is None and len(edge[1]) >= 1 and len(edge[-1]) >= 1:
-            near = {k: min(abs(x - t['_x1']) for x in edge[k]) for k in edge}
-            far = min(abs(x - y) for x in edge[1] for y in edge[-1])
-            k = min(near, key=near.get)
-            if far > 15 and near[k] < 4:
-                t['_s'] = k; t['amount'] = k * t['_amt']
+    for pg in {t['page'] for t in txs} if not signed_out else ():      # page by page: margins differ
+        here = [t for t in txs if t['page'] == pg]
+        placed = [t for t in here if t.get('_x0') is not None and t.get('_x1', -1) >= 0]
+        # one left-aligned or centred column looks like two when the numbers differ in width
+        if len(placed) < 2 or min(max(f(t) for t in placed) - min(f(t) for t in placed) for f in (lambda t: t['_x0'], lambda t: (t['_x0'] + t['_x1']) / 2)) < 8:
+            continue
+        edge = {k: [t['_x1'] for t in here if t.get('_chain') and t.get('_s') == k] for k in (1, -1)}
+        if not edge[1] or not edge[-1]:
+            continue
+        far = min(abs(x - y) for x in edge[1] for y in edge[-1])
+        for t in here:
+            if t.get('_amt') is not None and t.get('_s') is None and t.get('_x1') is not None:
+                near = {k: min(abs(x - t['_x1']) for x in edge[k]) for k in edge}
+                k = min(near, key=near.get)
+                if far > 15 and near[k] < 4:
+                    t['_s'] = k; t['amount'] = k * t['_amt']
     # one Amount column where money out carries a minus sign: an unsigned amount there is money in
     for t in txs:
         if t.get('amount') is not None and t.get('_s') is None:
@@ -1185,7 +1219,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 t['_guess'] = True
                 fee = re.search(r'\b(fee|charge)s?\b', t['description'], re.I)
                 back = re.search(r'\b(reversal|reversed|refund|rebate|waived)\b', t['description'], re.I)
-                if t['amount'] is not None and (fee and back or not fee and not re.search(r'\brevers', t['description'], re.I) and _MONEY_IN.search(t['description'])):
+                if t['amount'] is not None and (fee and back or not fee and not re.search(r'\brevers|\btax\b|\bpayments?\b', t['description'], re.I) and _MONEY_IN.search(t['description'])):
                     t['amount'] = t['_amt']      # 'DIRECT DEPOSIT', 'PAYROLL', 'FEE REVERSAL'
     guess = [t for t in txs if t.get('_guess') and t.get('amount') is not None]
     swap = False
@@ -1197,8 +1231,18 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 if abs(gap - sg * sum(t['_amt'] for t in guess)) < 0.006:
                     for t in guess:
                         t['amount'] = sg * t['_amt']
-        # two equal amounts, one taken as in and one as out: swapped they would add up just the same
-        swap = bool({t['amount'] for t in guess if t['amount'] > 0} & {-t['amount'] for t in guess if t['amount'] < 0})
+        # could other rows be the money in, with the same sum? then adding up proves nothing about the signs
+        cents = [int(round(t['_amt'] * 100)) for t in guess]
+        goal, ways = int(round((gap + sum(cents) / 100) * 50)), {0: 1}
+        for c in cents:
+            nw = dict(ways)
+            for k, n in ways.items():
+                if k + c <= goal:
+                    nw[k + c] = min(2, nw.get(k + c, 0) + n)
+            ways = nw
+            if len(ways) > 50000:
+                break
+        swap = len(ways) > 50000 or ways.get(goal, 0) > 1
 
     # reconcile
     first_guess = bool(opening is None and txs and txs[0].get('balance') is not None and txs[0].get('_guess'))
@@ -1215,7 +1259,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 and abs(prev + t['amount'] - t['balance']) >= 0.006:
             a_ = '%.2f' % abs(t['amount'])
             want = round(t['balance'] - prev, 2)
-            if a_[0] == '5' and len(a_) > 4 and a_[1] != '.' and abs(float(a_[1:]) - abs(want)) < 0.006 and want != 0:
+            last_ = closing is not None and not any(u.get('balance') is not None for u in txs[i + 1:]) and abs(closing - t['balance']) > 0.006
+            if not last_ and a_[0] == '5' and len(a_) > 4 and a_[1] != '.' and abs(float(a_[1:]) - abs(want)) < 0.006 and want != 0:
                 # a '$' read as '5' or 'S' ('S700.00', '511,081.55' for $11,081.55): the running balance confirms it
                 t['amount'] = want
                 t['note'] = 'Amount corrected using the printed running balance (a $ sign was misread as 5).'
@@ -1306,17 +1351,18 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         db_ok = not tot_db or any(abs(v - summary['totalDebits']) < 0.006 for v in tot_db) \
             or abs(sum(db_all) - summary['totalDebits']) < 0.006 or abs(db_each - summary['totalDebits']) < 0.006  # e.g. withdrawals + checks printed separately
         summary['printedTotalsCheck'] = 'ok' if cr_ok and db_ok else 'mismatch'
-        if reconciled is None and tot_cr and tot_db and mism == 0:
+        if reconciled is None and tot_cr and tot_db and mism == 0 and not swap:
             if cr_ok and db_ok:
                 reconciled = summary['reconciled'] = True
-                summary['reconcileNote'] = 'No balances printed; checked against the printed totals instead.'
+                summary.pop('signUnsure', None)
+                summary['reconcileNote'] = 'Checked against the printed totals for money in and out.' if has_bal_col else 'No balances printed; checked against the printed totals instead.'
             elif len(tot_cr) == 1 and len(tot_db) == 1:
                 reconciled = summary['reconciled'] = False
                 summary['reconcileNote'] = 'The totals of the rows found differ from the totals the bank printed.'
     if reconciled is None:
         summary['reconcileNote'] = 'No opening balance is printed, so the first row could not be checked; the other rows follow the printed balances.' \
             if first_guess else 'The rows add up, but the statement does not say whether its balance is money you have or money you owe, so check that purchases came out as money out.' \
-            if owed is None else 'The rows add up, but the amounts have no signs and two equal ones could be swapped: check which is money in and which is money out.' \
+            if owed is None else 'The rows add up, but the amounts have no signs and other combinations would add up too: check which is money in and which is money out.' \
             if swap else 'No opening/closing balance found to check against.'
     elif opening is not None and closing is not None:
         summary['difference'] = round((opening - total if minus else opening + total) - closing, 2)

@@ -1025,6 +1025,40 @@
    false
   ]
  ],
+ "US statement in USD, no dollar signs, quoting a pound rate": [
+  true,
+  100.0,
+  80.0,
+  [
+   "2026-02-05",
+   "ACME",
+   -20.0,
+   80.0,
+   null,
+   false
+  ]
+ ],
+ "fee and its reversal, no signs, printed totals": [
+  null,
+  100.0,
+  100.0,
+  [
+   "2026-03-05",
+   "CASH DEPOSIT FEE",
+   -5.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-06",
+   "REVERSAL CASH DEPOSIT FEE",
+   5.0,
+   null,
+   null,
+   false
+  ]
+ ],
  "fee and its reversal, no signs": [
   null,
   100.0,
@@ -1231,6 +1265,256 @@
    "JOE",
    -10.0,
    70.0,
+   null,
+   false
+  ]
+ ],
+ "payroll tax and incoming wire, no signs": [
+  null,
+  1000.0,
+  1000.0,
+  [
+   "2026-03-05",
+   "PAYROLL TAX PAYMENT",
+   -250.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-06",
+   "INCOMING WIRE",
+   250.0,
+   null,
+   null,
+   false
+  ]
+ ],
+ "payroll tax and two wires, no signs": [
+  false,
+  1000.0,
+  1000.0,
+  [
+   "2026-03-05",
+   "PAYROLL TAX PAYMENT",
+   -250.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-06",
+   "INCOMING WIRE",
+   150.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-07",
+   "ACME",
+   -100.0,
+   null,
+   null,
+   false
+  ]
+ ],
+ "prepaid debit card": [
+  true,
+  500.0,
+  380.0,
+  [
+   "2026-03-05",
+   "POS PURCHASE BOOKS",
+   -100.0,
+   400.0,
+   null,
+   false
+  ],
+  [
+   "2026-03-06",
+   "GROCERY STORE",
+   -20.0,
+   380.0,
+   null,
+   false
+  ]
+ ],
+ "dated total bank transfers": [
+  true,
+  100.0,
+  100.0,
+  [
+   "2026-03-05",
+   "TRANSFER OUT",
+   -75.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-06",
+   "TRANSFER IN",
+   75.0,
+   null,
+   null,
+   false
+  ]
+ ],
+ "dated total per card holder": [
+  true,
+  0.0,
+  50.0,
+  [
+   "2026-03-05",
+   "ACME",
+   -20.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-06",
+   "JOE",
+   -30.0,
+   null,
+   null,
+   false
+  ]
+ ],
+ "two-up with SGD": [
+  true,
+  100.0,
+  80.0,
+  [
+   "2026-03-05",
+   "BOOKSTORE SGD",
+   -10.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-07",
+   "1001",
+   -5.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-06",
+   "REFUND SGD",
+   10.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-08",
+   "1002",
+   -15.0,
+   null,
+   null,
+   false
+  ]
+ ],
+ "two-up with ZAR": [
+  true,
+  100.0,
+  80.0,
+  [
+   "2026-03-05",
+   "BOOKSTORE ZAR",
+   -10.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-07",
+   "1001",
+   -5.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-06",
+   "REFUND ZAR",
+   10.0,
+   null,
+   null,
+   false
+  ],
+  [
+   "2026-03-08",
+   "1002",
+   -15.0,
+   null,
+   null,
+   false
+  ]
+ ],
+ "two-digit years, account opened 2012": [
+  true,
+  100.0,
+  80.0,
+  [
+   "2024-01-03",
+   "RENT",
+   -10.0,
+   90.0,
+   null,
+   false
+  ],
+  [
+   "2024-01-04",
+   "CAFE",
+   -10.0,
+   80.0,
+   null,
+   false
+  ]
+ ],
+ "closing balance contradicts a misread one": [
+  false,
+  1000.0,
+  480.0,
+  [
+   "2026-03-05",
+   "RENT",
+   -520.0,
+   980.0,
+   null,
+   false
+  ]
+ ],
+ "two pages, other margins": [
+  null,
+  null,
+  84.0,
+  [
+   "2026-03-05",
+   "DEBIT CARD COFFEE SHOP",
+   -5.0,
+   95.0,
+   null,
+   true
+  ],
+  [
+   "2026-03-06",
+   "REFUND CAFE",
+   9.0,
+   104.0,
+   null,
+   false
+  ],
+  [
+   "2026-03-07",
+   "SUPERMARKET",
+   -20.0,
+   84.0,
    null,
    false
   ]

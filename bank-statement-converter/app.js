@@ -405,11 +405,11 @@ async function packBalance(note = '') {
 async function serverConvert(file, live) {
   status(`${file.name}: converting on the server (scans can take a minute)...`);
   const sent = (m) => Object.assign(new Error(m), { sent: true });
-  const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', headers: { 'X-License-Key': packKey() }, body: file })
+  const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', redirect: 'error', headers: { 'X-License-Key': packKey() }, body: file })
     .catch(() => { throw sent('The connection to the server was lost. Check your pages left before you choose the file again'); });
   const d = await r.json().catch(() => null);
   // from here on the file has been sent: every problem must carry the 'sent' mark, or the caller would send it again
-  if (!d || !Array.isArray(d.transactions)) throw sent(d && d.error ? String(d.error) : `Server error ${r.status}. Check your pages left before you choose the file again`);
+  if (!d || !Array.isArray(d.transactions)) throw sent(d && typeof d.error === 'string' && d.error ? d.error : `Server error ${r.status}. Check your pages left before you choose the file again`);
   packBalance(live() ? ` (this file: ${d.pagesCharged})` : '');
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
   return { transactions: d.transactions, summary: { ocrPages: 0, ...d.summary } };

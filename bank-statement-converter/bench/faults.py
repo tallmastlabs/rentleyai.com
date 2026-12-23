@@ -93,6 +93,8 @@ T('two-up with currency',[yr,'Opening Balance 100.00',HA,[(40,'03/05'),(90,'BOOK
 T('dated category totals',[yr,'Opening Balance 100.00',HA,L('03/05','POS PURCHASE CAFE','-20.00'),L('03/06','ACH REFUND','20.00'),L('03/31','Total POS Purchases','-20.00'),L('03/31','Total ACH Deposits','20.00'),'Closing Balance 100.00'])
 T('previous statement date',['Previous Statement Date: 12/31/2025','01/01/2026 - 01/31/2026','Opening Balance 100.00',HB,L('01/05','ACME','-20.00','80.00'),'Closing Balance 80.00'])
 T('US statement quoting a pound rate',['Statement Date: February 28, 2026','Exchange rate £1 = $1.27','Opening Balance $100.00',HB,L('02/05/2026','ACME','-$20.00','$80.00'),'Closing Balance $80.00'])
+T('US statement in USD, no dollar signs, quoting a pound rate',['Statement Date: February 28, 2026','All amounts in USD','Exchange rate £1 = 1.27','Opening Balance 100.00',HB,L('02/05/2026','ACME','-20.00','80.00'),'Closing Balance 80.00'])
+T('fee and its reversal, no signs, printed totals',[yr,'Opening Balance 100.00',HA,L('03/05','CASH DEPOSIT FEE','5.00'),L('03/06','REVERSAL CASH DEPOSIT FEE','5.00'),'Total Deposits 5.00','Total Withdrawals 5.00','Closing Balance 100.00'])
 T('fee and its reversal, no signs',[yr,'Opening Balance 100.00',HA,L('03/05','CASH DEPOSIT FEE','5.00'),L('03/06','REVERSAL CASH DEPOSIT FEE','5.00'),'Closing Balance 100.00'])
 T('all money in, no signs',[yr,'Opening Balance 100.00',HA,L('03/05','ACME','5.00'),L('03/06','JOE','7.00'),'Closing Balance 112.00'])
 T('independent subtotal',[yr,HA,'Deposits',L('03/05','PAY','500.00'),'Total Deposits 500.00','Withdrawals',L('03/06','RENT','300.00'),'Total Withdrawals 300.00','Checks',L('03/07','CHECK 101','100.00'),'Subtotal Checks 100.00'])
@@ -103,6 +105,20 @@ T('new balance shoes and refund',[yr,'Opening Balance 100.00',HA,L('03/05','NEW 
 T('fee note with a date, no words after',[yr,'Opening Balance 100.00',HB,R('03/05','ATM FEE $0.00 03/04',m=[(A,'-20.00'),(C,'80.00')]),'Closing Balance 80.00'])
 T('period backwards month first',['Statement Period: 11/11/2024 to 10/12/2024','Opening Balance 100.00',HB,L('27 Nov','ACME','-20.00','80.00'),L('05 Dec','JOE','-10.00','70.00'),'Closing Balance 70.00'])
 T('period backwards month first, numbers',['Statement Period: 03/07/2025 to 01/08/2025','Opening Balance 100.00',HB,L('04/07/2025','ACME','-20.00','80.00'),L('01/08/2025','JOE','-10.00','70.00'),'Closing Balance 70.00'])
+T('payroll tax and incoming wire, no signs',[yr,'Opening Balance 1,000.00',HA,L('03/05','PAYROLL TAX PAYMENT','250.00'),L('03/06','INCOMING WIRE','250.00'),'Total Deposits 250.00','Total Withdrawals 250.00','Closing Balance 1,000.00'])
+T('payroll tax and two wires, no signs',[yr,'Opening Balance 1,000.00',HA,L('03/05','PAYROLL TAX PAYMENT','250.00'),L('03/06','INCOMING WIRE','150.00'),L('03/07','ACME','100.00'),'Closing Balance 1,000.00'])
+T('prepaid debit card',['Prepaid Debit Card Statement','Statement Closing Date: 03/31/2026','Opening Balance 500.00',HB,L('03/05','POS PURCHASE BOOKS','-100.00','400.00'),L('03/06','GROCERY STORE','-20.00','380.00'),'Closing Balance 380.00'])
+T('dated total bank transfers',[yr,'Opening Balance 100.00',H2,R('03/05','TRANSFER OUT',m=[(A,'75.00')]),R('03/06','TRANSFER IN',m=[(B,'75.00')]),R('03/31','Total Bank Transfers',m=[(A,'75.00'),(B,'75.00')]),'Closing Balance 100.00'])
+T('dated total per card holder',['Credit Card Statement',yr,'Previous Balance 0.00',HA,L('03/05','ACME','20.00'),L('03/06','JOE','30.00'),L('03/31','TOTAL JOHN SMITH','50.00'),'New Balance 50.00'])
+for cc in ('SGD','ZAR'):
+    T('two-up with '+cc,[yr,'Opening Balance 100.00',HA,[(40,'03/05'),(90,'BOOKSTORE'),(-200,'-10.00'),(205,cc),(280,'03/07'),(330,'1001'),(-440,'-5.00'),(445,cc)],[(40,'03/06'),(90,'REFUND'),(-200,'+10.00'),(205,cc),(280,'03/08'),(330,'1002'),(-440,'-15.00'),(445,cc)],'Closing Balance 80.00'])
+T('two-digit years, account opened 2012',['Account opened in 2012','Opening Balance 100.00',H3,[(40,'03 Jan 24'),(110,'RENT'),(A,'10.00'),(C,'90.00')],[(40,'04 Jan 24'),(110,'CAFE'),(A,'10.00'),(C,'80.00')]])
+T('closing balance contradicts a misread one',[yr,'Opening Balance 1,000.00',HB,L('03/05','RENT','-520.00','980.00'),'Closing Balance 480.00'])
+def P2(rows, dx): return page([[(x+dx if x>0 else x-dx,t) for x,t in r] for r in rows])
+_p=[page([[(40,yr)],HB,L('03/05','DEBIT CARD COFFEE SHOP','5.00','95.00'),L('03/06','REFUND CAFE','9.00','104.00')]),P2([HB,L('03/07','SUPERMARKET','20.00','84.00')],20)]
+_o=b.parse_pages; b.parse_pages=lambda p,_o=_o: _o(_p)
+T('two pages, other margins',['x'])
+b.parse_pages=_o
 T('period month first',['Statement Period: 11/11/2024 to 12/10/2024','Opening Balance 100.00',HB,L('11/12','ACME','-20.00','80.00'),L('12/05','JOE','-10.00','70.00'),'Closing Balance 70.00'])
 
 WANT_FILE = os.path.join(HERE, 'faults-expected.json')
