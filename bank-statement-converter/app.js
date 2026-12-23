@@ -32,7 +32,7 @@ async function loadPyOnce(say) {
   say('Loading the converter (first time only, about 10 MB, then cached)...');
   if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
   const py = await loadPyodide({ indexURL: PYODIDE });
-  const [a, b] = await Promise.all(['py/bankparse.py?v=20261223b', 'py/export.py'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
+  const [a, b] = await Promise.all(['py/bankparse.py?v=20261223c', 'py/export.py'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
   py.FS.mkdirTree('/rentley');
   py.FS.writeFile('/rentley/bankparse.py', a);
   py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
@@ -410,7 +410,7 @@ async function serverConvert(file, live) {
   const d = await r.json().catch(() => null);
   // from here on the file has been sent: every problem must carry the 'sent' mark, or the caller would send it again
   if (!d || !Array.isArray(d.transactions)) throw sent(d && typeof d.error === 'string' && d.error ? d.error : `Server error ${r.status}. Check your pages left before you choose the file again`);
-  packBalance(live() ? ` (this file: ${d.pagesCharged})` : '');
+  packBalance(live() ? ` (this file: ${Number(d.pagesCharged) || 0})` : '');
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
   return { transactions: d.transactions, summary: { ocrPages: 0, ...d.summary } };
 }

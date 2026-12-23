@@ -119,6 +119,13 @@ _p=[page([[(40,yr)],HB,L('03/05','DEBIT CARD COFFEE SHOP','5.00','95.00'),L('03/
 _o=b.parse_pages; b.parse_pages=lambda p,_o=_o: _o(_p)
 T('two pages, other margins',['x'])
 b.parse_pages=_o
+T('US account with purchases in pounds',['Statement Date: February 28, 2026','Currency: USD','Opening Balance 100.00',HB,L('02/05/2026','LONDON CAFE £7.50','-10.00','90.00'),L('02/06/2026','LONDON BOOKS £15.00','-20.00','70.00'),'Closing Balance 70.00'])
+T('prepaid mastercard',['Prepaid Mastercard Statement','Statement Closing Date: 03/31/2026','Opening Balance 500.00',HB,L('03/05','POS PURCHASE BOOKS','-100.00','400.00'),L('03/06','GROCERY STORE','-20.00','380.00'),'Closing Balance 380.00'])
+T('two-digit years, reprinted later',['Reprinted 05 Feb 2026','Opening Balance 100.00',H3,[(40,'03 Jan 24'),(110,'RENT'),(A,'10.00'),(C,'90.00')],[(40,'04 Jan 24'),(110,'CAFE'),(A,'10.00'),(C,'80.00')]])
+T('dated totals of external transfers',[yr,'Opening Balance 100.00',HA,L('03/05','TRANSFER OUT','-100.00'),L('03/06','TRANSFER IN','100.00'),L('03/31','Total External Transfers Out','-100.00'),L('03/31','Total External Transfers In','100.00'),'Closing Balance 100.00'])
+T('returned deposit, no signs, day balances',[yr,'Opening Balance 100.00',HB,L('03/05','MOBILE CHECK DEPOSIT','250.00'),L('03/05','DEPOSIT RETURNED','250.00','100.00'),L('03/06','CAFE','10.00','90.00'),'Closing Balance 90.00'])
+T('returned deposit, no signs, totals only',[yr,HA,L('03/05','MOBILE CHECK DEPOSIT','250.00'),L('03/06','DEPOSIT RETURNED','250.00'),'Total Deposits 250.00','Total Withdrawals 250.00'])
+T('no signs, day balances settle them',[yr,'Opening Balance 100.00',HB,L('03/05','ACME','250.00'),L('03/05','JOE','30.00','320.00'),L('03/06','CAFE','10.00','310.00'),'Closing Balance 310.00'])
 T('period month first',['Statement Period: 11/11/2024 to 12/10/2024','Opening Balance 100.00',HB,L('11/12','ACME','-20.00','80.00'),L('12/05','JOE','-10.00','70.00'),'Closing Balance 70.00'])
 
 WANT_FILE = os.path.join(HERE, 'faults-expected.json')
