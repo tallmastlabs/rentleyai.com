@@ -126,10 +126,13 @@ async function ocrPage(page, dpi = 300, kind = 'best', say = status) {
 
 // Photos (JPG, PNG, WebP): each image becomes one page, 612 points (US Letter) wide, read with OCR.
 const isImage = (f) => /^image\//i.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+// A problem with the file itself: loading the converter again won't help, so say what is wrong and stop.
+class FileProblem extends Error {}
+const NOT_OURS = (name) => `${name} isn't a PDF or a photo. Save or print the statement as a PDF, then choose that.`;
 async function imageDoc(files) {
   const bmps = [];
   for (const f of files) {
-    try { bmps.push(await createImageBitmap(f)); } catch (e) { throw new Error(`${f.name}: this browser can't open that image. Save it as JPG or PNG, or as a PDF from your phone's document scanner.`); }
+    try { bmps.push(await createImageBitmap(f)); } catch (e) { throw new FileProblem(`${f.name}: this browser can't open that image. Save it as JPG or PNG, or as a PDF from your phone's document scanner.`); }
   }
   return {
     numPages: bmps.length,
@@ -158,12 +161,19 @@ async function convert(file, live) {
   else {
     const lib = await loadPdfjs();
     const data = new Uint8Array(await file.arrayBuffer());
+    if (!data.length) throw new FileProblem(`${file.name} is empty (0 bytes). Download or save it again, then choose the new copy.`);
+    let noPassword = false;
     const task = lib.getDocument({ data, verbosity: 0 });
     task.onPassword = (cb, reason) => {
       const p = prompt(reason === 2 ? 'Wrong password, try again:' : `"${file.name}" is password-protected. Password (used only in this tab):`);
-      if (p === null) task.destroy(); else cb(p);
+      if (p === null) { noPassword = true; task.destroy(); } else cb(p);
     };
-    doc = await task.promise;
+    try { doc = await task.promise; }
+    catch (e) {
+      if (noPassword) throw new FileProblem(`${file.name} is locked, and it can't be read without its password. Choose it again to enter the password.`);
+      if (e.name === 'InvalidPDFException') throw new FileProblem(/\.pdf$/i.test(file.name) ? `${file.name} can't be opened: it is damaged, or it isn't really a PDF. Download it from your bank again, or open it in a PDF reader and save a new copy.` : NOT_OURS(file.name));
+      throw e;
+    }
   }
   const pages = [], ocr = [];
   for (let i = 1; i <= doc.numPages; i++) {
@@ -211,7 +221,8 @@ function render() {
   const box = $('#results');
   const at = [...box.querySelectorAll('.wrap')].map((w) => [w.scrollLeft, w.scrollTop]);
   box.innerHTML = '';
-  for (const { name, r, checking } of results) {
+  for (const { name, r, checking, error } of results) {
+    if (error) { box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3><p class="bad">Not converted. ${esc(error)}</p></section>`); continue; }
     const s = r.summary;
     const badge = checking ? `<span class="bad">First reading, not checked yet: ${s.reconciled === false ? "the rows don't add up to the printed balances" : 'one of the printed balances could not be read'}. We are reading the scan again and will update this if a reading adds up.</span>`
       : s.reconciled === true ? (s.accounts ? `<span class="ok">Each of the ${s.accounts.length || s.accounts} ${s.sectionKind === 'periods' ? 'statements in this file' : 'accounts'} reconciled to the penny</span>` : s.openingBalance == null ? '<span class="ok">Matches the printed totals to the penny</span>' : '<span class="ok">Reconciled to the penny</span>')
@@ -352,6 +363,7 @@ function showCheck(text, stopLabel, stop) {
 
 let run = 0;
 async function handle(files) {
+  const given = files;
   const mine = ++run, live = () => mine === run; // newer files take over; this run then goes quiet
   // photos chosen together are pages of one statement, in file-name order
   const imgs = files.filter(isImage).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -369,6 +381,7 @@ async function handle(files) {
       try { got = await read(); }
       catch (e1) {
         if (!live()) return;
+        if (e1 instanceof FileProblem) throw e1;
         // first runs sometimes fail while the converter downloads; try the file once more before giving up
         console.warn('retrying after', e1);
         status(`${f.name}: something went wrong loading the converter, trying again...`);
@@ -385,8 +398,8 @@ async function handle(files) {
       render();
     } catch (e) {
       if (!live()) return;
-      results.push({ name: f.name, r: { transactions: [], summary: { transactions: 0, pages: 0, ocrPages: 0 } }, error: String(e.message || e) });
-      status(`${f.name}: ${e.message || e}`);
+      results.push({ name: f.name, r: { transactions: [], summary: { transactions: 0, pages: 0, ocrPages: 0 } }, error: String(e.message || e), file: e instanceof FileProblem });
+      status(e instanceof FileProblem ? e.message : `${f.name}: ${e.message || e}`);
       console.error(e);
       continue;
     }
@@ -422,29 +435,38 @@ async function handle(files) {
     render();
   }
   const n = count();
-  if (!counted) ev(n ? 'bsc-converted' : 'bsc-nothing-found');
+  const failed = results.filter((x) => x.error);
+  if (failed.some((x) => x.file)) ev('bsc-file-not-opened');
+  if (n ? !counted : failed.length < results.length || !results.length) ev(n ? 'bsc-converted' : 'bsc-nothing-found');
   if (results.some((x) => x.r.summary.reconciled === false)) ev('bsc-not-reconciled');
   window.rentleyBankResults = results;
   if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
   if (offerHelp(true)) ev('bsc-help-shown');
-  const failed = results.filter((x) => x.error);
+  if (!n && failed.length && failed.every((x) => x.file)) {
+    status(failed.length === 1 ? failed[0].error : `None of the ${failed.length} files could be opened. See the reasons below.`);
+    return;
+  }
   if (!n && failed.length) {
     // a load or read error, not an empty statement: say so and offer a retry with the same files
-    $('#status').textContent = `The converter could not finish (${failed[0].error}). This is usually a slow or interrupted download. `;
+    $('#status').textContent = `The converter could not finish (${failed.find((x) => !x.file).error}). This is usually a slow or interrupted download. `;
     const a = document.createElement('a'); a.href = '#'; a.textContent = 'Try again';
-    a.addEventListener('click', (e) => { e.preventDefault(); handle(files); });
+    a.addEventListener('click', (e) => { e.preventDefault(); handle(given); });
     $('#status').append(a, '.');
     ev('bsc-load-failed');
     return;
   }
-  status(n ? `Done: ${n} transactions. ${redo ? 'A later reading of your scan adds up and replaced the one you saved: download it again below.' : 'Pick a format below.'}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
+  status(n ? `Done: ${n} transactions. ${redo ? 'A later reading of your scan adds up and replaced the one you saved: download it again below.' : 'Pick a format below.'}${failed.length ? ` ${failed.length === 1 ? 'One file was' : `${failed.length} files were`} not converted: see the reason below.` : ''}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
 }
 
 const drop = $('#drop');
-$('#file').addEventListener('change', (e) => handle([...e.target.files]));
+$('#file').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) handle(f); });
 ['dragover', 'dragenter'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', (e) => handle([...e.dataTransfer.files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || isImage(f))));
+drop.addEventListener('drop', (e) => {
+  const all = [...e.dataTransfer.files], ok = all.filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || isImage(f));
+  if (ok.length) handle(ok);
+  else if (all.length) status(NOT_OURS(all[0].name));
+});
 document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => download(b.dataset.fmt).catch((e) => status('Export failed: ' + e.message))));
 $('#sample').addEventListener('click', async (e) => {
   e.preventDefault();

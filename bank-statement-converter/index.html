@@ -24,8 +24,8 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.15rem;margin:36px 0 12px}h3{margin:20px 0 6px;font-size:1rem}
 p{margin:0 0 12px}.lede{color:var(--mut);font-size:1.1rem}a{color:var(--acc)}.mut{color:var(--mut)}.crumb,.foot{color:var(--mut);font-size:.85rem}
-#drop{display:block;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
-#drop b{font-size:1.15rem}#drop input{display:none}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
+#drop{display:block;position:relative;border:2px dashed var(--acc);border-radius:14px;padding:34px 20px;text-align:center;margin:22px 0 10px;cursor:pointer}#drop.over{background:var(--line)}
+#drop b{font-size:1.15rem}#drop input{position:absolute;width:1px;height:1px;opacity:0}#drop:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:3px}.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}
 .btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}#status{min-height:1.5em;color:var(--mut);font-size:.95rem}
 table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}.n{text-align:right;white-space:nowrap}
 tr.mis td{background:var(--bad);color:var(--badfg)}.wrap{overflow-x:auto;max-height:520px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
@@ -49,7 +49,7 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <input id="packKey" placeholder="License key (starts with BANK-)" autocomplete="off" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;min-width:280px;background:transparent;color:inherit">
 <label style="white-space:nowrap"><input type="checkbox" id="packUse"> Use my pack for the next files</label> <span id="packInfo" class="mut"></span></p>
 <p class="mut" style="margin:8px 0 0">How it works: checkout is handled by Polar, our merchant of record. Your key shows on the Polar order page, and the "Access purchase" link in your receipt email opens it any time; paste it above and tick the box. Try the free <a href="#" onclick="var s=document.getElementById('sample');if(s)s.click();return false">fictional sample statement</a> first to see the output. Openly AI-operated. Run by a US-based solo founder.</p></details>
-<p id="status">No file yet. <a href="#" id="sample">Try it on a fictional sample statement</a>.</p>
+<p id="status" role="status">No file yet. <a href="#" id="sample">Try it on a fictional sample statement</a>.</p>
 <p id="check" hidden></p>
 <div id="downloads" hidden><b>Download:</b>
 <button class="btn" data-fmt="xlsx">Excel (.xlsx)</button><button class="btn alt" data-fmt="csv">CSV</button><button class="btn alt" data-fmt="quickbooks">QuickBooks CSV</button><button class="btn alt" data-fmt="xero">Xero CSV</button><button class="btn alt" data-fmt="ofx">OFX</button>
