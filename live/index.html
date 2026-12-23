@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chat Broke My BRB: free for New Year’s Eve</title>
+<meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://rentleyai.com/brb-live/">
 <meta property="og:title" content="Chat Broke My BRB: free for New Year’s Eve">
@@ -11,7 +12,10 @@
 var q = new URLSearchParams(location.search);
 if (!q.get('utm_source')) q.set('utm_source', 'stream');
 if (!q.get('utm_campaign')) q.set('utm_campaign', 'smash26');
-location.replace('/brb-live/?' + q);
+// Words for the sign travel behind the #, which our visit counter never receives.
+var h = new URLSearchParams(location.hash.slice(1));
+['top', 'bottom'].forEach(function (k) { if (q.has(k)) { h.set(k, q.get(k)); q.delete(k); } });
+location.replace('/brb-live/?' + q + (String(h) ? '#' + h : ''));
 </script>
 <noscript><meta http-equiv="refresh" content="0;url=/brb-live/?utm_source=stream&amp;utm_campaign=smash26"></noscript>
 </head><body><p><a href="/brb-live/?utm_source=stream&amp;utm_campaign=smash26">Set up the snowball game for free</a></p></body></html>

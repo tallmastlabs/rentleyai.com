@@ -97,7 +97,7 @@ const mine=m=>{if(!m.trim())return;started();if(dare){dare=false;$('s').value=2;
 $('f').onsubmit=e=>{e.preventDefault();mine($('m').value||'hello');$('m').value='';};
 document.querySelectorAll('.try button').forEach(q=>q.onclick=()=>mine(q.textContent));
 $('x').onclick=()=>{if(I.state().mode!=='play')I.fresh();I.debug.letters.forEach(l=>{if(l.alive)I.throwFor(N[Math.random()*8|0],{l,kill:1})})};
-const cfg=f=>dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:f}}));let wt;const sign=()=>{try{parent!==window&&parent.brbSign&&parent.brbSign($('w1').value,$('w2').value)}catch(e){}clearTimeout(wt);wt=setTimeout(()=>cfg({signTop:$('w1').value,signBottom:$('w2').value}),450)};$('w1').oninput=$('w2').oninput=sign;$('c').oninput=()=>cfg({signColor:$('c').value});
+const cfg=f=>dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:f}}));let wt;const sign=()=>{try{parent!==window&&parent.brbSign&&parent.brbSign($('w1').value,$('w2').value)}catch(e){}clearTimeout(wt);wt=setTimeout(()=>cfg({signTop:brbWords($('w1').value,8).text||'GOODBYE',signBottom:brbWords($('w2').value,4).text||'2026'}),450)};$('w1').oninput=$('w2').oninput=sign;$('c').oninput=()=>cfg({signColor:$('c').value});
 if(dare){$('w1').value='DO NOT';$('w2').value='TYPE';cfg({signTop:'DO NOT',signBottom:'TYPE'});$('m').placeholder='Seriously, don’t'}
 // Until noon on New Year's Day the demo opens with GOODBYE 2026, then goes back to BE RIGHT BACK by itself.
 if(window.NY){$('w1').value='GOODBYE';$('w2').value='2026';cfg({signTop:'GOODBYE',signBottom:'2026'});$('try1').textContent='6';L[10]='the 6 is next'}
