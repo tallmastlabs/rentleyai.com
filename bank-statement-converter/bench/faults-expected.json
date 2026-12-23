@@ -900,7 +900,7 @@
   ]
  ],
  "bank account paying a card, no bank words": [
-  null,
+  true,
   500.0,
   380.0,
   [
@@ -909,7 +909,7 @@
    -100.0,
    400.0,
    null,
-   true
+   false
   ],
   [
    "2026-03-06",

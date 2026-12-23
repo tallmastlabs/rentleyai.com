@@ -32,7 +32,7 @@ async function loadPyOnce(say) {
   say('Loading the converter (first time only, about 10 MB, then cached)...');
   if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
   const py = await loadPyodide({ indexURL: PYODIDE });
-  const [a, b] = await Promise.all(['py/bankparse.py?v=20261223e', 'py/export.py?v=20261223e'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
+  const [a, b] = await Promise.all(['py/bankparse.py?v=20261223f', 'py/export.py?v=20261223f'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
   py.FS.mkdirTree('/rentley');
   py.FS.writeFile('/rentley/bankparse.py', a);
   py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
@@ -366,15 +366,14 @@ async function download(fmt) {
   const ext = { xlsx: '.xlsx', csv: '.csv' }[fmt];
   const k = ['quickbooks', 'xero', 'ofx'].includes(fmt) ? ok.reduce((n, x) => n + noted(x.r), 0) : 0;
   const warn = k ? ` Check first: ${k} row${k > 1 ? 's have a note' : ' has a note'} above that this file format can't show.` : '';
-  const cur = fmt === 'ofx' && ok.some((x) => !x.r.summary.currency && !(x.r.summary.accounts && x.r.summary.accounts.every((a) => a.currency)))
-    ? " We couldn't tell the currency from the statement, so the OFX file says US dollars." : '';
+  const tell = p.runPython(`export.notes(json.loads(_files), '${fmt}')`).toJs().map((x) => ' ' + x).join('');
   const type = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ofx: 'application/x-ofx' }[fmt] || 'text/csv';
   const n = usedServer ? '' : ' Nothing left your device.';
   const count = () => { try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-' + fmt, title: fmt, event: true }); } catch (e) {} };
   if (ext) { // one file for everything
     save(out, base + ext, type);
     saved(); count();
-    status('Saved ' + base + ext + '.' + n + early + warn);
+    status('Saved ' + base + ext + '.' + n + early + warn + tell);
     return;
   }
   // QuickBooks, Xero and OFX files hold one account each, and QuickBooks Online takes at most 1,000 lines per upload
@@ -391,7 +390,7 @@ async function download(fmt) {
   status((out.length === 1 ? `Saved ${out[0][0]}.` : `Saved ${out.length} ${label} files.`)
     + (accts > 1 ? ` Each holds one account, or one statement where we couldn't tell whether two belong together: import each into the right account.` : '')
     + (parts ? ' QuickBooks Online takes up to 1,000 lines per upload: upload the parts one after another.' : '')
-    + (accts === 1 && ok.length > 1 ? ` All ${ok.length} statements look like one account.` : '') + n + early + warn + cur);
+    + (accts === 1 && ok.length > 1 ? ` All ${ok.length} statements look like one account.` : '') + n + early + warn + tell);
 }
 
 
