@@ -458,7 +458,7 @@ accounts period cycle as of on at the for this your from to and in out by with p
 debits debit checks check cheques cheque fees fee charges charge charged payments payment purchases purchase interest additions subtractions
 adjustments transactions transaction items item number amount amounts due card cards cash advances advance transfers transfer electronic atm
 service services money paid received brought carried forward date day days month year ytd current available ledger daily activity posted
-overdraft bank incoming outgoing misc miscellaneous net returned item nsf usd eur gbp cad aud inr nzd chf cr dr page continued owed owing outstanding
+overdraft bank incoming outgoing external internal misc miscellaneous net returned item nsf usd eur gbp cad aud inr nzd chf cr dr page continued owed owing outstanding
 pos ach eft wire wires zelle teller branch mobile online bill pay point sale sales refunds refund reversals direct signature pin recurring""".split())
 _SURE_LABEL = re.compile(r'\b(opening|beginning|b[a-z]ginning|previous|closing|ending|starting|last statement)\s+(balance|bal\b)|\b(brought|carried)\s+forward|\b[bc]/f\b'
                          r'|balance\s+(at|on|from|last)\b|kontostand|saldo|solde', re.I)
@@ -599,12 +599,32 @@ def _period_order(periods, num_dates, text_dates, default):
 _CARD_SURE = re.compile(r'minimum\s+payment\s+due|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 _CARD_HEAD = re.compile(r'^\W*(\w+\s+){0,4}credit\s+card\s+(statement|account)(\s+(summary|details|activity|number|ending)\b.*)?\W*$', re.I)
 _CARD_MAYBE = re.compile(r'credit\s+limit|available\s+credit|minimum\s+payment|credit\s+card\s+(statement|account)', re.I)
-_DEBIT_HEAD = re.compile(r'^\W*(\w+\s+){0,4}(prepaid|debit)\s+(\w+\s+)?card\s+(statement|account)', re.I)
+_DEBIT_HEAD = re.compile(r'^\W*(\w+\s+){0,4}(prepaid|debit)\s+((?!your|the|this|my\b)\w+\s+)?(card|(master\s?card|visa)(\s+card)?)\s+(statement|account)\b', re.I)
 _BANK_WORDS = re.compile(r'\b(checking|savings|share\s+draft|current\s+account|sort\s+code|overdraft|deposits?|withdrawals?|paid\s+in|paid\s+out|money\s+in|money\s+out)\b', re.I)
 _PAYS_CARD = re.compile(r'thank\s*you|payment\s+received|auto\s*pay\s+payment|online\s+payment\s+received', re.I)
 _CARD_COST = re.compile(r'\b(interest\s+charged?|finance\s+charge|late\s+(payment\s+)?fee|cash\s+advance)\b', re.I)
 _BANK_IN = re.compile(r'direct\s+dep|\bdeposit\b|payroll|salary|\bwages\b', re.I)
 _BANK_OUT = re.compile(r'\bwithdrawal\b|\bchecks?\s+(paid|#?\d)|credit\s+card\s+(payment|pmt)', re.I)
+
+
+def _ways(amounts, gap):
+    """How many choices of money in and out for these unsigned amounts add up to gap (0, 1 or 2 for 'several'),
+    and one of them, as bits for the amounts that are money in."""
+    cents = [int(round(a * 100)) for a in amounts]
+    twice = int(round(gap * 100)) + sum(cents)
+    if twice < 0 or twice % 2:
+        return 0, 0
+    goal, ways = twice // 2, {0: (1, 0)}
+    for i, c in enumerate(cents):
+        nw = dict(ways)
+        for k, (n, bits) in ways.items():
+            if k + c <= goal:
+                m = nw.get(k + c)
+                nw[k + c] = (min(2, n + (m[0] if m else 0)), m[1] if m else bits | 1 << i)
+        ways = nw
+        if len(ways) > 50000:
+            return 2, 0
+    return ways.get(goal, (0, 0))
 
 
 def _money_owed(txs, opening, lines):
@@ -650,7 +670,7 @@ def _money_owed(txs, opening, lines):
     return None if yes > no else False
 
 
-_MONEY_IN = re.compile(r'^(direct\s+dep|(mobile|cash|atm|check|cheque|opening|initial|online)?\s*deposit\b|payroll|salary|wages|refund\b|interest\s+(paid|earned|credit)|credit\s+interest|incoming\b|transfer\s+from\b)', re.I)
+_MONEY_IN = re.compile(r'^(direct\s+dep|((mobile|cash|atm|check|cheque|opening|initial|online|remote)\s+)*deposit\b|payroll|salary|wages|refund\b|interest\s+(paid|earned|credit)|credit\s+interest|incoming\b|transfer\s+from\b)', re.I)
 
 
 def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
@@ -686,11 +706,16 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     yy = [l for l in lead if re.fullmatch(r'\d{2}', l[2].t) and (_date_parts(l, 0) or (0, 0, 0, 0))[3] == 3]
     if yy:
         years = {int(y) for t in all_tokens for y in re.findall(r'(?<![\d.,])(?:19|20)\d{2}(?![\d.,])', t)}
+        copies = {int(y) for pl in page_lines for l in pl if re.search(r'\bre-?print|\bprinted\b|\bduplicate\b|\bcopy\b|\bdownloaded\b', ' '.join(w.t for w in l), re.I)
+                  for w in l for y in re.findall(r'(?<![\d.,])(?:19|20)\d{2}(?![\d.,])', w.t)}
+        other = [int(y) for pl in page_lines for l in pl if not re.search(r'\bre-?print|\bprinted\b|\bduplicate\b|\bcopy\b|\bdownloaded\b', ' '.join(w.t for w in l), re.I)
+                 for w in l for y in re.findall(r'(?<![\d.,])(?:19|20)\d{2}(?![\d.,])', w.t)]
+        firm = years - (copies - set(other))        # the day a copy was printed says nothing about the rows
         for l in yy:
             v = 2000 + int(l[2].t)
             agree = not years or v in years or any(abs(v - y) <= 1 for y in years) and (v > min(years) or _mon(l[1].t.strip(',.')) >= 11)
             most = len(yy) * 2 >= len(lead) and len(lead) >= 3 and sum(1 for o in yy if abs(int(o[2].t) + 2000 - v) <= 1) * 2 >= len(lead)
-            same = len(lead) >= 2 and len(yy) == len(lead) and len({o[2].t for o in yy}) == 1 and all(y < v for y in years)     # 'Account opened in 2012'
+            same = len(lead) >= 2 and len(yy) == len(lead) and len({o[2].t for o in yy}) == 1 and all(y < v for y in firm)     # 'Account opened in 2012', 'Reprinted 05 Feb 2026'
             hour = len(l) > 3 and re.match(r'(hours?|hrs?)\b', l[3].t, re.I)
             if not most and (not agree or len(lead) >= 3 or hour) and (hour or not same):
                 w = l[2]
@@ -729,6 +754,13 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         dayfirst = False
     else:
         local = len(re.findall(r'[₹£]|\bRs\.?\s?\d', fulltext))
+        top = []        # what stands above the first row: a note under a purchase ('Original currency: USD') is not the account's currency
+        for l in (l for pl in page_lines for l in pl):
+            if _date_parts(l, 0) and any(parse_money(w.t, style) for w in l[1:]):
+                break
+            top.append(' '.join(w.t for w in l))
+        if any(re.search(r'(?<!original )(?<!foreign )(?<!transaction )(?<!purchase )(?<!local )\b(currency|amounts?|figures|balances?)\s*(is|are|shown)?\s*(in|:)?\s*(USD|US\s*\$|U\.?S\.?\s+dollars?)', x, re.I) for x in top):
+            local = 0       # an account in dollars that lists a purchase in pounds
         dayfirst = ctx[1] if ctx else (style == 'eu' or local > fulltext.count('$') + len(re.findall(r'\bUSD\b|\bU\.?S\.?\s+dollars?\b', fulltext, re.I)))
         both = [(a, b) for a, b in stmt_dates if a is not None and a[4] == 'num' and b[4] == 'num']
         if both and not ctx:
@@ -1219,30 +1251,32 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 t['_guess'] = True
                 fee = re.search(r'\b(fee|charge)s?\b', t['description'], re.I)
                 back = re.search(r'\b(reversal|reversed|refund|rebate|waived)\b', t['description'], re.I)
-                if t['amount'] is not None and (fee and back or not fee and not re.search(r'\brevers|\btax\b|\bpayments?\b', t['description'], re.I) and _MONEY_IN.search(t['description'])):
+                if t['amount'] is not None and (fee and back or not fee and not re.search(r'\brevers|\breturn|\bbounced|\btax\b|\bpayments?\b', t['description'], re.I) and _MONEY_IN.search(t['description'])):
                     t['amount'] = t['_amt']      # 'DIRECT DEPOSIT', 'PAYROLL', 'FEE REVERSAL'
     guess = [t for t in txs if t.get('_guess') and t.get('amount') is not None]
     swap = False
-    if guess and not has_bal_col and not is_card and opening is not None and closing is not None:
-        rest = sum(t['amount'] for t in txs if t.get('amount') is not None and not t.get('_guess'))
-        gap = closing - opening - rest
-        if abs(gap - sum(t['amount'] for t in guess)) > 0.006:
-            for sg in (1, -1):
-                if abs(gap - sg * sum(t['_amt'] for t in guess)) < 0.006:
-                    for t in guess:
-                        t['amount'] = sg * t['_amt']
-        # could other rows be the money in, with the same sum? then adding up proves nothing about the signs
-        cents = [int(round(t['_amt'] * 100)) for t in guess]
-        goal, ways = int(round((gap + sum(cents) / 100) * 50)), {0: 1}
-        for c in cents:
-            nw = dict(ways)
-            for k, n in ways.items():
-                if k + c <= goal:
-                    nw[k + c] = min(2, nw.get(k + c, 0) + n)
-            ways = nw
-            if len(ways) > 50000:
-                break
-        swap = len(ways) > 50000 or ways.get(goal, 0) > 1
+    if guess and not is_card:
+        # between two printed balances the unsigned rows must make up the difference: with one way to do that the signs
+        # are settled, with several ways adding up proves nothing about them
+        start, seg = opening, []
+        several = bool(_account_sections(pages))        # two accounts read as one: their sum settles nothing
+        for t in txs + [None]:
+            if t is not None:
+                seg.append(t)
+                if t.get('balance') is None:
+                    continue
+            end = t['balance'] if t is not None else closing
+            open_ = [u for u in seg if u.get('_guess') and u.get('_amt')]
+            if start is not None and end is not None and open_ and all(u.get('amount') is not None for u in seg):
+                gap = end - start - sum(u['amount'] for u in seg if not u.get('_guess'))
+                n, plus = _ways([u['_amt'] for u in open_], gap)
+                swap = swap or n > 1
+                alike = plus in (0, (1 << len(open_)) - 1) and not has_bal_col
+                # a misread amount can also leave one way that fits: then the words ('FEE') must not be overruled
+                if n == 1 and (alike or len(open_) <= 6 and not several and not ocr_pages):
+                    for k, u in enumerate(open_):
+                        u['amount'] = u['_amt'] if plus >> k & 1 else -u['_amt']
+            start, seg = end, []
 
     # reconcile
     first_guess = bool(opening is None and txs and txs[0].get('balance') is not None and txs[0].get('_guess'))
@@ -1351,6 +1385,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         db_ok = not tot_db or any(abs(v - summary['totalDebits']) < 0.006 for v in tot_db) \
             or abs(sum(db_all) - summary['totalDebits']) < 0.006 or abs(db_each - summary['totalDebits']) < 0.006  # e.g. withdrawals + checks printed separately
         summary['printedTotalsCheck'] = 'ok' if cr_ok and db_ok else 'mismatch'
+        if guess and not is_card and not swap and reconciled is None and cr_ok and db_ok and tot_cr and tot_db:
+            known = sum(t['amount'] for t in txs if t.get('amount') is not None and not t.get('_guess'))
+            swap = _ways([t['_amt'] for t in guess], total - known)[0] > 1
+            if swap:
+                summary['signUnsure'] = True
         if reconciled is None and tot_cr and tot_db and mism == 0 and not swap:
             if cr_ok and db_ok:
                 reconciled = summary['reconciled'] = True
