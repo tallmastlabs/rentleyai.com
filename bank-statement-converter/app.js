@@ -32,7 +32,7 @@ async function loadPyOnce(say) {
   say('Loading the converter (first time only, about 10 MB, then cached)...');
   if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
   const py = await loadPyodide({ indexURL: PYODIDE });
-  const [a, b] = await Promise.all(['py/bankparse.py?v=20261223d', 'py/export.py'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
+  const [a, b] = await Promise.all(['py/bankparse.py?v=20261223f', 'py/export.py?v=20261223f'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
   py.FS.mkdirTree('/rentley');
   py.FS.writeFile('/rentley/bankparse.py', a);
   py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
@@ -355,34 +355,42 @@ async function download(fmt) {
   p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, x.r])));
   const call = {
     xlsx: 'export.to_xlsx([(n, r) for n, r in json.loads(_files)])',
-    csv: "b''.join(export.to_csv(r['transactions']) if i == 0 else export.to_csv(r['transactions']).split(b'\\n', 1)[1] for i, (n, r) in enumerate(json.loads(_files)))",
-    quickbooks: "export.to_quickbooks_csv_parts([t for n, r in json.loads(_files) for t in r['transactions']])",
-    xero: "export.to_xero_csv([t for n, r in json.loads(_files) for t in r['transactions']])",
-    ofx: "export.to_ofx([t for n, r in json.loads(_files) for t in r['transactions']], json.loads(_files)[-1][1]['summary'], json.loads(_files)[0][1]['summary'].get('statementType') == 'credit card')",
+    csv: 'export.to_csv(json.loads(_files))',
+    quickbooks: "export.import_files(json.loads(_files), 'quickbooks')",
+    xero: "export.import_files(json.loads(_files), 'xero')",
+    ofx: "export.import_files(json.loads(_files), 'ofx')",
   }[fmt];
   const out = p.runPython(call).toJs();
   // remember what was saved, so that later rows ask for a new download; files without rows count too
   const saved = () => { mine.saved = true; mine.again = ''; mine.forEach((x) => { x.saved = true; }); };
-  const ext = { xlsx: '.xlsx', csv: '.csv', quickbooks: '-quickbooks.csv', xero: '-xero.csv', ofx: '.ofx' }[fmt];
+  const ext = { xlsx: '.xlsx', csv: '.csv' }[fmt];
   const k = ['quickbooks', 'xero', 'ofx'].includes(fmt) ? ok.reduce((n, x) => n + noted(x.r), 0) : 0;
   const warn = k ? ` Check first: ${k} row${k > 1 ? 's have a note' : ' has a note'} above that this file format can't show.` : '';
+  const tell = p.runPython(`export.notes(json.loads(_files), '${fmt}')`).toJs().map((x) => ' ' + x).join('');
   const type = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ofx: 'application/x-ofx' }[fmt] || 'text/csv';
-  if (fmt === 'quickbooks' && out.length > 1) {
-    // QuickBooks Online takes at most 1,000 lines per upload, so save one file per upload.
-    for (let k = 0; k < out.length; k++) {
-      save(out[k], `${base}-quickbooks-part${k + 1}.csv`, type);
-      if (!k) saved();
-      await new Promise((ok) => setTimeout(ok, 400));
-    }
-    try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-quickbooks', title: 'quickbooks', event: true }); } catch (e) {}
-    if (mine !== results || early !== unfinished()) return; // a newer message is up
-    status(`Saved ${out.length} QuickBooks files (QuickBooks Online takes up to 1,000 lines per upload). Upload them one after another.${usedServer ? '' : ' Nothing left your device.'}${early}${warn}`);
+  const n = usedServer ? '' : ' Nothing left your device.';
+  const count = () => { try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-' + fmt, title: fmt, event: true }); } catch (e) {} };
+  if (ext) { // one file for everything
+    save(out, base + ext, type);
+    saved(); count();
+    status('Saved ' + base + ext + '.' + n + early + warn + tell);
     return;
   }
-  save(fmt === 'quickbooks' ? out[0] : out, base + ext, type);
-  saved();
-  try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-' + fmt, title: fmt, event: true }); } catch (e) {}
-  status('Saved ' + base + ext + '.' + (usedServer ? '' : ' Nothing left your device.') + early + warn);
+  // QuickBooks, Xero and OFX files hold one account each, and QuickBooks Online takes at most 1,000 lines per upload
+  for (let k = 0; k < out.length; k++) {
+    save(out[k][1], out[k][0], type);
+    if (!k) saved();
+    if (out.length > 1) await new Promise((ok) => setTimeout(ok, 400));
+  }
+  count();
+  if (mine !== results || early !== unfinished()) return; // a newer message is up
+  const parts = out.some((x) => /-part\d+\.csv$/.test(x[0]));
+  const accts = new Set(out.map((x) => x[0].replace(/-part\d+\.csv$/, ''))).size;
+  const label = { quickbooks: 'QuickBooks', xero: 'Xero', ofx: 'OFX' }[fmt];
+  status((out.length === 1 ? `Saved ${out[0][0]}.` : `Saved ${out.length} ${label} files.`)
+    + (accts > 1 ? ` Each holds one account, or one statement where we couldn't tell whether two belong together: import each into the right account.` : '')
+    + (parts ? ' QuickBooks Online takes up to 1,000 lines per upload: upload the parts one after another.' : '')
+    + (accts === 1 && ok.length > 1 ? ` All ${ok.length} statements look like one account.` : '') + n + early + warn + tell);
 }
 
 
