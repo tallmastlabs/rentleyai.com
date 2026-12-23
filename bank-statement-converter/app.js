@@ -363,19 +363,21 @@ const PACK = { buy: 'https://buy.polar.sh/polar_cl_cE24NxhB9QI683cPubQpg1eJszJir
 const packKey = () => (localStorage.getItem('bsc-pack-key') || '').trim();
 let usedServer = false;
 const packOn = () => PACK.buy && $('#packUse') && $('#packUse').checked && packKey();
+let packSeq = 0; // the newest answer about the balance wins; an older one that arrives late is dropped
 async function packBalance() {
+  const seq = ++packSeq, info = (t) => { if (seq === packSeq) $('#packInfo').textContent = t; };
   const k = packKey(); if (!k) { if (!/[?&]paid=/.test(location.search)) $('#packInfo').textContent = ''; return; }
   try {
     const d = await fetch(PACK.api + '/v1/balance', { headers: { 'X-License-Key': k } }).then((r) => r.json());
-    $('#packInfo').textContent = d.error ? d.error : `${d.pagesLeft} of ${d.pages} pages left`;
-  } catch (e) { $('#packInfo').textContent = 'Could not reach the pack server.'; }
+    info(d.error ? d.error : `${d.pagesLeft} of ${d.pages} pages left`);
+  } catch (e) { info('Could not reach the pack server.'); }
 }
 async function serverConvert(file, live) {
   status(`${file.name}: converting on the server (scans can take a minute)...`);
   const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', headers: { 'X-License-Key': packKey() }, body: file });
   const d = await r.json().catch(() => ({ error: `Server error ${r.status}` }));
   if (d.error && !d.transactions) throw new Error(d.error);
-  if (live()) $('#packInfo').textContent = `${d.pagesLeft} pages left (this file: ${d.pagesCharged})`;
+  if (live()) { packSeq++; $('#packInfo').textContent = `${d.pagesLeft} pages left (this file: ${d.pagesCharged})`; }
   else packBalance(); // newer files are running: ask for the balance instead of showing an old one
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
   return { transactions: d.transactions || [], summary: { ocrPages: 0, ...d.summary } };
@@ -439,7 +441,7 @@ async function convertAll(files, open, job) {
   results.left = files.length; results.again = '';
   for (const f of files) {
     const read = async () => {
-      if (!server || f.images) return convert(f, live, open);
+      if (!server || f.images || !packOn()) return convert(f, live, open);
       await (await openPdf(f, live, true)).destroy();
       return live() ? (packOn() ? { r: await serverConvert(f, live) } : convert(f, live, open)) : null;
     };
