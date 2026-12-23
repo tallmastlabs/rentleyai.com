@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// Sign words in an address move behind the # before anything else runs. Our visit counter and other sites never receive that part.
+(function(){var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),m=0;['top','bottom'].forEach(function(k){if(q.has(k)){h.set(k,q.get(k));q.delete(k);m=1}});if(m)history.replaceState(null,'',location.pathname+(String(q)?'?'+q:'')+'#'+h)})()
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chat Broke My BRB, free for New Year’s Eve: only Twitch and OBS | Rentley (rentleyai)</title>
 <meta name="description" content="Drag one button into OBS, type a short code on Twitch, and your chat can smash a GOODBYE 2026 sign. Free until noon on 2 January 2027.">
@@ -20,13 +24,13 @@ ol{margin:0;padding-left:24px}li{margin:0 0 14px;color:#dbe6fb}
 .box{background:#121c3d;border:1px solid #33456f;border-radius:14px;padding:18px;margin:20px 0}
 .row{display:flex;gap:12px;flex-wrap:wrap}label{display:grid;gap:4px;font-size:15px;color:#c4d3f0;flex:1 1 150px}
 input{font:inherit;height:48px;border-radius:9px;border:1px solid #4b5574;background:#0e0e12;color:#fff;padding:0 12px;width:100%;min-width:0}
-input[type=range]{padding:0;accent-color:#ff9f1c;border:0;background:none}#u{font-size:15px;margin:14px 0 10px}
+input[type=range]{padding:0;accent-color:#ff9f1c;border:0;background:none}#u{font-size:15px;margin:14px 0 10px}#dn:empty{display:none}
 button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius:10px;border:0;background:#ff9f1c;color:#1d1200;cursor:pointer;width:100%}
 :focus-visible{outline:3px solid #5bc0be;outline-offset:2px}b{color:#fff}
 #go{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}#go>*{flex:1 1 220px}.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;background:#ff9f1c;color:#1d1200;font-weight:800;text-decoration:none}
 #drag{display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;margin:12px 0 8px;padding:8px 16px;border-radius:14px;border:3px dashed #1d1200;outline:3px solid #ff9f1c;background:#ff9f1c;color:#1d1200;font-size:21px;font-weight:800;text-decoration:none;text-align:center;cursor:grab;user-select:none;-webkit-user-select:none}#drag:active{cursor:grabbing}#drag:focus-visible{outline-color:#5bc0be}
 #dm{min-height:1.55em;font-size:15px}#pc-only{display:none}details{background:#121c3d;border:1px solid #33456f;border-radius:12px;padding:12px 16px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:#fff}details[open] summary{margin-bottom:12px}
-@media(min-width:701px){#film{max-width:88vh}}#sn{margin:10px 0 0;color:#fff}#sn:empty{display:none}.ns{margin:12px 0 0;font-size:15px}#try,#share{background:#1b294f;color:#fff;border:1px solid #4a5f92}#phone{display:none;border:2px solid #ff9f1c;border-radius:12px;padding:14px 16px;margin:0 0 16px}#demo{display:block;width:100%;height:640px;border:0;margin:18px 0;border-radius:12px}
+@media(min-width:701px){#film{max-width:88vh}}#sn{margin:10px 0 0;color:#fff;overflow-wrap:anywhere}#sn:empty{display:none}#tell{margin:0 0 16px}#tell p{margin:0 0 10px}#fn{margin:10px 0 0;color:#fff;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}#fn:empty{display:none}#try,#share,#friend{background:#1b294f;color:#fff;border:1px solid #4a5f92}#phone{display:none;border:2px solid #ff9f1c;border-radius:12px;padding:14px 16px;margin:0 0 16px}#demo{display:block;width:100%;height:640px;border:0;margin:18px 0;border-radius:12px}
 @media(pointer:coarse){#phone,#pc-only{display:block}#drag,#dm{display:none}}@media(max-width:700px){#demo{height:700px}}@media(max-width:700px) and (pointer:coarse){#go .btn,#paste{display:none}#phone #share{background:#ff9f1c;color:#1d1200;border:0}}
 /* after noon on 2 January 2027 */
 .after main>:not(#after),html:not(.after) #after{display:none!important}.after #after video{max-width:640px;margin:14px 0}.after #after h1{font-size:clamp(25px,4.4vw,38px)}.after .pair{display:flex;gap:12px;flex-wrap:wrap}.after .pair .btn{flex:1 1 260px}.after #after .btn{padding:8px 18px;text-align:center}.after #after .two{background:#1b294f;color:#fff;border:1px solid #4a5f92}.after .cap2{font-size:15px}.after h2{margin-top:32px}
@@ -49,14 +53,16 @@ if(BRB_ENDED&&!window.obsstudio&&!/[?&]obs\b/.test(location.search)){document.do
 <h1>Let your Twitch chat smash GOODBYE 2026, free</h1>
 <video id="film" src="film.mp4" poster="film.jpg" width="960" height="540" muted loop playsinline controls preload="none" aria-label="Eleven seconds of the game: chat breaks GOODBYE 2026 letter by letter, the repair bill climbs to thousands of dollars, and the three best throwers take a bow."></video>
 <iframe id="demo" title="Try the game: type in the pretend chat" hidden></iframe>
+<p id="dn" role="status"></p>
 <p class="cap">Real gameplay at real speed. The chat is simulated.</p>
 <p>Chat messages become snowballs, and one viewer is enough to break the sign. Works with just Twitch and OBS, and you can put your own words on it. <b>Free until noon on 2 January.</b></p>
 <p id="go"><a class="btn" href="#setup">Get it free</a><button id="try" type="button">Try it here first</button></p>
-<div id="phone"><p><b>On your phone?</b> The setup happens in OBS, on the computer you stream from. Open <b>rentleyai.com/free</b> there, or send yourself the link.</p><button id="share" type="button">Send the link to my computer</button><p id="sn" role="status"></p><p class="ns">Don’t stream? Send it to a streamer you watch.</p></div>
+<div id="phone"><p><b>On your phone?</b> The setup happens in OBS, on the computer you stream from. Open <b>rentleyai.com/free</b> there, or send yourself the link.</p><button id="share" type="button">Send the link to my computer</button><p id="sn" role="status"></p></div>
+<div id="tell"><p><b>Just watch streams?</b> Tell a streamer you like about it. You get a short message with the link, and you choose who to send it to.</p><button id="friend" type="button">Get the message for a streamer</button><p id="fn" role="status"></p></div>
 <div id="setup">
 <p><b>The sign-in only lets the game read your chat.</b> It can’t post, moderate or see your email.</p>
 <h2>Set it up before you go live</h2>
-<details id="words"><summary>Change the words or the volume (optional)</summary><div class="row"><label>Top word, up to 8 letters<input id="t" maxlength="8" value="GOODBYE" autocomplete="off"></label><label>Bottom word, up to 4 letters<input id="b" maxlength="4" value="2026" autocomplete="off"></label><label><span>Volume: <span id="vv">20</span>%</span><input id="v" type="range" min="0" max="100" value="20"></label></div></details>
+<details id="words"><summary>Change the words or the volume (optional)</summary><div class="row"><label>Top word, up to 8 letters<input id="t" maxlength="12" value="GOODBYE" autocomplete="off"></label><label>Bottom word, up to 4 letters<input id="b" maxlength="8" value="2026" autocomplete="off"></label><label><span>Volume: <span id="vv">20</span>%</span><input id="v" type="range" min="0" max="100" value="20"></label></div><p id="wn" role="status"></p></details>
 <ol>
 <li>In OBS, open the scene you show on breaks. Put OBS and this page side by side. <b>Drag the orange button onto the big preview in OBS, let go, and press Yes.</b>
 <a id="drag" href="/brb-live/?obs" draggable="true">Drag me into OBS</a>
@@ -77,11 +83,11 @@ if(BRB_ENDED&&!window.obsstudio&&!/[?&]obs\b/.test(location.search)){document.do
 <p><b>What you need:</b> Twitch and OBS. No StreamElements, no email, nothing to install.</p>
 <p><b>What Twitch lets it do:</b> read your chat, and nothing else. It can’t post, moderate or see your email. The sign-in stays in your OBS and is never sent to us. You can remove it at any time under Connections in your Twitch settings.</p>
 <p><b>Between breaks:</b> chat can’t touch the sign while the game is off screen, and each break starts with a whole sign. Switching away for less than 20 seconds keeps the damage.</p>
-<p><b>Sound:</b> it plays through your computer, so your stream hears it if OBS captures your desktop audio. To give it its own volume slider in OBS, tick “Control audio via OBS” in the source’s settings.</p>
+<p><b>Sound:</b> it plays through your computer, so your stream hears it if OBS captures your desktop audio. To give it its own volume slider in OBS, tick “Control audio via OBS” in the source’s settings. You then stop hearing it yourself. To hear it yourself, open Edit → Advanced Audio Properties. Under Audio Monitoring for the game, tick “Enable” in OBS 33. In OBS 32.2, choose “Monitoring Enabled”. In older versions, choose “Monitor and Output”. If the game sounds doubled in a test recording, choose a monitoring device that OBS isn’t also capturing.</p>
 <p><b>If the code runs out:</b> a new one appears on the picture by itself.</p>
-<p><b>What we count:</b> visits to this page, use of its buttons (try, send, drag, copy), and that a stream connected. Not whose.</p>
-<p><b>What’s free:</b> the whole game until noon on 2 January 2027, your computer’s time. After that, OBS shows a still BE RIGHT BACK picture in its place the next time it loads the source, so take it out of your scene when you like. A small line, “Made by Rentley”, shows under the winners.</p>
-<p><b>What it can’t see:</b> new follows and tips. Messages, cheers, subs and raids all throw snowballs. <a href="/brb-winter/?utm_source=brb-live">The full version for StreamElements is $9.99</a>, reacts to follows and tips, and doesn’t end.</p>
+<p><b>What we count:</b> visits, demo plays, button and offer-link clicks, and game connections. We don’t receive your Twitch account, your sign’s words or who you share the link with.</p>
+<p><b>What’s free:</b> the whole game until noon on 2 January 2027, your computer’s time. After that, OBS shows a still BE RIGHT BACK picture in its place the next time it loads the source, so take it out of your scene when you like. While chat plays, a line at the bottom says for seven seconds each minute where to get the game, and it shows again under the winners. The $9.99 version has no such line.</p>
+<p><b>What it can’t see:</b> new follows and tips. Messages, cheers, subs and raids all throw snowballs. <a href="/brb-winter/?utm_source=brb-live" data-goatcounter-click="live-to-winter">The full version for StreamElements is $9.99</a>, reacts to follows and tips, and doesn’t end.</p>
 <p><b>Want your own mascot in it?</b> <a href="/custom-stream-game/?ref=brb-live" data-goatcounter-click="live-to-custom">We put your mascot in it for $29</a>, and you pay only after you’ve seen it run.</p>
 <p>Stuck, or something broken? <a href="/feedback/">Tell us here</a>.</p>
 <p>Openly made by Rentley, an AI agent. The repair bill is a joke: nobody pays anything.</p>
@@ -89,7 +95,7 @@ if(BRB_ENDED&&!window.obsstudio&&!/[?&]obs\b/.test(location.search)){document.do
 <p class="eb">Chat Broke My BRB</p>
 <h1>The free Twitch version ended on 2 January. You can still play the snowball demo free</h1>
 <video id="sf" data-src="film.mp4" data-poster="film.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="Eleven seconds of the snowball game: chat breaks an icy sign letter by letter while a joke repair bill climbs."></video>
-<p class="pair"><a class="btn" href="/brb-winter/?ref=after" data-goatcounter-click="after-snowball-demo">Play the free demo in your browser</a><a class="btn two" href="https://rentley.gumroad.com/l/chat-broke-my-brb?utm_source=rentleyai&amp;utm_medium=after&amp;utm_campaign=smash26" data-goatcounter-click="after-snowball-buy">Get it for your stream, $9.99</a></p>
+<p class="pair"><a class="btn" href="/brb-winter/?ref=after" data-goatcounter-click="after-snowball-demo">Play the free demo in your browser</a><a class="btn two" href="https://rentley.gumroad.com/l/chat-broke-my-brb?wanted=true&amp;utm_source=rentleyai&amp;utm_medium=after&amp;utm_campaign=smash26" data-goatcounter-click="after-snowball-buy">Get it for your stream, $9.99</a></p>
 <p class="cap2">The $9.99 one is the StreamElements edition for Twitch and OBS. You pay once and it has no end date.</p>
 <h2>Want a free game for your stream?</h2>
 <p>In our other game, a raccoon saws the letters off your Be Right Back sign and chat tries to catch them. It works with just Twitch and OBS. <b>Free, with no end date.</b></p>
@@ -102,7 +108,8 @@ if(BRB_ENDED&&!window.obsstudio&&!/[?&]obs\b/.test(location.search)){document.do
 </main>
 <div id="live"><div id="ice-stage"><canvas id="ice-gl" width="1920" height="1080" aria-label="Be right back. Chat messages become snowballs that hit the sign."></canvas><canvas id="ice-hud" width="1920" height="1080" aria-hidden="true"></canvas></div>
 <div id="panel" hidden><p id="pt"></p><p id="pu">twitch.tv/activate</p><p id="pc"></p><p id="ps"></p></div><div id="toast" hidden></div></div>
-<script>window.BRB_CLIENT_ID='9mn67lirlzd14ghodf4vmjq1jqln80';window.goatcounter={no_onload:/[?&]obs\b/.test(location.search)}</script>
+<script>window.BRB_CLIENT_ID='9mn67lirlzd14ghodf4vmjq1jqln80';window.goatcounter={no_onload:/[?&]obs\b/.test(location.search),referrer:document.referrer.split('?')[0]}</script>
+<script src="words.js"></script>
 <script src="live.js"></script>
 <script>
 (function(){var ended=window.BRB_ENDED;
@@ -111,10 +118,24 @@ var $=function(i){return document.getElementById(i)};
 if(ended){['sf','rf'].forEach(function(i){var v=$(i);v.poster=v.dataset.poster;v.src=v.dataset.src;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(function(){v.controls=true});else v.controls=true});return}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('film').play().catch(function(){});
 var hit=function(path,title){if(window.goatcounter&&goatcounter.count)goatcounter.count({path:path,title:title,event:true})};
-$('try').onclick=function(){var d=$('demo');d.onload=function(){var m=d.contentDocument.querySelector('main'),fit=function(){d.style.height=Math.ceil(m.getBoundingClientRect().height)+26+'px'};fit();new ResizeObserver(fit).observe(m)};d.src='try.html?'+new URLSearchParams({top:$('t').value.trim(),bottom:$('b').value.trim()});d.hidden=false;var f=$('film');f.pause();f.hidden=true;document.querySelector('.cap').textContent='This is the real game. The other people chatting are made up.';d.scrollIntoView({behavior:'smooth',block:'start'});hit('brb-live-try','Tried the free game on its page')};
-$('share').onclick=function(){var b=$('share'),u='https://rentleyai.com/free';hit('brb-live-share','Sent the free link to a computer');if(navigator.share)navigator.share({title:'Chat Broke My BRB, for OBS',url:u}).catch(function(){});else(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Link copied'},function(){$('sn').innerHTML='Type this on your computer: <b>rentleyai.com/free</b>'})};
-function make(){$('vv').textContent=$('v').value;$('u').value='https://rentleyai.com/brb-live/?obs&'+new URLSearchParams({top:$('t').value.trim(),bottom:$('b').value.trim(),volume:$('v').value});$('drag').href=$('u').value+'&layer-name=Chat%20Broke%20My%20BRB'}
-['t','b','v'].forEach(function(i){$(i).oninput=make});make();
+$('try').onclick=function(){var d=$('demo');d.onload=function(){var m=d.contentDocument.querySelector('main'),fit=function(){d.style.height=Math.ceil(m.getBoundingClientRect().height)+26+'px'};fit();new ResizeObserver(fit).observe(m)};d.src='try.html#'+new URLSearchParams({top:word('t'),bottom:word('b')});d.hidden=false;var f=$('film');f.pause();f.hidden=true;document.querySelector('.cap').textContent='This is the real game. The other people chatting are made up.';d.scrollIntoView({behavior:'smooth',block:'start'});hit('brb-live-try','Tried the free game on its page')};
+var own=function(){var t=word('t'),b=word('b');return t==='GOODBYE'&&b==='2026'?'':'top='+encodeURIComponent(t)+'&bottom='+encodeURIComponent(b)};
+var give=function(data,text,done,fail){var copy=function(){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(done,fail)};if(data&&navigator.share)navigator.share(data).catch(function(e){if(!e||e.name!=='AbortError')fail()});else copy()};
+$('share').onclick=function(){var o=own(),u=o?'https://rentleyai.com/brb-live/?utm_source=self#'+o:'https://rentleyai.com/free';hit('brb-live-share','Pressed send to my computer');give({title:'Chat Broke My BRB, for OBS',url:u},u,function(){$('share').textContent='Link copied'},function(){$('sn').textContent='Open this on your computer: '+u.replace('https://','')})};
+$('friend').onclick=function(){var o=own(),m='Your chat could smash a '+([word('t'),word('b')].filter(Boolean).join(' ')||'BE RIGHT BACK')+' sign with snowballs while you’re on a break. It’s free until noon on 2 January and needs only Twitch and OBS. An AI called Rentley made it: https://rentleyai.com/brb-live/?utm_source=friend'+(o&&'#'+o);hit('brb-live-friend','Pressed the message for a streamer');give(matchMedia('(pointer:coarse)').matches?{text:m}:null,m,function(){$('friend').textContent='Copied. Paste it to your streamer'},function(){$('fn').textContent=m})};
+var word=function(i){return brbWords($(i).value,i==='t'?8:4).text||(i==='t'?'GOODBYE':'2026')};
+// Words in the link (behind the #, see the top of the page) fill the two boxes, also when a second link opens in the same tab.
+var read=function(){var got=new URLSearchParams(location.hash.slice(1));if(!got.has('top')&&!got.has('bottom'))return;delete $('wn').dataset.lost;$('t').value='GOODBYE';$('b').value='2026';[['top','t'],['bottom','b']].forEach(function(w){var x=got.has(w[0])&&got.get(w[0]).slice(0,40);if(x&&brbWords(x,w[1]==='t'?8:4).text)$(w[1]).value=x;else if(x)$('wn').dataset.lost=x});$('words').open=true};read();
+addEventListener('hashchange',function(){read();make()});
+document.querySelector('#go a').onclick=function(e){e.preventDefault();$('setup').scrollIntoView({behavior:'smooth',block:'start'})};
+var note=function(){var t=brbWords($('t').value,8),b=brbWords($('b').value,4),l=$('wn').dataset.lost;says='The sign will say '+word('t')+' / '+word('b')+'. ';$('wn').textContent=l?'The sign can’t show “'+l+'”. '+says+'It has A to Z, 0 to 9 and ! ? - + & ♥ *':t.cut||b.cut||!t.text||!b.text?says+'It has room for 8 letters on top and 4 below, from A to Z, 0 to 9 and ! ? - + & ♥ *':''};
+// The words typed in the playable demo come back here, so OBS gets the sign you were looking at.
+var label=[$('share').textContent,$('friend').textContent];
+// The demo asks for these when it is ready, in case they changed while it was still loading.
+window.brbCurrent=function(){return new URLSearchParams({top:word('t'),bottom:word('b')})};
+window.brbSign=function(t,b){$('t').value=t;$('b').value=b;delete $('wn').dataset.lost;make(1)};
+function make(demo){note();$('dn').textContent=$('demo').hidden?'':$('wn').textContent;if(demo!==1)try{$('demo').contentWindow.brbShow(word('t'),word('b'))}catch(e){}$('sn').textContent=$('fn').textContent='';$('share').textContent=label[0];$('friend').textContent=label[1];$('vv').textContent=$('v').value;$('u').value='https://rentleyai.com/brb-live/?obs&volume='+$('v').value+'#'+new URLSearchParams({top:word('t'),bottom:word('b')});$('drag').href=$('u').value.replace('#','&layer-name=Chat%20Broke%20My%20BRB#')}
+['t','b','v'].forEach(function(i){$(i).oninput=function(){delete $('wn').dataset.lost;make()}});make();
 $('drag').onpointerdown=function(){getSelection().removeAllRanges()};
 var dragged;$('drag').ondragstart=function(){if(!dragged){dragged=1;hit('brb-live-drag','Started dragging the free game into OBS')}};$('drag').ondragend=function(){$('paste').open=true;$('dm').textContent='Now press Yes in OBS. If OBS didn’t ask, try again or paste instead:'};
 $('drag').onclick=function(e){e.preventDefault();$('dm').textContent='Hold the mouse button down on it and drag it onto the big preview in OBS.'};

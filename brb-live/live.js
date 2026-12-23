@@ -6,7 +6,9 @@ const CLIENT_ID=window.BRB_CLIENT_ID||'';
 // Another game can use this file: it sets window.BRB_GAME={src,fields(query,volume),first,count,skip} before loading it. Both games share one sign-in.
 const G=window.BRB_GAME||{};
 const KEY='brb-live',ID='https://id.twitch.tv/oauth2/',GRANT='urn:ietf:params:oauth:grant-type:device_code';
-const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i);
+// The sign's words sit behind the # so that no web address we count ever holds them. Older addresses have them in front.
+const Q=new URLSearchParams(location.search);new URLSearchParams(location.hash.slice(1)).forEach((v,k)=>{if(!Q.has(k))Q.set(k,v)});
+const $=i=>document.getElementById(i);
 const wait=s=>new Promise(r=>setTimeout(r,s*1000));
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(_){return null}};
 const save=t=>{try{t?localStorage.setItem(KEY,JSON.stringify(t)):localStorage.removeItem(KEY)}catch(_){}};
@@ -98,7 +100,7 @@ async function run(){let back=1;for(;;){try{let s=await session();if(!s){await a
    back=up>60000?1:Math.min(back*2,60)}catch(e){console.warn('retrying',e);back=Math.min(back*2,60);if(!get())panel('Waiting for the internet','Trying again on its own.')}
   await wait(back)}}
 
-const words=(k,d,n)=>{const v=Q.get(k);return v===null?d:v.trim().slice(0,n)};
+const words=(k,d,n)=>{const v=Q.get(k);return v!==null&&brbWords(v,n).text||d};
 window.startOverlay=function(ended){document.documentElement.className='obs';
  // after the end date: a still picture, so the streamer's break screen is never empty
  if(ended){const i=new Image();i.src='/brb-live/after.jpg';i.alt='BE RIGHT BACK';i.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#0b132b;margin:0;border-radius:0';$('live').replaceChildren(i);return}
