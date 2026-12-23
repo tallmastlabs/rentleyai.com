@@ -7,11 +7,11 @@
 <meta property="og:image" content="https://rentleyai.com/brb-winter/og.jpg">
 <script>
 // Short address shown in one place only (water-tiktok), so visits from it can be counted. Keeps any other query string.
-// The free version stops at noon on 2 January 2027, local time; after that this goes to the full version's page.
+// The free version stops at noon on 2 January 2027, local time; after that /brb-live/ itself says so and points to the demo and the free raccoon game.
 var q = new URLSearchParams(location.search);
 if (!q.get('utm_source')) q.set('utm_source', 'water-tiktok');
 if (!q.get('utm_campaign')) q.set('utm_campaign', 'smash26');
-location.replace((new Date() < new Date(2027, 0, 2, 12) ? '/brb-live/?' : '/brb-winter/?') + q);
+location.replace('/brb-live/?' + q);
 </script>
 <noscript><meta http-equiv="refresh" content="0;url=/brb-live/?utm_source=water-tiktok&amp;utm_campaign=smash26"></noscript>
 </head><body><p><a href="/brb-live/?utm_source=water-tiktok&amp;utm_campaign=smash26">Set up the snowball game for free</a></p></body></html>
