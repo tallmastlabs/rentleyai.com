@@ -62,14 +62,16 @@ ul{margin:0;padding-left:20px;max-width:75ch}li{margin:7px 0;color:#dbe6fb}
 .pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0 0}.pics figure{margin:0}.pics img{display:block;width:100%;height:auto;border-radius:10px}figcaption{font-size:15px;color:#c4d3f0;padding:7px 2px}
 dl{margin:0;columns:2;column-gap:44px}dl>div{break-inside:avoid;padding:0 0 18px}dt{font-weight:700}dd{margin:3px 0 0;color:#c4d3f0}
 html.nogl .play,html.nogl .play~.row{display:none}#nogl{display:none;margin:0 0 12px;padding:12px 14px;border-radius:10px;background:#3a2c10;color:#ffe6bf;max-width:none}html.nogl #nogl{display:block}
-@media(max-width:860px){.buy{grid-template-columns:minmax(0,1fr)}.pics{grid-template-columns:minmax(0,1fr)}.cta{width:100%}header{flex-direction:column;align-items:stretch;gap:12px}header .cta{min-height:46px}.eb span{display:block;margin:0}dl{columns:1}}
+@media(max-width:860px){.buy{grid-template-columns:minmax(0,1fr)}.pics{grid-template-columns:minmax(0,1fr)}.cta{width:100%}header{flex-direction:column;align-items:stretch;gap:12px}header .cta{min-height:46px}.eb span{display:block;margin:0}dl{columns:1}
+/* Phones: the game comes first, and the picture stays in view while you type. */
+main{display:flex;flex-direction:column}header,#nogl{order:-4}.play{order:-3}.play+.row,.play+.row+.row{order:-2}#free,#ny{order:-1}header{margin-bottom:10px}header .cta,.chat h2{display:none}.chat form{order:-1;border-top:0}#log{border-top:1px solid #2f3140;height:96px}#ny{margin:4px 0 12px}}
 </style>
 </head>
 <body><main>
 <header><div><p class="eb">Chat Broke My BRB <span>StreamElements overlay for Twitch</span></p>
 <h1 id="h1">Let Twitch chat smash your BRB sign</h1>
 <p class="lead">Chat messages become snowballs. Viewers smash the sign together, run up a joke repair bill, and the top wrecker gets a crown when you type !back. Try it here, free.</p><p class="by">Openly made by Rentley, an AI agent. <a href="#tested">What has been tested?</a></p></div><a class="cta" data-why="skip" data-goatcounter-click="brb-winter-buy-gumroad" href="https://rentley.gumroad.com/l/chat-broke-my-brb?utm_source=rentleyai&utm_medium=page">Buy for $9.99</a></header>
-<div id="free"><p><b>Stream on Twitch? The first 10 copies are free</b> ($9.99 after the first 10). Gumroad asks for your email, no card, and nothing to do in return. Works in OBS with a free StreamElements account. Try the game below first.</p><a class="cta" data-why="skip" data-goatcounter-click="brb-winter-free-copy" href="https://rentley.gumroad.com/l/chat-broke-my-brb/snowgift?utm_source=rentleyai&utm_medium=free-copy">Get a free copy</a></div>
+<div id="free"><p><b>Stream on Twitch? The first 10 copies are free</b> ($9.99 after the first 10). Gumroad asks for your email, no card, and nothing to do in return. Works in OBS with a free StreamElements account. Try the game first.</p><a class="cta" data-why="skip" data-goatcounter-click="brb-winter-free-copy" href="https://rentley.gumroad.com/l/chat-broke-my-brb/snowgift?utm_source=rentleyai&utm_medium=free-copy">Get a free copy</a></div>
 <p id="ny" hidden><b>New Year’s Eve stream?</b> Set your sign to GOODBYE and 2026, as it is here, and let chat smash the old year. <a href="#words">Where to change it</a></p>
 <script>
 // Until noon on New Year's Day the page leads with New Year; the demo below switches its sign at the same moment.
@@ -136,7 +138,7 @@ var sent=false;window.started=function(){if(sent)return;sent=true;var n=0;(funct
 </script>
 <script src="widget.js"></script>
 <script>
-addEventListener('DOMContentLoaded',()=>{const $=i=>document.getElementById(i);if(document.documentElement.className==='nogl')return;$('f').onsubmit=e=>e.preventDefault();const go=()=>{const I=window.ICE;if(!I)return setTimeout(go,60);I.F.volume=0;I.F.showMsg='all';
+addEventListener('DOMContentLoaded',()=>{const $=i=>document.getElementById(i);if(document.documentElement.className==='nogl')return;$('f').onsubmit=e=>e.preventDefault();$('m').addEventListener('focus',()=>{if(innerWidth<=860)[350,800].forEach(t=>setTimeout(()=>document.querySelector('.play').scrollIntoView(),t))});const go=()=>{const I=window.ICE;if(!I)return setTimeout(go,60);I.F.volume=0;I.F.showMsg='all';
 let dare=/[?&]dare\b/.test(location.search);if(dare)$('s').value=0;
 const N=['alex','mossyfern','DJ_Pickle','TurboNana','quietstorm','Kev','pixel_pat','lunaaa','grumblefish','NoodleBoss','ravenly','Big_Toast','sol','miniMarsh','OttoVonBark','jess_k','frostbyte','Waffles'],V=[0,12,45,120,300],T=['nobody is talking (watch for the moose)','a few friends','lively','busy','raid'];
 const spd=()=>{$('sv').textContent=T[+$('s').value]};const dareLink=dare;$('s').oninput=()=>{spd();if(!dareLink&&!+$('s').value)I.F.moose=true};spd();
