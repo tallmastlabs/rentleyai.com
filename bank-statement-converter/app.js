@@ -131,7 +131,8 @@ async function ocrPage(page, dpi = 300, kind = 'best', say = status) {
   const vp = page.getViewport({ scale });
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
-  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+  // 'print' draws without waiting for screen updates, so a scan keeps going while the visitor looks at another tab
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp, intent: 'print' }).promise;
   const w = await loadTess(kind, say);
   const { data } = await w.recognize(deskew(canvas), {}, { tsv: true });
   const words = [];
