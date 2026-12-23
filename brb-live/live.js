@@ -3,6 +3,8 @@
 // The sign-in stays in this browser source. Nothing about the channel or its chat is sent to Rentley.
 (function(){'use strict';
 const CLIENT_ID=window.BRB_CLIENT_ID||'';
+// Another game can use this file: it sets window.BRB_GAME={src,fields(query,volume),first,count,skip} before loading it. Both games share one sign-in.
+const G=window.BRB_GAME||{};
 const KEY='brb-live',ID='https://id.twitch.tv/oauth2/',GRANT='urn:ietf:params:oauth:grant-type:device_code';
 const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i);
 const wait=s=>new Promise(r=>setTimeout(r,s*1000));
@@ -50,8 +52,9 @@ function onLine(ws,s,line){const l=parse(line);if(!l)return;const t=l.tags;
  if(l.cmd==='PING')ws.send('PONG :'+l.text);
  else if(l.cmd==='RECONNECT')ws.close();
  else if(l.cmd==='NOTICE'&&/authentication|auth failed|improperly/i.test(l.text)){s.bad=true;ws.close()}
- else if(l.cmd==='ROOMSTATE'&&!s.on){s.on=true;panel();toast('✓ Connected to '+s.login+(fresh?'. Type anything in your chat':''),fresh?90:6);if(s.login!=='rentleyai')count()}
+ else if(l.cmd==='ROOMSTATE'&&!s.on){s.on=true;panel();toast('✓ Connected to '+s.login+(fresh?'. '+(G.first||'Type anything in your chat'):''),fresh?90:6);if(s.login!=='rentleyai')count()}
  else if(hidden&&(l.cmd==='PRIVMSG'||l.cmd==='USERNOTICE'))return;
+ else if(l.cmd==='PRIVMSG'&&G.skip&&G.skip.test(l.text))return;
  else if(l.cmd==='PRIVMSG'){if(fresh){fresh=false;toast('')}const text=l.text.replace(/^\x01ACTION (.*)\x01$/,'$1'),name=t['display-name']||l.nick;
   send('message',{service:'twitch',data:{nick:l.nick,displayName:name,displayColor:t.color,userId:t['user-id'],msgId:t.id,text,tags:t,emotes:emotes(t.emotes,text)}});if(+t.bits>0)send('cheer-latest',{name,amount:+t.bits})}
  else if(l.cmd==='CLEARMSG')send('delete-message',{msgId:t['target-msg-id']});
@@ -71,7 +74,7 @@ function chat(s){return new Promise(done=>{const ws=new WebSocket('wss://irc-ws.
  ws.onmessage=e=>{last=Date.now();for(const line of String(e.data).split('\r\n'))if(line)try{onLine(ws,s,line)}catch(x){console.warn('line skipped',x)}};
  ws.onclose=()=>{clearInterval(timer);done(Date.now()-at)}})}
 
-let counted=false;function count(){if(counted)return;counted=true;let n=0;(function go(){if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'brb-live-connected',title:'Snowball free version connected to a chat',event:true});else if(n++<20)setTimeout(go,1000)})()}
+let counted=false;function count(){if(counted)return;counted=true;let n=0;(function go(){if(window.goatcounter&&goatcounter.count)goatcounter.count({path:G.count||'brb-live-connected',title:G.count?'Raccoon free version connected to a chat':'Snowball free version connected to a chat',event:true});else if(n++<20)setTimeout(go,1000)})()}
 
 async function run(){let back=1;for(;;){try{let s=await session();if(!s){await askCode();s=await session();if(!s)continue}
    const up=await chat(s);if(s.bad&&!s.on){const t=get();if(t)put({...t,until:0})}
@@ -80,9 +83,9 @@ async function run(){let back=1;for(;;){try{let s=await session();if(!s){await a
 
 const words=(k,d,n)=>{const v=Q.get(k);return v===null?d:v.trim().slice(0,n)};
 window.startOverlay=function(ended){document.documentElement.className='obs';if(ended)return;
- const s=document.createElement('script');s.src='/brb-winter/widget.js';s.onload=()=>{
+ const s=document.createElement('script');s.src=G.src||'/brb-winter/widget.js';s.onload=()=>{
   const v=Number(Q.get('volume')),vol=Q.get('volume')===null||!(v>=0&&v<=100)?20:v;
-  dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:{signTop:words('top','GOODBYE',8),signBottom:words('bottom','2026',4),volume:vol,moose:Q.get('moose')!=='0',credit:true}}}));
+  dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:G.fields?G.fields(Q,vol):{signTop:words('top','GOODBYE',8),signBottom:words('bottom','2026',4),volume:vol,moose:Q.get('moose')!=='0',credit:true}}}));
   if(!CLIENT_ID)return panel('Not open yet','The Twitch sign-in is being set up.');run()};
  document.body.append(s)};
 })();
