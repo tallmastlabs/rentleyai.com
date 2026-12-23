@@ -83,21 +83,27 @@ function tableRows(L, at) {
   const number = (c) => /^\P{L}*\d\P{L}*$/u.test(c);
   let same = at + 1, step = Infinity;
   for (; same < L.length && L[same].cells.length === L[at].cells.length; same++) {
-    // Below a wide gap, a line with words where every row above has numbers is the heading of the next table.
-    if (down(same) > step * 2.2 && L[same].cells.some((c, i) => !/\d/.test(c) && L.slice(at + 1, same).every((l) => number(l.cells[i])))) break;
+    // Below a wide gap, a line of words, two of them in columns of numbers, is the heading of the next table.
+    if (down(same) > step * 2.2 && !/\d/.test(L[same].text) && L[same].cells.filter((c, i) => /\p{L}{2}/u.test(c) && !/^(free|none|nil|included|paid|tbd|void|zero|same)$/i.test(c) &&
+      L.slice(at + 1, same).every((l) => number(l.cells[i]))).length >= 2) break;
     if (down(same) > 0) step = Math.min(step, down(same));
   }
-  let end = same; while (end < L.length && ok(L[end]) && down(end) > 0 && down(end) <= L[at].size * 4) end++;
+  let end = same; while (end < L.length && ok(L[end]) && down(end) > 0 && down(end) <= L[at].size * 4) {
+    // Words only, with a number in the line below: the heading of another table.
+    if (!/\d/.test(L[end].text) && L[end + 1]?.cells.length === L[end].cells.length && /\d/.test(L[end + 1].text)) break;
+    end++;
+  }
   for (let to = end; to > Math.max(same, at + 1); to--) {
     const part = L.slice(at, to); const w = Math.max(...part.map((l) => l.cells.length)); const full = part.filter((l) => l.cells.length === w);
     const gaps = part.slice(1).map((_, i) => down(at + 1 + i)); const step = Math.min(...gaps.filter((g) => g > 0));
-    if (gaps.some((g, i) => at + 1 + i >= same && g > step * 1.15 + 0.5)) continue;
+    if (gaps.some((g, i) => at + 1 + i >= same && g > step * 1.05 + 0.3)) continue;
     if (full.length < 2 && full[0] !== part[0]) continue;
     const cols = Array.from({ length: w }, (_, i) => [Math.min(...full.map((l) => l.spans[i][0])), Math.max(...full.map((l) => l.spans[i][1]))]);
     if (cols.some((c, i) => i && c[0] < cols[i - 1][1])) continue;
     const body = full.slice(1); const nums = cols.map((_, i) => body.length > 0 && body.every((l) => number(l.cells[i])));
     const rows = part.map((l) => {
       if (l.cells.length === w) return l.cells;
+      if (isMark(l) && !nums[0]) return null; // a numbered list below the table
       const row = Array(w).fill('');
       for (const [i, [a, b]] of l.spans.entries()) {
         const under = cols.map((c, k) => (a < c[1] && b > c[0] ? k : -1)).filter((k) => k >= 0);

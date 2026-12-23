@@ -17,28 +17,29 @@ const inside = (link, next) => {
   if (/[=,;](?:https?(?::|%3a)|www\.)[^&?]*\?/i.test(rest.slice(q + 1))) return true;
   return www || rest.slice(q + 1).split(/[&=]/).pop().split(/[,;]/).some((v) => /^(?:https?(?::|%3a)|www\.)/i.test(v) || isHost(v));
 };
-// before: the two characters in front. <link> and the (link) of [text](link) hold exactly one.
+// before: the two characters in front. <link> and the (link) of [text](link) hold exactly one, ending where the bracket does.
 function splitLinks(u, before, after) {
-  if (before.endsWith('<') && after === '>') return [u];
+  if (before.endsWith('<') && after === '>') return [[u, true]];
   if (before === '](') {
     let open = 0;
     for (let i = 0; i < u.length; i++) {
       if (u[i] === '(') open++;
       else if (u[i] === ')' && --open < 0) {
         const rest = u.slice(i + 1); const at = rest.search(/https?:\/\/|www\./i);
-        return [u.slice(0, i), ...(at < 0 ? [] : splitLinks(rest.slice(at), rest.slice(Math.max(0, at - 2), at), after))];
+        return [[u.slice(0, i), true], ...(at < 0 ? [] : splitLinks(rest.slice(at), rest.slice(Math.max(0, at - 2), at), after))];
       }
     }
+    if (/\s/.test(after || '')) return [[u, true]]; // [text](link "title")
   }
   const out = []; let from = 0;
   for (const m of u.matchAll(/\]\(|[,;)\]]+(?=(?:https?:\/\/|www\.))/gi)) {
     if (m.index < from) continue;
     const link = u.slice(from, m.index); const next = m.index + m[0].length;
-    if (m[0] === '](') { out.push(link, ...splitLinks(u.slice(next), '](', after)); return out; }
+    if (m[0] === '](') { out.push([link], ...splitLinks(u.slice(next), '](', after)); return out; }
     if (inside(link, u.slice(next))) continue;
-    out.push(link + m[0].match(/^[)\]]*/)[0]); from = next; // trimEnd drops a bracket that was never opened
+    out.push([link + m[0].match(/^[)\]]*/)[0]]); from = next; // trimEnd drops a bracket that was never opened
   }
-  out.push(u.slice(from)); return out;
+  out.push([u.slice(from)]); return out;
 }
 // starred: the link stands in **bold**, so a * at its end isn't part of it.
 function trimEnd(u, starred) {
@@ -65,7 +66,7 @@ function extract(text, o) {
   const raws = [];
   for (const m of text.matchAll(ATTR_RE)) raws.push(m[1] ?? m[2] ?? m[3]);
   const plain = text.replace(ATTR_RE, ' ');
-  for (const m of plain.matchAll(TEXT_RE)) for (const u of splitLinks(m[0], plain.slice(Math.max(0, m.index - 2), m.index), plain[m.index + m[0].length])) raws.push(trimEnd(u, plain[m.index - 1] === '*'));
+  for (const m of plain.matchAll(TEXT_RE)) for (const [u, whole] of splitLinks(m[0], plain.slice(Math.max(0, m.index - 2), m.index), plain[m.index + m[0].length])) raws.push(whole ? u : trimEnd(u, plain[m.index - 1] === '*'));
   const seen = new Map(); let total = 0;
   for (const r of raws) { const n = normalize(r, base, o); if (!n) continue; total++; if (!seen.has(n.key)) seen.set(n.key, n); }
   const words = (s) => s.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
