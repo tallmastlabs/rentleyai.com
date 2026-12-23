@@ -65,8 +65,17 @@ H_DESC = re.compile(r'^(verwendungszweck|buchungstext|vorgang|libell[ée]|op[ée
 CHECK_SUMMARY = re.compile(r'summary\s+(by|of)\s+((cleared|paid)\s+)?checks?\b|checks?\s+cleared\s+for\b', re.I)
 NOT_TX = re.compile(r'^\s*balance\s+of\b|\b(avg|average)\s+daily\s+balance\b|\btotal\b.*\bfees\b|\bcredit\s+(limit|available)\b|\bavailable\s+credit\b|\bpayment\s+of\s+\S+\s+is\s+due\b|\byear[-\s]to[-\s]date\b|\bytd\b', re.I)
 CARD_HINT = re.compile(r'credit\s+(card|limit)|minimum\s+payment|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
-_FX_LINE = re.compile(r'\bexch(ange|g|\.)?\s*rate\b|(^|\s)[x×@]\s*\d+[.,]\d{4,}\b|\brate:?\s*\d+[.,]\d{4,}', re.I)      # '24.99 X 1.392957183 (EXCHG RATE)'
+_FX_LINE = re.compile(r'\bexch(ange|g|\.)?\s*rate\b|(^|\s)[x×@]\s*\d+[.,]\d{4,}(?![\d%]|\s%)|\brate:?\s*\d+[.,]\d{4,}(?![\d%]|\s%)', re.I)      # '24.99 X 1.392957183 (EXCHG RATE)', not '@ 4.2500%'
 _FX_NAME = re.compile(r'^[A-Z. ]*\b(dollars?|pounds?(\s+sterling)?|euros?|pesos?|yen|yuan|won|rand|rupees?|francs?|kron[aeo]r?|krona|real|lira|dirhams?|shekels?|baht|zloty|forint)$', re.I)
+
+
+def _names_shop(desc):
+    """Is there more in a rate line's text than the currency and the rate ('EURO X (EXCHG RATE)')?"""
+    rest, n = re.subn(r'\b(dollars?|pounds?|sterling|euros?|pesos?|yen|yuan|won|rand|rupees?|francs?|kron[aeo]r?|krona|real|lira|dirhams?|shekels?|baht|zloty|forint)\b', ' ', desc, flags=re.I)
+    rest = re.findall(r'[A-Za-z]{3,}', re.sub(r'\b(exch\w*|rate|(' + '|'.join(_CUR_CODES) + r'))\b', ' ', rest, flags=re.I))
+    return len(rest) > (1 if n else 0)      # 'CANADIAN DOLLAR 24.99 X ...' names no shop
+
+
 _PEND_NOTE = 'Listed as pending: not posted to the account yet. Leave it out if it appears again on the next statement.'
 _PEND_HEAD = re.compile(r'^\s*pending\s*(transactions?|activity|items?|purchases?|charges?)?\s*:?\s*$', re.I)
 _POST_HEAD = re.compile(r'^\s*(?:(posted|completed|cleared|booked)|(posted|completed|cleared|recent|account|all)?\s*(transactions?|activity|items?|purchases?))(\s+(history|details?))?\s*:?\s*$', re.I)
@@ -894,6 +903,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     text = ' '.join(w.t for w in l)
             if FOOTER.match(text.strip()):
                 continue
+            if re.match(r'(ending\s+)?daily\s+balance\W*[\d.,]+\W*$', text, re.I):
+                continue        # 'Daily Balance: 275.00' between rows
             if _CHECK_IMG.match(text):
                 continue  # caption under a check image ('CHECK#:117 $250.00'), not a transaction
             if NOT_TX.search(text) and not (l and _date_parts(l, 0)):
@@ -1015,16 +1026,19 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 continue
             ly = (l[0].y0 + l[0].y1) / 2
             fx = _FX_LINE.search(text) if txs else None
-            if fx and dp and monies and text.rfind(monies[-1][0].t) >= fx.end():
-                fx = None       # 'HOTEL EUR 100.00 @ 1.1000   110.00': a purchase with its own amount, not the line under one
-            if fx and dp and li + 1 < len(rows_) and not _date_parts(rows_[li + 1], 0) and re.search(r'[A-Za-z]{4}', re.sub(r'exch\w*|rate', '', desc, flags=re.I)) \
-                    and not _FX_NAME.match(desc) and sum(1 for w in rows_[li + 1] if parse_money(w.t, style)) >= 1 and sum(1 for w in rows_[li + 1] if not parse_money(w.t, style)) <= 1:
-                fx, monies = None, []       # the same purchase with its own amount on the next line
-                desc = ' '.join(w.t for w in l[nd:])
+            if fx and dp and _names_shop(desc):
+                # a dated line that names a shop is a purchase with its rate, not the rate line under one
+                fx = None
+                nxt = rows_[li + 1] if li + 1 < len(rows_) else []
+                if text.rfind(monies[-1][0].t) < _FX_LINE.search(text).end() if monies else False:
+                    if nxt and not _date_parts(nxt, 0) and any(parse_money(w.t, style) for w in nxt) and not _FX_LINE.search(' '.join(w.t for w in nxt)):
+                        monies = []         # its own amount is on the next line
+                        desc = ' '.join(w.t for w in l[nd:])
             if fx and (cols or not dp and not (cur is not None and cur.get('_pending'))):
                 # the rate line under a foreign purchase: its amount is the foreign one, never a second purchase
                 mc = [c for c in (cols or []) if c[0] in ('debit', 'credit', 'amount', 'balance')]
-                own = [w for w, _ in monies if any(min(abs(w.x1 - c[2]), abs((w.x0 + w.x1 - c[1] - c[2]) / 2)) < 20 for c in mc)]
+                own = [w for w, _ in monies if any(min(abs(w.x1 - c[2]), abs((w.x0 + w.x1 - c[1] - c[2]) / 2)) < 20 for c in mc)
+                       or any(abs(w.x1 - m[0].x1) < 6 for t in txs[-10:] for m in t.get('_monies') or [])]
                 if not own:
                     if cur is not None and cur.get('_pending') and _FX_NAME.match(cur['description']) and len(txs) > 1:
                         txs.pop()           # '02/14 POUND STERLING' above it names the currency
@@ -1085,6 +1099,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 if l and (desc_x is None or l[0].x0 < desc_x - 4) and len(l) <= 7 and ':' not in s:
                     if CREDIT_SEC.match(s):
                         section = '+'; cur = None; continue
+                    if re.match(r'(card\s+)?purchases?\s*(and|&|/)\s*(refunds?|returns?|credits?)\W*$', s, re.I):
+                        section = None; cur = None; continue      # 'Purchases and Refunds': money both ways
                     if DEBIT_SEC.match(s):
                         section = '-'; cur = None; continue
                 if re.fullmatch(r'\d{1,2}', s):
@@ -1523,7 +1539,7 @@ def _account_sections(pages, by_number=False):
                 rows, cand, left = True, None, l[0].x0
                 continue
             y = min(w.y0 for w in l) - 0.5
-            no = _account_no([l])
+            no = None if any(re.match(r'cards?\b', w.t, re.I) for w in l) else _account_no([l])      # a debit card's own list belongs to its account
             if no:
                 if rows and last and no != last and l[0].x0 < left + 15:      # further right it is a payee's text
                     cand = (pi, y)
@@ -1677,7 +1693,7 @@ def _currency(pages):
             if re.match(r'^(Rs\.?|INR)\d', w.t):
                 syms['INR'] += 1
     # what the account itself says beats the currencies of single purchases: 'Paid in (£)', 'Currency: GBP'
-    own = collections.Counter()
+    own, dollar = collections.Counter(), False
     for ws in pages:
         for l in lines_of(ws):
             hr = _header_roles(l)
@@ -1685,11 +1701,18 @@ def _currency(pages):
                 t = ' '.join(w.t for w in l)
                 own.update({_CUR_SYMS.get(c, c) for c in re.findall(r'[£€₹]|\b(?:' + '|'.join(_CUR_CODES) + r')\b', t)})
             else:
-                m = re.search(r'(?<!original )(?<!foreign )(?<!transaction )(?<!purchase )(?<!local )\b(?:account\s+)?currency\s*(?:is|:|-)?\s*(' + '|'.join(_CUR_CODES) + r')\b', ' '.join(w.t for w in l), re.I)
+                t = ' '.join(w.t for w in l)
+                if OPEN_BAL.search(t) or CLOSE_BAL.search(t):
+                    c = set(re.findall(r'\b(?:' + '|'.join(_CUR_CODES) + r')\b', t)) or {_CUR_SYMS[x] for x in re.findall('[£€₹]', t)}
+                    own.update(c)
+                    dollar = dollar or not c and '$' in t
+                m = re.search(r'(?:^|\b(?:account|statement|base|home|your|the)\s+|[^\w\s]\s*|\d\s+)currency\s*(?:is|:|-)?\s*(' + '|'.join(_CUR_CODES) + r')\b', t, re.I)
                 if m and not _date_parts(l, 0):
                     own[m.group(1).upper()] += 1
     if len(own) == 1:
         return next(iter(own))
+    if dollar:
+        syms.clear()        # balances in $: a £ in the text is a purchase's
     if not codes and not syms:
         # weaker hints: an IBAN's country, or Indian lakh grouping (7,80,736.53)
         euro = {'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'AT', 'IE', 'PT', 'FI', 'LU', 'GR', 'SK', 'SI', 'EE', 'LV', 'LT', 'MT', 'CY', 'HR'}
