@@ -225,6 +225,14 @@ for first in ('Premier Plus', 'My Account', 'Account ending 5678'):
     for card in ('VISA Card ending 1234', 'Card: VISA 1234'):
         for lines in ([first, card], [card, first]):
             r = parse(lines + [yj, 'Previous Balance 100.00', 'New Balance 90.00', HD[:3], row('03/06', 'ONLINE PAYMENT', '-20.50'), row('03/07', 'PAYPAL', '10.50')]); ok('it may be a card or an account with a card: signs as printed, no claim', [t['amount'] for t in r['transactions']] == [-20.5, 10.5] and r['summary']['reconciled'] is None, r)
+for first in ('Statement of Account', 'Business Select'):
+    for card in ('VISA Card ending 1234', 'Purchases $0.00'):
+        for bal in (0, 1):
+            r = parse([first, 'Account Number 5678', card, yj, 'Previous Balance 100.00', 'New Balance 160.00', HD if bal else HD[:3], row('03/06', 'INCOMING WIRE', '20.00', '120.00' if bal else None), row('03/07', 'INCOMING WIRE', '40.00', '160.00' if bal else None)]); ok('only money in, on an account with a card', card[0] == 'P' and not bal or [t['amount'] for t in r['transactions']] == [20, 40], r)
+x = way('Visa Platinum', [row('03/06', 'ACH PMT', '-50.00'), row('03/07', 'PURCHASE INTEREST', '25.00')], cl='75.00'); ok('interest on purchases', x == ('credit card', True, [50, -25]), x)
+for h in ('New charges', 'Recent', 'Earlier this month', 'Last 30 days', 'March 2026', 'Statement period'):
+    r = parse(['Card activity', yj, HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00'), h, row('03/10', 'SHOP', '-19.99'), 'Posted payments', row('03/09', 'PAYMENT', '300.00')])
+    ok('rows under a line of their own are not left out: ' + h, not [t for t in r['transactions'] if t['description'] == 'SHOP' and t.get('pending')], r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])
