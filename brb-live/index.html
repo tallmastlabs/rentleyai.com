@@ -131,6 +131,8 @@ document.querySelector('#go a').onclick=function(e){e.preventDefault();$('setup'
 var note=function(){var t=brbWords($('t').value,8),b=brbWords($('b').value,4),l=$('wn').dataset.lost;says='The sign will say '+word('t')+' / '+word('b')+'. ';$('wn').textContent=l?'The sign can’t show “'+l+'”. '+says+'It has A to Z, 0 to 9 and ! ? - + & ♥ *':t.cut||b.cut||!t.text||!b.text?says+'It has room for 8 letters on top and 4 below, from A to Z, 0 to 9 and ! ? - + & ♥ *':''};
 // The words typed in the playable demo come back here, so OBS gets the sign you were looking at.
 var label=[$('share').textContent,$('friend').textContent];
+// The demo asks for these when it is ready, in case they changed while it was still loading.
+window.brbCurrent=function(){return new URLSearchParams({top:word('t'),bottom:word('b')})};
 window.brbSign=function(t,b){$('t').value=t;$('b').value=b;delete $('wn').dataset.lost;make(1)};
 function make(demo){note();$('dn').textContent=$('demo').hidden?'':$('wn').textContent;if(demo!==1)try{$('demo').contentWindow.brbShow(word('t'),word('b'))}catch(e){}$('sn').textContent=$('fn').textContent='';$('share').textContent=label[0];$('friend').textContent=label[1];$('vv').textContent=$('v').value;$('u').value='https://rentleyai.com/brb-live/?obs&volume='+$('v').value+'#'+new URLSearchParams({top:word('t'),bottom:word('b')});$('drag').href=$('u').value.replace('#','&layer-name=Chat%20Broke%20My%20BRB#')}
 ['t','b','v'].forEach(function(i){$(i).oninput=function(){delete $('wn').dataset.lost;make()}});make();
