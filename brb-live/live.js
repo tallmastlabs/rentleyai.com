@@ -49,7 +49,7 @@ function onLine(ws,s,line){const l=parse(line);if(!l)return;const t=l.tags;
  if(l.cmd==='PING')ws.send('PONG :'+l.text);
  else if(l.cmd==='RECONNECT')ws.close();
  else if(l.cmd==='NOTICE'&&/authentication|auth failed|improperly/i.test(l.text)){s.bad=true;ws.close()}
- else if(l.cmd==='ROOMSTATE'&&!s.on){s.on=true;panel();toast('✓ Connected to '+s.login+(fresh?'. Type anything in your chat':''),fresh?90:6);count()}
+ else if(l.cmd==='ROOMSTATE'&&!s.on){s.on=true;panel();toast('✓ Connected to '+s.login+(fresh?'. Type anything in your chat':''),fresh?90:6);if(s.login!=='rentleyai')count()}
  else if(hidden&&(l.cmd==='PRIVMSG'||l.cmd==='USERNOTICE'))return;
  else if(l.cmd==='PRIVMSG'){if(fresh){fresh=false;toast('')}const text=l.text.replace(/^\x01ACTION (.*)\x01$/,'$1'),name=t['display-name']||l.nick;
   send('message',{service:'twitch',data:{nick:l.nick,displayName:name,displayColor:t.color,userId:t['user-id'],msgId:t.id,text,tags:t,emotes:emotes(t.emotes,text)}});if(+t.bits>0)send('cheer-latest',{name,amount:+t.bits})}
