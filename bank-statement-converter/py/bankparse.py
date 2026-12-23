@@ -599,7 +599,7 @@ def _period_order(periods, num_dates, text_dates, default):
 _CARD_SURE = re.compile(r'minimum\s+payment\s+due|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 _CARD_HEAD = re.compile(r'^\W*(\w+\s+){0,4}credit\s+card\s+(statement|account)(\s+(summary|details|activity|number|ending)\b.*)?\W*$', re.I)
 _CARD_MAYBE = re.compile(r'credit\s+limit|available\s+credit|minimum\s+payment|credit\s+card\s+(statement|account)', re.I)
-_DEBIT_HEAD = re.compile(r'^\W*(\w+\s+){0,4}(prepaid|debit)\s+(\w+\s+){0,3}(statement|account)\b', re.I)
+_DEBIT_HEAD = re.compile(r'^\W*(\w+\s+){0,4}(prepaid|debit)\s+((?!your|the|this|my\b)\w+\s+)?(card|(master\s?card|visa)(\s+card)?)\s+(statement|account)\b', re.I)
 _BANK_WORDS = re.compile(r'\b(checking|savings|share\s+draft|current\s+account|sort\s+code|overdraft|deposits?|withdrawals?|paid\s+in|paid\s+out|money\s+in|money\s+out)\b', re.I)
 _PAYS_CARD = re.compile(r'thank\s*you|payment\s+received|auto\s*pay\s+payment|online\s+payment\s+received', re.I)
 _CARD_COST = re.compile(r'\b(interest\s+charged?|finance\s+charge|late\s+(payment\s+)?fee|cash\s+advance)\b', re.I)
@@ -706,12 +706,16 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     yy = [l for l in lead if re.fullmatch(r'\d{2}', l[2].t) and (_date_parts(l, 0) or (0, 0, 0, 0))[3] == 3]
     if yy:
         years = {int(y) for t in all_tokens for y in re.findall(r'(?<![\d.,])(?:19|20)\d{2}(?![\d.,])', t)}
+        copies = {int(y) for pl in page_lines for l in pl if re.search(r'\bre-?print|\bprinted\b|\bduplicate\b|\bcopy\b|\bdownloaded\b', ' '.join(w.t for w in l), re.I)
+                  for w in l for y in re.findall(r'(?<![\d.,])(?:19|20)\d{2}(?![\d.,])', w.t)}
+        other = [int(y) for pl in page_lines for l in pl if not re.search(r'\bre-?print|\bprinted\b|\bduplicate\b|\bcopy\b|\bdownloaded\b', ' '.join(w.t for w in l), re.I)
+                 for w in l for y in re.findall(r'(?<![\d.,])(?:19|20)\d{2}(?![\d.,])', w.t)]
+        firm = years - (copies - set(other))        # the day a copy was printed says nothing about the rows
         for l in yy:
             v = 2000 + int(l[2].t)
             agree = not years or v in years or any(abs(v - y) <= 1 for y in years) and (v > min(years) or _mon(l[1].t.strip(',.')) >= 11)
             most = len(yy) * 2 >= len(lead) and len(lead) >= 3 and sum(1 for o in yy if abs(int(o[2].t) + 2000 - v) <= 1) * 2 >= len(lead)
-            same = len(lead) >= 2 and len(yy) == len(lead) and len({o[2].t for o in yy}) == 1 \
-                and (all(y < v for y in years) or len({o[3].t.lower() for o in yy if len(o) > 3}) > 1)     # 'Account opened in 2012'; '24' before different names
+            same = len(lead) >= 2 and len(yy) == len(lead) and len({o[2].t for o in yy}) == 1 and all(y < v for y in firm)     # 'Account opened in 2012', 'Reprinted 05 Feb 2026'
             hour = len(l) > 3 and re.match(r'(hours?|hrs?)\b', l[3].t, re.I)
             if not most and (not agree or len(lead) >= 3 or hour) and (hour or not same):
                 w = l[2]
@@ -750,7 +754,12 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         dayfirst = False
     else:
         local = len(re.findall(r'[₹£]|\bRs\.?\s?\d', fulltext))
-        if re.search(r'\b(currency|amounts?|figures|balances?)\s*(is|are|shown)?\s*(in|:)?\s*(USD|US\s*\$|U\.?S\.?\s+dollars?)', fulltext, re.I):
+        top = []        # what stands above the first row: a note under a purchase ('Original currency: USD') is not the account's currency
+        for l in (l for pl in page_lines for l in pl):
+            if _date_parts(l, 0) and any(parse_money(w.t, style) for w in l[1:]):
+                break
+            top.append(' '.join(w.t for w in l))
+        if any(re.search(r'(?<!original )(?<!foreign )(?<!transaction )(?<!purchase )(?<!local )\b(currency|amounts?|figures|balances?)\s*(is|are|shown)?\s*(in|:)?\s*(USD|US\s*\$|U\.?S\.?\s+dollars?)', x, re.I) for x in top):
             local = 0       # an account in dollars that lists a purchase in pounds
         dayfirst = ctx[1] if ctx else (style == 'eu' or local > fulltext.count('$') + len(re.findall(r'\bUSD\b|\bU\.?S\.?\s+dollars?\b', fulltext, re.I)))
         both = [(a, b) for a, b in stmt_dates if a is not None and a[4] == 'num' and b[4] == 'num']
@@ -1250,6 +1259,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         # between two printed balances the unsigned rows must make up the difference: with one way to do that the signs
         # are settled, with several ways adding up proves nothing about them
         start, seg = opening, []
+        several = bool(_account_sections(pages))        # two accounts read as one: their sum settles nothing
         for t in txs + [None]:
             if t is not None:
                 seg.append(t)
@@ -1261,7 +1271,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 gap = end - start - sum(u['amount'] for u in seg if not u.get('_guess'))
                 n, plus = _ways([u['_amt'] for u in open_], gap)
                 swap = swap or n > 1
-                if n == 1 and (len(open_) <= 6 or plus in (0, (1 << len(open_)) - 1)):
+                alike = plus in (0, (1 << len(open_)) - 1) and not has_bal_col
+                # a misread amount can also leave one way that fits: then the words ('FEE') must not be overruled
+                if n == 1 and (alike or len(open_) <= 6 and not several and not ocr_pages):
                     for k, u in enumerate(open_):
                         u['amount'] = u['_amt'] if plus >> k & 1 else -u['_amt']
             start, seg = end, []

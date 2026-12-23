@@ -127,6 +127,14 @@ T('returned deposit, no signs, day balances',[yr,'Opening Balance 100.00',HB,L('
 T('returned deposit, no signs, totals only',[yr,HA,L('03/05','MOBILE CHECK DEPOSIT','250.00'),L('03/06','DEPOSIT RETURNED','250.00'),'Total Deposits 250.00','Total Withdrawals 250.00'])
 T('no signs, day balances settle them',[yr,'Opening Balance 100.00',HB,L('03/05','ACME','250.00'),L('03/05','JOE','30.00','320.00'),L('03/06','CAFE','10.00','310.00'),'Closing Balance 310.00'])
 T('period month first',['Statement Period: 11/11/2024 to 12/10/2024','Opening Balance 100.00',HB,L('11/12','ACME','-20.00','80.00'),L('12/05','JOE','-10.00','70.00'),'Closing Balance 70.00'])
+T('card with balances, payment instructions',['Credit Card Statement',yr,'We will debit your bank account automatically','Previous Balance 100.00',HB,L('03/05','ACME','20.00','120.00'),L('03/06','PAYMENT THANK YOU','-50.00','70.00'),'New Balance 70.00'])
+T('card with balances, debits a card account',['Credit Card Statement',yr,'We will debit your card account automatically','Previous Balance 100.00',HB,L('03/05','ACME','20.00','120.00'),L('03/06','PAYMENT THANK YOU','-50.00','70.00'),'New Balance 70.00'])
+T('checking and savings, no signs',[yr,'Checking','Opening Balance 1,000.00',HA,L('03/05','ACME','200.00'),'Closing Balance 800.00','Savings','Opening Balance 1,000.00',HA,L('03/06','JOE','100.00'),'Closing Balance 1,100.00'])
+T('pound account, one purchase in dollars',['Statement Date: 30 September 2025','Opening Balance £100.00',HB,L('07/09/2025','ACME','-£10.00','£90.00'),[(X,'Original currency: USD')],L('08/09/2025','JOE','-£20.00','£70.00'),'Closing Balance £70.00'])
+T('a code column that looks like a year',['Statement Period: 1 January 2026 to 31 January 2026','Opening Balance 100.00',H3,[(40,'03 Jan'),(80,'22'),(110,'RENT'),(A,'10.00'),(C,'90.00')],[(40,'04 Jan'),(80,'22'),(110,'CAFE'),(A,'10.00'),(C,'80.00')]])
+_q=b.parse_pages; b.parse_pages=lambda p,_q=_q: _q(p, ocr_pages=(0,))
+T('scan, misread deposit, no signs',[yr,'Opening Balance 100.00',HB,L('03/05','MONTHLY FEE','10.00'),L('03/05','DEPOSIT','60.00','170.00'),'Closing Balance 170.00'])
+b.parse_pages=_q
 
 WANT_FILE = os.path.join(HERE, 'faults-expected.json')
 if '--write' in sys.argv:
