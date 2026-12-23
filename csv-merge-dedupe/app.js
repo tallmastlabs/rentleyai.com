@@ -56,7 +56,13 @@ function parseCsv(text, delimiter) {
   let width = rows[0].length; let wide = 0;
   for (const r of rows.slice(1)) { let w = r.length; while (w > rows[0].length && r[w - 1].trim() === '') w--; if (w > rows[0].length) wide++; if (w > width) width = w; }
   const head = uniqueNames(Array.from({ length: width }, (_, i) => (rows[0][i] ?? '').trim() || `column${i + 1}`));
-  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0, wide };
+  // What each column is, for matching it with other files: a heading, the nth repeat of one, or a column without a heading.
+  const times = new Map();
+  const ids = head.map((h, i) => {
+    const base = (rows[0][i] ?? '').trim(); if (!base) return { kind: 'none', base: `column${i + 1}`, n: 1 };
+    const n = (times.get(base) || 0) + 1; times.set(base, n); return { kind: n === 1 ? 'name' : 'repeat', base, n };
+  });
+  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0, wide, ids };
 }
 
 function flatten(obj, prefix = '', out = {}, depth = 0) {
@@ -69,15 +75,17 @@ function flatten(obj, prefix = '', out = {}, depth = 0) {
   return out;
 }
 
+/** A long id such as 9007199254740993 is rounded when read as a number: keep its own digits, as text. */
+const exact = (k, v, ctx) => (typeof v === 'number' && !Number.isSafeInteger(v) && /^-?\d+$/.test(ctx?.source || '') ? ctx.source : v);
 function parseFile(name, text) {
   const t = text.replace(/^﻿/, '').trimStart();
   if (/\.jsonl?$/i.test(name) || t.startsWith('[') || t.startsWith('{')) {
     let items;
-    if (t.startsWith('[')) items = JSON.parse(t);
+    if (t.startsWith('[')) items = JSON.parse(t, exact);
     else {
-      try { const j = JSON.parse(t); const lists = j && typeof j === 'object' ? Object.values(j).filter((v) => Array.isArray(v) && v.length && v.every((x) => x && typeof x === 'object')) : [];
+      try { const j = JSON.parse(t, exact); const lists = j && typeof j === 'object' ? Object.values(j).filter((v) => Array.isArray(v) && v.length && v.every((x) => x && typeof x === 'object')) : [];
         items = Array.isArray(j?.items) ? j.items : Array.isArray(j?.data) ? j.data : lists.length === 1 ? lists[0] : [j]; }
-      catch { items = t.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l)); }
+      catch { items = t.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l, exact)); }
     }
     const rows = items.map((x) => (x && typeof x === 'object' ? flatten(x) : { value: x }));
     const head = []; const hs = new Set();
@@ -85,7 +93,7 @@ function parseFile(name, text) {
     return { head, rows, kind: 'JSON' };
   }
   const p = parseCsv(text, /\.tsv$/i.test(name) ? '\t' : '');
-  return { head: p.head, rows: p.rows, openLine: p.openLine, wide: p.wide, kind: p.delimiter === '\t' ? 'TSV' : p.delimiter === ',' ? 'CSV' : `CSV (${p.delimiter})` };
+  return { head: p.head, rows: p.rows, openLine: p.openLine, wide: p.wide, ids: p.ids, kind: p.delimiter === '\t' ? 'TSV' : p.delimiter === ',' ? 'CSV' : `CSV (${p.delimiter})` };
 }
 
 // ---------- normalising ----------
@@ -126,14 +134,15 @@ function lev(a, b, max) {
   }
   return prev[b.length];
 }
-const digitsOf = (s) => s.replace(/\D/g, '');
+const digitsOf = (s) => s.replace(/[^\d\u0001]/g, '');
 /** Near match: numbers must be identical (so ID 10041 never matches 10042), the rest within the edit budget. */
 const similar = (a, b, t) => {
   if (digitsOf(a) !== digitsOf(b)) return false;
   const m = Math.max(a.length, b.length); if (!m) return true; if (Math.min(a.length, b.length) < 4) return false;
   const max = Math.floor(m * (1 - t)); return lev(a, b, max) <= max;
 };
-const tokenSort = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').sort().join(' ');
+// Word order inside a column doesn't matter; which column a word is in does.
+const tokenSort = (s) => s.split('\u0001').map((c) => c.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').sort().join(' ')).join('\u0001');
 /**
  * Groups near-identical keys without chaining: a key joins a group only if it is similar to that
  * group's first key. Candidates come from neighbours in three sorted orders (as-is, word-sorted, reversed).
@@ -163,22 +172,33 @@ function fuzzyGroups(keys, threshold, window = 8) {
 const files = []; // {name, head, rows, kind}
 let result = null; // {columns, kept, dupes}
 
-/** Headings that differ only in case, spaces, _ - or . share a column across files, but never inside one file. */
+/**
+ * Which column each heading goes to, decided once for all files, so a heading means the same column everywhere.
+ * Loose: headings that differ only in case, spaces, _ - or . share a column, except those that stand side by side
+ * in some file ("First Name" and "first_name"): each of those keeps its own.
+ */
 function columnsUnion(matchLoose) {
-  const cols = []; const have = new Set(); const byKey = new Map(); // loose key -> columns with it
-  const maps = files.map((f) => {
-    const map = new Map(); const used = new Set();
-    const take = (h, c) => { map.set(h, c); used.add(c); };
-    for (const h of f.head) if (have.has(h)) take(h, h);
-    for (const h of f.head) {
-      if (map.has(h)) continue;
-      const k = matchLoose ? headerKey(h) : h; const same = byKey.get(k) || [];
-      const free = same.find((c) => !used.has(c));
-      if (free !== undefined) { take(h, free); continue; }
-      cols.push(h); have.add(h); byKey.set(k, [...same, h]); take(h, h);
+  const all = files.map((f) => f.head.map((h, i) => {
+    const id = f.ids?.[i] || { kind: 'name', base: h, n: 1 };
+    return { ...id, exact: JSON.stringify([id.kind === 'none' ? 'none' : 'name', id.base, id.n]), like: JSON.stringify([id.kind === 'none' ? 'none' : 'name', matchLoose && id.kind !== 'none' ? headerKey(id.base) || id.base : id.base, id.n]) };
+  }));
+  const apart = new Set();
+  for (const heads of all) {
+    const seen = new Map();
+    for (const h of heads) { if (seen.has(h.like)) { apart.add(h.exact); apart.add(seen.get(h.like)); } else seen.set(h.like, h.exact); }
+  }
+  const taken = new Set(all.flat().filter((h) => h.kind === 'name').map((h) => h.base));
+  const cols = []; const own = new Map(); const shared = new Map();
+  const maps = files.map((f, fi) => new Map(f.head.map((h, i) => {
+    const x = all[fi][i]; let c = own.get(x.exact) ?? shared.get(x.like);
+    if (c === undefined || (apart.has(x.exact) && !own.has(x.exact))) {
+      c = x.base;
+      if (x.kind !== 'name') { let n = x.n; while (n > 1 ? taken.has(c = `${x.base}_${n}`) : taken.has(x.base)) n++; taken.add(c); }
+      cols.push(c); own.set(x.exact, c);
+      if (!shared.has(x.like)) shared.set(x.like, c);
     }
-    return map;
-  });
+    return [h, c];
+  })));
   return { cols, maps };
 }
 /** A name of our own for an added column that no column in the files has. */
@@ -189,7 +209,7 @@ function renderFiles() {
   ul.innerHTML = '';
   for (const [i, f] of files.entries()) {
     const li = document.createElement('li');
-    li.textContent = `${f.name}: ${f.rows.length.toLocaleString()} rows, ${f.head.length} columns (${f.kind}) `;
+    li.textContent = `${f.name}: ${f.rows.length.toLocaleString()} rows, ${f.head.length} columns (${f.kind})${f.wide ? `. ${f.wide.toLocaleString()} row${f.wide === 1 ? ' has' : 's have'} more cells than there are headings: the extra cells are in added columns` : ''} `;
     const x = document.createElement('button'); x.className = 'link'; x.textContent = 'remove';
     x.onclick = () => { files.splice(i, 1); renderFiles(); };
     li.appendChild(x); ul.appendChild(li);
@@ -227,7 +247,6 @@ async function addFiles(list) {
         const p = parseFile(file.name, text);
         if (!p.rows.length) { $('#status').textContent = `${file.name}: no rows found.`; continue; }
         if (p.openLine) open += ` Check ${file.name}: the quote mark opened on line ${p.openLine.toLocaleString()} is never closed, so every line after it went into that one cell. Fix that line and try again.`;
-        if (p.wide) open += ` In ${file.name}, ${p.wide.toLocaleString()} row${p.wide === 1 ? ' has' : 's have'} more cells than there are headings: the extra cells are in the added columns at the end.`;
         files.push({ name: file.name, ...p });
       }
     } catch (e) {
@@ -290,12 +309,13 @@ function merge() {
     const last = files.length - 1; const kOf = (n) => { const raw = rawKeys[n]; return raw == null ? null : (canonKey ? canonKey.get(raw) : raw); };
     const inLast = new Set(), inEarlier = new Set();
     all.forEach((r, n) => { const k = kOf(n); if (k != null) (fileOf[n] === last ? inLast : inEarlier).add(k); });
-    const seenA = new Set(), seenG = new Set();
+    const seenA = new Map(), seenG = new Map();
     all.forEach((r, n) => {
       const k = kOf(n); if (k == null) return;
-      if (fileOf[n] === last) { if (!inEarlier.has(k) && !seenA.has(k)) { seenA.add(k); added.push(r); } }
-      else if (!inLast.has(k) && !seenG.has(k)) { seenG.add(k); gone.push(r); }
+      if (fileOf[n] === last) { if (!inEarlier.has(k) && (keepLast || !seenA.has(k))) seenA.set(k, r); }
+      else if (!inLast.has(k) && (keepLast || !seenG.has(k))) seenG.set(k, r);
     });
+    added = [...seenA.values()]; gone = [...seenG.values()];
   }
   result = { columns, dupCol, kept, dupes, fuzzyHits, added, gone };
   const ms = Math.round(performance.now() - t0);

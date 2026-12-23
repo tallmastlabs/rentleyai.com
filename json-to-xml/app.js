@@ -16,25 +16,39 @@ function quoteNumbers(t) {
   }
   return out + t.slice(last);
 }
+/** A long id such as 9007199254740993 is rounded when read as a number: keep its own digits, as text. */
+const exact = (k, v, ctx) => (typeof v === 'number' && !Number.isSafeInteger(v) && /^-?\d+$/.test(ctx?.source || '') ? ctx.source : v);
 function parse(text) {
   const t = quoteNumbers(text.replace(/^﻿/, '').trim());
   if (!t) return undefined;
-  try { return JSON.parse(t); } catch (e) {
+  try { return JSON.parse(t, exact); } catch (e) {
     const lines = t.split(/\r?\n/).filter((l) => l.trim());
-    if (lines.length > 1) { try { return lines.map((l) => JSON.parse(l)); } catch { /* fall through */ } }
+    if (lines.length > 1) { try { return lines.map((l) => JSON.parse(l, exact)); } catch { /* fall through */ } }
     throw new Error(e.message);
   }
 }
 // A JSON key is not always a legal XML name: fix it the same way every time, and say so.
+const NAME_START = /^[A-Za-z_\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/;
+const NOT_NAME = /[^A-Za-z0-9_.\-\u00B7\u0300-\u036F\u203F\u2040\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/g;
 function xmlName(k, renamed) {
-  let s = String(k).replace(/[^A-Za-z0-9_.\-:À-￯]/g, '_').replace(/:/g, '_');
-  if (!/^[A-Za-z_À-￯]/.test(s)) s = '_' + s;
+  let s = String(k).replace(NOT_NAME, '_');
+  if (!NAME_START.test(s)) s = '_' + s;
   if (/^xml/i.test(s)) s = '_' + s;
   if (s !== k) renamed.set(k, s);
   return s;
 }
-const escT = (v) => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const escA = (v) => escT(v).replace(/"/g, '&quot;').replace(/\t/g, '&#9;').replace(/\n/g, '&#10;').replace(/\r/g, '&#13;');
+const escT = (v) => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '&#13;');
+/** Two names can become the same one ("a b" and "a_b"). An element can't have an attribute twice, so the changed one gets _2. */
+function attrNames(keys, renamed) {
+  const legal = new Map(keys.map((k) => [k, xmlName(k, renamed)])); const taken = new Set(keys.filter((k) => legal.get(k) === k));
+  for (const k of keys) {
+    const s = legal.get(k); if (s === k) continue;
+    let u = s; for (let n = 2; taken.has(u); n++) u = `${s}_${n}`;
+    taken.add(u); legal.set(k, u); renamed.set(k, u);
+  }
+  return legal;
+}
+const escA = (v) => escT(v).replace(/"/g, '&quot;').replace(/\t/g, '&#9;').replace(/\n/g, '&#10;');
 // o: {root, item, attrPrefix, textKey, indent, nulls: 'empty'|'omit'|'nil', decl}
 function toXml(data, o) {
   const renamed = new Map(); const out = [];
@@ -48,8 +62,10 @@ function toXml(data, o) {
     if (Array.isArray(v)) { for (const x of v) el(Array.isArray(x) ? name : name, x, d); return; }
     if (typeof v !== 'object') { const t = escT(v); out.push(t === '' ? `${pad(d)}<${name}/>${nl}` : `${pad(d)}<${name}>${t}</${name}>${nl}`); return; }
     let attrs = ''; const kids = []; let text = null;
+    const isAttr = (k, x) => o.attrPrefix && k.startsWith(o.attrPrefix) && k.length > o.attrPrefix.length && (x === null || typeof x !== 'object');
+    const names = o.attrNames || (o.attrPrefix ? attrNames(Object.entries(v).filter(([k, x]) => isAttr(k, x)).map(([k]) => k.slice(o.attrPrefix.length)), renamed) : null);
     for (const [k, x] of Object.entries(v)) {
-      if (o.attrPrefix && k.startsWith(o.attrPrefix) && k.length > o.attrPrefix.length && (x === null || typeof x !== 'object')) { if (x != null) attrs += ` ${xmlName(k.slice(o.attrPrefix.length), renamed)}="${escA(x)}"`; }
+      if (isAttr(k, x)) { if (x != null) attrs += ` ${names.get(k.slice(o.attrPrefix.length))}="${escA(x)}"`; }
       else if (k === o.textKey && (x === null || typeof x !== 'object')) text = x;
       else kids.push([k, x]);
     }
@@ -70,7 +86,7 @@ function toXml(data, o) {
     out.push(`<${root}${needNil ? ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"' : ''}>${nl}`);
     for (const x of data) el(Array.isArray(x) ? o.item : o.item, x, 1);
     out.push(`</${root}>${nl}`);
-  } else if (data !== null && typeof data === 'object' && Object.keys(data).length === 1 && !Array.isArray(Object.values(data)[0]) && o.useSingleKey) {
+  } else if (data !== null && typeof data === 'object' && Object.keys(data).length === 1 && !Array.isArray(Object.values(data)[0]) && o.useSingleKey && !(o.attrPrefix && Object.keys(data)[0].startsWith(o.attrPrefix))) {
     const [k, v] = Object.entries(data)[0];
     const before = out.length; el(xmlName(k, renamed), v, 0);
     if (needNil && out[before]) out[before] = out[before].replace(/^(<[^\s/>]+)/, '$1 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"');

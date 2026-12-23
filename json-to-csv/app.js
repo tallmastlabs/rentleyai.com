@@ -19,13 +19,15 @@ function protectBigNumbers(t) {
   }
   return out + t.slice(last);
 }
+/** A long id such as 9007199254740993 is rounded when read as a number: keep its own digits, as text. */
+const exact = (k, v, ctx) => (typeof v === 'number' && !Number.isSafeInteger(v) && /^-?\d+$/.test(ctx?.source || '') ? ctx.source : v);
 /** Parse JSON, or JSON Lines when the whole text isn't one value. */
 function parse(text) {
   const t = protectBigNumbers(text.replace(/^﻿/, '').trim());
   if (!t) return undefined;
-  try { return JSON.parse(t); } catch (e) {
+  try { return JSON.parse(t, exact); } catch (e) {
     const lines = t.split(/\r?\n/).filter((l) => l.trim());
-    if (lines.length > 1) { try { return lines.map((l) => JSON.parse(l)); } catch { /* fall through */ } }
+    if (lines.length > 1) { try { return lines.map((l) => JSON.parse(l, exact)); } catch { /* fall through */ } }
     throw new Error('Not valid JSON: ' + e.message);
   }
 }
