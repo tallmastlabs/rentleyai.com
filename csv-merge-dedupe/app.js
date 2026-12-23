@@ -85,7 +85,7 @@ function parseFile(name, text) {
     return { head, rows, kind: 'JSON' };
   }
   const p = parseCsv(text, /\.tsv$/i.test(name) ? '\t' : '');
-  return { head: p.head, rows: p.rows, openLine: p.openLine, kind: p.delimiter === '\t' ? 'TSV' : p.delimiter === ',' ? 'CSV' : `CSV (${p.delimiter})` };
+  return { head: p.head, rows: p.rows, openLine: p.openLine, wide: p.wide, kind: p.delimiter === '\t' ? 'TSV' : p.delimiter === ',' ? 'CSV' : `CSV (${p.delimiter})` };
 }
 
 // ---------- normalising ----------
@@ -163,14 +163,26 @@ function fuzzyGroups(keys, threshold, window = 8) {
 const files = []; // {name, head, rows, kind}
 let result = null; // {columns, kept, dupes}
 
+/** Headings that differ only in case, spaces, _ - or . share a column across files, but never inside one file. */
 function columnsUnion(matchLoose) {
-  const cols = []; const map = new Map(); // key -> display name
-  for (const f of files) for (const h of f.head) {
-    const k = matchLoose ? headerKey(h) : h;
-    if (!map.has(k)) { map.set(k, h); cols.push(h); }
-  }
-  return { cols, canon: (h) => map.get(matchLoose ? headerKey(h) : h) };
+  const cols = []; const have = new Set(); const byKey = new Map(); // loose key -> columns with it
+  const maps = files.map((f) => {
+    const map = new Map(); const used = new Set();
+    const take = (h, c) => { map.set(h, c); used.add(c); };
+    for (const h of f.head) if (have.has(h)) take(h, h);
+    for (const h of f.head) {
+      if (map.has(h)) continue;
+      const k = matchLoose ? headerKey(h) : h; const same = byKey.get(k) || [];
+      const free = same.find((c) => !used.has(c));
+      if (free !== undefined) { take(h, free); continue; }
+      cols.push(h); have.add(h); byKey.set(k, [...same, h]); take(h, h);
+    }
+    return map;
+  });
+  return { cols, maps };
 }
+/** A name of our own for an added column that no column in the files has. */
+const freeName = (name, cols) => { let s = name; for (let n = 2; cols.includes(s); n++) s = `${name}_${n}`; return s; };
 
 function renderFiles() {
   const ul = $('#filelist');
@@ -215,6 +227,7 @@ async function addFiles(list) {
         const p = parseFile(file.name, text);
         if (!p.rows.length) { $('#status').textContent = `${file.name}: no rows found.`; continue; }
         if (p.openLine) open += ` Check ${file.name}: the quote mark opened on line ${p.openLine.toLocaleString()} is never closed, so every line after it went into that one cell. Fix that line and try again.`;
+        if (p.wide) open += ` In ${file.name}, ${p.wide.toLocaleString()} row${p.wide === 1 ? ' has' : 's have'} more cells than there are headings: the extra cells are in the added columns at the end.`;
         files.push({ name: file.name, ...p });
       }
     } catch (e) {
@@ -230,19 +243,21 @@ async function addFiles(list) {
 function merge() {
   const t0 = performance.now();
   const loose = $('#loose').checked;
-  const { cols, canon } = columnsUnion(loose);
+  const { cols, maps } = columnsUnion(loose);
   const keys = [...$('#keys').querySelectorAll('input:checked')].map((i) => i.value);
   const o = { trim: $('#trim').checked, ignoreCase: $('#icase').checked, urls: $('#urls').checked, digits: $('#digits').checked };
   const keepLast = $('#keep').value === 'last';
   const addSource = $('#source').checked;
   const skipBlankKeys = $('#blankkeys').checked;
-  const columns = addSource ? [...cols, 'source_file'] : cols;
+  const sourceCol = freeName('source_file', cols);
+  const columns = addSource ? [...cols, sourceCol] : cols;
+  const dupCol = freeName('duplicate_of', columns);
 
   const all = []; const fileOf = [];
   files.forEach((f, fi) => { for (const r of f.rows) {
     const out = {};
-    for (const [k, v] of Object.entries(r)) { const c = canon(k); if (out[c] == null || out[c] === '') out[c] = v; }
-    if (addSource) out.source_file = f.name;
+    for (const [k, v] of Object.entries(r)) out[maps[fi].get(k)] = v;
+    if (addSource) out[sourceCol] = f.name;
     all.push(out); fileOf.push(fi);
   } });
   const keyOf = (r) => {
@@ -266,8 +281,8 @@ function merge() {
     const k = canonKey ? canonKey.get(raw) : raw;
     if (!idx.has(k)) { idx.set(k, { at: kept.length, raw }); kept.push(r); return; }
     const hit = idx.get(k); if (hit.raw !== raw) fuzzyHits++;
-    if (keepLast) { dupes.push({ ...kept[hit.at], duplicate_of: show(r) }); kept[hit.at] = r; hit.raw = raw; }
-    else dupes.push({ ...r, duplicate_of: show(kept[hit.at]) });
+    if (keepLast) { dupes.push({ ...kept[hit.at], [dupCol]: show(r) }); kept[hit.at] = r; hit.raw = raw; }
+    else dupes.push({ ...r, [dupCol]: show(kept[hit.at]) });
   });
   // Compare: the last file against all earlier files, on the same keys.
   let added = [], gone = [];
@@ -282,7 +297,7 @@ function merge() {
       else if (!inLast.has(k) && !seenG.has(k)) { seenG.add(k); gone.push(r); }
     });
   }
-  result = { columns, kept, dupes, fuzzyHits, added, gone };
+  result = { columns, dupCol, kept, dupes, fuzzyHits, added, gone };
   const ms = Math.round(performance.now() - t0);
   $('#out').hidden = false;
   $('#summary').innerHTML = '';
@@ -394,7 +409,7 @@ function download(name, text, type) {
 $('#dl-csv').onclick = () => { download('merged-deduped.csv', '﻿' + toCsv(result.columns, result.kept), 'text/csv'); ev('csvmd-download-csv'); };
 $('#dl-tsv').onclick = () => { download('merged-deduped.tsv', toCsv(result.columns, result.kept, '\t'), 'text/tab-separated-values'); ev('csvmd-download-tsv'); };
 $('#dl-json').onclick = () => { download('merged-deduped.json', JSON.stringify(result.kept.map((r) => Object.fromEntries(result.columns.map((c) => [c, r[c] ?? '']))), null, 1), 'application/json'); ev('csvmd-download-json'); };
-$('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCsv([...result.columns, 'duplicate_of'], result.dupes), 'text/csv'); ev('csvmd-download-dupes'); };
+$('#dl-dupes').onclick = () => { download('duplicates-removed.csv', '﻿' + toCsv([...result.columns, result.dupCol], result.dupes), 'text/csv'); ev('csvmd-download-dupes'); };
 $('#dl-new').onclick = () => { download('new-rows.csv', '\ufeff' + toCsv(result.columns, result.added), 'text/csv'); ev('csvmd-download-new'); };
 $('#dl-gone').onclick = () => { download('missing-rows.csv', '\ufeff' + toCsv(result.columns, result.gone), 'text/csv'); ev('csvmd-download-gone'); };
 $('#merge').onclick = merge;
