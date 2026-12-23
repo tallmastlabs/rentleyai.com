@@ -195,6 +195,14 @@ ok('posted rows that cancel out', [bool(t.get('pending')) for t in r['transactio
 x = way('Chequing Account', [row('03/06', 'VISA PAYMENT THANK YOU', '-60.00')], cl='40.00'); ok('a chequing account pays a card', x == ('bank', True, [-60]), x)
 x = way('Everyday Account', [row('03/06', 'VISA PAYMENT THANK YOU', '-60.00'), row('03/07', 'TRANSFER', '20.00')], cl='60.00'); ok('an account without a title pays a card', x[2] == [-60, 20], x)
 x = way('VISA CHECKCARD STATEMENT', [row('03/06', 'MERCHANT REFUND', '60.00')], cl='160.00'); ok('a checkcard is a debit card', x == ('bank', True, [60]), x)
+d1 = [row('03/06', 'DEBIT CARD PURCHASE CAFE', '-20.00'), row('03/07', 'TRANSFER FROM J DOE', '100.00'), row('03/08', 'TRANSFER FROM B DOE', '40.00')]
+for h in ('Purchases 20.00', 'VISA Card ending 1234'):
+    x = way('Everyday Account ' + yj, [h] + d1, cl='220.00'); ok('a debit account that names purchases or a card: ' + h, x == ('bank', True, [-20, 100, 40]), x)
+    n, d2 = 100, []
+    for q in d1: n += float(q[2][1]); d2.append(q + [(-540, f'{n:.2f}')])
+    r = parse(['Everyday Account', h, yj, 'Previous Balance 100.00', 'New Balance 220.00', HD] + d2); ok('the same, above the rows, with a balance column: ' + h, [t['amount'] for t in r['transactions']] == [-20, 100, 40] and r['summary']['reconciled'], r)
+r = parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00'), 'DEPOSITS AND ADDITIONS', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS', row('03/10', 'SHOP', '19.99'), 'Closing Balance 780.01'])
+ok('sections after a pending list keep their direction', [(t['amount'], bool(t.get('pending'))) for t in r['transactions']] == [(-75, True), (300, False), (-19.99, False)] and r['summary']['reconciled'], r)
 for rows, cl in (([row('03/06', 'ONLINE PAYMENT', '50.00'), row('03/08', 'CAFE', '-40.00'), row('03/13', 'REFUND', '10.00')], '-80.00'), ([row('03/06', 'PAYMENT', '50.00'), row('03/08', 'REFUND', '10.00'), row('03/13', 'CAFE', '-5.00')], '-45.00'), ([row('03/06', 'REFUND', '50.00'), row('03/08', 'REFUND', '10.00'), row('03/13', 'CAFE', '-5.00')], '-45.00')):
     x = way('Visa Platinum', rows, '-100.00', cl); ok('a card that prints its debt as a negative balance', x[1:] == (True, [-abs(a) if t == 'CAFE' else abs(a) for t, a in [(q[1][1], float(q[2][1])) for q in rows]]), x)
 r = parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Posted transactions', row('03/01', 'CAFE', '-5.00'), 'Closing Balance 495.00', 'Pending transactions', row('03/09', 'HOTEL HOLD', '-75.00')])

@@ -727,6 +727,9 @@ _PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay fr
 _PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic)\W+)?payment\W*$', re.I)
 _WAGES = re.compile(r'direct\s+dep|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
 
+_CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust|\bpayment\b', re.I)
+_TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b', re.I)
+
 
 def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     """A card statement can print no due date, no minimum payment and no credit limit. Its rows then add up like a bank
@@ -759,6 +762,10 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     maybe = any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above)      # 'ACME CARDS LTD' is a customer
     both = prev and bool(re.search(r'\bnew\s+balance', plain, re.I))
     more = len(raises) > len(lowers)
+    # without a payment, only refunds and credits may lower what is owed on a card
+    if not paid and (any(_TRANSFERS.search(t['description']) for t in rows)
+                     or any(not _CARD_CREDIT.search(t['description']) for t in lowers)):
+        return None if title and prev and more and not _TRANSFERS.search(' '.join(t['description'] for t in rows)) else False
     if refunds and not paid:
         return False
     if pays:
@@ -998,8 +1005,13 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 continue        # fee/loan summary lines: 'Total Overdraft Fees $0.00 $20.00', 'Credit Limit $5,800.00'
             if _PEND_HEAD.match(text):
                 pending_sec = True; pend_hdr = None; cur = None; continue
-            if pending_sec and (not _date_parts(l, 0) and not re.search(r'[.,]\d\d\b(?![./]\d)', text) and _POST_HEAD.match(_HEAD_DATES.sub(' ', text).strip()) or _PEND_NONE.match(text)):
-                pending_sec = False; cur = None; continue
+            if pending_sec:
+                plain_ = _HEAD_DATES.sub(' ', text).strip()
+                if _PEND_NONE.match(text) or not _date_parts(l, 0) and not re.search(r'[.,]\d\d\b(?![./]\d)', text) and not re.search(r'\bpending\b', text, re.I) \
+                        and (_POST_HEAD.match(plain_) or CREDIT_SEC.match(text) or DEBIT_SEC.match(text)):
+                    pending_sec = False; cur = None
+                    if _PEND_NONE.match(text):
+                        continue        # any other heading may also say which way its rows go: 'Deposits and additions'
             if CHECK_SUMMARY.search(text):
                 check_summary = True; cur = None; continue
             if _DAILY_BAL.match(text) or _ITEMS_PAID.match(text):
