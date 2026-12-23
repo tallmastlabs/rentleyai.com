@@ -7,11 +7,21 @@ const TEXT_RE = /\b(?:https?:\/\/|www\.)[^\s<>"'`{}|\\^]+/gi;
 const ATTR_RE = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 
 // One match can hold several links: "https://a.com,https://b.com" or a Markdown [link](link).
-const splitLinks = (u) => u.split(/\]\(|[,;)\]]+(?=(?:https?:\/\/|www\.))/i);
-function trimEnd(u) {
+// A list of addresses inside a query value (?sites=www.a.com,www.b.com) belongs to that one link.
+function splitLinks(u) {
+  const out = []; let from = 0;
+  for (const m of u.matchAll(/\]\(|[,;)\]]+(?=(?:https?:\/\/|www\.))/gi)) {
+    const link = u.slice(from, m.index); const q = link.indexOf('?');
+    if (q >= 0 && m[0] !== '](' && /^(?:https?:|www\.)/i.test(link.slice(q + 1).split(/[&=]/).pop())) continue;
+    out.push(link); from = m.index + m[0].length;
+  }
+  out.push(u.slice(from)); return out;
+}
+// starred: the link stands in **bold**, so a * at its end isn't part of it.
+function trimEnd(u, starred) {
   for (;;) {
     const last = u.slice(-1);
-    if (/[.,;:!?'"*”’»…。，、]/.test(last)) { u = u.slice(0, -1); continue; }
+    if (/[.,;:!?'"”’»…。，、]/.test(last) || (starred && last === '*')) { u = u.slice(0, -1); continue; }
     if (last === ')' && (u.match(/\(/g) || []).length < (u.match(/\)/g) || []).length) { u = u.slice(0, -1); continue; }
     if (last === ']' && (u.match(/\[/g) || []).length < (u.match(/\]/g) || []).length) { u = u.slice(0, -1); continue; }
     return u;
@@ -32,7 +42,7 @@ function extract(text, o) {
   const raws = [];
   for (const m of text.matchAll(ATTR_RE)) raws.push(m[1] ?? m[2] ?? m[3]);
   const plain = text.replace(ATTR_RE, ' ');
-  for (const m of plain.matchAll(TEXT_RE)) for (const u of splitLinks(m[0])) raws.push(trimEnd(u));
+  for (const m of plain.matchAll(TEXT_RE)) for (const u of splitLinks(m[0])) raws.push(trimEnd(u, plain[m.index - 1] === '*'));
   const seen = new Map(); let total = 0;
   for (const r of raws) { const n = normalize(r, base, o); if (!n) continue; total++; if (!seen.has(n.key)) seen.set(n.key, n); }
   const words = (s) => s.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);

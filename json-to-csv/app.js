@@ -34,20 +34,21 @@ function parse(text) {
 /** Every array of objects in the document, with its path, largest first. */
 function findLists(j) {
   const out = [];
-  const walk = (v, path, depth) => {
+  const walk = (v, path, depth, keys) => {
     if (depth > 40 || v === null || typeof v !== 'object') return;
     if (Array.isArray(v)) {
-      if (v.length && v.some((x) => x && typeof x === 'object' && !Array.isArray(x))) out.push({ path, n: v.length });
-      if (v[0] && typeof v[0] === 'object') walk(v[0], path + '[]', depth + 1);
+      if (v.length && v.some((x) => x && typeof x === 'object' && !Array.isArray(x))) out.push({ path, keys, n: v.length });
+      if (v[0] && typeof v[0] === 'object') walk(v[0], path + '[]', depth + 1, [...keys, 0]);
       return;
     }
-    for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k, depth + 1);
+    for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k, depth + 1, [...keys, k]);
   };
-  walk(j, '', 0);
-  return out.filter((l) => !l.path.includes('[]')).sort((a, b) => b.n - a.n);
+  walk(j, '', 0, []);
+  return out.filter((l) => !l.keys.includes(0)).sort((a, b) => b.n - a.n);
 }
-/** The value at "a.b.c". A key may itself hold a dot ("data.items"), so every way to split the path is tried. */
+/** The value at a list of keys, or at "a.b.c". A key may itself hold a dot, so every way to split such a text is tried. */
 function at(j, path) {
+  if (Array.isArray(path)) return path.reduce((o, k) => (o == null ? o : o[k]), j);
   if (!path) return j;
   if (j == null || typeof j !== 'object') return undefined;
   if (Object.prototype.hasOwnProperty.call(j, path)) return j[path];
@@ -143,7 +144,8 @@ function xlsxBlob(columns, rows) {
   const b = zipStore(Object.entries(files).map(([name, t]) => ({ name, data: enc.encode(t) })));
   return new Blob([b], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
-let doc; let last = ''; let lastRows = null;
+let doc; let lists = []; let last = ''; let lastRows = null;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 function arrayFields(j, path) {
   const items = at(j, path); const s = new Set();
   if (Array.isArray(items)) for (const it of items.slice(0, 200)) if (it && typeof it === 'object') for (const [k, v] of Object.entries(it)) if (Array.isArray(v) && v.some((x) => x && typeof x === 'object')) s.add(k);
@@ -155,14 +157,14 @@ function run(reparse) {
     if (reparse) {
       doc = parse($('#in').value);
       if (doc === undefined) { $('#out').value = ''; $('#status').textContent = ''; $('#pathrow').hidden = true; return; }
-      const lists = findLists(doc);
-      $('#path').innerHTML = (Array.isArray(doc) ? '' : '<option value="">(whole document, one row)</option>') + lists.map((l) => `<option value="${l.path}">${l.path || '(top level)'}: ${l.n.toLocaleString()} items</option>`).join('');
-      if (lists.length) $('#path').value = lists[0].path;
-      $('#pathrow').hidden = !lists.length || (lists.length === 1 && lists[0].path === '');
+      lists = findLists(doc);
+      $('#path').innerHTML = (Array.isArray(doc) ? '' : '<option value="">(whole document, one row)</option>') + lists.map((l, i) => `<option value="${i}">${l.path ? esc(l.path) : '(top level)'}: ${l.n.toLocaleString()} items</option>`).join('');
+      if (lists.length) $('#path').value = '0';
+      $('#pathrow').hidden = !lists.length || (lists.length === 1 && !lists[0].keys.length);
     }
-    const path = $('#path').value;
+    const path = lists[$('#path').value]?.keys || [];
     const af = arrayFields(doc, path); const cur = $('#unwind').value;
-    $('#unwind').innerHTML = '<option value="">(no, keep one row per item)</option>' + af.map((k) => `<option>${k}</option>`).join('');
+    $('#unwind').innerHTML = '<option value="">(no, keep one row per item)</option>' + af.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
     $('#unwind').value = af.includes(cur) ? cur : ''; $('#unwindrow').hidden = !af.length;
     const o = { path, unwind: $('#unwind').value, arrays: $('#arrays').value, sep: '.', join: '; ' };
     const r = toRows(doc, o);

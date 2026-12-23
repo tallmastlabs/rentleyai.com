@@ -30,6 +30,8 @@
       if (!lines.length) continue;
       if (/^(WEBVTT|NOTE|STYLE|REGION)\b/.test(lines[0])) continue;
       const ti = lines.findIndex((l) => l.includes('-->'));
+      // Some .srt files have an empty line inside a subtitle: what follows it still belongs to that subtitle.
+      if (ti < 0 && format === 'srt' && cues.length && !/^\s*\d+\s*$/.test(lines[0])) { cues[cues.length - 1].text += '\n' + lines.join('\n').trimEnd(); continue; }
       if (ti < 0 || ti > 1) { skipped++; continue; }
       const [a, rest] = lines[ti].split('-->');
       const restT = rest.trim();

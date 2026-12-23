@@ -140,7 +140,7 @@ const numbersOf = (s) => s.split('\u0001').map((c) => (c.match(/\d+/g) || []).jo
 const similar = (a, b, t, sorted = false) => {
   // With the words sorted, 234-10001 and 1000-1234 have the same digits in a row: compare number by number there.
   if (sorted ? numbersOf(a) !== numbersOf(b) : digitsOf(a) !== digitsOf(b)) return false;
-  const size = (s) => (sorted ? s.replace(/\u0001+/g, ' ').trim() : s).length; // empty columns don't add to the budget
+  const size = (s) => s.replace(/\u0001+/g, ' ').trim().length; // empty columns don't add to the budget
   const m = Math.max(size(a), size(b)); if (!m) return true; if (Math.min(size(a), size(b)) < 4) return false;
   const max = Math.floor(m * (1 - t)); return lev(a, b, max) <= max;
 };
@@ -210,7 +210,9 @@ function columnsUnion(matchLoose) {
     if (g.n < 2) continue;
     const name = `${g.base}_${g.n}`; const real = same.get(name) ?? first.get(key(name)); if (real === undefined) continue;
     const to = groups.get(JSON.stringify([false, real, 1]));
-    if ([...g.files].some((x) => to.files.has(x))) continue;
+    // Two headings kept apart ("a" and "A") must not meet again through their repeats.
+    if ([...g.files].some((x) => to.files.has(x)) || (to.from !== undefined && to.from !== g.base)) continue;
+    to.from = g.base;
     for (const x of g.files) to.files.add(x); for (const x of g.parts) to.parts.add(x);
     joined.set(g.id, to);
   }
