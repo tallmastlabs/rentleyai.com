@@ -10,10 +10,10 @@ const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min
 
 const $ = (s) => document.querySelector(s);
 const status = (m) => { $('#status').textContent = m; };
-let pdfjs, py, tess, results = [];
+let pdfjs, pdfWorker, py, tess, results = [];
 
 async function loadPdfjs() {
-  if (!pdfjs) { const m = await import(PDFJS); m.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; pdfjs = m; }
+  if (!pdfjs) { const m = await import(PDFJS); m.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; pdfWorker = new m.PDFWorker(); pdfjs = m; } // one worker for every file, so the next one opens offline too
   return pdfjs;
 }
 
@@ -22,14 +22,14 @@ function loadScript(src) {
 }
 
 let pyLoading = null;
-function loadPy() {
+function loadPy(say = status) {
   if (py) return Promise.resolve(py);
   // one load at a time; a failed load is forgotten so the next try starts clean
-  if (!pyLoading) pyLoading = loadPyOnce().then((p) => { py = p; return p; }, (e) => { pyLoading = null; throw e; });
+  if (!pyLoading) pyLoading = loadPyOnce(say).then((p) => { py = p; return p; }, (e) => { pyLoading = null; throw e; });
   return pyLoading;
 }
-async function loadPyOnce() {
-  status('Loading the converter (first time only, about 10 MB, then cached)...');
+async function loadPyOnce(say) {
+  say('Loading the converter (first time only, about 10 MB, then cached)...');
   if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
   const py = await loadPyodide({ indexURL: PYODIDE });
   const [a, b] = await Promise.all(['py/bankparse.py', 'py/export.py'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
@@ -49,22 +49,42 @@ def run(js):
   return py;
 }
 
+// The Excel writer (openpyxl and et_xmlfile, about 270 KB) comes from this site. It is fetched after the first result,
+// so saving as Excel still works if the visitor then goes offline.
+let xlLoading = null, xlReady = false;
+function loadXl() {
+  if (!xlLoading) xlLoading = (async () => {
+    const p = await loadPy();
+    const wheels = await Promise.all(['whl/et_xmlfile-2.0.0-py3-none-any.whl', 'whl/openpyxl-3.1.5-py2.py3-none-any.whl'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.arrayBuffer(); })));
+    for (const w of wheels) p.unpackArchive(w, 'whl');
+    p.runPython('import importlib; importlib.invalidate_caches(); import openpyxl');
+    xlReady = true;
+  })().catch((e) => { xlLoading = null; throw e; }); // a failed load is forgotten so the next click starts clean
+  return xlLoading;
+}
+
+// tesseract.js reports a failed model download only through errorHandler; without it the wait would never end
+const ocrWorker = (options) => new Promise((ok, bad) => {
+  Tesseract.createWorker('eng', 1, { ...options, errorHandler: (e) => bad(new Error(`could not load the scan reader: ${(e && e.message) || e}`)) }).then(ok, bad);
+});
 let tessFast = null;
-async function loadTess(kind = 'best') {
+async function loadTess(kind = 'best', say = status) {
   if (kind === 'fast') {
     if (tessFast) return tessFast;
-    await loadTess('best');
-    status('Loading a second OCR model (about 4 MB, first time only)...');
+    await loadTess('best', say);
+    say('Loading a second OCR model (about 4 MB, first time only)...');
     // a second English model (tessdata_fast, the one the API uses), served from this site: its misreads differ
-    tessFast = await Tesseract.createWorker('eng', 1, { langPath: new URL('./ocr/', import.meta.url).href, gzip: false, cachePath: 'tess-fast' });
-    await tessFast.setParameters({ tessedit_pageseg_mode: '6' });
+    const w = await ocrWorker({ langPath: new URL('./ocr/', import.meta.url).href, gzip: false, cachePath: 'tess-fast' });
+    await w.setParameters({ tessedit_pageseg_mode: '6' });
+    tessFast = w;
     return tessFast;
   }
   if (tess) return tess;
-  status('Loading OCR for scanned pages (about 15 MB, first time only)...');
+  say('Loading OCR for scanned pages (about 15 MB, first time only)...');
   await loadScript(TESS);
-  tess = await Tesseract.createWorker('eng');
-  await tess.setParameters({ tessedit_pageseg_mode: '6' });
+  const w = await ocrWorker({});
+  await w.setParameters({ tessedit_pageseg_mode: '6' });
+  tess = w;
   return tess;
 }
 
@@ -106,13 +126,13 @@ function deskew(canvas) {
   return out;
 }
 
-async function ocrPage(page, dpi = 300, kind = 'best') {
+async function ocrPage(page, dpi = 300, kind = 'best', say = status) {
   const scale = dpi / 72;
   const vp = page.getViewport({ scale });
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
   await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-  const w = await loadTess(kind);
+  const w = await loadTess(kind, say);
   const { data } = await w.recognize(deskew(canvas), {}, { tsv: true });
   const words = [];
   for (const row of (data.tsv || '').split('\n').slice(1)) {
@@ -126,13 +146,17 @@ async function ocrPage(page, dpi = 300, kind = 'best') {
 
 // Photos (JPG, PNG, WebP): each image becomes one page, 612 points (US Letter) wide, read with OCR.
 const isImage = (f) => /^image\//i.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+// A problem with the file itself: loading the converter again won't help, so say what is wrong and stop.
+class FileProblem extends Error {}
+const NOT_OURS = (name) => `${name} isn't a PDF or a photo. Save or print the statement as a PDF, then choose that.`;
 async function imageDoc(files) {
   const bmps = [];
   for (const f of files) {
-    try { bmps.push(await createImageBitmap(f)); } catch (e) { throw new Error(`${f.name}: this browser can't open that image. Save it as JPG or PNG, or as a PDF from your phone's document scanner.`); }
+    try { bmps.push(await createImageBitmap(f)); } catch (e) { throw new FileProblem(`${f.name}: this browser can't open that image. Save it as JPG or PNG, or as a PDF from your phone's document scanner.`); }
   }
   return {
     numPages: bmps.length,
+    destroy: async () => bmps.forEach((b) => b.close()),
     async getPage(i) {
       const b = bmps[i - 1], W = 612, H = 612 * b.height / b.width;
       return {
@@ -144,73 +168,124 @@ async function imageDoc(files) {
   };
 }
 
-async function convert(file) {
-  let doc;
-  if (file.images) doc = await imageDoc(file.images);
-  else {
-    const lib = await loadPdfjs();
-    const data = new Uint8Array(await file.arrayBuffer());
-    const task = lib.getDocument({ data, verbosity: 0 });
-    task.onPassword = (cb, reason) => {
-      const p = prompt(reason === 2 ? 'Wrong password, try again:' : `"${file.name}" is password-protected. Password (used only in this tab):`);
-      if (p === null) task.destroy(); else cb(p);
-    };
-    doc = await task.promise;
+const parse = (p, input) => JSON.parse(p.globals.get('run')(JSON.stringify(input)));
+// Other ways to read a scan that doesn't add up, tried in this order after the first reading.
+const REREADS = [[300, 'fast'], [350, 'best'], [350, 'fast'], [200, 'best'], [200, 'fast'], [250, 'best'], [250, 'fast']];
+const unsure = (sm) => sm.reconciled === false || (sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
+
+// The bytes of a chosen file, or a FileProblem when it is unreadable, empty or plainly not a PDF.
+async function pdfBytes(file) {
+  let data;
+  try { data = new Uint8Array(await file.arrayBuffer()); }
+  catch (e) { throw new FileProblem(`${file.name} can't be read. If it is a folder, choose the PDFs inside it. If not, choose the file again.`); }
+  if (!data.length) throw new FileProblem(`${file.name} is empty (0 bytes). Download or save it again, then choose the new copy.`);
+  if (!/\.pdf$/i.test(file.name) && !new TextDecoder('latin1').decode(data.subarray(0, 1024)).includes('%PDF-')) throw new FileProblem(NOT_OURS(file.name));
+  return data;
+}
+
+// Opens a PDF with pdf.js. Only a file that really opens is ever uploaded, so this runs before an upload too (`upload`).
+async function openPdf(file, live, upload) {
+  const lib = await loadPdfjs();
+  const data = await pdfBytes(file);
+  let noPassword = false;
+  const task = lib.getDocument({ data, verbosity: 0, worker: pdfWorker });
+  task.onPassword = (cb, reason) => {
+    // the server takes no password, and a file that was replaced by a newer one must not ask for one
+    const p = upload || !live() ? null : prompt(reason === 2 ? 'Wrong password, try again:' : `"${file.name}" is password-protected. Password (used only in this tab):`);
+    if (p === null) { noPassword = true; task.destroy(); } else cb(p);
+  };
+  try { return await task.promise; }
+  catch (e) {
+    if (!noPassword) Promise.resolve(task.destroy()).catch(() => {}); // frees the shared worker from this file
+    if (noPassword && upload) throw new FileProblem(`${file.name} is locked, so it was not sent to the server. Untick the page pack and choose it again: it is then converted in this browser, which asks for the password.`);
+    if (noPassword) throw new FileProblem(`${file.name} is locked, and it can't be read without its password. Choose it again to enter the password.`);
+    if (e.name === 'InvalidPDFException') throw new FileProblem(`${file.name} can't be opened: it is damaged, or it isn't really a PDF. Download it from your bank again, or open it in a PDF reader and save a new copy.`);
+    throw e;
   }
+}
+
+// First reading of one file: { r, again }. `again` is set when a scan doesn't add up: it reads the scanned pages
+// in the other ways and returns a reading that does add up, or null. `live()` turns false when newer files were chosen.
+// The opened document goes on the `open` list; whoever called closes it.
+async function convert(file, live, open) {
+  const say = (m) => { if (live()) status(m); };
+  const doc = file.images ? await imageDoc(file.images) : await openPdf(file, live);
+  open.push(doc);
   const pages = [], ocr = [];
   for (let i = 1; i <= doc.numPages; i++) {
-    status(`${file.name}: reading page ${i} of ${doc.numPages}...`);
+    say(`${file.name}: reading page ${i} of ${doc.numPages}...`);
+    if (!live()) return null;
     const page = await doc.getPage(i);
     let ws = await pageWords(page);
-    if (textChars(ws) < 40) { status(`${file.name}: page ${i} is scanned, running OCR in your browser...`); ws = await ocrPage(page); ocr.push(i - 1); }
+    if (textChars(ws) < 40) { say(`${file.name}: page ${i} is scanned, running OCR in your browser...`); ws = await ocrPage(page, 300, 'best', say); ocr.push(i - 1); }
     pages.push(ws);
   }
   const width = (await doc.getPage(1)).getViewport({ scale: 1 }).width;
-  const p = await loadPy();
-  status(`${file.name}: finding transactions...`);
-  let r = JSON.parse(p.globals.get('run')(JSON.stringify({ pages, width, ocr })));
-  // a scan that doesn't reconcile: read the scanned pages again at other resolutions, keep a reading that does
-  const unsure = (sm) => sm.reconciled === false || (sm.reconciled == null && (sm.openingBalance == null) !== (sm.closingBalance == null));
+  const p = await loadPy(say);
+  say(`${file.name}: finding transactions...`);
+  const r = parse(p, { pages, width, ocr });
   // a text statement with picture pages (check images): if the text pages reconcile alone, the OCR rows were noise
   if (ocr.length && ocr.length < pages.length && unsure(r.summary)) {
-    const r2 = JSON.parse(p.globals.get('run')(JSON.stringify({ pages: pages.map((w, i) => (ocr.includes(i) ? [] : w)), width, ocr: [] })));
-    if (r2.summary.reconciled === true && r2.transactions.length) { r2.summary.imagePagesIgnored = ocr.length; return r2; }
+    const r2 = parse(p, { pages: pages.map((w, i) => (ocr.includes(i) ? [] : w)), width, ocr: [] });
+    if (r2.summary.reconciled === true && r2.transactions.length) { r2.summary.imagePagesIgnored = ocr.length; return { r: r2 }; }
   }
-  if (ocr.length && unsure(r.summary)) {
-    for (const [dpi, kind] of [[300, 'fast'], [350, 'best'], [350, 'fast'], [200, 'best'], [200, 'fast'], [250, 'best'], [250, 'fast']]) {
-      status(`${file.name}: the scan doesn't add up yet, reading it again (${dpi} dpi${kind === 'fast' ? ', second OCR model' : ''})...`);
+  if (!ocr.length || !unsure(r.summary)) return { r };
+  const again = async (going, tell) => {
+    let noFast = false; // the second model could not be loaded: skip its checks, still do the others
+    for (const [k, [dpi, kind]] of REREADS.entries()) {
+      const check = `check ${k + 2} of ${REREADS.length + 1}`;
+      if (kind === 'fast') {
+        if (noFast) continue;
+        try { await loadTess('fast', () => tell(`${check}, loading a second OCR model (about 4 MB, first time only)`)); }
+        catch (e) { console.warn(e); noFast = true; }
+        if (!going()) return null;
+        if (noFast) continue;
+      }
       const alt = pages.slice();
-      for (const i of ocr) alt[i] = await ocrPage(await doc.getPage(i + 1), dpi, kind);
-      const r2 = JSON.parse(p.globals.get('run')(JSON.stringify({ pages: alt, width, ocr })));
-      if (r2.summary.reconciled === true) { r2.summary.ocrRetried = dpi; r = r2; break; }
+      for (const [j, i] of ocr.entries()) {
+        tell(`${check}${ocr.length > 1 ? `, page ${j + 1} of ${ocr.length}` : ''}`);
+        alt[i] = await ocrPage(await doc.getPage(i + 1), dpi, kind);
+        if (!going()) return null;
+      }
+      const r2 = parse(p, { pages: alt, width, ocr });
+      if (r2.summary.reconciled === true && r2.transactions.length) { r2.summary.ocrRetried = dpi; return r2; }
     }
-  }
-  return r;
+    return null;
+  };
+  return { r, again };
 }
 
 const money = (v) => (v === null || v === undefined ? '' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 // rows we changed or flagged while reading a scan; QuickBooks, Xero and OFX files have no column for that note
 const noted = (r) => r.transactions.filter((t) => t.note).length;
+// the balances agree, but the statement also prints totals for money in or out and those differ
+const offTotals = (s) => s.reconciled === true && s.printedTotalsCheck === 'mismatch';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function render() {
   const box = $('#results');
+  const at = [...box.querySelectorAll('.wrap')].map((w) => [w.scrollLeft, w.scrollTop]);
   box.innerHTML = '';
-  for (const { name, r } of results) {
+  for (const { name, r, checking, error } of results) {
+    if (error) { box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3><p class="bad">Not converted. ${esc(error)}</p></section>`); continue; }
     const s = r.summary;
-    const badge = s.reconciled === true ? (s.accounts ? `<span class="ok">Each of the ${s.accounts.length || s.accounts} ${s.sectionKind === 'periods' ? 'statements in this file' : 'accounts'} reconciled to the penny</span>` : s.openingBalance == null ? '<span class="ok">Matches the printed totals to the penny</span>' : '<span class="ok">Reconciled to the penny</span>')
+    const badge = checking ? `<span class="bad">First reading, not checked yet: ${s.reconciled === false ? "the rows don't add up to the printed balances or totals" : 'one of the printed balances could not be read'}. We are reading the scan again and will update this if a reading adds up.</span>`
+      : s.reconciled === true ? (s.accounts ? `<span class="ok">Each of the ${s.accounts.length || s.accounts} ${s.sectionKind === 'periods' ? 'statements in this file' : 'accounts'} reconciled to the penny</span>` : s.openingBalance == null ? '<span class="ok">Matches the printed totals to the penny</span>' : '<span class="ok">Reconciled to the penny</span>')
+      : s.reconciled === false && !s.rowsFailingBalanceCheck && s.openingBalance == null && s.closingBalance == null ? `<span class="bad">Does not reconcile: the rows don't add up to the printed totals for money in and out.</span>`
       : s.reconciled === false && !s.rowsFailingBalanceCheck ? `<span class="bad">Does not reconcile: every row matches its printed balance, but the rows don't reach the closing balance${s.difference ? ` (off by ${money(s.difference)})` : ''}. Some transactions are missing, or the statement shows only part of the period.</span>`
       : s.reconciled === false ? `<span class="bad">Does not reconcile: ${s.rowsFailingBalanceCheck} row(s) disagree with the printed balance${s.difference ? `, off by ${money(s.difference)}` : ''}. Red rows below.</span>`
       : s.ocrPages && (s.openingBalance == null) !== (s.closingBalance == null) ? '<span class="bad">Could not read both the opening and closing balance on this scan, so the rows could not be checked. Compare them with the statement before importing.</span>'
       : (s.ocrPages ? '<span class="bad">No balances or totals printed, so the rows from this scan could not be checked. Compare them with the statement before importing.</span>' : '<span class="mut">No opening/closing balance printed, so no total check</span>');
     const rows = r.transactions.map((t) => `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}</td><td class="n">${money(t.debit)}</td><td class="n">${money(t.credit)}</td><td class="n">${money(t.balance)}</td></tr>`).join('');
     const k = noted(r);
-    const care = (k ? `<br><span class="bad">We changed or flagged ${k} row${k > 1 ? 's' : ''} while reading this file. Compare ${k > 1 ? 'them' : 'it'} with your statement: look for the grey notes below.</span>` : '')
+    const care = (offTotals(s) ? `<br><span class="bad">The printed totals for money in or out differ from the rows below${s.openingBalance == null ? '' : `, although the balances agree`}. Compare them with your statement.</span>` : '')
+      + (k ? `<br><span class="bad">We changed or flagged ${k} row${k > 1 ? 's' : ''} while reading this file. Compare ${k > 1 ? 'them' : 'it'} with your statement: look for the grey notes below.</span>` : '')
       + (s.ocrPages && s.reconciled === true ? '<br><span class="mut">Adding up checks the amounts, not the dates, and it can miss pending items that cancel out. Compare the dates with your scan.</span>' : '');
     box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3>
 <p>${s.transactions} transactions, ${esc(s.firstDate || '?')} to ${esc(s.lastDate || '?')}, ${s.pages} page(s)${s.ocrPages ? `, ${s.ocrPages} scanned` : ''}. ${s.openingBalance == null && s.closingBalance == null ? '' : `Opening ${money(s.openingBalance)} · `}in ${money(s.totalCredits)} · out ${money(s.totalDebits)}${s.openingBalance == null && s.closingBalance == null ? '' : ` · closing ${money(s.closingBalance)}`}. ${badge}${s.accounts && s.reconcileNote && /not read/.test(s.reconcileNote) ? ` <span class="mut">${esc(s.reconcileNote.split(". ").slice(1).join(". "))}</span>` : ""}${s.datesToCheck ? ` <span class="bad">${s.datesToCheck} date(s) look out of place next to the rows around them; see the notes.</span>` : ""}${care}</p>
 <div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th><th class="n">Balance</th></tr>${rows}</table></div></section>`);
   }
+  box.querySelectorAll('.wrap').forEach((w, i) => { if (at[i]) [w.scrollLeft, w.scrollTop] = at[i]; });
   $('#downloads').hidden = !results.some((x) => x.r.transactions.length);
   offerHelp(false);
 }
@@ -239,15 +314,16 @@ function save(bytes, name, type) {
 }
 
 async function download(fmt) {
+  const mine = results; // choosing new files replaces this list: then an export still waiting to start is dropped
   const p = await loadPy();
+  if (fmt === 'xlsx' && !xlReady) { status('Loading the Excel writer (first time only)...'); await loadXl(); }
+  if (mine !== results) return;
   const ok = results.filter((x) => x.r.transactions.length);
   if (!ok.length) return;
-  if (fmt === 'xlsx' && !p.globals.get('_xl_ready')) {
-    status('Loading the Excel writer (first time only)...');
-    await p.loadPackage('micropip');
-    await p.runPythonAsync("import micropip\nawait micropip.install('openpyxl')\n_xl_ready = True");
-  }
   const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';
+  const unfinished = () => (mine.left ? ` ${mine.left === 1 ? 'One more file is' : `${mine.left} more files are`} still being read and not in it.` : '')
+    + (mine.some((x) => x.checking) ? ' This is the first reading: the scan is still being checked.' : '');
+  const early = unfinished();
   p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, x.r])));
   const call = {
     xlsx: 'export.to_xlsx([(n, r) for n, r in json.loads(_files)])',
@@ -257,6 +333,8 @@ async function download(fmt) {
     ofx: "export.to_ofx([t for n, r in json.loads(_files) for t in r['transactions']], json.loads(_files)[-1][1]['summary'], json.loads(_files)[0][1]['summary'].get('statementType') == 'credit card')",
   }[fmt];
   const out = p.runPython(call).toJs();
+  // remember what was saved, so that later rows ask for a new download; files without rows count too
+  const saved = () => { mine.saved = true; mine.again = ''; mine.forEach((x) => { x.saved = true; }); };
   const ext = { xlsx: '.xlsx', csv: '.csv', quickbooks: '-quickbooks.csv', xero: '-xero.csv', ofx: '.ofx' }[fmt];
   const k = ['quickbooks', 'xero', 'ofx'].includes(fmt) ? ok.reduce((n, x) => n + noted(x.r), 0) : 0;
   const warn = k ? ` Check first: ${k} row${k > 1 ? 's have a note' : ' has a note'} above that this file format can't show.` : '';
@@ -265,15 +343,18 @@ async function download(fmt) {
     // QuickBooks Online takes at most 1,000 lines per upload, so save one file per upload.
     for (let k = 0; k < out.length; k++) {
       save(out[k], `${base}-quickbooks-part${k + 1}.csv`, type);
+      if (!k) saved();
       await new Promise((ok) => setTimeout(ok, 400));
     }
     try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-quickbooks', title: 'quickbooks', event: true }); } catch (e) {}
-    status(`Saved ${out.length} QuickBooks files (QuickBooks Online takes up to 1,000 lines per upload). Upload them one after another.${usedServer ? '' : ' Nothing left your device.'}${warn}`);
+    if (mine !== results || early !== unfinished()) return; // a newer message is up
+    status(`Saved ${out.length} QuickBooks files (QuickBooks Online takes up to 1,000 lines per upload). Upload them one after another.${usedServer ? '' : ' Nothing left your device.'}${early}${warn}`);
     return;
   }
   save(fmt === 'quickbooks' ? out[0] : out, base + ext, type);
+  saved();
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-' + fmt, title: fmt, event: true }); } catch (e) {}
-  status('Saved ' + base + ext + '.' + (usedServer ? '' : ' Nothing left your device.') + warn);
+  status('Saved ' + base + ext + '.' + (usedServer ? '' : ' Nothing left your device.') + early + warn);
 }
 
 
@@ -282,19 +363,23 @@ const PACK = { buy: 'https://buy.polar.sh/polar_cl_cE24NxhB9QI683cPubQpg1eJszJir
 const packKey = () => (localStorage.getItem('bsc-pack-key') || '').trim();
 let usedServer = false;
 const packOn = () => PACK.buy && $('#packUse') && $('#packUse').checked && packKey();
-async function packBalance() {
+// The balance is only ever shown from here, and only the newest question's answer is shown. Every conversion asks again
+// when it finishes, so conversions and answers that arrive in another order can't leave an old number on the page.
+let packSeq = 0;
+async function packBalance(note = '') {
+  const seq = ++packSeq, info = (t) => { if (seq === packSeq) $('#packInfo').textContent = t; };
   const k = packKey(); if (!k) { if (!/[?&]paid=/.test(location.search)) $('#packInfo').textContent = ''; return; }
   try {
     const d = await fetch(PACK.api + '/v1/balance', { headers: { 'X-License-Key': k } }).then((r) => r.json());
-    $('#packInfo').textContent = d.error ? d.error : `${d.pagesLeft} of ${d.pages} pages left`;
-  } catch (e) { $('#packInfo').textContent = 'Could not reach the pack server.'; }
+    info(d.error ? d.error : `${d.pagesLeft} of ${d.pages} pages left${note}`);
+  } catch (e) { info('Could not reach the pack server.'); }
 }
-async function serverConvert(file) {
+async function serverConvert(file, live) {
   status(`${file.name}: converting on the server (scans can take a minute)...`);
   const r = await fetch(PACK.api + '/v1/convert', { method: 'POST', headers: { 'X-License-Key': packKey() }, body: file });
   const d = await r.json().catch(() => ({ error: `Server error ${r.status}` }));
   if (d.error && !d.transactions) throw new Error(d.error);
-  $('#packInfo').textContent = `${d.pagesLeft} pages left (this file: ${d.pagesCharged})`;
+  packBalance(live() ? ` (this file: ${d.pagesCharged})` : '');
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
   return { transactions: d.transactions || [], summary: { ocrPages: 0, ...d.summary } };
 }
@@ -317,64 +402,156 @@ async function sha256Hex(file) {
   } catch (e) { return null; }
 }
 
+// The line under the status that shows the extra checks of a scan, with a way to stop them.
+function showCheck(text, stopLabel, stop) {
+  const line = $('#check');
+  line.hidden = !text;
+  if (!text) return;
+  if (!line.firstChild) {
+    const a = document.createElement('a'); a.href = '#';
+    line.append(document.createElement('span'), ' ', a);
+  }
+  line.firstChild.textContent = text;
+  line.lastChild.textContent = stopLabel;
+  line.lastChild.onclick = (e) => { e.preventDefault(); stop(); };
+}
+
+let run = 0;
+const MORE = 'More rows were ready after you saved: download again below.';
 async function handle(files) {
+  const open = [], job = { checks: null };
+  try { await convertAll(files, open, job); }
+  finally {
+    await job.checks; // a reading that is being stopped may still need its page
+    open.forEach((d) => Promise.resolve(d.destroy()).catch(() => {}));
+  }
+}
+async function convertAll(files, open, job) {
+  const given = files;
+  const mine = ++run, live = () => mine === run; // newer files take over; this run then goes quiet
   // photos chosen together are pages of one statement, in file-name order
   const imgs = files.filter(isImage).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   files = files.filter((f) => !isImage(f));
   if (imgs.length) files.push({ name: imgs.length === 1 ? imgs[0].name : `${imgs.length} photos (${imgs[0].name} to ${imgs[imgs.length - 1].name})`, images: imgs });
   results = [];
-  usedServer = !!packOn();
+  // decided once for all the files of a run: ticking the box halfway never uploads the rest, unticking it stops uploads
+  const server = usedServer = !!packOn();
+  $('#ai').hidden = true; window.rentleyBankResults = [];
+  showCheck('');
   render();
+  results.left = files.length; results.again = '';
   for (const f of files) {
+    const read = async () => {
+      if (!server || f.images || !packOn()) return convert(f, live, open);
+      await (await openPdf(f, live, true)).destroy();
+      return live() ? (packOn() ? { r: await serverConvert(f, live) } : convert(f, live, open)) : null;
+    };
+    const had = open.length;
     try {
-      let r;
-      try { r = packOn() && !f.images ? await serverConvert(f) : await convert(f); }
+      let got;
+      try { got = await read(); }
       catch (e1) {
+        if (!live()) return;
+        if (e1 instanceof FileProblem) throw e1;
         // first runs sometimes fail while the converter downloads; try the file once more before giving up
         console.warn('retrying after', e1);
         status(`${f.name}: something went wrong loading the converter, trying again...`);
         await new Promise((ok) => setTimeout(ok, 1500));
-        r = packOn() && !f.images ? await serverConvert(f) : await convert(f);
+        if (!live()) return;
+        got = await read();
       }
-      if (r && r.summary) {
-        r.summary.convertedAt = new Date().toISOString().slice(0, 19) + 'Z';
-        if (!f.images) { r.summary.sourceBytes = f.size; r.summary.sourceSha256 = await sha256Hex(f); }
-      }
-      results.push({ name: f.name, r });
+      if (!live()) return;
+      const { r, again } = got;
+      if (!again) open.splice(had).forEach((d) => Promise.resolve(d.destroy()).catch(() => {}));
+      const source = f.images ? {} : { sourceBytes: f.size, sourceSha256: await sha256Hex(f) };
+      if (!live()) return;
+      const stamp = (x) => { Object.assign(x.summary, { convertedAt: new Date().toISOString().slice(0, 19) + 'Z' }, source); return x; };
+      results.left--;
+      results.push({ name: f.name, r: stamp(r), again, stamp, checking: !!again });
+      if (results.saved && r.transactions.length) results.again = MORE;
       render();
+      if (r.transactions.length && !server) loadXl().catch(() => {}); // ready before a visitor goes offline
     } catch (e) {
-      results.push({ name: f.name, r: { transactions: [], summary: { transactions: 0, pages: 0, ocrPages: 0 } }, error: String(e.message || e) });
-      status(`${f.name}: ${e.message || e}`);
+      if (!live()) return;
+      results.left--;
+      results.push({ name: f.name, r: { transactions: [], summary: { transactions: 0, pages: 0, ocrPages: 0 } }, error: String(e.message || e), file: e instanceof FileProblem });
+      render();
+      status(e instanceof FileProblem ? e.message : `${f.name}: ${e.message || e}`);
       console.error(e);
       continue;
     }
   }
-  const n = results.reduce((k, x) => k + x.r.transactions.length, 0);
+  const count = () => results.reduce((k, x) => k + x.r.transactions.length, 0);
   const ev = (path) => { try { window.goatcounter && window.goatcounter.count({ path, title: path, event: true }); } catch (e) {} };
-  ev(n ? 'bsc-converted' : 'bsc-nothing-found');
+  let counted = false;
+  const todo = results.filter((x) => x.again);
+  if (todo.length) {
+    // the first reading is on the page with its downloads; keep checking the scan behind it
+    const n1 = count();
+    if (n1) { ev('bsc-converted'); counted = true; }
+    status(n1 ? `First reading: ${n1} transactions. You can download now, but ${todo.length > 1 ? `${todo.length} scans aren't` : "the scan isn't"} checked yet.${results.again && ` ${results.again}`}` : 'The first reading found no transactions.');
+    let stopped = false, stop;
+    const halt = new Promise((ok) => { stop = () => { stopped = true; ok(); }; });
+    const going = () => live() && !stopped;
+    const label = n1 ? (todo.length > 1 ? 'Stop, use these readings' : 'Stop, use this reading') : 'Stop';
+    const checks = job.checks = (async () => {
+      for (const x of todo) {
+        let better = null;
+        try { better = await x.again(going, (at) => { if (going()) showCheck(`Reading ${todo.length > 1 ? x.name : 'the scan'} again: ${at}.`, label, stop); }); }
+        catch (e) { console.warn('check failed, keeping the first reading', e); }
+        if (!going()) return;
+        if (better) {
+          if (x.saved && x.r.transactions.length) results.again = 'A later reading of your scan adds up and replaced the one you saved: download it again below.';
+          else if (results.saved) results.again = MORE;
+          x.r = x.stamp(better);
+        }
+        x.checking = false;
+        render();
+      }
+    })();
+    await Promise.race([checks, halt]);
+    if (!live()) return;
+    showCheck('');
+    todo.forEach((x) => { x.checking = false; x.again = null; });
+    render();
+  }
+  const n = count();
+  const failed = results.filter((x) => x.error);
+  if (failed.some((x) => x.file)) ev('bsc-file-not-opened');
+  if (n ? !counted : failed.length < results.length || !results.length) ev(n ? 'bsc-converted' : 'bsc-nothing-found');
   if (results.some((x) => x.r.summary.reconciled === false)) ev('bsc-not-reconciled');
   window.rentleyBankResults = results;
   if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
   if (offerHelp(true)) ev('bsc-help-shown');
-  const failed = results.filter((x) => x.error);
+  if (!n && failed.length && failed.every((x) => x.file)) {
+    status(failed.length === 1 ? failed[0].error : `None of the ${failed.length} files could be opened. See the reasons below.`);
+    return;
+  }
   if (!n && failed.length) {
     // a load or read error, not an empty statement: say so and offer a retry with the same files
-    $('#status').textContent = `The converter could not finish (${failed[0].error}). This is usually a slow or interrupted download. `;
+    $('#status').textContent = `The converter could not finish (${failed.find((x) => !x.file).error}). This is usually a slow or interrupted download. `;
     const a = document.createElement('a'); a.href = '#'; a.textContent = 'Try again';
-    a.addEventListener('click', (e) => { e.preventDefault(); handle(files); });
+    a.addEventListener('click', (e) => { e.preventDefault(); handle(given); });
     $('#status').append(a, '.');
     ev('bsc-load-failed');
     return;
   }
-  status(n ? `Done: ${n} transactions. Pick a format below.` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
+  // the verdict and the rows sit under the download notes, a long way down on a phone, so say it here too
+  const got = results.filter((x) => !x.error), sums = got.map((x) => x.r.summary.reconciled);
+  const verdict = got.some((x) => offTotals(x.r.summary)) ? (got.length > 1 ? ' At least one file prints totals that differ from its rows: see the red note below.' : " They add up to the printed balances, but the printed totals for money in or out differ. Compare them with your statement.")
+    : sums.every((v) => v === true) ? ' They add up to the printed balances or totals.'
+    : sums.includes(false) ? (got.length > 1 ? " At least one file doesn't add up to its printed balances or totals." : " They don't add up to the printed balances or totals.")
+    : got.length > 1 ? " Some files couldn't be checked against printed balances." : " They couldn't be checked against printed balances.";
+  status(n ? `Done: ${n} transactions.${verdict} ${results.again || 'Pick a format below.'}${failed.length ? ` ${failed.length === 1 ? 'One file was' : `${failed.length} files were`} not converted: see the reason below.` : ''}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
+  if (n) { const see = document.createElement('a'); see.href = '#results'; see.textContent = 'See the rows'; $('#status').append(' ', see, '.'); }
 }
 
 const drop = $('#drop');
-$('#file').addEventListener('change', (e) => handle([...e.target.files]));
+$('#file').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) handle(f); });
 ['dragover', 'dragenter'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', (e) => handle([...e.dataTransfer.files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || isImage(f))));
-document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => download(b.dataset.fmt).catch((e) => status('Export failed: ' + e.message))));
+drop.addEventListener('drop', (e) => { const f = [...e.dataTransfer.files]; if (f.length) handle(f); });
+document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => { const mine = results; download(b.dataset.fmt).catch((e) => { if (mine === results) status('Export failed: ' + e.message); }); }));
 $('#sample').addEventListener('click', async (e) => {
   e.preventDefault();
   const b = await fetch('/samples/sample-bank-statement.pdf').then((r) => r.blob());
