@@ -2,7 +2,8 @@
 (function(){
   var form=document.getElementById('find'),box=document.getElementById('link'),out=document.getElementById('found');
   if(!form)return;
-  var enc=encodeURIComponent;
+  var enc=function(s){return encodeURIComponent(s).replace(/'/g,'%27')};
+  var own=/^(app|api|feed|feeds|help|support|docs|blog|status|developers?)$/; // the platform's own addresses, not a company's
   // Each rule turns a parsed link into {name, slug, api} or {name, note}.
   function read(raw){
     raw=raw.trim(); if(!raw)return null;
@@ -24,11 +25,11 @@
     }
     if(h==='jobs.smartrecruiters.com'||h==='careers.smartrecruiters.com')return p[0]?{name:'SmartRecruiters',kind:'sr',slug:p[0],api:'https://api.smartrecruiters.com/v1/companies/'+enc(p[0])+'/postings?limit=100&offset=0'}:missing('SmartRecruiters');
     if(m=h.match(/^([a-z0-9-]+)\.jobs\.personio\.(de|com)$/))return {name:'Personio',kind:'personio',slug:m[1],api:'https://'+h+'/xml'};
-    if(m=h.match(/^([a-z0-9-]+)\.recruitee\.com$/))return {name:'Recruitee',kind:'recruitee',slug:m[1],api:'https://'+h+'/api/offers'};
-    if(m=h.match(/^([a-z0-9-]+)(\.[a-z]+)?\.teamtailor\.com$/))return {name:'Teamtailor',kind:'tt',slug:m[1],api:'https://'+h+'/jobs.rss'};
+    if(m=h.match(/^([a-z0-9-]+)\.recruitee\.com$/))return own.test(m[1])?missing('Recruitee'):{name:'Recruitee',kind:'recruitee',slug:m[1],api:'https://'+h+'/api/offers'};
+    if(m=h.match(/^([a-z0-9-]+)(\.[a-z]+)?\.teamtailor\.com$/))return own.test(m[1])?missing('Teamtailor'):{name:'Teamtailor',kind:'tt',slug:m[1],api:'https://'+h+'/jobs.rss'};
     if(h==='ats.rippling.com'){s=/^[a-z]{2}-[A-Z]{2}$/.test(p[0]||'')?p[1]:p[0];return s?{name:'Rippling',kind:'rippling',slug:s,api:'https://api.rippling.com/platform/api/ats/v1/board/'+enc(s)+'/jobs'}:missing('Rippling');}
-    if(m=h.match(/^([a-z0-9-]+)\.homerun\.co$/)){s=m[1]==='jobs'?'homerun':m[1];return {name:'Homerun',kind:'homerun',slug:s,api:'https://feed.homerun.co/'+enc(s)};}
-    if(m=h.match(/^([a-z0-9-]+)\.pinpointhq\.com$/))return {name:'Pinpoint',kind:'pinpoint',slug:m[1],api:'https://'+h+'/postings.json'};
+    if(m=h.match(/^([a-z0-9-]+)\.homerun\.co$/)){if(own.test(m[1]))return missing('Homerun');s=m[1]==='jobs'?'homerun':m[1];return {name:'Homerun',kind:'homerun',slug:s,api:'https://feed.homerun.co/'+enc(s)};}
+    if(m=h.match(/^([a-z0-9-]+)\.pinpointhq\.com$/))return own.test(m[1])?missing('Pinpoint'):{name:'Pinpoint',kind:'pinpoint',slug:m[1],api:'https://'+h+'/postings.json'};
     if(u.searchParams.get('gh_jid'))return {name:'Greenhouse',note:'The gh_jid in this link means Greenhouse, but the board name isn\u2019t in it. Open the page\u2019s source and search for \u201cgreenhouse\u201d: the name often follows \u201cfor=\u201d or \u201cboards/\u201d.'};
     return {note:'We don\u2019t recognise that address. Open one job on the careers page, press Apply, and paste the link you land on. If it still isn\u2019t one of the 11 below, that company uses another system.'};
   }
@@ -54,7 +55,7 @@
     if(!r){out.appendChild(el('p','That doesn\u2019t look like a web address. Try something like jobs.lever.co/palantir.'));return}
     if(r.note){out.appendChild(el('p',r.note));return}
     out.appendChild(el('p',r.name+', board name \u201c'+r.slug+'\u201d. The address for its open jobs:'));
-    var row=el('div',null,'got'),cmd='curl -s "'+r.api+'"',c=el('code',cmd),b=el('button','Copy');b.type='button';
+    var row=el('div',null,'got'),cmd="curl -s '"+r.api+"'",c=el('code',cmd),b=el('button','Copy');b.type='button';
     b.onclick=function(){var ok=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)},no=function(){var s=getSelection();s.selectAllChildren(c);b.textContent='Selected'};navigator.clipboard?navigator.clipboard.writeText(cmd).then(ok,no):no()};
     row.appendChild(c);row.appendChild(b);out.appendChild(row);
     var st=el('p',null,'live');out.appendChild(st);
