@@ -727,8 +727,8 @@ _PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay fr
 _PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic)\W+)?payment\W*$', re.I)
 _WAGES = re.compile(r'direct\s+dep|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
 
-_CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust|\bpayment\b', re.I)
-_TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b', re.I)
+_CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust', re.I)
+_TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b|\b(payment|sent|received)\s+(to|from)\b|\b(zelle|venmo|e-?transfer|ach|bill\s*pay)\b', re.I)
 
 
 def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
@@ -755,6 +755,11 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return False
     plain = ' '.join(heads)
     prev = bool(re.search(r'\bprevious\s+balance', plain, re.I))
+    # without a card payment, only refunds, credits and plain payments may lower what is owed, and nothing is transferred
+    if not paid and (any(_TRANSFERS.search(t['description']) for t in rows) or any(re.match(r'\W*((?!card\b|visa\b)[a-z]+\s+){1,3}account\W*$', x, re.I) for x in above)):
+        return False
+    if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
+        return None if title and prev and len(raises) > len(lowers) else False
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
         return True if prev else None
     pays = any(_BANK_OUT.search(t['description']) or _PAID_CARD.search(t['description']) and _CARD_NAME.search(t['description']) for t in lowers)      # 'Credit card payment - thank you' stands on both ends of it
@@ -762,10 +767,6 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     maybe = any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above)      # 'ACME CARDS LTD' is a customer
     both = prev and bool(re.search(r'\bnew\s+balance', plain, re.I))
     more = len(raises) > len(lowers)
-    # without a payment, only refunds and credits may lower what is owed on a card
-    if not paid and (any(_TRANSFERS.search(t['description']) for t in rows)
-                     or any(not _CARD_CREDIT.search(t['description']) for t in lowers)):
-        return None if title and prev and more and not _TRANSFERS.search(' '.join(t['description'] for t in rows)) else False
     if refunds and not paid:
         return False
     if pays:
@@ -963,7 +964,6 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     daily_bal = False
     tbl_closed = False      # after the closing balance / Totals line, undated lines with amounts are summary text, not rows
     pending_sec = False     # under a 'Pending transactions' heading
-    pend_hdr = None
     after_total = False     # after a section's 'Total ...' line, until the next dated row
     for pi, lines in enumerate(page_lines):
         prev_y = None; last_cont = None
@@ -980,9 +980,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 if pending_sec:
                     # the pending table's own header, or the next table's: 'Posted Date  Description  Amount'
                     h = ' '.join(w.t for w in l).lower()
-                    if re.match(r'\W*post(ed|ing)?\s+date', h) or pend_hdr and h != pend_hdr and re.search(r'\bpost', h):
+                    if re.match(r'\W*post(ed|ing)?\s+date', h) or txs and txs[-1].get('_held') and txs[-1]['page'] == pi + 1:      # a new table on the same page
                         pending_sec = False; cur = None
-                    pend_hdr = pend_hdr or h
                 continue
             if cols and cols[0][0] == 'ref' and not check_summary and len(l) > 2 and _CHECK_NO.match(l[0].t) and _date_parts(l, 1):
                 n = _date_parts(l, 1)[3]
@@ -1004,10 +1003,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             if NOT_TX.search(text) and not (l and _date_parts(l, 0)):
                 continue        # fee/loan summary lines: 'Total Overdraft Fees $0.00 $20.00', 'Credit Limit $5,800.00'
             if _PEND_HEAD.match(text):
-                pending_sec = True; pend_hdr = None; cur = None; continue
+                pending_sec = True; cur = None; continue
             if pending_sec:
-                plain_ = _HEAD_DATES.sub(' ', text).strip()
-                if _PEND_NONE.match(text) or not _date_parts(l, 0) and not re.search(r'[.,]\d\d\b(?![./]\d)', text) and not re.search(r'\bpending\b', text, re.I) \
+                bare = re.sub(r'\W*[$£€]?\s?\d[\d,.]*[.,]\d\d\b(?![./]\d)\W*$', '', text)       # 'Deposits and additions $300.00'
+                plain_ = _HEAD_DATES.sub(' ', bare).strip()
+                if _PEND_NONE.match(text) or not _date_parts(l, 0) and not re.search(r'[.,]\d\d\b(?![./]\d)', bare) and not re.search(r'\bpending\b', text, re.I) \
                         and (_POST_HEAD.match(plain_) or CREDIT_SEC.match(text) or DEBIT_SEC.match(text)):
                     pending_sec = False; cur = None
                     if _PEND_NONE.match(text):
@@ -1513,6 +1513,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     t['note'] = _PEND_IN
         elif abs(opening + flip * (total - held) - closing) < 0.01:
             total = round(total - held, 2)
+        else:
+            for t in txs:
+                t.pop('_held', None)        # it adds up neither way: leave nothing out, the notes stay
     if opening is not None and closing is not None:
         # a card statement's balance is money owed: purchases (negative here) raise it
         expect = opening - total if is_card and not has_bal_col else opening + total     # (with a balance column it is already turned round)
