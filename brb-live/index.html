@@ -143,6 +143,6 @@ $('drag').onclick=function(e){e.preventDefault();$('dm').textContent='Hold the m
 $('copy').onclick=function(){var b=$('copy');$('u').select();(navigator.clipboard?navigator.clipboard.writeText($('u').value):Promise.reject()).catch(function(){document.execCommand('copy')}).then(function(){b.textContent='Copied. Paste it into OBS';setTimeout(function(){b.textContent='Copy the address for OBS'},4000)});if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'brb-live-copy',title:'Copied the free OBS address',event:true})}
 })();
 </script>
-<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="/visits.js"></script>
 </body>
 </html>
