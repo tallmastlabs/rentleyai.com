@@ -31,7 +31,7 @@ pre { background:var(--line); padding:12px; border-radius:8px; overflow-x:auto; 
 <p class="tryit" style="border-left:4px solid currentColor;padding:8px 12px;margin:16px 0"><b>Try it on your own PDF:</b> <a href="https://apify.com/rentley/pdf-tables?src=crewai-pdf-tool" data-goatcounter-click="tryit-crewai-pdf-tool">open PDF Text Extractor on Apify</a>. Apify's free plan includes $5 of usage a month, enough for about 2,500 text PDFs.</p>
 <h2>1. The tool</h2>
 <p>It uses CrewAI's <a href="https://docs.crewai.com/en/tools/automation/apifyactorstool">ApifyActorsTool</a>, which reads the Actor's input schema itself, so the agent knows to pass <code>urls</code>. Set <code>APIFY_API_TOKEN</code> in your environment first.</p>
-<pre><code>pip install crewai-tools
+<pre><code>pip install crewai-tools langchain-apify
 
 from crewai_tools import ApifyActorsTool
 

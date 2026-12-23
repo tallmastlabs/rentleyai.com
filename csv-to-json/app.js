@@ -18,13 +18,14 @@ function sniffDelimiter(text) {
 function parseCsv(text, delimiter) {
   text = text.replace(/^﻿/, '');
   const d = delimiter || sniffDelimiter(text);
-  const rows = []; let row = []; let cell = ''; let q = false;
+  const rows = []; let row = []; let cell = ''; let q = false; let line = 1; let openLine = 0;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
+    if (c === '\r' || (c === '\n' && text[i - 1] !== '\r')) line++;
     if (q) {
       if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
       else cell += c;
-    } else if (c === '"' && cell === '') q = true;
+    } else if (c === '"' && cell === '') { q = true; openLine = line; }
     else if (c === d) { row.push(cell); cell = ''; }
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++;
@@ -34,14 +35,14 @@ function parseCsv(text, delimiter) {
     } else cell += c;
   }
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-  if (!rows.length) return { head: [], rows: [], delimiter: d };
+  if (!rows.length) return { head: [], rows: [], delimiter: d, openLine: q ? openLine : 0 };
   const seen = new Map();
   const head = rows[0].map((h, i) => {
     let name = h.trim() || `column${i + 1}`;
     const n = seen.get(name) || 0; seen.set(name, n + 1);
     return n ? `${name}_${n + 1}` : name;
   });
-  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d };
+  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0 };
 }
 
 
@@ -101,7 +102,7 @@ function convert(text, o) {
   let out;
   if (o.shape === 'lines') out = data.map((x) => JSON.stringify(x)).join('\n');
   else out = JSON.stringify(data, null, o.pretty ? 2 : 0);
-  return { out, rows: rows.length, cols: p.head.length, delimiter: p.delimiter };
+  return { out, rows: rows.length, cols: p.head.length, delimiter: p.delimiter, openLine: p.openLine };
 }
 const NAMES = { ',': 'comma', ';': 'semicolon', '\t': 'tab', '|': 'pipe' };
 function run() {
@@ -113,7 +114,8 @@ function run() {
   const big = r.out.length > 2e6;
   $('#out').value = big ? r.out.slice(0, 2e6) + '\n… (preview cut at 2 MB; Download has everything)' : r.out;
   window.__last = r.out;
-  $('#status').textContent = `${r.rows.toLocaleString()} rows, ${r.cols} columns, ${NAMES[r.delimiter] || 'custom'} separated. Took ${Math.round(performance.now() - t0)} ms.`;
+  const open = r.openLine ? `Check your file: the quote mark opened on line ${r.openLine.toLocaleString()} is never closed, so every line after it went into that one cell. Fix that line and try again. ` : '';
+  $('#status').textContent = open + `${r.rows.toLocaleString()} rows, ${r.cols} columns, ${NAMES[r.delimiter] || 'custom'} separated. Took ${Math.round(performance.now() - t0)} ms.`;
   if (!sent && r.rows) { sent = true; ev('csvjson-convert'); }
 }
 for (const id of ['#shape', '#types', '#nest', '#pretty', '#skipempty', '#delim']) $(id).onchange = run;

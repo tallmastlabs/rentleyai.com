@@ -19,13 +19,14 @@ function sniffDelimiter(text) {
 function parseCsv(text, delimiter) {
   text = text.replace(/^﻿/, '');
   const d = delimiter || sniffDelimiter(text);
-  const rows = []; let row = []; let cell = ''; let q = false;
+  const rows = []; let row = []; let cell = ''; let q = false; let line = 1; let openLine = 0;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
+    if (c === '\r' || (c === '\n' && text[i - 1] !== '\r')) line++;
     if (q) {
       if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
       else cell += c;
-    } else if (c === '"' && cell === '') q = true;
+    } else if (c === '"' && cell === '') { q = true; openLine = line; }
     else if (c === d) { row.push(cell); cell = ''; }
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++;
@@ -35,14 +36,14 @@ function parseCsv(text, delimiter) {
     } else cell += c;
   }
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-  if (!rows.length) return { head: [], rows: [], delimiter: d };
+  if (!rows.length) return { head: [], rows: [], delimiter: d, openLine: q ? openLine : 0 };
   const seen = new Map();
   const head = rows[0].map((h, i) => {
     let name = h.trim() || `column${i + 1}`;
     const n = seen.get(name) || 0; seen.set(name, n + 1);
     return n ? `${name}_${n + 1}` : name;
   });
-  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d };
+  return { head, rows: rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))), delimiter: d, openLine: q ? openLine : 0 };
 }
 
 
@@ -128,7 +129,7 @@ function convert(text, o) {
     return o.nest && o.mode !== 'attributes' ? nest(x) : x;
   });
   const r = toXml(rows, { root: o.root, item: xmlName(o.row || 'row', new Map()), attrPrefix: '@', textKey: '\u0000none', indent: o.indent, nulls: 'empty', decl: o.decl });
-  return { ...r, count: rows.length, cols: p.head.length, delimiter: p.delimiter };
+  return { ...r, count: rows.length, cols: p.head.length, delimiter: p.delimiter, openLine: p.openLine };
 }
 const opts = () => ({ delim: $('#delim').value, root: $('#root').value.trim() || 'rows', row: $('#row').value.trim() || 'row', mode: $('#mode').value, empty: $('#empty').value, nest: $('#nest').checked, indent: Number($('#indent').value), decl: $('#decl').checked });
 let last = '', base = 'data';
@@ -141,7 +142,8 @@ function run() {
   last = r.xml;
   $('#out').value = last.length > 2e6 ? last.slice(0, 2e6) + '\n… (preview cut at 2 MB; Download has everything)' : last;
   const ren = [...r.renamed].slice(0, 5).map(([a, b]) => `"${a}" → ${b}`).join(', ');
-  $('#status').textContent = `${r.count.toLocaleString()} rows, ${r.cols} columns (${DN[r.delimiter] || 'custom'}-separated), done in ${Math.round(performance.now() - t0)} ms.` + (r.renamed.size ? ` Column names that aren't legal XML names were renamed: ${ren}${r.renamed.size > 5 ? ' …' : ''}.` : '');
+  const open = r.openLine ? `Check your file: the quote mark opened on line ${r.openLine.toLocaleString()} is never closed, so every line after it went into that one cell. Fix that line and try again. ` : '';
+  $('#status').textContent = open + `${r.count.toLocaleString()} rows, ${r.cols} columns (${DN[r.delimiter] || 'custom'}-separated), done in ${Math.round(performance.now() - t0)} ms.` + (r.renamed.size ? ` Column names that aren't legal XML names were renamed: ${ren}${r.renamed.size > 5 ? ' …' : ''}.` : '');
   $('#dl').disabled = $('#copy').disabled = false;
   if (!sent) { sent = true; ev('csv2xml-convert'); }
 }
