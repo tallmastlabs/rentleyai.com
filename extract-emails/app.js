@@ -4,8 +4,9 @@ const ev = (n) => { try { window.goatcounter?.count?.({ path: n, title: n, event
 let sent = false;
 const IMG = /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)$/i;
 // Latin letters with accents count as part of an address; other scripts don't, so 联系a@b.com still gives a@b.com.
-// | / { } and * are allowed in an address on paper, but in real text they stand between or around addresses.
-const RE = /(?<![\p{Script=Latin}0-9.!#$%&'+=?^_`~-])[\p{Script=Latin}0-9!#$%&'+=?^_`~-]+(?:\.[\p{Script=Latin}0-9!#$%&'+=?^_`~-]+)*@(?:[\p{Script=Latin}0-9](?:[\p{Script=Latin}0-9-]{0,61}[\p{Script=Latin}0-9])?\.)+(?:xn--[A-Za-z0-9-]{1,57}[A-Za-z0-9]|[A-Za-z]{2,24})(?![\p{Script=Latin}0-9_])/gu;
+// | / { } are allowed in an address on paper, but in real text they stand between or around addresses.
+// * stays inside one, so a masked j***n@x.com isn't cut to n@x.com, but not in front (**bold@x.com**).
+const RE = /(?<![\p{Script=Latin}0-9.!#$%&'+=?^_`~-])[\p{Script=Latin}0-9!#$%&'*+=?^_`~-]+(?:\.[\p{Script=Latin}0-9!#$%&'*+=?^_`~-]+)*@(?:[\p{Script=Latin}0-9](?:[\p{Script=Latin}0-9-]{0,61}[\p{Script=Latin}0-9])?\.)+(?:xn--[A-Za-z0-9-]{1,57}[A-Za-z0-9]|[A-Za-z]{2,24})(?![\p{Script=Latin}0-9_])/gu;
 
 function decode(t) {
   return t.replace(/%40/gi, '@').replace(/&#0*64;|&#x0*40;|&commat;/gi, '@').replace(/&#0*46;|&#x0*2e;|&period;/gi, '.')
@@ -15,7 +16,7 @@ function decode(t) {
 function extract(text, o) {
   const found = new Map(); let total = 0;
   for (const m of decode(text).normalize('NFC').matchAll(RE)) {
-    let e = m[0].replace(/^mailto:/i, '').replace(/^['`=]+|[.'`]+$/g, '');
+    let e = m[0].replace(/^mailto:/i, '').replace(/^['`=*]+|[.'`]+$/g, '');
     const [local, domain] = [e.slice(0, e.lastIndexOf('@')), e.slice(e.lastIndexOf('@') + 1)];
     if (!local || IMG.test(e) || /^\d+x$/i.test(local)) continue;
     if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) continue;
