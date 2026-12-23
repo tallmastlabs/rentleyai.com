@@ -126,13 +126,33 @@ function deskew(canvas) {
   return out;
 }
 
+// pdf.js waits for a screen update between drawing steps, and browsers stop those for a tab that isn't shown. While a page
+// is drawn for OCR, go on without one when the tab is hidden or none comes within half a second. (pdf.js's 'print' mode
+// doesn't wait either, but it leaves out marks meant for the screen only, such as a black box over a name.)
+async function draw(render) {
+  const real = window.requestAnimationFrame;
+  window.requestAnimationFrame = (step) => {
+    let timer, done = false;
+    const go = () => {
+      if (done) return;
+      done = true; clearTimeout(timer); document.removeEventListener('visibilitychange', hidden);
+      step(performance.now());
+    };
+    const hidden = () => { if (document.hidden) { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); go(); }; c.port2.postMessage(0); } };
+    document.addEventListener('visibilitychange', hidden);
+    timer = setTimeout(go, 500);
+    hidden();
+    return real.call(window, go);
+  };
+  try { return await render(); } finally { window.requestAnimationFrame = real; }
+}
+
 async function ocrPage(page, dpi = 300, kind = 'best', say = status) {
   const scale = dpi / 72;
   const vp = page.getViewport({ scale });
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
-  // 'print' draws without waiting for screen updates, so a scan keeps going while the visitor looks at another tab
-  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp, intent: 'print' }).promise;
+  await draw(() => page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise);
   const w = await loadTess(kind, say);
   const { data } = await w.recognize(deskew(canvas), {}, { tsv: true });
   const words = [];
