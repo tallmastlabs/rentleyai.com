@@ -176,6 +176,7 @@ for t in ('EXAMPLE BANK', 'EXAMPLE CHECKING', 'EXAMPLE BANK VISA DEBIT CARD ACCO
 x = way('EXAMPLE BANK', [row('03/06', 'CREDIT CARD PAYMENT THANK YOU', '-100.00'), row('03/13', 'PAYROLL ACME', '187.46')], words=('Opening Balance', 'Closing Balance'))
 ok('bank account that pays a card', x[0] == 'bank' and x[2] == [-100, 187.46], x)
 x = way('EXAMPLE BANK', [row('03/06', 'PAYMENT RECEIVED FROM J DOE', '187.46'), row('03/13', 'RENT', '-100.00')]); ok('payment received by a business', x == ('bank', True, [187.46, -100]), x)
+x = way('ACME CARDS LTD', [row('03/06', 'RENT', '-100.00'), row('03/13', 'CUSTOMER PAYMENT', '187.46')]); ok('a customer called Cards', x == ('bank', True, [-100, 187.46]), x)
 r = parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Posted transactions', row('03/01', 'CAFE', '-5.00'), 'Closing Balance 495.00', 'Pending transactions', row('03/09', 'HOTEL HOLD', '-75.00')])
 ok('a pending row is read', [t['amount'] for t in r['transactions']] == [-5, -75], r['transactions'])
 for f in ('quickbooks', 'xero', 'ofx'):

@@ -714,7 +714,7 @@ def _money_owed(txs, opening, lines):
 _MONEY_IN = re.compile(r'^(direct\s+dep|((mobile|cash|atm|check|cheque|opening|initial|online|remote)\s+)*deposit\b|payroll|salary|wages|refund\b|interest\s+(paid|earned|credit)|credit\s+interest|incoming\b|transfer\s+from\b)', re.I)
 
 
-_CARD_NAME = re.compile(r'\b(visa|master\s?card|american\s+express|amex|discover|diners|cards?)\b', re.I)
+_CARD_NAME = re.compile(r'\b(visa|master\s?card|american\s+express|amex|discover\s+(card|it)|diners\s+club)\b', re.I)
 _NOT_CARD = re.compile(r'\b(debit|prepaid|pre-paid|gift|lost|stolen|call|protect|apply|offer)\b', re.I)
 _PAID_CARD = re.compile(r'payment.*thank\s*you|thank\s*you.*payment|payment\s+received', re.I)
 
@@ -736,6 +736,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return False
     named = any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) \
         or any(re.match(r'\W*purchases?\b', x, re.I) for x in heads)
+    maybe = any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above)      # 'ACME CARDS LTD' is a customer
     both = bool(re.search(r'\bprevious\s+balance', plain, re.I) and re.search(r'\bnew\s+balance', plain, re.I))
     bank = any(_BANK_IN.search(t['description']) for t in raises) or any(_BANK_OUT.search(t['description']) for t in lowers) \
         or any(_DEBIT_HEAD.match(x) for x in heads)
@@ -743,9 +744,10 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return True
     if bank or _BANK_WORDS.search(plain):
         return None if paid and (named or both) else False
-    if paid and (named or both) or named and both:
+    more = len(raises) > len(lowers)
+    if paid and (named or both) or named and both and more:
         return True
-    return None if paid or named and not has_bal_col or both and not has_bal_col and len(raises) > len(lowers) else False
+    return None if paid or not has_bal_col and (named or both and (maybe or more)) else False
 
 
 def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
