@@ -92,16 +92,19 @@
   };
 
   /* ---- panel ---- */
+  let skipped = false; // after a tap that skips ahead, the next question is answered with the buttons only
   function panel(h, p, btns, two, hold) { // hold: a moment before the buttons work, for fingers still tapping
-    $('h').textContent = h; $('p').textContent = p || ''; $('sent').textContent = ''; $('sign').hidden = true; const b = $('btns'); b.textContent = ''; b.className = two ? 'two' : '';
+    $('h').textContent = h; $('p').textContent = p || ''; $('sent').textContent = ''; $('sign').hidden = true; const b = $('btns'), born = now(); b.textContent = ''; b.className = two ? 'two' : '';
     for (const [txt, cls, fn] of btns || []) { const e = document.createElement('button'); e.type = 'button'; e.textContent = txt; e.className = cls; if (hold) { e.disabled = true; setTimeout(() => { e.disabled = false; }, 600); } e.onclick = () => { wake(); fn(e); }; b.append(e); }
-    for (const [id, i] of [['hitL', 0], ['hitR', 1]]) { $(id).hidden = !two; $(id).onclick = two ? () => b.children[i] && b.children[i].click() : null; }
+    for (const [id, i] of [['hitL', 0], ['hitR', 1]]) { $(id).hidden = !two || skipped; $(id).onclick = two ? () => now() - born > .6 && b.children[i] && b.children[i].click() : null; }
+    skipped = false;
   }
   const ask = (h, p) => new Promise(r => { let done = 0; const f = w => () => { if (done++) return; panel(h, ''); r(w); }; panel(h, p, [['Me', 'you', f('you')], [pal, 'them', f('them')]], true); });
 
   async function questions(first) {
     me = []; const st = load(), sp = QUIET ? 2.5 : (st.own || []).length || st.last ? 1.8 : 1.2; // quicker once they know it; a tap on the picture skips ahead
-    const wait = s => Promise.race([new Promise(r => setTimeout(r, s / sp * 1000)), new Promise(r => $('pic').addEventListener('pointerdown', r, { once: true }))]);
+    const wait = s => Promise.race([new Promise(r => setTimeout(r, s / sp * 1000)), new Promise(r => { skip = () => { skipped = true; r(); }; })]);
+    $('pic').onpointerdown = () => skip && skip(); let skip = null;
     show((t, w) => stand(t, w)); me[0] = await ask('Who drove?', first); count(caseIn ? 'witness-start' : 'start');
     S.hop(); show((t, w) => stand(t * sp, w, me[0])); await wait(1.25); S.drive();
     show((t, w) => { const e = A.ez(t * sp / 1.5); night(me, w, { cx: 490 - 60 * e, shop: 1300 - 970 * e, off: e * 1100, spin: e * 20, moving: e < 1 }); A.cam(w, 'YOUR STORY', 0); }); await wait(1.55); S.talk();
