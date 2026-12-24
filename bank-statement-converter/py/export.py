@@ -76,7 +76,7 @@ def by_account(files):
         b, best = u['summary'], None
         for g in out:
             a = g['summary']
-            if g['card'] != u['card'] or a.get('currency') != b.get('currency'):
+            if a.get('keepApart') or b.get('keepApart') or g['card'] != u['card'] or a.get('currency') != b.get('currency'):
                 continue
             if a.get('accountCheck') and b.get('accountCheck') and a['accountCheck'] != b['accountCheck']:
                 continue        # the same last four digits, but another number
@@ -147,6 +147,17 @@ def notes(files, fmt):
     if unk:
         out.append("We couldn't tell the currency from the statement, so " + ('the OFX file says' if len(groups) == 1 else ' and '.join(unk[:3]) + (f' and {len(unk) - 3} more' if len(unk) > 3 else '')
                    + (' say' if len(unk) > 1 else ' says')) + ' US dollars.')
+    return out
+
+
+def overview(files):
+    """What the reader compares with the top of the statement before anything is saved: one entry for each account we found."""
+    out = []
+    for g in by_account(files):
+        s, txs = g['summary'], _posted(g['txs'])
+        days = sorted(t['date'] for t in txs if t['date'])
+        out.append({'names': g['names'], 'part': g['part'], 'ending': s.get('accountEnding'), 'name': s.get('accountName'), 'card': g['card'], 'currency': s.get('currency'),
+                    'first': days[0] if days else None, 'last': days[-1] if days else None, 'rows': len(txs), 'pending': len(g['txs']) - len(txs)})
     return out
 
 

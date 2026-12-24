@@ -53,6 +53,8 @@ _ACCOUNT = re.compile(r'^\W*(?:\w+\W+){0,3}(checking|savings|current|money\s+mar
 _LEFT = re.compile(r'\b(available|avail|remaining|left|unused)\b', re.I)
 _PERIOD = re.compile(r'\b(period|statement|from|between|through|thru|to|ending|closing|activity|beginning|opening|date|as\s+of|zeitraum|du|vom)\b|[-–]', re.I)
 _COPY = re.compile(r'\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownloaded\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b', re.I)
+# 'Pine Street Store Card', 'Visa Platinum' as a title; not 'Debit Card Purchases' or 'Card number'
+_CARDTITLE = re.compile(r'^\W*(?!.*\b(?:debit|atm|check|bank|purchases?|payments?|transactions?|activity|fees?|withdrawals?|deposits?)\b)(?:[^\W\d_][\w&.\'-]*\s+){0,4}?(?:card|visa|master\s?card|american\s+express|amex)\b', re.I)
 _OPENS = re.compile(r'\b(opening|previous|beginning|starting|prior|last)\s+(statement\s+)?balance\b|\b(brought|balance)\s+forward\b', re.I)
 _TOTAL_IN = re.compile(r'^\W*(total\s+(of\s+)?)?(all\s+|other\s+)?(deposits|credits|money\s+in|paid\s+in|additions|receipts|payments\s*(and|&|,)\s*(other\s+)?credits|deposits\s*(and|&|/)\s*(other\s+)?(credits|additions))\W*(?=[-+(]?\W?\d|$)', re.I)
 _TOTAL_OUT = re.compile(r'^\W*(total\s+(of\s+)?)?(all\s+|other\s+|new\s+)?(withdrawals|debits|money\s+out|paid\s+out|purchases|charges|subtractions|withdrawals\s*(and|&|/)\s*(other\s+)?(debits|subtractions))\W*(?=[-+(]?\W?\d|$)', re.I)
@@ -71,6 +73,8 @@ _HOLDS = re.compile(r'[(\[]\s*%s\s*[)\]]' % _ONHOLD, re.I)
 _HOLDLINE = re.compile(r'^\W*%s\W*$' % _ONHOLD, re.I)
 _HOLDEND = re.compile(r'\b%s\W*$' % _ONHOLD, re.I)
 _NOTYET = re.compile(r'\b(?:pending|unposted|not\s+yet\s+(?:posted|cleared|settled|booked)|unsettled|uncleared|pre-?\s?auth(?:ori[sz](?:ed|ation))?|awaiting(?:\s+\w+)?)\W*$', re.I)
+# 'PENDING DEBIT CARD PURCHASE', 'ON HOLD - FERN HOTEL', 'DECLINED - FERN HOTEL': the row begins with what it is waiting for. 'DECLINED TRANSACTION FEE' was booked
+_HOLDHEAD = re.compile(r'^\W*(?:(?:pending|unposted|not\s+(?:yet\s+)?(?:posted|cleared|settled|booked)|unsettled|uncleared|on[- ]hold|awaiting|pre-?\s?auth(?:ori[sz](?:ed|ation))?|(?:temp(?:orary)?|card|auth(?:ori[sz]ation)?)\s+hold|declined|cancell?ed|void(?:ed)?|rejected|memo[- ]?post(?:ed)?)\b|(?:hold|held|authori[sz](?:ed|ation)|auth|processing|scheduled|failed|refused|reserved|in\s+progress)\s*(?:[-–—:/|]|\)))(?!.*\b(?:fees?|charges?|releas\w*)\W*$)', re.I)
 _STATED = re.compile(r'^\W*%s\W*$' % _STATE, re.I)
 _ENDSTATE = re.compile(r'(?:^\W*%s\b|\b%s\W*$)' % (_STATE, _STATE), re.I)
 _ISDONE, _ISOPEN = re.compile(r'^\W*(is\s+)?(posted|cleared|settled|booked|completed?|processed)\W*$', re.I), re.compile(r'^\W*(is\s+)?(pending|on\s+hold|held|hold|unposted|uncleared)\W*$', re.I)
@@ -79,7 +83,7 @@ _ACCOL = re.compile(r'^\W*(((from|to|your|bank)\W+)?(account|acct|a/c|card)|shar
 _DONE = re.compile(r'^\W*(posted|cleared|completed?|settled|booked|paid|done|processed|success(ful)?|executed|final(i[sz]ed)?|confirmed|reconciled|ok|yes|approved|closed)\W*$', re.I)
 _RECAP = re.compile(r'\b(already\s+)?included\s+(above|in\s+(the\s+)?(above|total|activity|transactions))|\bincluded\s+above\b|\bfor\s+(your\s+)?information\s+only\b|\bmemo\s+(items|only)\b|\b(repeated|listed)\s+(from\s+)?above\b', re.I)
 _ISO = set('AED ARS AUD BDT BGN BHD BRL CAD CHF CLP CNY COP CRC CZK DKK DOP EGP EUR FJD GBP GEL GHS HKD HRK HUF IDR ILS INR ISK JMD JOD JPY KES KRW KWD KZT LBP LKR MAD MOP MUR MXN MYR NGN NOK NPR NZD OMR PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SEK SGD THB TND TRY TTD TWD TZS UAH UGX USD UYU VND XAF XCD XOF XPF ZAR ZMW'.split())
-_ACCWORD = r'account|acct|statement|chequing|checking|savings|current|card'
+_ACCWORD = r'account|acct|statement|chequing|checking|savings|current|card|mastercard|visa|amex'
 _ACCT = re.compile(r'\b(?:account|acct|a/c|konto|compte)\b\W*(?:number|no\.?|#|ending(?:\s+in)?|num|nummer)\W*((?:[xX*•]+[\s-]*)*\d[\dxX*•\s-]{2,24}\d)', re.I)
 
 E0 = 0.006
@@ -172,7 +176,9 @@ def _date(t, n=1):
 
 
 def _year(y):
-    return None if not y else int(y) if len(y) == 4 else 2000 + int(y)
+    if not y or len(y) == 4:
+        return int(y) if y else None
+    return 2000 + int(y) if 2000 + int(y) <= dt.date.today().year + 1 else 1900 + int(y)
 
 
 def _money(ws, page, li, y):
@@ -258,7 +264,7 @@ class _Look:
             tiny = [w for w in p if w.y1 - w.y0 < 1.0]
             ls = _lines([w for w in p if not (len(tiny) >= 10 and w.y1 - w.y0 < 1.0) and w.t != 'blank'])
             for l in ls:        # 'Date (YY/MM/DD)' above them: 26/03/30 is the 30th of March
-                if re.search(r'\byy\s?[/.\-]\s?mm\s?[/.\-]\s?dd\b', l['t'], re.I):
+                if re.search(r'\b(?:yy|y)\s?[/.\-]\s?mm?\s?[/.\-]\s?dd?\b', l['t'], re.I):
                     self.year1st = True
                 elif _FORMAT.search(l['t']):
                     self.year1st = False
@@ -652,6 +658,24 @@ class _Look:
                     if got:
                         spans.append(min(got, key=lambda x: x[1] - x[0]))      # 12/01/25 - 12/31/25 is December, not most of a year
         self.spans += spans
+        # 24/06/26 under 'Statement Date: 2024-06-30': a year at the wrong end of the date is years away from the statement's own
+        if not free:
+            at, own = {(t.page, t.line) for t in self.spot.values()}, []
+            for pi, li, d, text in full:
+                if (pi, li) in at or _COPY.search(text) or not re.search(r'\b(statement|period|closing|ending|as\s+of)\b', text, re.I) or re.search(r'\b(payment|due|next|matur\w*)\b', text, re.I):
+                    continue
+                for day, mon in d[2]:
+                    try:
+                        own.append(dt.date(d[3], mon, day))
+                    except ValueError:
+                        pass
+            if own:
+                far = [i for d, i in rows if not any(-46 <= (e - d).days <= 400 for e in own)]
+                if far:
+                    self.doubt('date', "The date is years away from the date the statement prints for itself." if len(far) == len(rows) else "This row's date is far from the date the statement prints for itself.", far, self.tx[far[0]]['page'], ask=True)
+        late = [i for d, i in rows if d > dt.date.today() + dt.timedelta(45)]
+        if late:
+            self.doubt('date', "This date lies in the future.", late, self.tx[late[0]]['page'], ask=True)
         # the statement's first and last day, where its balances name them
         since, until = [], []
         for pi, li, d, text in full:
@@ -1443,6 +1467,9 @@ class _Look:
                 m = re.match(r'^\W*?([*†‡§¶#^~+°]+|\(?\d\)|[¹²³])\s*([^\W\d_].*)', l['t'])
                 if m:
                     found[m[1]].append((pi, m[2]))
+                m = re.match(r'^\s*[(\[]([A-Z]{1,3})[)\]]\s*([^\W\d_].*)', l['t'])     # '(E) Not yet posted'
+                if m:
+                    found[m[1]].append((pi, m[2]))
                 for m in re.finditer(r"(?:^|[\s,;(])['\"]?([A-Z]{1,3}|[*†‡§¶#^~+°]+)['\"]?\s*(?:=|:|[-–—]|\bmeans\b|\bindicates?\b)\s*([^\W\d_](?:(?!\s+['\"]?[A-Z]{1,3}['\"]?\s*[=:])[^=;,:])*)", l['t']):
                     found[m[1]].append((pi, m[2]))
         waits = lambda x: bool(_WAITING.search(x) or _WAITS.match(x) or _STATED.match(x))
@@ -1476,7 +1503,7 @@ class _Look:
                     ask.add(i)
             text = ' '.join(ws[k].t for k in free)
             for k in free:
-                for mark in {ws[k].t.strip('[]'), (re.search(r'(?<=\w)([*†‡§¶^~+°]+|[¹²³]|\(\d\))$', ws[k].t) or [''])[0]} & set(notes):
+                for mark in {ws[k].t.strip('[]'), ws[k].t.strip('[]()'), (re.search(r'(?<=\w)([*†‡§¶^~+°]+|[¹²³]|\(\d\))$', ws[k].t) or [''])[0]} & set(notes):
                     groups[mark].add(i)
                     if waits(notes[mark]):
                         ask.add(i)
@@ -1493,7 +1520,7 @@ class _Look:
                         ask.add(i)
             if _ENDSTATE.search(text):
                 groups['state'].add(i)
-            if _HOLDS.search(text) or _NOTYET.search(text) or _HOLDEND.search(text) and self._left_balance([i]):
+            if _HOLDS.search(text) or _NOTYET.search(text) or _HOLDHEAD.match(text) or _HOLDEND.search(text) and self._left_balance([i]):
                 ask.add(i)
             # a line of its own under the row
             for k in range(li + 1, min(li + 4, len(self.lines[pi]))):
@@ -1679,6 +1706,8 @@ class _Look:
                         continue
                     for m in _TITLED.finditer(l['t']):
                         (got if (pi, li) < at[0][:2] else late).append(('n', re.sub(r'(?<!\d)0+(?=\d)', '', m[2]).upper()) if m[2] else ('w', m[1].lower()))
+                    if _CARDTITLE.match(l['t']):
+                        (got if (pi, li) < at[0][:2] else late).append(('w', 'card'))
             for k in 'nw':
                 names, new = {x for x in got + late if x[0] == k}, {x for x in late if x[0] == k} - set(got)
                 if new and len(names) > 1 and not any(d['kind'] == 'account' and d.get('account') == acc for d in self.doubts):

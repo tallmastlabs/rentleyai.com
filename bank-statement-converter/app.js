@@ -508,7 +508,9 @@ ${question(x, n)}${plain ? '' : review.questions(x, n)}${results.length > 1 && t
   pictures();
   box.querySelectorAll('.wrap, .pic').forEach((w, i) => { if (at[i]) [w.scrollLeft, w.scrollTop] = at[i]; });
   if (down) window.scrollTo(0, down);
-  $('#downloads').hidden = results.some(held) || same.open.length > 0 || !results.some((x) => !x.out && x.r.transactions.length);
+  const wait = results.some(held) || same.open.length > 0 || !results.some((x) => !x.out && x.r.transactions.length), last = wait ? null : whose(same);
+  if (last && !last.agreed) box.insertAdjacentHTML('afterbegin', review.overview(results, last.list, results.fixing));
+  $('#downloads').hidden = wait || !last.agreed;
   offerHelp(false);
 }
 
@@ -528,6 +530,42 @@ function offerHelp(done) {
   return true;
 }
 
+// the rows of every file as they will be saved: without the entries another file already has
+const ready = (same) => results.filter((x) => !x.out && x.r.transactions.length).map((x) => {
+  const rows = x.r.transactions.filter((t) => !same.gone.has(t.k)), cut = x.r.transactions.length - rows.length;
+  return cut ? { ...x, was: x, r: { ...x.r, transactions: rows }, cut, from: [...new Set(x.r.transactions.filter((t) => same.gone.has(t.k)).map((t) => same.gone.get(t.k).file))] } : x;
+});
+// The accounts as they will be saved, and whether the visitor has said that they are the statement's. Any change asks again.
+function whose(same) {
+  py.globals.set('_last', JSON.stringify(ready(same).map((x) => [String(results.indexOf(x.was || x)), x.r])));
+  const said = py.runPython('json.dumps(export.overview(json.loads(_last)))');
+  return { list: JSON.parse(said), said, agreed: results.agreed === said };
+}
+$('#results').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-agree],[data-apart]');
+  if (!b) return;
+  const last = whose(entriesTwice());
+  if (b.dataset.apart) last.list[+b.dataset.apart].names.forEach((n) => { results[+n].r.summary.keepApart = true; });
+  else if (b.dataset.agree === 'yes') { results.agreed = last.said; results.fixing = false; }
+  else results.fixing = true;
+  render();
+  if (results.report) results.report();
+  const el = $(results.agreed === last.said ? '#downloads button' : '#whose input, #whose');
+  if (el) el.focus();
+});
+$('#results').addEventListener('submit', (e) => {
+  const f = e.target.closest('form[data-whose]');
+  if (!f) return;
+  e.preventDefault();
+  const line = whose(entriesTwice()).list[+f.dataset.whose], wrong = review.whose(results, line, f.elements.ending.value.trim(), f.elements.currency.value.trim().toUpperCase()), p = f.querySelector('.bad');
+  if (wrong) { p.textContent = wrong; p.hidden = false; return; }
+  if (results.saved) results.again = 'You changed something after you saved: download again below.';
+  results.rev = (results.rev || 0) + 1;
+  line.names.forEach((n) => look(results[+n]));
+  render();
+  if (results.report) results.report();
+});
+
 function save(bytes, name, type) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([bytes], { type }));
@@ -542,18 +580,17 @@ async function download(fmt) {
   if (mine !== results) return;
   // once more on the rows exactly as they are about to be saved
   results.forEach((x) => { if (!x.error && !x.out && !asking(x) && !x.checking && x.r.transactions.length && x.edit == null) look(x); });
-  if (results.some(held)) { render(); return; }
+  const again = () => { render(); if (results.report) results.report(); };
+  if (results.some(held)) { again(); return; }
   const same = entriesTwice();
-  if (same.open.length) { render(); return; }
+  if (same.open.length) { again(); return; }
   if (fmt === 'ofx' && results.filter((x) => !x.out && !x.error && x.r.transactions.length).map(review.askMoney).some(Boolean)) {
     render(); status('An OFX file has to say which currency it is in, and the statement does not show it. Answer the question above the rows, then save again.');
     return;
   }
-  const ok = results.filter((x) => !x.out && x.r.transactions.length).map((x) => {
-    const rows = x.r.transactions.filter((t) => !same.gone.has(t.k)), cut = x.r.transactions.length - rows.length;
-    return cut ? { ...x, r: { ...x.r, transactions: rows }, cut, from: [...new Set(x.r.transactions.filter((t) => same.gone.has(t.k)).map((t) => same.gone.get(t.k).file))] } : x;
-  });
+  const ok = ready(same);
   if (!ok.length) return;
+  if (!whose(same).agreed) { again(); return; }
   const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';
   const unfinished = () => (mine.left ? ` ${mine.left === 1 ? 'One more file is' : `${mine.left} more files are`} still being read and not in it.` : '')
     + (mine.some((x) => x.checking) ? ' This is the first reading: the scan is still being checked.' : '');
@@ -825,7 +862,7 @@ function report(n, failed) {
   const sums = got.map((x) => x.r.summary.reconciled), proven = got.every((x) => (x.facts || []).some((f) => /^Printed/.test(f)));
   const verdict = sums.includes(false) ? (got.length > 1 ? " At least one file doesn't add up to its printed balances or totals." : " They don't add up to the printed balances or totals.")
     : proven ? ' They add up to the printed balances or totals.' : got.length > 1 ? " Some files print nothing that proves their sum: you compared their pages." : ' The statement prints nothing that proves their sum: you compared its pages.';
-  status(n ? `Done: ${n} transactions.${verdict} ${results.again || 'Pick a format below.'}${lost}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
+  status(n ? `Done: ${n} transactions.${verdict} ${results.again || ($('#downloads').hidden ? 'One last look before you save: compare the account, currency and dates below with your statement.' : 'Pick a format below.')}${lost}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
   if (n) see();
 }
 

@@ -695,7 +695,12 @@ def _statement_dates(l):
     return None
 
 
-_YEAR_FIRST = re.compile(r'\byy\s?[/.\-]\s?mm\s?[/.\-]\s?dd\b', re.I)
+_YEAR_FIRST = re.compile(r'\b(?:yy|y)\s?[/.\-]\s?mm?\s?[/.\-]\s?dd?\b', re.I)
+
+
+def _century(y):
+    """99 is 1999 and 26 is 2026: no statement is from the future."""
+    return y if y > 99 else 2000 + y if 2000 + y <= dt.date.today().year + 1 else 1900 + y
 _DATE_FORMAT = re.compile(r'\b(dd?\s?[/.\-]\s?mm?|mm?\s?[/.\-]\s?dd?)(?=\s?[/.\-]\s?y|\b)', re.I)
 
 
@@ -763,9 +768,9 @@ def _period_order(periods, num_dates, text_dates, default):
         for a, b in periods:
             try:
                 (d1, m1), (d2, m2) = ((a[0], a[1]), (b[0], b[1])) if df else ((a[1], a[0]), (b[1], b[0]))
-                y2 = b[2] + (2000 if b[2] < 100 else 0)
+                y2 = _century(b[2])
                 end = dt.date(y2, m2, d2)
-                y1 = y2 - ((m1, d1) > (m2, d2)) if a[2] is None else a[2] + (2000 if a[2] < 100 else 0)
+                y1 = y2 - ((m1, d1) > (m2, d2)) if a[2] is None else _century(a[2])
                 start = dt.date(y1, m1, d1)
             except ValueError:
                 continue
@@ -776,7 +781,7 @@ def _period_order(periods, num_dates, text_dates, default):
             for ds, num in ((num_dates, True), (text_dates, False)):
                 for p in ds:
                     d, m = (p[0], p[1]) if df or not num else (p[1], p[0])
-                    for y in ([p[2] + (2000 if p[2] < 100 else 0)] if p[2] is not None else {start.year, end.year}):
+                    for y in ([_century(p[2])] if p[2] is not None else {start.year, end.year}):
                         try:
                             if start <= dt.date(y, m, d) <= end:
                                 inside += 1; break
@@ -1313,10 +1318,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
         ends = [b for a, b in stmt_dates if b[4] != 'num']      # 'Statement Date: 31 Jan 2026': 05/01/2026 is 5 January
         if ends and not ctx:
             try:
-                lim = max(dt.date(b[2] if b[2] > 99 else 2000 + b[2], b[1], b[0]) for b in ends) + dt.timedelta(days=5)
+                lim = max(dt.date(_century(b[2]), b[1], b[0]) for b in ends) + dt.timedelta(days=5)
                 late = [0, 0]
                 for a, b, y in {(d[0], d[1], d[2]) for d in num_dates if d[2]}:
-                    y += 2000 if y < 100 else 0
+                    y = _century(y)
                     late[0] += dt.date(y, a, b) > lim; late[1] += dt.date(y, b, a) > lim
                 if late[0] != late[1]:
                     dayfirst = late[1] < late[0]
@@ -1333,7 +1338,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
         if dp[4] == 'num' and not dayfirst:
             d, m = m, d
         if y is not None and y < 100:
-            y += 2000
+            y = _century(y)
         return d, m, y
 
     def as_date(dp):
@@ -2479,7 +2484,7 @@ _CUR_SYMS = {'£': 'GBP', '€': 'EUR', '₹': 'INR'}
 
 
 _DOLLARS = {'us': 'USD', 'american': 'USD', 'canadian': 'CAD', 'australian': 'AUD', 'newzealand': 'NZD', 'singapore': 'SGD', 'hongkong': 'HKD'}
-_FOREIGN = re.compile(r'\b(original|foreign|local|transaction|purchase|merchant)\s+(currency|amount)\b|\bexch(ange|g)?\.?\s*rate\b|[x×@]\s*\d+[.,]\d{4,}', re.I)
+_FOREIGN = re.compile(r'\b(original|foreign|local|transaction|purchase|merchant)\s+(currency|amount)\b|\bexch(ange|g)?\.?\s*rate\b|\brate:?\s*\d|[x×@]\s*\d+[.,]\d{4,}', re.I)
 
 
 def _currency(pages):
@@ -2512,8 +2517,13 @@ def _currency(pages):
             lead = re.match(r'\W*(' + '|'.join(_CUR_CODES) + '|AED|CNY|DKK|JPY|MXN|MYR|NOK|PHP|PLN|QAR|SAR|SEK|THB' + r')\s+(?:[^\W\d_]+\s+){0,2}(?i:account|acct|statement|chequing|checking|savings)\b(?!.*\b(?i:payment|transfer|fee|charge|purchase)\b)', line)
             paren = re.search(r'\b(?:account|acct|statement|chequing|checking|savings|card)\b[^()]*\(([A-Z]{3})\)', line, re.I)
             dollars = re.match(r'\W*(?:[^\W\d_]+\s+){0,2}?(US|U\.S\.|American|Canadian|Australian|New\s+Zealand|Singapore|Hong\s+Kong)\s+dollars?\s+(?:[^\W\d_]+\s+){0,3}(?:account|acct|statement|chequing|checking|savings)\b(?!.*\b(?:payment|transfer|fee|charge|purchase)\b)', line, re.I)
+            plain = re.sub(r'\bforeign\s+currency\s+(?=account|acct|a/c|current|checking|savings)', '', line, flags=re.I)
+            sign = re.search(r'(?<!\w)(US|CA|C|AU|A|NZ|HK|S)\$(?!\s?\d)', line)
+            if sign and kind == 'head' and len(l) <= 6 and re.search(r'\b(account|acct|statement|chequing|checking|savings|card)\b', line, re.I) and not re.search(r'\b(payment|transfer|fee|charge|purchase|original|foreign|local|rate|exchange|convert\w*)\b|\d[.,]\d\d\b', plain, re.I):
+                own[{'US': 'USD', 'CA': 'CAD', 'C': 'CAD', 'AU': 'AUD', 'A': 'AUD', 'NZ': 'NZD', 'HK': 'HKD', 'S': 'SGD'}[sign[1]]] += 1      # 'US$ CURRENT ACCOUNT'
+                continue
             words = re.search(r'\b(US|U\.S\.|American|Canadian|Australian|New\s+Zealand|Singapore|Hong\s+Kong)\s+dollars?\b|\b(euros?)\b|\b((?:pounds?\s+)?sterling)\b|\b(swiss\s+francs?)\b|\b(indian\s+rupees?)\b', line, re.I)
-            if words and kind == 'head' and len(l) <= 9 and re.search(r'\b(account|acct|statement|chequing|checking|savings|card|currency)\b', line, re.I) and not re.search(r'\b(payment|transfer|fee|charge|purchase|original|foreign|local|rate|exchange|convert\w*)\b|\d[.,]\d\d\b', line, re.I):
+            if words and kind == 'head' and len(l) <= 9 and re.search(r'\b(account|acct|statement|chequing|checking|savings|card|currency|master\s?card|visa|amex)\b', line, re.I) and not re.search(r'\b(payment|transfer|fee|charge|purchase|original|foreign|local|rate|exchange|convert\w*)\b|\d[.,]\d\d\b', plain, re.I):
                 own[_DOLLARS[re.sub(r'\W', '', words[1]).lower()] if words[1] else 'EUR' if words[2] else 'GBP' if words[3] else 'CHF' if words[4] else 'INR'] += 1       # 'Current Account 1111 (US Dollars)'
                 continue
             said = _DOLLARS[re.sub(r'\W', '', dollars[1]).lower()] if dollars else lead[1] if lead else paren[1] if paren and (paren[1] in _CUR_CODES or paren[1] in _CUR_MORE) else None
@@ -2544,7 +2554,7 @@ def _currency(pages):
     if not codes and not syms:
         # weaker hints: an IBAN's country, or Indian lakh grouping (7,80,736.53)
         euro = {'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'AT', 'IE', 'PT', 'FI', 'LU', 'GR', 'SK', 'SI', 'EE', 'LV', 'LT', 'MT', 'CY', 'HR'}
-        some = any(re.match(r'^[-(+]?\$\s?\d', w.t) for ws in pages for w in ws)        # amounts in $ on an account with a British number
+        some = any(re.match(r'^[-(+]?\$\s?\d', w.t) for ws in pages for w in ws) or any(re.search(r'\b(foreign|multi-?)\s*currency\s+(account|acct|a/c|current|savings|statement)|\bdollars?\b(?=.*\b(account|acct|a/c)\b)|\b(account|acct|a/c)\b.*\bdollars?\b', ' '.join(w.t for w in l), re.I) for ws in pages for l, kind in _under_rows(lines_of(ws)) if kind == 'head')        # amounts in $ on an account with a British number
         for ws in pages:
             for i, w in enumerate(ws):
                 if not some and w.t.upper().rstrip(':') == 'IBAN' and i + 1 < len(ws) and re.match(r'[A-Z]{2}\d{2}', ws[i + 1].t):
@@ -2569,24 +2579,48 @@ def _currency(pages):
 
 
 _ACCT_LABEL = re.compile(r'^(account|acct\.?|a/c|card|konto(nummer)?|kontonr\.?|iban|compte|cuenta|conto|rekening)[:#]?$', re.I)
-_ACCT_FILL = re.compile(r'^(number|numbers?:|no\.?:?|nr\.?:?|#|:|ending|ends|in|with|checking|savings|current|business|personal|primary|iban|is)[:#]?$', re.I)
+_ACCT_FILL = re.compile(r'^(number/currency|number|numbers?:|no\.?:?|nr\.?:?|#|:|ending|ends|in|with|checking|savings|current|business|personal|primary|iban|is)[:#]?$', re.I)
 
 
-_NOT_OWN_NO = re.compile(r'\b(linked|associated|connected|overdraft\s+(protection|transfer)|transfers?|(to|from)\s+account|external|beneficiary|payee|(previous|old|former|closed|other|second(ary)?|alternat\w+)\s+(\w+\s+){0,2}(account|card|acct)|(auto-?\s?pay(ment)?|overdraft|sweep|back-?up|funding|settlement|(re)?payment|debit(ed)?|reserve\s+line|protection|rewards?|loyalty|loan|escrow)\s+(\w+\s+)?(account|acct|card|a/c)|debit\s+cards?|atm\s+card)\b', re.I)
+_NOT_OWN_NO = re.compile(r'\b(linked|associated|connected|overdraft\s+(protection|transfer)|transfers?|(to|from|by|via)\s+(\w+\s+){0,3}(account|acct|a/c)|external|beneficiary|payee|(previous|old|former|closed|other|second(ary)?|alternat\w+)\s+(\w+\s+){0,2}(account|card|acct)|(auto-?\s?pay(ment)?|overdraft|sweep|back-?up|funding|settlement|(re)?payment|debit(ed)?|reserve\s+line|protection|rewards?|loyalty|loan|escrow)\s+(\w+\s+)?(account|acct|card|a/c)|debit\s+cards?|atm\s+card)\b', re.I)
 
 
 _OWN_WORD = re.compile(r'\W*(your|the|this|checking|chequing|savings?|current|business|personal|private|primary|main|joint|bank|banking|share|draft|market|deposit|student|cash|management|giro|statement|for|of)\W*$|.*[:|]$', re.I)
 
 
+_KIND_NO = re.compile(r'^\W*(?:[^\W\d_]+\s+){0,3}?(?:checking|chequing|savings|money\s+market|certificate|share\s+draft|current)\s+(?:account|acct|a/c)\s*(?:number|no\.?|#|[-–:]|\s)*((?:[Xx*•]+[\s-]*)*\d[\dXx*•-]{4,24}\d)\W*$', re.I)
+
+
+def _no_below(ls, li, x0, x1):
+    """The number that stands under its label: 'Account Number/Currency' above '8600000000002211/USD'. '' when there is none."""
+    if li + 1 >= len(ls):
+        return ''
+    l, up = ls[li + 1], ls[li]
+    if l[0].y0 - up[0].y0 > 3 * (up[0].y1 - up[0].y0) or any(re.search(r'\d[.,]\d\d\b', w.t) for w in l):
+        return ''
+    k = next((k for k, w in enumerate(l) if w.x0 < x1 + 12 and w.x1 > x0 - 12 and re.fullmatch(r'[\dXx*•\-]{3,}(?:/[A-Z]{3})?', w.t) and re.search(r'\d', w.t) and not D_NUM.match(w.t) and not D_ISO.match(w.t)), None)
+    if k is None:
+        return ''
+    got = l[k].t.split('/')[0]
+    while k + 1 < len(l) and l[k + 1].x0 - l[k].x1 < 8 and re.fullmatch(r'[\dXx*•\-]{2,}(?:/[A-Z]{3})?', l[k + 1].t):
+        k += 1; got += l[k].t.split('/')[0]
+    got = re.sub(r'[^\dXx*•]', '', got)
+    return got if len(got) > 4 else ''
+
+
 def _account_no(pages, check=False):
     """Last four digits of the account number the statement prints first, or None. An account's number goes before a card's.
     check: instead, a checksum of the whole number when all of it is printed, to tell two accounts with the same ending apart."""
-    found = []
+    found, own = [], None
     for ws in pages[:2]:
-        for l in lines_of(ws):
+        ls, near = lines_of(ws), None
+        for li, l in enumerate(ls):
             if len(l) > 2 and _date_parts(l, 0) and any(re.search(r'\d[.,]\d\d\b', w.t) for w in l[1:]):
                 break       # the rows start here: 'CARD 0123' below is part of a purchase
             other = bool(_NOT_OWN_NO.search(' '.join(w.t for w in l)))
+            named = None if other else _KIND_NO.match(' '.join(w.t for w in l))
+            if named and not D_NUM.match(named[1]) and not D_ISO.match(named[1]):
+                near = re.sub(r'[^\dXx*•]', '', named[1])      # 'Savings Account - 8840012345' goes before the member's 'Account Number: 123456789'; of several, the one nearest to the rows
             for i, w in enumerate(l):
                 if not _ACCT_LABEL.match(w.t):
                     continue
@@ -2597,11 +2631,18 @@ def _account_no(pages, check=False):
                 while k < len(l) and re.fullmatch(r'(?:[A-Z]{2}\d{2})?[\dXx*•.\-]+', l[k].t) and not D_NUM.match(l[k].t) and not D_ISO.match(l[k].t) \
                         and not re.search(r'[.,]\d\d$', l[k].t):
                     got += re.sub(r'[^\dXx*•]', '', re.sub(r'^[A-Z]{2}', '', l[k].t)); k += 1
+                if not got and k < len(l) and re.fullmatch(r'[\dXx*•\-]{5,}/[A-Z]{3}', l[k].t):
+                    got = re.sub(r'[^\dXx*•]', '', l[k].t[:-4])       # '8600000000002211/USD'
+                if not got and k > i + 1:
+                    got = _no_below(ls, li, w.x0, l[k - 1].x1)
                 m = re.search(r'\d{4}$', got)
                 if m and got != m.group() and int(m.group()) or m and int(m.group()) and not YEAR.match(got):
                     # 'Nominated Account 1111' above 'Account No 2233': a word we don't know in front of it, so a plain label goes first
                     odd = i and w.x0 - l[i - 1].x1 < 1.5 * (w.y1 - w.y0) and not _OWN_WORD.match(l[i - 1].t)
                     found.append((2 if other else 1 if member or re.match('card', w.t, re.I) else 0.5 if odd else 0, len(found), got))
+        own = own or near
+    if own and re.search(r'\d{4}$', own):
+        found.append((-1, len(found), own))
     if not found:
         return None
     if min(found)[0] == 2:
@@ -2625,6 +2666,10 @@ def _account_name(pages):
                 return ' '.join(x for x in (kind, no) if x) or None
             if len(l) <= 9 and not _NOT_OWN_NO.search(text) and not re.search(r'\d[.,]\d\d\b', text) and not _header_roles(l):
                 m, k = re.search(r'\b(?:share|suffix|sub-?account)\W*(?:id\W*|no\.?\W*|number\W*|#\W*)?([A-Z]{0,2}\d{1,4})\b', text, re.I), _TYPES.search(text)
+                # 'Checking ID 0200', '0001 REGULAR SAVINGS', 'REGULAR SAVINGS 0001'
+                m = m or k and (re.search(r'\b(?:checking|chequing|savings|certificate|club|loan|account)\s+id\W*([A-Z]{0,2}\d{1,4})\b', text, re.I)
+                                or re.match(r'\W*([A-Z]?\d{1,4})\s+(?:[^\W\d_]+\s+){0,3}(?:checking|chequing|savings|certificate|club|money\s+market)(?:\s+(?:account|share))?\W*$', text, re.I)
+                                or re.match(r'\W*(?:[^\W\d_]+\s+){0,3}(?:checking|chequing|savings|certificate|club|money\s+market)(?:\s+(?:account|share))?[\s#:–-]+(?!(?:19|20)\d\d\W*$)([A-Z]?\d{1,4})\W*$', text, re.I))
                 # (the first line that names either; the number may stand on a line of its own under the kind)
                 if m and no is None:
                     no = re.sub(r'(?<!\d)0+(?=\d)', '', m[1]).upper()
@@ -2722,6 +2767,20 @@ def other_dates(res, parse):
     return res
 
 
+def _date_kind(pages):
+    """Which day its rows are dated by, where the heading says so: 'made' for the purchase, 'posted' for the booking, else None."""
+    got = set()
+    for p in pages:
+        for l in lines_of(p):
+            text = ' '.join(w.t for w in l)
+            if re.search(r'\d', text):
+                continue
+            made, posted = re.search(r'\b(purchased?|trans(action)?\.?|tran|sale|activity)\s+(date|on)\b|\bdate\s+of\s+(purchase|transaction)', text, re.I), re.search(r'\b(post(ed|ing)?|book(ed|ing)?|settle(d|ment)?|value|effective|process(ed|ing)?|entry|clear(ed|ing))\s+(date|on)\b|\bdate\s+(posted|booked|of\s+posting)', text, re.I)
+            if made or posted:
+                got.add('made' if made else 'posted')
+    return got.pop() if len(got) == 1 else None
+
+
 def _parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...}).
     When a statement doesn't show whether it is a card's or a bank account's, summary['cardOrBank'] is 'ask'. The answer goes
@@ -2754,6 +2813,7 @@ def _parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
     if no and res['summary'].get('sectionKind') != 'accounts':
         res['summary']['accountEnding'] = no
         res['summary']['accountCheck'] = _account_no(pages, True)
+    res['summary']['dateKind'] = _date_kind(pages)
     n = _flag_odd_dates(res['transactions'])
     if n:
         res['summary']['datesToCheck'] = n
