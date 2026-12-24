@@ -1326,6 +1326,11 @@ class _Look:
             dated = next((ls[t.line]['w'][d[0]].x0 for d in ds[t.line] if d[0] <= 1), None)      # a date further right than the row's own is part of the text
             for li in range(t.line + 1, min(below, t.line + 6)):
                 l = ls[li]
+                if below < len(ls) and l['m'] - prev <= 2.0 * h and edge is not None and edge - l['w'][0].x0 > 1.5 * h and dated is not None and abs(l['w'][0].x0 - dated) < 1.5 * h and not (ds[li] and ds[li][0][0] == 0) and (t.page, li + 1) not in head and (re.search(r'\d', l['t']) or l['t'].isupper() or len(l['w']) > 4) and not any(u.x1 > t.x0 for u in self.at[t.page, li]) \
+                        and abs(l['h'] - h) <= 0.25 * h and l['w'][-1].x1 < t.x0 and (t.page, li) not in head and not _SUMWORD.search(l['t']) and not _BAL.search(l['t']) and not _SEC_IN.match(l['t']) and not _SEC_OUT.match(l['t']):
+                    out = [w.t for w in l['w'] if re.search(r'[^\W\d_]{3}|\d{4}', w.t) and not any(x in glued for x in _norm(w.t))]
+                    if out:
+                        self.doubt('text', 'A line under it is in no description: ' + l['t'][:80], [i], r['page']); break
                 if edge is None or l['m'] - prev > 2.0 * h or ds[li] and ds[li][0][0] <= 1 and not (dated and l['w'][0].x0 > dated + h) or self.at[t.page, li] or abs(l['w'][0].x0 - edge) > 1.5 * h or abs(l['h'] - h) > 0.25 * h:
                     break
                 prev = l['m']
