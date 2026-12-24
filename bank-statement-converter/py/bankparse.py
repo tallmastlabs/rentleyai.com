@@ -338,6 +338,12 @@ def _header_roles(line):
             phrases.append(best[:3]); i += best[3]
         else:
             phrases.append(('other', toks[i].x0, toks[i].x1)); i += 1
+    if not any(p[0] == 'credit' for p in phrases):
+        # a card's own pair of columns: 'Purchases' (or 'Charges') next to 'Payments', which there is money in
+        said = lambda rx: [k for k, p in enumerate(phrases) if re.match(rx, ' '.join(w.t for w in toks if p[1] <= w.x0 and w.x1 <= p[2]).strip(':'), re.I)]
+        paid, bought, fees = said(r'payments?$'), said(r'(purchases?|charges?)$'), said(r'(fees?|interest)$')
+        if len(paid) == 1 and len(bought) == 1 and all(p[0] != 'other' or k in bought + fees for k, p in enumerate(phrases)):      # not beside 'Received'
+            phrases = [('credit' if k in paid else 'debit' if k in bought + fees else p[0],) + p[1:] for k, p in enumerate(phrases)]
     roles = [p for p in phrases if p[0] != 'other']
     seen = set()
     for k, p in enumerate(roles):     # second date column (post date / value date) is not the transaction date
@@ -672,6 +678,39 @@ def _ways(amounts, gap):
         if len(ways) > 50000:
             return 2, 0
     return ways.get(goal, (0, 0))
+
+
+def _columns_owe(txs, opening):
+    """'Debit' and 'Credit' columns name the direction themselves. When every debit raises the balance and every credit
+    lowers it, that balance is money owed: a card or a credit line, whatever the title says."""
+    rows = [t for t in txs if t.get('_amt')]
+    if not rows or any(t.get('_side') not in ('debit', 'credit') or t.get('_bmark') in ('CR', 'DR') or t.get('_mark') for t in rows):
+        return False
+    def fits(seq, way):
+        # the columns whose rows were checked, or None when one row says otherwise
+        prev, seen = opening, set()
+        for t in seq:
+            b = t.get('balance')
+            if None not in (prev, b):
+                if abs(prev + way * (t['_amt'] if t['_side'] == 'debit' else -t['_amt']) - b) > 0.006:
+                    return None
+                seen.add(t['_side'])
+            prev = b
+        return seen
+    back = rows[::-1]
+    # equal amounts printed newest first fit both ways: the account's own reading comes first
+    if fits(rows, -1) or fits(back, -1):
+        return False
+    seen = fits(back if (rows[0].get('date') or '') > (rows[-1].get('date') or '') else rows, 1)
+    if not seen:
+        return False
+    if len(seen) == 2:
+        return True
+    # one column only: an amount printed a little out of line could stand in the wrong one, so the rows have to agree
+    said = [t['description'] for t in rows]
+    if seen == {'credit'}:
+        return all(_PLAIN_PAY.match(x) or _PAYS_CARD.search(x) or _CARD_CREDIT.search(x) or re.match(r'\W*(\w+\s+)?(payment|auto\W?pay)\b', x, re.I) for x in said)
+    return bool(seen) and not any(_WAGES.search(x) or _BANK_IN.search(x) or _ROW_IN.search(x) or _PAYS_CARD.search(x) or _PLAIN_PAY.match(x) for x in said)
 
 
 def _says_card(lines):
@@ -1494,7 +1533,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                 amt, mark, side, bal = bal, ms[0][1][1], 'amount', None
         t['_amt'], t['_mark'], t['_side'], t['balance'], t['_bmark'] = amt, mark, side, bal, bmark
 
-    asked = False if is_card or prepaid else _card_or_bank(txs, opening, closing if closing is not None or not txs else txs[-1].get('balance'), *title_lines, has_bal_col,
+    columns_owe = not prepaid and has_bal_col and _columns_owe(txs, opening)
+    asked = True if columns_owe and not is_card else False if is_card or prepaid else _card_or_bank(txs, opening, closing if closing is not None or not txs else txs[-1].get('balance'), *title_lines, has_bal_col,
         any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in title_lines[1]) and re.search(r'\bnew\s+balance\b', fulltext, re.I) and any(re.match(r'\s*purchases?(\s*$|\b\D*(?!0?[.,]00\b)\d[\d,. ]*[.,]\d\d\b)', x, re.I) for x in heads))
     if asked is None and None not in (opening, closing) and not kind:
         # rows without a sign under 'Credits' and under 'Fees', and the balances agree with those headings: a bank account
@@ -1508,6 +1548,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     else:
         bare = False
     owed = is_card and has_bal_col and txs and _money_owed(txs, opening, heads + [' '.join(w.t for w in l) for pl in page_lines for l, kind_ in _under_rows(pl) if kind_ == 'more' and TOTAL.match(' '.join(w.t for w in l))])
+    if columns_owe:
+        owed = True
     if bare and is_card and owed is False:
         has_bal_col = False     # nothing shows whose money that balance is: go by the signs, as for a table without one
     ask = asked is None or owed is None
