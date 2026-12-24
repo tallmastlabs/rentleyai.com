@@ -1,0 +1,145 @@
+company,level_word_in_title,posts_stating_years,median_years
+All 54 companies,II,21,3
+All 54 companies,No level word,466,3
+All 54 companies,Senior,599,5
+All 54 companies,Staff,392,8
+All 54 companies,Principal,75,10
+Affirm,Senior,22,4
+Affirm,Staff,17,8
+Airbnb,No level word,1,
+Airbnb,Senior,8,5
+Airbnb,Staff,10,10
+Anduril,No level word,81,3
+Anduril,Senior,88,7
+Anduril,Staff,20,10
+Anthropic,No level word,10,6.5
+Anthropic,Senior,2,
+Anthropic,Staff,54,8
+Asana,No level word,5,2
+Asana,Senior,8,5
+Asana,Staff,6,8
+Block,No level word,5,5
+Block,Senior,7,7
+Block,Staff,4,12
+Brex,Senior,6,6
+Brex,Staff,4,8
+Carta,Senior,2,
+Carta,Staff,2,
+Chime,No level word,7,3
+Chime,Senior,6,5
+Chime,Staff,1,
+Cloudflare,No level word,6,3.5
+Cloudflare,Senior,9,5
+Cloudflare,Staff,1,
+Cloudflare,Principal,4,10
+Coinbase,No level word,4,3
+Coinbase,Senior,20,5
+Coinbase,Staff,18,8
+Databricks,No level word,4,3
+Databricks,Senior,14,5
+Databricks,Staff,49,10
+Datadog,Senior,3,6
+Datadog,Staff,1,
+Discord,Senior,1,
+Discord,Staff,2,
+DoorDash,No level word,16,3
+DoorDash,Senior,8,5
+DoorDash,Staff,5,8
+Dropbox,No level word,3,5
+Dropbox,Senior,1,
+Dropbox,Staff,2,
+Duolingo,Senior,1,
+Elastic,No level word,1,
+Elastic,Senior,3,5
+Epic Games,No level word,1,
+Figma,No level word,10,5
+Fivetran,No level word,2,
+Fivetran,Senior,6,5
+Fivetran,Staff,6,8
+Fivetran,Principal,2,
+Flexport,No level word,1,
+Flexport,Senior,5,5
+Flexport,Staff,1,
+Gusto,Staff,9,8
+Gusto,Principal,1,
+Instacart,Senior,3,8
+Instacart,Staff,4,10
+Lucid,No level word,2,
+Lucid,Senior,4,5
+Lucid,Staff,3,8
+Lyft,No level word,4,2
+Lyft,Senior,7,5
+Match Group,Senior,2,
+Mercury,No level word,1,
+Mercury,Senior,6,5
+MongoDB,No level word,1,
+MongoDB,Senior,16,5
+MongoDB,Principal,1,
+Nuro,No level word,10,2
+Nuro,Senior,18,5
+Nuro,Staff,9,5
+Nuro,Principal,2,
+Okta,Senior,40,5
+Okta,Staff,32,8
+Okta,Principal,5,12
+Palantir,No level word,20,2
+Palantir,Senior,7,5
+Pinterest,Senior,3,4
+Pinterest,Staff,9,8
+Pure Storage,No level word,1,
+Pure Storage,Senior,5,5
+Pure Storage,Staff,1,
+Pure Storage,Principal,1,
+Reddit,No level word,4,3
+Reddit,Senior,9,5
+Reddit,Staff,8,7.5
+Reddit,Principal,1,
+Riot Games,Senior,10,4
+Riot Games,Staff,16,6
+Riot Games,Principal,5,8
+Robinhood,No level word,13,3
+Robinhood,Senior,12,5
+Robinhood,Staff,14,8
+Roblox,No level word,15,1
+Roblox,Senior,57,5
+Roblox,Principal,30,8
+Rubrik,No level word,2,
+Rubrik,Senior,3,5
+Rubrik,Staff,1,
+Samsara,Senior,8,7.5
+Samsara,Staff,5,8
+Scale AI,No level word,3,4
+Scale AI,Senior,8,5
+Scale AI,Staff,6,8
+Scale AI,Principal,1,
+Snorkel AI,Staff,3,5
+Snorkel AI,Principal,1,
+SoFi,Senior,1,
+SoFi,Staff,2,
+SoFi,Principal,2,
+SpaceX,No level word,145,2
+SpaceX,Senior,81,7
+SpaceX,Principal,10,9.5
+Stripe,No level word,31,2
+Stripe,Staff,15,10
+Toast,No level word,2,
+Toast,Senior,16,5
+Toast,Staff,14,8
+Toast,Principal,5,10
+Together AI,Senior,5,5
+Together AI,Staff,1,
+Twilio,No level word,7,3
+Twilio,Senior,1,
+Twilio,Staff,5,6
+Vercel,No level word,16,5
+Verkada,No level word,10,2
+Verkada,Senior,24,5
+Verkada,Staff,11,7
+Waymo,No level word,7,3
+Waymo,Senior,21,5
+Waymo,Staff,11,7
+Waymo,Principal,2,
+Zoox,No level word,15,3
+Zoox,Senior,12,7
+Zoox,Staff,10,8
+Zoox,Principal,2,
