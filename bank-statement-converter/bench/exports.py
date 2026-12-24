@@ -340,10 +340,31 @@ for name, (top, rows, want) in CARDS.items():
 two = [[x.replace('26 - 0', '26 to 0') if isinstance(x, str) else x for x in CARDS['no summary'][0] + CARDS['no summary'][1]]]
 two.append([x.replace('2222', '3333') if isinstance(x, str) else x for x in two[0]])
 r = b.with_readings(lambda kinds: b.parse_pages([page(x) for x in two], kinds=kinds)); s = r['summary']
-ok('two accounts in one file: a question each', [p['accountEnding'] for p in s.get('cardOrBankParts', [])] == ['2222', '3333'] and [t['amount'] for t in s['readings']['card,bank']['transactions']] == [80, -60, -29, -80, 60, 29], s)
-two[1] = [x.replace('03/01/2026 to 03/31/2026', '04/01/2026 to 04/30/2026') if isinstance(x, str) else [(q, t.replace('03/', '04/').replace('/31', '/30')) for q, t in x] for x in two[0]]
+ok('two accounts in one file: a question each', [p['accountEnding'] for p in s.get('cardOrBankParts', [])] == ['2222', '3333'] and [t['amount'] for t in s['readings']['card']['transactions'][:3] + s['readings']['bank']['transactions'][3:]] == [80, -60, -29, -80, 60, 29], s)
+two[1] = [x.replace('03/01/2026 to 03/31/2026', '04/01/2026 to 04/30/2026').replace('89.00', '98.00').replace('Balance $80.00', 'Balance $89.00') if isinstance(x, str) else [(q, t.replace('03/', '04/').replace('/31', '/30')) for q, t in x] for x in two[0]]
 r = b.with_readings(lambda kinds: b.parse_pages([page(x) for x in two], kinds=kinds)); s = r['summary']
 ok('two months of one account in one file: one question', len(s.get('cardOrBankParts', [])) == 1 and [t['amount'] for t in s['readings']['card']['transactions']] == [80, -60, -29] * 2, s)
 r = b.with_readings(lambda kinds: b.parse_pages([page(['EXAMPLE VISA CARD', SB, 'Previous Balance 80.00', 'New Balance 89.00', HD[:3], row('03/04', 'AUTOPAY', '80.00CR'), row('03/09', 'BOOK SHOP', '89.00')])], kinds=kinds))
 ok('CR marks settle it: nothing to ask', [t['amount'] for t in r['transactions']] == [80, -89] and not r['summary'].get('cardOrBank') and r['summary']['reconciled'], r)
+both = lambda *pp: b.with_readings(lambda kinds: b.parse_pages([page(x) for x in pp], kinds=kinds))
+amt = lambda q: [t['amount'] for t in q['transactions']]
+D4 = [(40, 'Date'), (110, 'Description'), (-380, 'Amount'), (-460, 'Balance')]
+r = both(['Online Banking', 'Card ending 1111', 'Previous Balance 100.00', 'Purchases and Refunds', D4, [(40, '03/15/2026'), (110, 'CITY MARKET CREDIT'), (-380, '+50.00'), (-460, '150.00')], [(40, '03/16/2026'), (110, 'DELI REVERSAL'), (-380, '+20.00'), (-460, '170.00')], 'New Balance 170.00'])
+ok('credits under "Purchases and Refunds" are not purchases', r['summary'].get('cardOrBank') == 'ask' or amt(r) == [50, 20], r)
+r = both(['VISA PLATINUM', 'Revolving Account', 'Previous Statement Balance 250.00', 'Statement Balance 346.21', HD[:3], row('03/01/2026', 'PURCHASE CORNER MARKET', '25.75'), row('03/05/2026', 'PURCHASE GIFT SHOP', '50.00'), row('03/14/2026', 'PURCHASE STATION CAFE', '20.46')])
+ok("a card's 'Revolving Account' is not a bank account", (r['summary'].get('cardOrBank') == 'ask' and amt(r['summary']['readings']['card']) or amt(r)) == [-25.75, -50, -20.46], r)
+r = both(['Credit Card Statement', 'Previous Balance 250.00', 'New Balance 69.00', HD[:3], row('03/01/2026', 'CORNER MARKET', '46.50'), row('03/05/2026', 'ONLINE PAYMENT - STATEMENT BALANCE', '-250.00'), row('03/14/2026', 'STATION CAFE', '22.50')])
+ok('a payment of the statement balance is a row: card', amt(r) == [-46.5, 250, -22.5] and r['summary']['reconciled'], r)
+for d in ('CARD PAYMENT - STATEMENT BALANCE', 'STATEMENT BALANCE PAYMENT', 'PAID PREVIOUS STATEMENT BALANCE', 'AUTOPAY STATEMENT BALANCE'):
+    r = both(['Everyday Checking', 'Opening Balance 1000.00', HD[:3], row('03/15/2026', 'PAYROLL', '500.00'), row('03/16/2026', d, '-100.00'), row('03/17/2026', 'CITY MARKET', '-25.00'), 'Closing Balance 1375.00'])
+    ok('a payment of the statement balance is a row: ' + d, amt(r) == [500, -100, -25] and r['summary']['reconciled'], r)
+visa = ['Previous Balance 100.00', 'Purchases', HD[:3], row('03/15/2026', 'CITY MARKET', '50.00'), 'New Balance 150.00']
+acct = lambda no, who, a: [no, 'March 1 - March 31, 2026', 'Opening Balance 1000.00', HD[:3], row('03/19/2026', who, a), 'Closing Balance %.2f' % (1000 + float(a))]
+ends = lambda r: [(p['accountEnding'], p['accounts']) for p in r['summary'].get('cardOrBankParts', [])]
+r = both(['Visa Card ending 1111', 'March 1 - March 31, 2026'] + visa, acct('Account ending 2222', 'ACME CORP', '500.00'))
+ok('a period under the account number: still two accounts', ends(r) == [('1111', [1]), ('2222', [2])], r['summary'])
+r = both(['Visa Card ending 1111'] + visa, *(acct('Account ending ' + n, w, a) for n, w, a in (('2222', 'ACME CORP', '500.00'), ('3333', 'NORTH LLC', '300.00'), ('4444', 'SHOP EAST', '250.00'))))
+ok('four accounts: four questions, two readings', ends(r) == [('1111', [1]), ('2222', [2]), ('3333', [3]), ('4444', [4])] and set(r['summary']['readings']) == {'card', 'bank'}, r['summary'])
+r = both(['Visa Platinum Card', 'Account ending 1010', 'Suffix 06'] + visa, ['Account ending 1010', 'Regular Share 01', 'Opening Balance 500.00', HD[:3], row('03/14/2026', 'INTEREST', '1.25'), 'Closing Balance 501.25'])
+ok('two accounts with the same ending are not one question', len(ends(r)) != 1 or ends(r)[0][1] == [1], r['summary'])
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)

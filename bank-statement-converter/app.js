@@ -297,32 +297,45 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const KEEP = ['ocrRetried', 'imagePagesIgnored', 'textLayerReplaced', 'convertedAt', 'sourceBytes', 'sourceSha256'];
 const parts = (x) => (x.base ? x.base.summary.cardOrBankParts : []);
 const asking = (x) => parts(x).some((p, i) => !x.picks[i]);
+// The two readings hold the same rows in the same order; every account takes its rows and totals from the one that was chosen for it.
+function mix(x) {
+  const { card, bank } = x.base.summary.readings, two = { card, bank };
+  if (x.picks.every((k) => k === x.picks[0])) return two[x.picks[0]];
+  const of = (account) => two[x.picks[Math.max(0, parts(x).findIndex((p) => p.accounts.includes(account)))]];
+  const accounts = card.summary.accounts.map((a, i) => of(a.account).summary.accounts[i]);
+  const sum = (key) => Math.round(accounts.reduce((n, a) => n + (a[key] || 0), 0) * 100) / 100;
+  const reconciled = accounts.some((a) => a.reconciled === false) ? false : accounts.every((a) => a.reconciled) ? true : null;
+  return { transactions: card.transactions.map((t, i) => of(t.account).transactions[i]),
+    summary: { ...of(accounts[0].account).summary, accounts, reconciled, totalCredits: sum('totalCredits'), totalDebits: sum('totalDebits'), netChange: sum('netChange'), rowsFailingBalanceCheck: sum('rowsFailingBalanceCheck'),
+      signUnsure: reconciled === null && !!(card.summary.signUnsure || bank.summary.signUnsure) } };
+}
 function settle(x, reading) {
   if (reading) { x.r = reading; x.base = reading.summary.readings ? reading : null; }
   if (!x.base) return;
   if (!x.picks || x.picks.length !== parts(x).length) x.picks = parts(x).map(() => null);
   if (asking(x)) { x.r = x.base; return; }
-  const from = x.base.summary, pick = from.readings[x.picks.join(',')];
+  const from = x.base.summary, pick = mix(x);
   x.r = { ...pick, summary: { ...pick.summary, ...Object.fromEntries(KEEP.filter((k) => k in from).map((k) => [k, from[k]])) } };
 }
 const KIND = { card: 'credit card', bank: 'bank account' };
 // one row that shows what the answer changes: money out on a card, money in on an account, or the other way round
 function example(x, i) {
-  const way = (kind) => x.base.summary.readings[parts(x).map((_, k) => (k === i ? kind : 'card')).join(',')].transactions;
-  const card = way('card'), bank = way('bank');
-  const k = card.findIndex((t, n) => t.amount && bank[n] && bank[n].amount === -t.amount);
+  const { card, bank } = x.base.summary.readings, own = parts(x)[i].accounts;
+  const k = card.transactions.findIndex((c, n) => (!own.length || own.includes(c.account)) && c.amount && bank.transactions[n] && bank.transactions[n].amount === -c.amount);
   if (k < 0) return '';
-  const t = card[k], say = (v) => (v < 0 ? 'money out' : 'money in');
+  const t = card.transactions[k], say = (v) => (v < 0 ? 'money out' : 'money in');
   return ` For example, "${esc(t.description)}" for ${money(Math.abs(t.amount))} is ${say(t.amount)} on a credit card and ${say(-t.amount)} on a bank account.`;
 }
 function question(x, n) {
   return parts(x).map((p, i) => {
-    const which = p.accountEnding ? `the account ending ${esc(p.accountEnding)}` : 'this statement';
+    const many = parts(x).length > 1, ending = p.accountEnding ? ` ending ${esc(p.accountEnding)}` : '';
+    const which = many ? `account ${p.accounts[0]}${ending && `,${ending},`}` : ending ? `the account${ending}` : 'this statement';
+    const fits = Object.values(x.base.summary.readings).every((r) => (p.accounts.length ? r.summary.accounts.filter((a) => p.accounts.includes(a.account)) : [r.summary]).every((a) => a.reconciled));
     const btn = (kind, label, alt) => `<button class="btn${alt ? ' alt' : ''}" data-ask="${n},${i},${kind}">${label}</button>`;
-    if (x.picks[i]) return `<p class="told">${p.accountEnding && parts(x).length > 1 ? `Account ending ${esc(p.accountEnding)}: read` : 'Read'} as a ${KIND[x.picks[i]]}, as you said. ${btn(x.picks[i] === 'card' ? 'bank' : 'card', `Change to ${KIND[x.picks[i] === 'card' ? 'bank' : 'card']}`, true)}</p>`;
+    if (x.picks[i]) return `<p class="told">${many ? `Account ${p.accounts[0]}${ending && ` (${ending.trim()})`}: read` : 'Read'} as a ${KIND[x.picks[i]]}, as you said. ${btn(x.picks[i] === 'card' ? 'bank' : 'card', `Change to ${KIND[x.picks[i] === 'card' ? 'bank' : 'card']}`, true)}</p>`;
     const open = results.reduce((k, y) => k + parts(y).filter((_, j) => !y.picks[j]).length, 0);
     const first = results.findIndex(asking) === n && x.picks.indexOf(null) === i;
-    return `<div class="ask" role="group" aria-label="Credit card or bank account?"><p><b>Is ${which} a credit card or a bank account?</b> It doesn't say${x.base.summary.readings[Object.keys(x.base.summary.readings)[0]].summary.reconciled ? ', and its rows add up either way' : ''}.${example(x, i)}</p>
+    return `<div class="ask" role="group" aria-label="Credit card or bank account?"><p><b>Is ${which} a credit card or a bank account?</b> It doesn't say${fits ? ', and its rows add up either way' : ''}.${example(x, i)}</p>
 <p>${btn('card', 'Credit card')}${btn('bank', 'Bank account')}</p>${first && open > 1 ? `<p>${open === 2 ? 'Both' : `All ${open}`} the same? ${btn('allcard', `${open === 2 ? 'Both' : `All ${open}`} are credit cards`, true)}${btn('allbank', `${open === 2 ? 'Both' : `All ${open}`} are bank accounts`, true)}</p>` : ''}</div>`;
   }).join('');
 }
@@ -332,6 +345,7 @@ $('#results').addEventListener('click', (e) => {
   const [n, i, kind] = b.dataset.ask.split(','), x = results[n], saved = x.saved;
   if (kind.startsWith('all')) results.forEach((y) => { if (y.base) { y.picks = y.picks.map((v) => v || kind.slice(3)); settle(y); } });
   else { x.picks[i] = kind; settle(x); }
+  results.rev = (results.rev || 0) + 1;
   if (saved) results.again = 'You changed an answer after you saved: download again below.';
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-card-or-bank', title: 'answered card or bank', event: true }); } catch (e1) {}
   render();
@@ -414,7 +428,7 @@ async function download(fmt) {
   const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';
   const unfinished = () => (mine.left ? ` ${mine.left === 1 ? 'One more file is' : `${mine.left} more files are`} still being read and not in it.` : '')
     + (mine.some((x) => x.checking) ? ' This is the first reading: the scan is still being checked.' : '');
-  const early = unfinished();
+  const early = unfinished(), rev = mine.rev;
   p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, x.r])));
   const call = {
     xlsx: 'export.to_xlsx([(n, r) for n, r in json.loads(_files)])',
@@ -446,7 +460,7 @@ async function download(fmt) {
     if (out.length > 1) await new Promise((ok) => setTimeout(ok, 400));
   }
   count();
-  if (mine !== results || early !== unfinished()) return; // a newer message is up
+  if (mine !== results || early !== unfinished() || rev !== mine.rev) return; // a newer message is up
   const parts = out.some((x) => /-part\d+\.csv$/.test(x[0]));
   const accts = new Set(out.map((x) => x[0].replace(/-part\d+\.csv$/, ''))).size;
   const label = { quickbooks: 'QuickBooks', xero: 'Xero', ofx: 'OFX' }[fmt];
