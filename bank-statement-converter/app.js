@@ -4,10 +4,11 @@
 import { pageWords, pagePictures, textChars } from './words.js?v=20261224f';
 import * as review from './review.js?v=20261224f';
 
-const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs';
-const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs';
-const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/';
-const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+// Every library comes from this site (libs/README.md says where each one is from), so a conversion asks no other site for anything.
+const PDFJS = new URL('../libs/pdfjs-4.10.38/pdf.min.mjs', import.meta.url).href;
+const PDFJS_WORKER = new URL('../libs/pdfjs-4.10.38/pdf.worker.min.mjs', import.meta.url).href;
+const PYODIDE = new URL('../libs/pyodide-0.27.2/', import.meta.url).href;
+const TESS = new URL('../libs/tesseract-5.1.1/', import.meta.url).href;
 
 const $ = (s) => document.querySelector(s);
 const status = (m) => { $('#status').textContent = m; };
@@ -79,7 +80,7 @@ function loadXl() {
 
 // tesseract.js reports a failed model download only through errorHandler; without it the wait would never end
 const ocrWorker = (options) => new Promise((ok, bad) => {
-  Tesseract.createWorker('eng', 1, { ...options, errorHandler: (e) => bad(new Error(`could not load the scan reader: ${(e && e.message) || e}`)) }).then(ok, bad);
+  Tesseract.createWorker('eng', 1, { workerPath: TESS + 'worker.min.js', corePath: TESS.slice(0, -1), langPath: new URL('../libs/tessdata', import.meta.url).href, ...options, errorHandler: (e) => bad(new Error(`could not load the scan reader: ${(e && e.message) || e}`)) }).then(ok, bad);
 });
 let tessFast = null;
 async function loadTess(kind = 'best', say = status) {
@@ -95,7 +96,7 @@ async function loadTess(kind = 'best', say = status) {
   }
   if (tess) return tess;
   say('Loading OCR for scanned pages (about 15 MB, first time only)...');
-  await loadScript(TESS);
+  await loadScript(TESS + 'tesseract.min.js');
   const w = await ocrWorker({});
   await w.setParameters({ tessedit_pageseg_mode: '6' });
   tess = w;
