@@ -288,6 +288,11 @@ for name in ('EXAMPLE REWARDS', 'TRAVEL REWARDS VISA', 'Cash Rewards Visa'):
             r = total(name, ['Payments -80.00', 'Purchases 60.00'] + extra, rows, '80.00', '60.00'); ok('card summary: %s %s' % (name, extra), [t['amount'] for t in r['transactions']] == [80, -60], r)
 for words in (['Purchases 24.99', 'Payments 80.00'], ['Payments 80.00', 'Purchases 24.99', 'Fees 0.00'], ['Payments 80.00', 'Purchases 24.99', 'Interest 0.00']):
     r = total('EXAMPLE BUSINESS', words, [row('03/04', 'BALANCE ADJUSTMENT', '24.99'), row('03/09', 'DIRECT DEBIT ENERGY', '-80.00')], '100.00', '44.99'); ok('an adjustment and a direct debit stay', not r['summary']['reconciled'] or [t['amount'] for t in r['transactions']] == [24.99, -80], r)
+for words in (['Payments -80.00', 'Purchases and Refunds +24.99', 'Fees 0.00'], ['Payments -80.00', 'Purchases 24.99', 'Fees 0.00']):
+    for a in ('CARD PURCHASE ADJUSTMENT', 'J DOE'):
+        for pay in ('ONLINE PAYMENT', 'AUTOPAY'):
+            r = total('EXAMPLE BUSINESS', words, [row('03/04', a, '24.99'), row('03/08', pay, '-34.21'), row('03/09', 'DIRECT DEBIT CITY WATER', '-45.79')], '100.00', '44.99'); ok('bills paid from an account: %s %s' % (words[1], a), not r['summary']['reconciled'] or [t['amount'] > 0 for t in r['transactions']] == [True, False, False], r)
+    r = total('EXAMPLE BUSINESS', words, [row('03/04', 'CARD PURCHASE ADJUSTMENT', '24.99'), row('03/08', 'ONLINE PAYMENT', '-80.00')], '100.00', '44.99'); ok('a purchase adjustment and one payment', not r['summary']['reconciled'] or r['transactions'][0]['amount'] > 0, r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])

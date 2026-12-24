@@ -753,7 +753,7 @@ def _purchases_raise(lowers, raises, heads):
     rows = lambda ts: [round(t['_amt'] * 100) for t in ts]
     buys = [t for t in raises if not re.search(r'\bfees?\b|\binterest\b|\bcharge\b', t['description'], re.I)]
     for x in heads:
-        m = re.match(r'\W*(?:total\s+)?(?:new\s+)?purchases\b\D*(\d[\d,]*\.\d\d)\W*$', x, re.I)
+        m = re.match(r'\W*(?:total\s+)?(?:new\s+)?purchases\b(?!.*\b(?:refund|return|credit))\D*(\d[\d,]*\.\d\d)\W*$', x, re.I)
         p = round(float(m.group(1).replace(',', '')) * 100) if m else 0
         if p and p in (sum(rows(raises)), sum(rows(buys))):
             sums = {0}
@@ -798,13 +798,15 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if not paid and (any(moved(t) for t in rows) or any(_ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) for x in above)
                      or any(_INTEREST_IN.search(t['description']) for t in rows)):
         return False
-    # for a payment that says no 'thank you'; without any payment row it could be a bank's direct debit
-    pay_row = any(_PLAIN_PAY.match(t['description']) or _PAYS_CARD.search(t['description']) for t in lowers)
-    if not paid and pay_row and not refunds and all(t.get('_mark') != 'DR' for t in rows) and _purchases_raise(lowers, raises, heads):
-        own = any(re.search(r'\bpre-?paid\b|\bre-?load|\btravel\s+(money|card|wallet)|\b(money|currency|gift|cash)\s*(card|account|wallet)\b', x, re.I) for x in above)
-        return True if not own and _summary_adds_purchases(opening, closing, heads) else None
     if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
         return None if title and prev and len(raises) > len(lowers) else False
+    # for a payment that says no 'thank you'; without any payment row it could be a bank's direct debit
+    pay_row = any(_PLAIN_PAY.match(t['description']) or _PAYS_CARD.search(t['description']) for t in lowers)
+    bank = _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', plain, flags=re.I))
+    if not paid and pay_row and not bank and not refunds and all(t.get('_mark') != 'DR' for t in rows) and _purchases_raise(lowers, raises, heads):
+        own = any(re.search(r'\bpre-?paid\b|\bre-?load|\btravel\s+(money|card|wallet)|\b(money|currency|gift|cash)\s*(card|account|wallet)\b', x, re.I) for x in above)
+        own = own or any(_CARD_CREDIT.search(t['description']) for t in raises)       # 'CARD PURCHASE ADJUSTMENT' as money in
+        return True if not own and _summary_adds_purchases(opening, closing, heads) else None
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
         return None         # without 'thank you' it may as well be a payment made from an account that has a card: don't guess, don't say it adds up
     if paid and any(re.search(r'\bdebit\s+card\b|\bpos\s+debit\b', t['description'], re.I) for t in rows):
@@ -820,7 +822,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return False
     if pays:
         return True if paid and title and both else None if named or both else False
-    if _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', plain, flags=re.I)):
+    if bank:
         return True if paid and named and both else None if paid and (named or both) or named and both and more else False
     if paid and (named or both):
         return True
