@@ -434,4 +434,13 @@ for names in (('Debit', 'Credit'), ('Payments', 'Receipts'), ('Charges', 'Credit
     H5 = [(40, 'Date'), (110, 'Description'), (-330, names[0]), (-430, names[1]), (-530, 'Balance')]
     r = both(['Account Statement', 'Opening Balance 100.00', H5, [(40, '03/04/2026'), (110, 'BOOK SHOP'), (-330, '60.00'), (-530, '40.00')], [(40, '03/09/2026'), (110, 'ACME CORP'), (-430, '180.00'), (-530, '220.00')], 'Closing Balance 220.00'])
     ok('account columns ' + '/'.join(names), amt(r) == [-60, 180] and r['summary']['reconciled'], r)
+H5 = [(40, 'Date'), (110, 'Description'), (-330, 'Debit'), (-430, 'Credit'), (-530, 'Balance')]
+r = both(['Everyday Checking', H5] + [[(40, f'03/{d}/2026'), (110, 'ATM WITHDRAWAL'), (-330, '75.00'), (-530, b)] for d, b in (('20', '775.00'), ('13', '850.00'), ('06', '925.00'))])
+ok('equal withdrawals printed newest first stay money out', amt(r) == [-75, -75, -75], r)
+HF = [(40, 'Date'), (110, 'Description'), (-330, 'Payments'), (-410, 'Purchases'), (-490, 'Fees')]
+r = both(['Credit Card Statement', 'Previous Balance 100.00', HF, [(40, '03/04/2026'), (110, 'PAYMENT RECEIVED'), (-330, '60.00')], [(40, '03/09/2026'), (110, 'BOOK SHOP'), (-410, '14.00')], [(40, '03/12/2026'), (110, 'ANNUAL FEE'), (-490, '50.00')], 'New Balance 104.00'])
+ok('a Fees column keeps its rows', len(r['transactions']) == 3 and amt(r) == [60, -14, -50], r)
+HB = [(40, 'Date'), (110, 'Description'), (-300, 'Received'), (-370, 'Payments'), (-460, 'Bank Charges'), (-540, 'Balance')]
+r = both(['Business Current Account', HB, [(40, '03/04/2026'), (110, 'OFFICE SUPPLIES'), (-370, '115.00'), (-540, '885.00')], [(40, '03/09/2026'), (110, 'CUSTOMER'), (-300, '600.00'), (-540, '1485.00')], [(40, '03/12/2026'), (110, 'SERVICE'), (-460, '14.00'), (-540, '1471.00')]])
+ok('payments beside bank charges are money out', amt(r) == [-115, 600, -14], r)
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)

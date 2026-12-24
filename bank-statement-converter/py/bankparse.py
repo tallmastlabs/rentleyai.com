@@ -341,9 +341,9 @@ def _header_roles(line):
     if not any(p[0] == 'credit' for p in phrases):
         # a card's own pair of columns: 'Purchases' (or 'Charges') next to 'Payments', which there is money in
         said = lambda rx: [k for k, p in enumerate(phrases) if re.match(rx, ' '.join(w.t for w in toks if p[1] <= w.x0 and w.x1 <= p[2]).strip(':'), re.I)]
-        paid, bought = said(r'payments?$'), said(r'(purchases?|charges?)$')
-        if len(paid) == 1 and len(bought) == 1:
-            phrases[paid[0]], phrases[bought[0]] = ('credit',) + phrases[paid[0]][1:], ('debit',) + phrases[bought[0]][1:]
+        paid, bought, fees = said(r'payments?$'), said(r'(purchases?|charges?)$'), said(r'(fees?|interest)$')
+        if len(paid) == 1 and len(bought) == 1 and all(p[0] != 'other' or k in bought + fees for k, p in enumerate(phrases)):      # not beside 'Received'
+            phrases = [('credit' if k in paid else 'debit' if k in bought + fees else p[0],) + p[1:] for k, p in enumerate(phrases)]
     roles = [p for p in phrases if p[0] != 'other']
     seen = set()
     for k, p in enumerate(roles):     # second date column (post date / value date) is not the transaction date
@@ -686,14 +686,24 @@ def _columns_owe(txs, opening):
     rows = [t for t in txs if t.get('_amt')]
     if not rows or any(t.get('_side') not in ('debit', 'credit') or t.get('_bmark') in ('CR', 'DR') or t.get('_mark') for t in rows):
         return False
-    prev, seen = opening, set()
-    for t in rows:
-        b = t.get('balance')
-        if None not in (prev, b):
-            if abs(prev + (t['_amt'] if t['_side'] == 'debit' else -t['_amt']) - b) > 0.006:
-                return False
-            seen.add(t['_side'])
-        prev = b
+    def fits(seq, way):
+        # the columns whose rows were checked, or None when one row says otherwise
+        prev, seen = opening, set()
+        for t in seq:
+            b = t.get('balance')
+            if None not in (prev, b):
+                if abs(prev + way * (t['_amt'] if t['_side'] == 'debit' else -t['_amt']) - b) > 0.006:
+                    return None
+                seen.add(t['_side'])
+            prev = b
+        return seen
+    back = rows[::-1]
+    # equal amounts printed newest first fit both ways: the account's own reading comes first
+    if fits(rows, -1) or fits(back, -1):
+        return False
+    seen = fits(back if (rows[0].get('date') or '') > (rows[-1].get('date') or '') else rows, 1)
+    if not seen:
+        return False
     if len(seen) == 2:
         return True
     # one column only: an amount printed a little out of line could stand in the wrong one, so the rows have to agree
