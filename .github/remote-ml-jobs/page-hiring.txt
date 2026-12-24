@@ -12,8 +12,8 @@ main{max-width:900px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line
 .hero{border:2px solid var(--warm);border-radius:12px;padding:18px;margin:24px 0}.hero b{font-size:1.25rem}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}.stat{border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums}.stat span{color:var(--mut);font-size:.85rem}
 table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
-td:first-child{white-space:nowrap}td:last-child{min-width:260px}td a{display:block;padding:3px 0}
-@media (max-width:640px){thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}td,td.n{display:inline;border:0;padding:0;text-align:left}td:nth-child(2){display:block;font-weight:600;font-size:1.05rem}td:nth-child(3)::before{content:"· "}td:nth-child(3)::after{content:" new"}td:nth-child(4)::before{content:"· "}td:nth-child(4)::after{content:" open"}td:last-child{display:block;padding-top:4px}td a{padding:8px 0}}
+td:first-child{white-space:nowrap}td:last-child{min-width:260px}td a{display:block;padding:3px 0}td a .mut{display:inline-block}
+@media (max-width:640px){thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}td,td.n{display:inline;border:0;padding:0;text-align:left}td:nth-child(2){display:block;font-weight:600;font-size:1.05rem}td:nth-child(3)::after{content:" new"}td:nth-child(4)::before{content:" · "}td:nth-child(4)::after{content:" open"}td:last-child{display:block;padding-top:4px}td a{padding:8px 0}}
 .mut{color:var(--mut);font-size:.88rem}.box{border:1px solid var(--acc);border-radius:10px;padding:14px;margin:28px 0}.wrap{overflow-x:auto}img{width:100%;border-radius:8px;background:#fff}
 </style>
 <meta property="og:type" content="website">
