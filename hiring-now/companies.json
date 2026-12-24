@@ -1,7 +1,7 @@
 {
 "date": "2026-12-24",
 "since": "2026-12-18",
-"boards_read": 714,
+"boards_read": 718,
 "companies": [
 {
 "company": "Carvana",
@@ -6778,6 +6778,20 @@
 ]
 },
 {
+"company": "TerraPower LLC.",
+"posted": "2026-12-22",
+"new": 1,
+"open": 94,
+"jobs": [
+{
+"title": "Senior Export Control Program Manager",
+"location": "Bellevue, WA",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/terrapowerllc/jobs/4566276009"
+}
+]
+},
+{
 "company": "Tines",
 "posted": "2026-12-22",
 "new": 1,
@@ -8422,6 +8436,20 @@
 "location": "San Jose, California, United States",
 "posted": "2026-12-18",
 "url": "https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8238297003"
+}
+]
+},
+{
+"company": "The Allen Institute for Artificial Intelligence",
+"posted": "2026-12-18",
+"new": 1,
+"open": 21,
+"jobs": [
+{
+"title": "Recruiting Coordinator, Temporary",
+"location": "Seattle, WA",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/thealleninstitute/jobs/8499807"
 }
 ]
 },

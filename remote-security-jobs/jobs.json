@@ -1,6 +1,6 @@
 {
 "date": "2026-12-24",
-"boards_read": 706,
+"boards_read": 718,
 "jobs": [
 {
 "id": "8242975003",
@@ -181,6 +181,26 @@
 "url": "https://job-boards.greenhouse.io/reddit/jobs/8500842",
 "pay": "",
 "board": "greenhouse:reddit"
+},
+{
+"id": "8485445",
+"company": "Toast",
+"title": "Senior Manager, Application Security",
+"location": "Remote, US",
+"posted": "2026-12-18",
+"url": "https://careers.toasttab.com/jobs?gh_jid=8485445",
+"pay": "USD 172,000–275,000",
+"board": "greenhouse:toast"
+},
+{
+"id": "8485443",
+"company": "Toast",
+"title": "Staff Engineer, Offensive Security",
+"location": "Remote, US",
+"posted": "2026-12-18",
+"url": "https://careers.toasttab.com/jobs?gh_jid=8485443",
+"pay": "USD 146,000–234,000",
+"board": "greenhouse:toast"
 },
 {
 "id": "8397860",
@@ -1741,6 +1761,26 @@
 "url": "https://job-boards.greenhouse.io/consensys/jobs/8288570",
 "pay": "",
 "board": "greenhouse:consensys"
+},
+{
+"id": "6226367004",
+"company": "Tines",
+"title": "Senior GRC Analyst",
+"location": "United States (Remote)",
+"posted": "2026-10-16",
+"url": "https://job-boards.greenhouse.io/tines/jobs/6226367004",
+"pay": "",
+"board": "greenhouse:tines"
+},
+{
+"id": "6226345004",
+"company": "Tines",
+"title": "Staff GRC Analyst",
+"location": "United States (Remote)",
+"posted": "2026-10-16",
+"url": "https://job-boards.greenhouse.io/tines/jobs/6226345004",
+"pay": "",
+"board": "greenhouse:tines"
 },
 {
 "id": "8284458",
