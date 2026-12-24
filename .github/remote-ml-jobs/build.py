@@ -8,7 +8,7 @@ Any trouble (too few boards answer, the list shrinks by half) ends with an error
   build.py            read the boards, write the files in remote-ml-jobs/
   build.py <file>     take the boards' answers from a JSON file instead (for tests)
 """
-import collections, concurrent.futures, csv, datetime as dt, html, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+import collections, concurrent.futures, csv, datetime as dt, html, io, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 from email.utils import format_datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +28,7 @@ NAMES = {"lever:" + k: v for k, v in {
     "field-ai": "Field AI", "floqast": "FloQast", "goodleap": "GoodLeap", "includedhealth": "Included Health", "jamcity": "Jam City", "jumpcloud": "JumpCloud", "logrocket": "LogRocket",
     "lyrahealth": "Lyra Health", "matchgroup": "Match Group", "momsmeals": "Mom's Meals", "moonpay": "MoonPay", "morningbrew": "Morning Brew", "ninjavan": "Ninja Van",
     "offchainlabs": "Offchain Labs", "parallelwireless": "Parallel Wireless", "quantummetric": "Quantum Metric", "questanalytics": "Quest Analytics", "shopback-2": "ShopBack",
-    "stackhawk": "StackHawk", "tri": "Toyota Research Institute", "upscale-ai": "Upscale AI", "zerotier": "ZeroTier", "zushealth": "Zus Health"}.items()}
+    "stackhawk": "StackHawk", "tri": "Toyota Research Institute", "upscale-ai": "Upscale AI", "zerotier": "ZeroTier"}.items()}
 KEEP_DAYS = 3
 
 
@@ -37,9 +37,15 @@ def wanted(title):
     return bool(AI.search(title)) and not POOL.search(title) and not (STATS.search(title) and not SURE.search(title))
 
 
+SPACING = threading.Lock()
+
+
 def fetch(url):
     """(status, JSON). 0 when it can't be read after three tries."""
     for i in range(3):
+        if "lever.co/" in url:  # Lever's robots.txt asks for a second between requests
+            with SPACING:
+                time.sleep(1)
         try:
             q = urllib.request.Request(url, headers={"User-Agent": AGENT + "/1.0 (+https://rentleyai.com/remote-ml-jobs/)", "Accept": "application/json"})
             with urllib.request.urlopen(q, timeout=30) as r:

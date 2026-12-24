@@ -111,10 +111,8 @@ greenhouse:coreweave
 greenhouse:cortex
 greenhouse:costar
 greenhouse:courierhealth
-greenhouse:coursera
 greenhouse:cresta
 greenhouse:crexi
-greenhouse:cribl
 greenhouse:cssmerge
 greenhouse:cultureamp
 greenhouse:current
@@ -143,7 +141,6 @@ greenhouse:doordashusa
 greenhouse:dotmatics
 greenhouse:doximity
 greenhouse:dremio
-greenhouse:drivewealth
 greenhouse:dropbox
 greenhouse:druva
 greenhouse:duolingo
@@ -461,7 +458,6 @@ greenhouse:solarisbank
 greenhouse:southernpovertylawcenter
 greenhouse:spacex
 greenhouse:sparksoftcorporation
-greenhouse:speechmatics
 greenhouse:spin
 greenhouse:spire
 greenhouse:splice
@@ -720,4 +716,3 @@ lever:wealthfront
 lever:xcimer
 lever:zerotier
 lever:zoox
-lever:zushealth
