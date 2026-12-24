@@ -263,6 +263,15 @@ for line in (row('03/09', 'OPENING BALANCE', '500.00'), row('03/09', 'Balance br
     r = parse(['Card activity', yj, HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00'), line, row('03/10', 'SHOP', '-19.99'), 'Posted payments', row('03/09', 'PAYMENT', '300.00')])
     ok('a dated balance line in the list: ' + line[1][1], [t for t in r['transactions'] if 'SHOP' in t['description'] and not t.get('pending')], r)
 r = parse(['Statement of Account', yj, 'Previous Balance 100.00', 'New Balance 75.00', HD[:3], row('03/06', 'RETURN OF PAYMENT RECEIVED', '-20.00'), row('03/07', 'CAFE', '-5.00')]); ok('a payment sent back', [t['amount'] for t in r['transactions']] == [-20, -5], r)
+auto = [row('03/04', 'AUTOPAY PAYMENT', '-80.00'), row('03/09', 'BOOK SHOP', '60.00'), row('03/31', 'LATE FEE', '29.00')]
+def total(name, words, rows, op, cl): return parse([name, yj, 'Account ending 2222', 'Previous Balance ' + op] + words + ['New Balance ' + cl, HD[:3]] + rows)
+for name in ('EXAMPLE REWARDS CARD', 'EXAMPLE', 'EXAMPLE VISA CARD'):
+    for words in (['Purchases +$60.00'], ['Payments and Credits -$80.00', 'Purchases $60.00', 'Fees $29.00'], ['Payments -$80.00', 'Purchases and Fees $89.00', 'Purchases 60.00']):
+        r = total(name, words, auto, '80.00', '89.00'); ok('a printed total for purchases proves a card: ' + name, [t['amount'] for t in r['transactions']] == [80, -60, -29] and r['summary']['reconciled'], r)
+for words, rows, cl in ((['Purchases $60.00'], [row('03/04', 'CAFE', '-60.00'), row('03/09', 'J DOE', '40.00')], '80.00'), (['Purchases $60.00'], [row('03/04', 'CAFE', '-60.00'), row('03/09', 'J DOE', '60.00'), row('03/10', 'BILL', '-5.00')], '95.00'),
+                        (['Purchases $60.00'], [row('03/04', 'CAFE', '-25.00'), row('03/05', 'SHOP', '-35.00'), row('03/06', 'RENT', '-10.00'), row('03/09', 'J DOE', '60.00')], '90.00')):
+    r = total('EXAMPLE BUSINESS', words, rows, '100.00', cl); ok('purchases that lower the balance are not a card\'s', r['summary']['reconciled'] is not True or [t['amount'] < 0 for t in r['transactions']] == [x[2][1][0] == '-' for x in rows], r)
+r = parse(['EXAMPLE VISA CARD', yj, HD[:3], row('03/04', 'PAYMENT RECEIVED THANK YOU', '-300.00'), row('03/09', 'BOOK SHOP', '45.10')]); ok('a card without balances asks for a look', 'purchases' in (r['summary'].get('reconcileNote') or '') and r['summary']['reconciled'] is None, r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])

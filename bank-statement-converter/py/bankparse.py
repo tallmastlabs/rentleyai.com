@@ -734,16 +734,38 @@ _INTEREST_IN = re.compile(r'^(?!.*\b(charg|purchas|cash|advance|fee|balance|tran
 _TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b|\b(payment|sent|received)\s+(to|from)\b|\b(zelle|venmo|e-?transfer|ach(?!\s+(payment|pmt))|bill\s*pay)\b', re.I)
 
 
+def _purchases_raise(lowers, raises, heads):
+    """The summary prints a total for purchases, and it's the rows that raise the balance that make it up, not those that
+    lower it: what the balance counts is money owed."""
+    rows = lambda ts: [round(t['_amt'] * 100) for t in ts]
+    buys = [t for t in raises if not re.search(r'\bfees?\b|\binterest\b|\bcharge\b', t['description'], re.I)]
+    for x in heads:
+        m = re.match(r'\W*(?:total\s+)?(?:new\s+)?purchases\b\D*(\d[\d,]*\.\d\d)\W*$', x, re.I)
+        p = round(float(m.group(1).replace(',', '')) * 100) if m else 0
+        if p and p in (sum(rows(raises)), sum(rows(buys))):
+            sums = {0}
+            for a in rows(lowers):
+                sums |= {v + a for v in sums if v + a <= p}
+                if len(sums) > 50000:
+                    return False
+            return p not in sums
+    return False
+
+
 def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     """A card statement can print no due date, no minimum payment and no credit limit. Its rows then add up like a bank
     account's with every sign the wrong way round, so adding up proves nothing. True: a card. False: no sign of one.
     None: could be either."""
     rows = [t for t in txs if t.get('_amt')]
-    if not rows or opening is None or closing is None or any(t.get('_side') in ('debit', 'credit') for t in rows):
+    if not rows or any(t.get('_side') in ('debit', 'credit') for t in rows):
         return False
     # 'VISA PLATINUM' as a title, not in a sentence
     title = any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) and len(re.findall(r'[A-Za-z]{2,}', x)) <= 8 for x in above)
     lower = lambda t: t.get('_mark') in ('-', 'CR')
+    if opening is None or closing is None:
+        # no balances to try the signs on: a card's payment printed with a minus is enough to ask for a look
+        return None if any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above) and any(lower(t) and re.search(r'payment.*thank\s*you', t['description'], re.I) for t in rows) \
+            and not any(_OWN_MONEY.search(x) or _ACCOUNT_LINE.search(x) for x in above) else False
     if not any(abs(opening + sum(-t['_amt'] if lower(t) else t['_amt'] for t in some) - closing) < 0.006 for some in (rows, [t for t in rows if not t.get('_held')])):
         return False
     lowers, raises = [t for t in rows if lower(t)], [t for t in rows if not lower(t)]
@@ -763,6 +785,8 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if not paid and (any(moved(t) for t in rows) or any(_ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) for x in above)
                      or any(_INTEREST_IN.search(t['description']) for t in rows)):
         return False
+    if _purchases_raise(lowers, raises, heads):
+        return True
     if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
         return None if title and prev and len(raises) > len(lowers) else False
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
@@ -785,7 +809,8 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if paid and (named or both):
         return True
     if named and both and more:
-        return None if any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) else False
+        # 'PURCHASES' alone is a heading over rows, and the rest of the parser reads those; with a total behind it, it is a summary line
+        return None if any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) or any(re.match(r'\W*purchases?\b.*\d[.,]\d\d\b', x, re.I) for x in heads) else False
     return None if paid or not has_bal_col and (named or both and (maybe or more)) else False
 
 
@@ -1626,7 +1651,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 summary['reconcileNote'] = 'The totals of the rows found differ from the totals the bank printed.'
     if reconciled is None:
         summary['reconcileNote'] = 'No opening balance is printed, so the first row could not be checked; the other rows follow the printed balances.' \
-            if first_guess else 'The rows add up, but the statement does not say whether its balance is money you have or money you owe, so check that purchases came out as money out.' \
+            if first_guess else ('No balances printed to check against. This looks like a card statement: check that purchases came out as money out.' if closing is None or opening is None else 'The rows add up, but the statement does not say whether its balance is money you have or money you owe, so check that purchases came out as money out.') \
             if owed is None else 'The rows add up, but the amounts have no signs and other combinations would add up too: check which is money in and which is money out.' \
             if swap else 'No opening/closing balance found to check against.'
     elif opening is not None and closing is not None:
