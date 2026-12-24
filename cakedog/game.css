@@ -42,6 +42,7 @@ body[data-st=title] #hud,body[data-st=photo] #hud{opacity:0}
 #who{flex:none;min-height:44px;font-size:17px;border:0;box-shadow:none;background:none;color:#ffd23f;text-decoration:underline;text-underline-offset:4px}
 body[data-st=photo] #by{display:none}#card{padding-bottom:calc(62px + env(safe-area-inset-bottom))}#shot{max-height:calc(100dvh - 332px)}
 @media (orientation:landscape) and (max-height:560px){#card{display:grid;grid-template-columns:auto minmax(0,44vw);grid-template-rows:1fr repeat(5,auto) 1fr;justify-content:center;justify-items:center;gap:8px 24px;padding:8px 14px}#shot{grid-column:1;grid-row:1/-1;max-height:calc(100dvh - 20px);align-self:center}#card>:not(#shot){grid-column:2}#verdict{grid-row:2}#facts{grid-row:3}#goals{grid-row:4}#card .row{grid-row:5}#more{grid-row:6}#other{min-height:36px}#friend{padding-top:10px;gap:7px}#friend .row button{min-height:46px}#nm{height:46px}#nmsg{min-height:0}}
+@media (orientation:landscape) and (max-height:359px){#other{display:none}} /* no room: it would sit on Put a friend in this photo */
 #friend{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:max(24px,env(safe-area-inset-top)) 18px 18px;background:rgba(24,16,22,.82);color:var(--paper);cursor:default;overflow:auto;touch-action:pan-y}
 #friend>*{width:min(100%,440px)}
 #friend label[for],#friend legend{font:400 22px/1.15 Lilita,sans-serif;padding:0}
