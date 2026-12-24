@@ -44,8 +44,7 @@ def _day(d):
 
 def by_account(files):
     """One entry per account: [{'file', 'names', 'txs', 'summary', 'card', 'part'}]. Accounts in one PDF stay apart.
-    Files are joined only when they are months of the same account: the same printed number, or one file's closing
-    balance is the next one's opening balance. When that can't be seen, they stay apart."""
+    Files are joined only when they are months of the same account: one file's closing balance is the next one's opening balance. When that can't be seen, they stay apart."""
     units = []
     for name, res in files:
         sm = res['summary']
@@ -78,11 +77,9 @@ def by_account(files):
             gap = (_day(b['firstDate']) - _day(a['lastDate'])).days
             na, nb = a.get('accountEnding'), b.get('accountEnding')
             chain = a.get('closingBalance') is not None and b.get('openingBalance') is not None and abs(a['closingBalance'] - b['openingBalance']) < 0.006 and -3 <= gap <= 62
-            # members of a credit union can have one number for several accounts: balances that don't follow on mean two accounts
-            broken = gap <= 10 and a.get('closingBalance') is not None and b.get('openingBalance') is not None and not chain
-            same_no = na and nb and na == nb and gap >= 1 and not broken and g['part'] is None and u['part'] is None
-            # two accounts can both stand at zero: that alone proves nothing
-            if same_no or (chain and (abs(a['closingBalance']) > 0.005 or na and na == nb) and not (na and nb and na != nb)):
+            # members of a credit union can have one number for several accounts, so the number alone proves nothing: the balances must follow on.
+            # Two accounts can both stand at zero: that alone proves nothing either
+            if (chain and (abs(a['closingBalance']) > 0.005 or na and na == nb) and not (na and nb and na != nb)):
                 best = g
                 if chain:
                     break
@@ -262,6 +259,8 @@ def to_ofx(txs, summary, card=False):
     cur = summary.get('currency') or 'USD'
     acctid = _esc(summary.get('accountEnding') or '0000')
     op, net = summary.get('openingBalance'), sum(t['amount'] or 0 for t in txs)
+    if card and bal is not None and bal > 0 and _own_money(txs, op, bal):
+        bal = None      # it falls with every purchase: the credit that is left, or too much paid. Not a debt, and nothing shows which
     if card and bal is not None and not _own_money(txs, op, bal):
         # OFX wants a card's debt as a negative balance; the statement prints it as a positive one
         bal = 0.0 - bal
