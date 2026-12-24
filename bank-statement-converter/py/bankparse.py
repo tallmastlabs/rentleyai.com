@@ -805,7 +805,8 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     bank = _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', plain, flags=re.I))
     if not paid and pay_row and not bank and not refunds and all(t.get('_mark') != 'DR' for t in rows) and _purchases_raise(lowers, raises, heads):
         own = any(re.search(r'\bpre-?paid\b|\bre-?load|\btravel\s+(money|card|wallet)|\b(money|currency|gift|cash)\s*(card|account|wallet)\b', x, re.I) for x in above)
-        own = own or any(_CARD_CREDIT.search(t['description']) for t in raises)       # 'CARD PURCHASE ADJUSTMENT' as money in
+        own = own or any(_CARD_CREDIT.search(t['description']) or re.search(r'\brev\b|\brvsl\b', t['description'], re.I) for t in raises)       # 'CARD PURCHASE ADJUSTMENT' as money in
+        own = own or not all(_PLAIN_PAY.match(t['description']) for t in lowers)       # 'DIRECT DEBIT CREDIT CARD' is a bill, not a credit
         return True if not own and _summary_adds_purchases(opening, closing, heads) else None
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
         return None         # without 'thank you' it may as well be a payment made from an account that has a card: don't guess, don't say it adds up
@@ -1669,7 +1670,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 summary['reconcileNote'] = 'The totals of the rows found differ from the totals the bank printed.'
     if reconciled is None:
         summary['reconcileNote'] = 'No opening balance is printed, so the first row could not be checked; the other rows follow the printed balances.' \
-            if first_guess else ('No balances printed to check against. This looks like a card statement: check that purchases came out as money out.' if closing is None or opening is None else 'The rows add up, but the statement does not say whether its balance is money you have or money you owe, so check that purchases came out as money out.') \
+            if first_guess else ('No opening and closing balance to check against. This looks like a card statement: check that purchases came out as money out.' if closing is None or opening is None else 'The rows add up, but the statement does not say whether its balance is money you have or money you owe, so check that purchases came out as money out.') \
             if owed is None else 'The rows add up, but the amounts have no signs and other combinations would add up too: check which is money in and which is money out.' \
             if swap else 'No opening/closing balance found to check against.'
     elif opening is not None and closing is not None:
