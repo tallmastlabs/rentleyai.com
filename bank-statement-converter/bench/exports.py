@@ -443,4 +443,112 @@ ok('a Fees column keeps its rows', len(r['transactions']) == 3 and amt(r) == [60
 HB = [(40, 'Date'), (110, 'Description'), (-300, 'Received'), (-370, 'Payments'), (-460, 'Bank Charges'), (-540, 'Balance')]
 r = both(['Business Current Account', HB, [(40, '03/04/2026'), (110, 'OFFICE SUPPLIES'), (-370, '115.00'), (-540, '885.00')], [(40, '03/09/2026'), (110, 'CUSTOMER'), (-300, '600.00'), (-540, '1485.00')], [(40, '03/12/2026'), (110, 'SERVICE'), (-460, '14.00'), (-540, '1471.00')]])
 ok('payments beside bank charges are money out', amt(r) == [-115, 600, -14], r)
+# what is left to spend is never an amount, wherever and however the column is named
+def spare(names, sg, first=False, top=('EXAMPLE VISA CARD', 'Credit Limit $1,000.00')):
+    xa, xv = (-540, -400) if first else (-400, -540)
+    out = list(top)
+    if names[0]: out.append([(xv, names[0])])
+    out.append([(40, 'Date'), (110, 'Description'), (xa, 'Amount'), (xv, names[1])] if names[1] else [(40, 'Date'), (110, 'Description'), (xa, 'Amount')])
+    if names[2]: out.append([(xv, names[2])])
+    return out + [[(40, d), (110, t), (xa, f'{a * sg:.2f}'), (xv, v)] for d, t, a, v in (('03/04/2026', 'PAYMENT THANK YOU', 80, '1,000.00'), ('03/09/2026', 'BOOK SHOP', -60, '940.00'), ('03/31/2026', 'LATE FEE', -29, '911.00'))]
+for names in (('', 'Available Credit', ''), ('', 'Credit Available', ''), ('', 'Available', ''), ('', 'Remaining Credit', ''), ('', 'Open to Buy', ''), ('Available', 'Credit', ''), ('', 'Available', 'Credit'), ('Available', '', 'Credit')):
+    for sg in (1, -1):
+        for first in (False, True):
+            r = both(spare(names, sg, first)); ok(f'{"/".join(names)} {sg} {first}', amt(r) == [80, -60, -29], r)
+r = both(spare(('', 'Available Credit', ''), -1, top=('EXAMPLE VISA CARD', 'Previous Balance $80.00', 'New Balance $89.00')))
+ok('and the balances still add up', amt(r) == [80, -60, -29] and r['summary']['reconciled'], r)
+r = both(['Credit Card Statement', 'Credit Limit 1,000.00', D4[:3], T('03/04/2026', 'PAYMENT THANK YOU', '80.00'), T('03/09/2026', 'BOOK SHOP', '-60.00')])
+ok('a card whose purchases carry the minus sign', amt(r) == [80, -60], r)
+r = both(['Everyday Checking', 'Opening Balance 100.00', [(40, 'Date'), (110, 'Description'), (-300, 'Debit'), (-380, 'Credit'), (-460, 'Balance'), (-560, 'Available Credit')], [(40, '03/04/2026'), (110, 'RENT'), (-300, '60.00'), (-460, '40.00'), (-560, '540.00')], [(40, '03/09/2026'), (110, 'ACME'), (-380, '10.00'), (-460, '50.00'), (-560, '550.00')]])
+ok('an account with an overdraft column', amt(r) == [-60, 10] and r['summary']['reconciled'], r)
+r = both(['Credit Card Statement', [(40, 'Date'), (110, 'Description'), (-540, 'Available')], [(40, 'Date'), (110, 'Description'), (-330, 'Charges'), (-430, 'Payments'), (-540, 'Credit')], [(40, '03/04/2026'), (110, 'PAYMENT RECEIVED'), (-430, '80.00'), (-540, '1,000.00')], [(40, '03/09/2026'), (110, 'BOOK SHOP'), (-330, '60.00'), (-540, '940.00')]])
+ok('payments beside charges and available credit', amt(r) == [80, -60], r)
+# columns set close together or not lined up with their headings
+def typed(text): return parse([[(40 + m.start() * 5, m.group()) for m in re.finditer(r'\S+', l)] or ' ' for l in text.strip('\n').split('\n')])
+r = typed("""Everyday Checking
+Opening Balance 1000.00
+Date        Description         Amount  Available Balance
+03/15/2026  PAYROLL             500.00            1500.00
+03/16/2026  RENT               -250.00            1250.00
+Closing Balance 1250.00""")
+ok('Available Balance close to Amount', amt(r) == [500, -250] and r['summary']['reconciled'], r)
+r = typed("""Everyday Checking
+Opening Balance 1000.00
+Date        Description         Amount     Balance Available
+03/15/2026  ACME LTD            500.00               1500.00
+03/16/2026  RENT                250.00               1250.00""")
+ok('Balance Available settles the signs', amt(r) == [500, -250] and r['summary']['reconciled'], r)
+for gap in range(8):
+    r = typed(f"""Credit Card Statement
+Previous Balance 200.00
+Date         Description      Amount         Available
+03/15/2026   CORNER CAFE       {' ' * gap}         25.00         775.00
+New Balance 225.00""")
+    ok(f'headings on the left, numbers on the right {gap}', amt(r) == [-25], r)
+r = typed("""Credit Card Statement
+Date         Description                        Amount
+03/15/2026   ACH PAYMENT REF 1548               -80.00
+03/18/2026   PAYMENT RECEIVED REVERSAL           80.00
+Total Credits                                    80.00
+Total Debits                                     80.00""")
+ok('a payment taken back is no proof', amt(r) == [80, -80], r)
+r = typed("""Credit Card Statement
+Previous Balance 100.00
+Date         Description          Amount   Available Credit
+03/15/2026   CORNER CAFE           30.00             900.00
+03/16/2026   BOOK SHOP             50.00             870.00
+New Balance 180.00""")
+ok('the dates say which row came first', amt(r) == [-30, -50] and r['summary']['reconciled'], r)
+r = typed("""Visa Platinum Card
+Previous Balance 80.00
+Date        Description                         Amount        Credit Limit $1,000.00
+03/15/2026  DIRECT DEBIT                        -80.00
+03/16/2026  BOOK SHOP                            60.00
+New Balance 60.00""")
+ok('a credit limit beside the headings still says card', amt(r) == [80, -60], r)
+for one, two in (('DIRECT DEBIT', 'PAYMENT RECEIVED - RETURN'), ('ONLINE BILL PAY', 'PAYMENT RECEIVED RVSL')):
+    r = typed(f"""Credit Card Statement
+Date         Description                        Amount
+03/15/2026   {one:<35}-80.00
+03/18/2026   {two:<35} 80.00
+Total Credits                                    80.00
+Total Debits                                     80.00""")
+    ok('and so is ' + two, amt(r) == [80, -80], r)
+r = typed("""Everyday Checking
+Opening Balance 1000.00
+Date         Description             Available Funds        Amount
+03/15/2026   CASH DEPOSIT                     980.00        +20.00
+03/16/2026   GAS STATION                     1000.00        -20.00
+Closing Balance 1000.00""")
+ok('a hold released does not turn the signs', amt(r) == [20, -20], r)
+r = typed("""Credit Card Statement
+Credit Limit $1,000.00
+Previous Balance 90.00
+Date        Description                      Available              Amount
+03/15/2026  BOOK SHOP                           850.00               60.00
+03/16/2026  PAYMENT THANK YOU                   800.00              -50.00
+New Balance 100.00""")
+ok('nor on a card', amt(r) == [-60, 50], r)
+r = typed("""Credit Card Statement
+Previous Balance 100.00
+Date         Description                    Amount           Available
+03/15/2026   SHOP GBP 25.00                  30.00
+03/15/2026   REFUND GBP -25.00              -30.00
+03/15/2026   CAFE                            20.00              880.00
+New Balance 120.00""")
+ok('an empty cell takes nothing from the row', amt(r) == [-30, 30, -20], r)
+r = typed("""Checking Account
+Opening Balance 100.00
+Date         Description                   Debit            Credit   Available Funds
+03/15/2026   PAYROLL                        0.00            300.00
+03/15/2026   CAFE                          20.00              0.00            380.00
+Closing Balance 380.00""")
+ok('nor beside a zero', amt(r) == [300, -20], r)
+r = typed("""Checking Account
+Opening Balance 100.00
+Date         Description      Debit         Credit        Balance       Available
+03/15/2026   CAFE                      20.00                       80.00
+03/15/2026   PAYROLL                                300.00        380.00        380.00
+Closing Balance 380.00""")
+ok('available at the end of the day only', amt(r) == [-20, 300], r)
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)
