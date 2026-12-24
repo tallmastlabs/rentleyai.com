@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Checks for build.py with made-up boards. No network."""
-import csv, importlib.util, io, os, xml.dom.minidom
+import csv, importlib.util, io, os, sys, xml.dom.minidom
+
+sys.dont_write_bytecode = True
 
 spec = importlib.util.spec_from_file_location("build", os.path.join(os.path.dirname(os.path.abspath(__file__)), "build.py"))
 b = importlib.util.module_from_spec(spec)
