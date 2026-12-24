@@ -61,13 +61,13 @@ assert len(sheet) == 6 and any(r[1] == "'=AI Lead" for r in sheet)
 # the two other lists: their own titles
 data, sec = b.LISTS[1], b.LISTS[2]
 assert [l["key"] for l in b.LISTS] == ["ml", "data", "security"] and [l["wanted"] for l in b.LISTS][0] is b.wanted
-for t in ("Senior Data Engineer", "Analytics Engineer", "Data Scientist, Causal Inference", "Business Intelligence Manager II", "BI Developer", "Senior Software Engineer - Data Platform", "ETL Developer", "Data Science Manager", "Database & Data Warehouse Lead", "Data Governance Lead"):
+for t in ("Senior Data Engineer", "Analytics Engineer", "Data Scientist, Causal Inference", "Business Intelligence Manager II", "BI Developer", "Senior Software Engineer - Data Platform", "ETL Developer", "Data Science Manager", "Database & Data Warehouse Lead", "Data Governance Lead", "Senior dbt Developer"):
     assert data["wanted"](t), t
-for t in ("Data Center Technician", "Data Entry Clerk", "Data Privacy Counsel", "Backend Engineer", "Data Science Talent Community", "Data Protection Officer", "Mobile Engineer"):
+for t in ("Data Center Technician", "Data Entry Clerk", "Data Privacy Counsel", "Backend Engineer", "Data Science Talent Community", "Data Protection Officer", "Mobile Engineer", "Licensed DBT Therapist for Adults - DBT Master’s", "Licensed DBT Psychologist"):
     assert not data["wanted"](t), t
 for t in ("Application Security Engineer", "Senior Engineer, AppSec", "Cybersecurity Sales Specialist", "Staff Engineer, IAM", "Threat Researcher", "Detection Engineer II", "SOC Analyst", "GRC Analyst", "Trust & Safety Lead", "Trust and Safety Analyst", "Penetration Tester", "Red Team Lead", "Software Engineer, Vulnerability Management", "Incident Response Manager"):
     assert sec["wanted"](t), t
-for t in ("Policy Lead, Digital Securities", "Engineer (Security Clearance Required)", "Sales Director, National Security", "Social Security Specialist", "Iambic Teacher", "Security Talent Pool", "Security Guard", "Food Security Manager", "Secretary"):
+for t in ("Policy Lead, Digital Securities", "Engineer (Security Clearance Required)", "Sales Director, National Security", "Social Security Specialist", "Iambic Teacher", "Security Talent Pool", "Security Guard", "Food Security Manager", "Secretary", "Staff Engineer - Corporate Actions & Security Master"):
     assert not sec["wanted"](t), t
 
 # one run makes all three pages, asks every address once, and a list with trouble neither stops nor changes the others
