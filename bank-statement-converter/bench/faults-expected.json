@@ -1081,7 +1081,7 @@
   ]
  ],
  "all money in, no signs": [
-  true,
+  null,
   100.0,
   112.0,
   [
@@ -1090,7 +1090,7 @@
    5.0,
    null,
    null,
-   false
+   true
   ],
   [
    "2026-03-06",

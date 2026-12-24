@@ -46,8 +46,8 @@ def _mon(t):
 BAL_ON = re.compile(r'^\s*balance\s+on\s+\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}\s*$', re.I)   # Lloyds: 'Balance on 01 June 2024'
 _LEGEND = re.compile(r'^\s*transaction\s+types\b', re.I)
 SKIP_BAL = re.compile(r'balance\s+(brought|carried|b/f|c/f)|(brought|carried)\s+forward|^b/?f$|^c/?f$', re.I)
-OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|b[a-z]ginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous|last statement)|\bopening\b', re.I)
-CLOSE_BAL = re.compile(r'\b(neuer\s+kontostand|endsaldo|nouveau\s+solde|solde\s+(final|au\s+\d)|saldo\s+(final|finale))|\b(closing|ending|new|end|final)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+end|carried forward|c/f)', re.I)
+OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|b[a-z]ginning|previous|starting|start|prior|old|last statement|(previous|prior)\s+statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+start|brought forward|b/f|from previous|last statement)|\bopening\b', re.I)
+CLOSE_BAL = re.compile(r'\b(neuer\s+kontostand|endsaldo|nouveau\s+solde|solde\s+(final|au\s+\d)|saldo\s+(final|finale))|\b(closing|ending|new|end|final|(?<!previous )(?<!prior )(?<!last )(?<!remaining )(?<!full )statement)\s+(balance|bal\.?)(?![a-z])|balance\s+(at\s+end|carried forward|c/f|this\s+statement)', re.I)
 TOTAL = re.compile(r'^\s*(sub)?totals?\b|\btotal\s+(deposits|withdrawals|credits|debits|checks|fees|payments|purchases|for|of)', re.I)
 TOT_CR = re.compile(r'\b(deposits|credits|additions|money in|paid in)\b', re.I)
 TOT_DB = re.compile(r'\b(withdrawals|debits|subtractions|purchases|money out|paid out)\b', re.I)
@@ -307,6 +307,8 @@ def _date_parts(tokens, start):
 
 def _header_roles(line):
     """If this line is a column header, return [(role, x0, x1)] for its columns."""
+    if len(line) > 2 and _date_parts(line, 0) and re.search(r'\d[.,]\d\d(-|CR|DR)?$', line[-1].t, re.I):
+        return None         # '03/05 MERCHANT CREDIT -18.95' is a refund, not two column names
     toks = [w for w in line]
     for k in range(3, len(toks)):
         if re.match(r'^\d{1,2}\.$', toks[k].t) and k + 1 < len(toks) and toks[k + 1].t[:1].isalpha():
@@ -730,6 +732,7 @@ _WAGES = re.compile(r'direct\s+dep|\b(re-?load|top-?\s?up|incoming|money\s+(adde
 _CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust', re.I)
 # any line that names an account by a word of its own: 'Your Everyday Account ending 5678', 'Everyday Account Statement'; not 'Your account ending 1234'
 _ACCOUNT_LINE = re.compile(r"\b(?!(cards?|credit|your|this|my|the|an?|new|statement|of|for|to|and|on|in|with|by|per|from|or|member|cardmember|cardholder|customer|loyalty|rewards?|closing|open|online|charge)\b)[a-z][a-z'&-]+\s+(account|acct|a/c)\b", re.I)
+_STORED_MONEY = re.compile(r'\bpre-?paid\b|\bre-?load|\btravel\s+(money|card|wallet)|\b(money|currency|gift|cash|spending)\s*(card|account|wallet)\b', re.I)
 _INTEREST_IN = re.compile(r'^(?!.*\b(charg|purchas|cash|advance|fee|balance|transfer)).*\binterest\b', re.I)
 _TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b|\b(payment|sent|received)\s+(to|from)\b|\b(zelle|venmo|e-?transfer|ach(?!\s+(payment|pmt))|bill\s*pay)\b', re.I)
 
@@ -804,7 +807,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     pay_row = any(_PLAIN_PAY.match(t['description']) or _PAYS_CARD.search(t['description']) for t in lowers)
     bank = _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', plain, flags=re.I))
     if not paid and pay_row and not bank and not refunds and all(t.get('_mark') != 'DR' for t in rows) and _purchases_raise(lowers, raises, heads):
-        own = any(re.search(r'\bpre-?paid\b|\bre-?load|\btravel\s+(money|card|wallet)|\b(money|currency|gift|cash)\s*(card|account|wallet)\b', x, re.I) for x in above)
+        own = any(_STORED_MONEY.search(x) for x in above)
         own = own or any(_CARD_CREDIT.search(t['description']) or re.search(r'\brev\b|\brvsl\b', t['description'], re.I) for t in raises)       # 'CARD PURCHASE ADJUSTMENT' as money in
         own = own or not all(_PLAIN_PAY.match(t['description']) for t in lowers)       # 'DIRECT DEBIT CREDIT CARD' is a bill, not a credit
         return True if not own and _summary_adds_purchases(opening, closing, heads) else None
@@ -833,13 +836,65 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     return None if paid or not has_bal_col and (named or both and (maybe or more)) else False
 
 
+_ROW_IN = re.compile(r'\brefund|\bpension|\bdividend|\bbenefits?\b|\btransfer(red)?\s+from\b|\bzelle\s+from\b|\bcustomer\s+(payment|receipt)|\bpayment\s+from\b', re.I)
+_ROW_OUT = re.compile(r'\bwithdrawal|\batm\b|\b(check|cheque|chq)\s*(paid\b|(no\.?|number|#)?\s*\d)|\b(debit|check|cheque)\s*card\b|\bpos\s+debit|\btransfer(red)?\s+to\b|\bzelle\s+to\b|\bbill\s*pay|\brent\b|\bmortgage|\bstanding\s+order|\bloan\b|\bdirect\s+debit\b(?!\s+(payment|pmt))|\bfees?\b|\bcharges?\b|\bpurchase', re.I)
+
+
+def _proves_bank(rows, heads, above):
+    """Does anything show that this is a bank account's statement? A printed sign isn't enough: a card prints '-80.00' for the
+    payment it received, and the balances add up either way round."""
+    if any(_OWN_MONEY.search(x) and not _PAY_FROM.search(x) or _STORED_MONEY.search(x) or _ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) for x in above):
+        return True
+    if any(_DEBIT_HEAD.match(x) or _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', x, flags=re.I)) and not _PAY_FROM.search(x) and len(re.findall(r'[A-Za-z]{2,}', x)) <= 6 for x in heads):
+        return True
+    lowers, raises = [t for t in rows if t.get('_mark') in ('-', 'CR')], [t for t in rows if t.get('_mark') not in ('-', 'CR')]
+    paid = lambda t: _PLAIN_PAY.match(t['description']) or _PAYS_CARD.search(t['description']) or re.search(r'\bpa?y?mt\b|\bpayment', t['description'], re.I)
+    if any(_WAGES.search(t['description']) or _ROW_IN.search(t['description']) or _PAYS_CARD.search(t['description']) or _PLAIN_PAY.match(t['description']) for t in raises):
+        return True
+    if any(_ROW_OUT.search(t['description']) and not _CARD_CREDIT.search(t['description']) for t in lowers):
+        return True
+    # shops that lower the balance: spending, unless there are only a few beside a payment (a refund can carry just the shop's name)
+    shops = [t for t in lowers if not paid(t) and not _CARD_CREDIT.search(t['description'])]
+    return len(shops) > (len(raises) if any(paid(t) for t in lowers) else len(raises) / 2)
+
+
+def _card_or_bank(txs, opening, closing, heads, above, has_bal_col, purchases):
+    """True: a card's statement. False: a bank account's. None: nothing on it settles that, so the reader has to say."""
+    got = _reads_as_card(txs, opening, closing, heads, above, has_bal_col)
+    rows = [t for t in txs if t.get('_amt')]
+    if got is not False or not rows or any(t.get('_side') in ('debit', 'credit') for t in rows):
+        return got
+    lower = lambda t: t.get('_mark') in ('-', 'CR')
+    if opening is None or closing is None:
+        if not any(t.get('_mark') == '-' for t in rows) or all(lower(t) for t in rows):
+            return False
+    elif not any(abs(opening + sum(-t['_amt'] if lower(t) else t['_amt'] for t in some) - closing) < 0.006 for some in (rows, [t for t in rows if not t.get('_held')])):
+        return False
+    # nothing but charges, under a title with 'card' and next to a total for purchases: a card's
+    return False if _proves_bank(rows, heads, above) else True if purchases and not any(lower(t) for t in rows) else None
+
+
+def _likelier_card(txs, heads, above):
+    """For a statement that could be either and nobody to ask: a card needs a payment that lowers the balance, or a title that says card over nothing but purchases, and no word of a bank account."""
+    if _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', ' '.join(heads), flags=re.I)):
+        return False
+    if any(_ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) or _STORED_MONEY.search(x) for x in above):
+        return False
+    rows = [t for t in txs if t.get('_amt')]
+    lowers = [t for t in rows if t.get('_mark') in ('-', 'CR')]
+    if lowers:
+        return any(re.search(r'\bpa?y?mt\b|\bpayment|\bauto\W?pay\b|thank\s*you', t['description'], re.I) for t in lowers)
+    # purchases only: the title has to say card
+    return any((_CARD_NAME.search(x) or re.search(r'\bcard\b', x, re.I)) and not _NOT_CARD.search(x) for x in above) and not any(_WAGES.search(t['description']) for t in rows)
+
+
 def _list_ended(txs):
     for t in txs:
         if t.get('_open') != 'doubt':
             t.pop('_open', None)
 
 
-def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
+def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, kind=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
     all_tokens = [w.t for p in pages for w in p]
     style = number_style(all_tokens)
@@ -1400,19 +1455,29 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 amt, mark, side, bal = bal, ms[0][1][1], 'amount', None
         t['_amt'], t['_mark'], t['_side'], t['balance'], t['_bmark'] = amt, mark, side, bal, bmark
 
-    asked = False if is_card or prepaid else _reads_as_card(txs, opening, closing if closing is not None or not txs else txs[-1].get('balance'), *title_lines, has_bal_col)
-    is_card = is_card or asked is True
+    asked = False if is_card or prepaid else _card_or_bank(txs, opening, closing if closing is not None or not txs else txs[-1].get('balance'), *title_lines, has_bal_col,
+        re.search(r'\bcard\b', ' '.join(all_tokens[:60]), re.I) and re.search(r'\bnew\s+balance\b', fulltext, re.I) and any(re.match(r'\s*purchases?\b(?!\D*0?[.,]00\b)', x, re.I) for x in heads))
+    # None: only the reader can tell. Until the answer comes ('card' or 'bank' in kind), read it the likelier way and claim nothing
+    owed = is_card and has_bal_col and txs and _money_owed(txs, opening, [' '.join(w.t for w in l) for pl in page_lines for l in pl if not _date_parts(l, 0)])
+    ask = asked is None or owed is None
+    if ask:
+        asked = kind == 'card' if kind else _likelier_card(txs, *title_lines)
+    unsure = ask and not kind
+    is_card = asked if ask else is_card or asked is True
     # sign: explicit evidence first
     for t in txs:
         a, mark, side = t['_amt'], t['_mark'], t['_side']
         if a is None:
             t['amount'] = None; continue
-        if asked:
-            s = 1 if mark in ('-', 'CR') else -1
-        elif side == 'debit':
+        if side == 'debit':
             s = -1
         elif side == 'credit':
             s = 1
+        elif asked and not (owed is None and mark is None):
+            s = 1 if mark in ('-', 'CR') else -1
+        elif ask and owed is not None and not has_bal_col and opening is not None and closing is not None:
+            # a bank account: the balances add up with the signs as printed, so a heading such as 'Purchases' changes nothing
+            s = -1 if mark in ('-', 'DR') or mark != 'CR' and any(t2['_mark'] == 'CR' for t2 in txs) else 1
         elif mark in ('-', 'DR'):
             s = -1 if not is_card or mark == 'DR' else 1
         elif mark in ('CR', '+'):
@@ -1429,9 +1494,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         t['_s'] = s
         t['amount'] = a if s is None else s * a
     # a card's running balance is money owed: turn it round, so that the arithmetic below reads like a bank account's
-    owed = None if asked is None else has_bal_col if asked else is_card and has_bal_col and txs and _money_owed(txs, opening, [' '.join(w.t for w in l) for pl in page_lines for l in pl if not _date_parts(l, 0)])
-    if owed is None:
-        txs[0]['note'] = (txs[0]['note'] + ' ' if txs[0].get('note') else '') + "This looks like a card statement. Check that purchases came out as money out: the statement doesn't say whether its balance is money owed."
+    owed = has_bal_col if asked else is_card and owed
+    if unsure:
+        txs[0]['note'] = (txs[0]['note'] + ' ' if txs[0].get('note') else '') + ("Read as a credit card statement. If it is a bank account, money in and money out are the wrong way round." if asked
+            else "Read as a bank account. If it is a credit card statement, money in and money out are the wrong way round.")
     if owed:
         for t in txs:
             if t.get('balance') is not None:
@@ -1599,14 +1665,14 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         # a card statement's balance is money owed: purchases (negative here) raise it
         expect = opening - total if is_card and not has_bal_col else opening + total     # (with a balance column it is already turned round)
         reconciled = abs(expect - closing) < 0.01 and mism == 0
-        if not reconciled and not is_card and not prepaid and not has_bal_col and mism == 0 and total and abs(opening - total - closing) < 0.01 \
+        if not reconciled and not is_card and not ask and not prepaid and not has_bal_col and mism == 0 and total and abs(opening - total - closing) < 0.01 \
                 and re.search(r'\bcard\b', ' '.join(all_tokens[:60]), re.I) and re.search(r'\bnew\s+balance\b', fulltext, re.I) \
                 and any(re.match(r'\s*purchases?\b', ' '.join(w.t for w in l), re.I) for pl in page_lines for l in pl) \
                 and not _BANK_WORDS.search(fulltext):
             is_card = reconciled = True     # 'Previous Balance' + purchases = 'New Balance': money owed on a card
     elif mism:
         reconciled = False
-    if owed is None and reconciled:
+    if unsure and reconciled:
         reconciled = None       # the rows add up either way round, so adding up proves nothing about the signs
     if swap and reconciled:
         reconciled = None
@@ -1635,8 +1701,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                'statementType': 'credit card' if is_card else 'bank', 'numberFormat': style, 'dayFirstDates': dayfirst}
     if order_unsure and any(d[0] != d[1] for d in num_dates):
         summary['dateOrderUnsure'] = True
-    if (first_guess or owed is None or swap) and reconciled is None:
+    if (first_guess or unsure or swap) and reconciled is None:
         summary['signUnsure'] = True    # rereading a scan can't settle this
+    if ask:
+        summary['cardOrBank'] = kind or 'ask'
     if newest_first:
         summary['newestFirst'] = True   # printed newest first; rows returned oldest first
     # printed totals ("Total deposits 1,234.56", "Total withdrawals ..."): a second check, and the only one
@@ -1660,7 +1728,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             swap = _ways([t['_amt'] for t in guess], total - known)[0] > 1
             if swap:
                 summary['signUnsure'] = True
-        if reconciled is None and tot_cr and tot_db and mism == 0 and not swap:
+        if reconciled is None and tot_cr and tot_db and mism == 0 and not swap and not unsure:
             if cr_ok and db_ok:
                 reconciled = summary['reconciled'] = True
                 summary.pop('signUnsure', None)
@@ -1670,8 +1738,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 summary['reconcileNote'] = 'The totals of the rows found differ from the totals the bank printed.'
     if reconciled is None:
         summary['reconcileNote'] = 'No opening balance is printed, so the first row could not be checked; the other rows follow the printed balances.' \
-            if first_guess else ('No opening and closing balance to check against. This looks like a card statement: check that purchases came out as money out.' if closing is None or opening is None else 'The rows add up, but the statement does not say whether its balance is money you have or money you owe, so check that purchases came out as money out.') \
-            if owed is None else 'The rows add up, but the amounts have no signs and other combinations would add up too: check which is money in and which is money out.' \
+            if first_guess and not unsure else 'The statement does not say whether it is a credit card or a bank account. ' + (
+                'It was read as a credit card: purchases are money out, payments are money in.' if asked else 'It was read as a bank account.') + ' If that is wrong, money in and money out are swapped.' \
+            if unsure else 'The rows add up, but the amounts have no signs and other combinations would add up too: check which is money in and which is money out.' \
             if swap else 'No opening/closing balance found to check against.'
     elif opening is not None and closing is not None:
         summary['difference'] = round((opening - total if minus else opening + total) - closing, 2)
@@ -1760,35 +1829,45 @@ def _account_sections(pages, by_number=False):
 _WHOSE = ('accountEnding', 'accountCheck', 'currency')       # what tells one account from another
 
 
-def _parse_accounts(pages, page_width=612, ocr_pages=()):
+def _answer(kinds, no):
+    """What the reader said about section `no` (0: the whole statement): 'card', 'bank' or None."""
+    return kinds if isinstance(kinds, str) or not kinds else kinds.get(no) or kinds.get(str(no))
+
+
+def _parse_accounts(pages, page_width=612, ocr_pages=(), kinds=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...}).
     A statement holding several accounts (checking, savings, loan), each with its own opening and closing
     balance, is read section by section when reading it as one account does not reconcile."""
-    res = _parse_core(pages, page_width, ocr_pages)
+    res = _parse_core(pages, page_width, ocr_pages, kind=_answer(kinds, 0))
     ctx = res.pop('_ctx', None)
     cuts = _account_sections(pages)
     # cardholders on one card account have numbers of their own: they share its balance and stay together
     more = _account_sections(pages, True) if res['summary']['statementType'] != 'credit card' else cuts
     if more != cuts:
-        two = _split_accounts(pages, more, res, ctx, True, page_width, ocr_pages)
+        two = _split_accounts(pages, more, res, ctx, True, page_width, ocr_pages, kinds)
         if two:
             return two
     # adding up as one account doesn't prove it is one: two accounts can follow on by chance, or print no totals to check
-    return cuts and _split_accounts(pages, cuts, res, ctx, res['summary'].get('reconciled') is not False, page_width, ocr_pages) or res
+    return cuts and _split_accounts(pages, cuts, res, ctx, res['summary'].get('reconciled') is not False, page_width, ocr_pages, kinds) or res
 
 
-def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages):
+def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kinds=None):
     """The statement read section by section, or None when that is no better than res, the reading as one account.
     same_rows: take it only when the sections name different accounts or currencies and hold the same rows as res."""
     bounds = [(0, -1e9)] + cuts + [(len(pages), -1e9)]
     hm = _hdr_minus(' '.join(w.t for p in pages for w in p))
     secs = []
     unread = 0
-    for (p0, y0), (p1, y1) in zip(bounds, bounds[1:]):
+    for no, ((p0, y0), (p1, y1)) in enumerate(zip(bounds, bounds[1:]), 1):
         sp = []
         for pi, p in enumerate(pages):
             sp.append([w for w in p if (pi, w.y0 + 0.01) >= (p0, y0) and (pi, w.y0 + 0.01) < (p1, y1)])
-        r = _parse_core(sp, page_width, ocr_pages, ctx, hm)
+        said = _answer(kinds, no)
+        r = _parse_core(sp, page_width, ocr_pages, ctx, hm, said)
+        if r['summary'].get('cardOrBank') == 'ask' and re.fullmatch(r'\W*(\w+\s+){0,3}(checking|savings|current\s+account|chequing)(\s+(account|summary|details?|activity|transactions))*\W*', ' '.join(w.t for w in (lines_of(_head_above(pages, p0, y0)) or [[]])[-1]), re.I):
+            r = _parse_core(sp, page_width, ocr_pages, ctx, hm, 'bank')      # 'Savings' stands above this account's opening balance
+            r['summary'].pop('cardOrBank', None)
+        r['summary']['section'] = no
         r.pop('_ctx', None)
         if r['transactions'] or r['summary'].get('reconciled'):
             # the account's own heading may stand just above its opening balance, and the next account's just before the end
@@ -1801,7 +1880,8 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages):
             unread += 1
     if len(secs) < 2 or not any(r['transactions'] for r in secs):
         return None
-    ok_split = sum(1 for r in secs if r['summary'].get('reconciled'))
+    # (a section that waits for the reader's answer adds up either way round)
+    ok_split = sum(1 for r in secs if r['summary'].get('reconciled') or r['summary'].get('cardOrBank') == 'ask' and None not in (r['summary']['openingBalance'], r['summary']['closingBalance']))
     if same_rows or not ok_split:
         # split it only when the sections name different accounts or currencies and no row changes
         apart = any(len({r['summary'].get(k) for r in secs} - {None}) > 1 for k in _WHOSE)
@@ -1811,7 +1891,7 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages):
         k = 0
         for r in secs:
             n = len(r['transactions'])
-            if not r['summary'].get('reconciled'):
+            if not r['summary'].get('reconciled') and not r['summary'].get('cardOrBank'):
                 # nothing in this section settles its signs: the whole statement showed more rows to judge them by
                 r['transactions'] = res['transactions'][k:k + n]
                 got = [t['amount'] or 0 for t in r['transactions'] if not t.get('pending')]
@@ -1823,7 +1903,7 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages):
             txs.append({**t, 'account': k})
         accts.append({'account': k, **{key: r['summary'].get(key) for key in (
             'transactions', 'openingBalance', 'closingBalance', 'totalCredits', 'totalDebits', 'netChange', 'reconciled',
-            'rowsFailingBalanceCheck', 'difference', 'firstDate', 'lastDate', 'statementType', 'currency', 'accountEnding', 'accountCheck') if key in r['summary']}})
+            'rowsFailingBalanceCheck', 'difference', 'firstDate', 'lastDate', 'statementType', 'currency', 'accountEnding', 'accountCheck', 'cardOrBank', 'section') if key in r['summary']}})
     sm = dict(secs[0]['summary'])
     dates = [t['date'] for t in txs if t['date']]
     # sections one after another in time are monthly statements bundled in one PDF; overlapping ones are accounts
@@ -1841,6 +1921,18 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages):
                'reconcileNote': (f'{len(accts)} statement periods in this file, each checked against its own opening and closing balance.' if kind == 'periods'
                                  else f'{len(accts)} accounts on this statement, each checked against its own opening and closing balance.')
                + (f' {unread} other section(s) (for example a loan with principal and interest columns) were not read.' if unread else '')})
+    asks = [a['cardOrBank'] for a in accts if a.get('cardOrBank')]
+    for a in accts:
+        if not a.get('cardOrBank'):
+            a.pop('section', None)
+    for key in ('section', 'cardOrBank', 'signUnsure'):
+        sm.pop(key, None)
+    if asks:
+        sm['cardOrBank'] = 'ask' if 'ask' in asks else asks[0]
+    if 'ask' in asks or any(r['summary'].get('signUnsure') for r in secs) and sm['reconciled'] is None:
+        sm['signUnsure'] = True
+    if 'ask' in asks:
+        sm['reconcileNote'] = 'At least one part of this statement does not say whether it is a credit card or a bank account, so its money in and money out may be swapped.'
     sm.pop('accountEnding', None); sm.pop('accountCheck', None); sm.pop('currency', None); sm.pop('difference', None); sm.pop('printedTotalsCheck', None)
     return {'transactions': txs, 'summary': sm}
 
@@ -1965,8 +2057,10 @@ def _account_no(pages, check=False):
     return None
 
 
-def parse_pages(pages, page_width=612, ocr_pages=()):
-    """pages: list of lists of Word. Returns dict(transactions=[...], summary={...})."""
+def parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
+    """pages: list of lists of Word. Returns dict(transactions=[...], summary={...}).
+    When a statement doesn't show whether it is a card's or a bank account's, summary['cardOrBank'] is 'ask'. The answer goes
+    in kinds: 'card' or 'bank' for all of it, or {section: 'card' | 'bank'}, section 0 being the whole statement."""
     # Some banks (ANZ) print the word "blank" in empty table cells for screen readers.
     pages = [[w for w in p if w.t != 'blank'] for p in pages]
     # Lloyds' accessible PDFs repeat each column name per cell in near-zero-size white text ('Money In (£)',
@@ -1979,7 +2073,7 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
             p = [Word(w.x0, w.y0, w.x1, w.y1, w.t[:-1]) if len(w.t) > 1 and w.t.endswith('.') and w.t[-2].isalnum() else w for w in p]
         out_pages.append(p)
     pages = out_pages
-    res = _parse_accounts(pages, page_width, ocr_pages)
+    res = _parse_accounts(pages, page_width, ocr_pages, kinds)
     cur = _currency(pages)
     if cur:
         res['summary']['currency'] = cur
@@ -1990,4 +2084,41 @@ def parse_pages(pages, page_width=612, ocr_pages=()):
     n = _flag_odd_dates(res['transactions'])
     if n:
         res['summary']['datesToCheck'] = n
+    return res
+
+
+def with_readings(parse):
+    """parse(kinds) -> result of parse_pages. When the statement doesn't say whether it is a card's or a bank account's, the
+    result comes with both: summary['cardOrBankParts'] lists what to ask about, summary['readings'] holds the whole result for
+    each answer ('card', 'bank'; with several parts 'card,bank' and so on, in the order of the parts)."""
+    import itertools
+    res = parse(None)
+    sm = res['summary']
+    if sm.get('cardOrBank') != 'ask':
+        return res
+    parts = {}
+    for a in sm.get('accounts') or [{**sm, 'section': 0}]:
+        if a.get('cardOrBank') == 'ask':
+            # monthly statements of one account in one file are one question
+            who = 'all' if sm.get('sectionKind') == 'periods' else a.get('accountCheck') or a.get('accountEnding') or a['section']
+            parts.setdefault(who, {'sections': [], 'accountEnding': a.get('accountEnding')})['sections'].append(a['section'])
+    parts = list(parts.values())
+    if len(parts) > 3:
+        parts = [{'sections': [n for p in parts for n in p['sections']], 'accountEnding': None}]
+    likely = 'card' if sm.get('statementType') == 'credit card' else 'bank'
+    amounts = lambda kinds: [t['amount'] for t in read(kinds)['transactions']]
+    read = lambda kinds: parse({n: k for p, k in zip(parts, kinds) for n in p['sections']})
+    # rows marked CR and DR come out the same either way: then there is nothing to ask
+    first = amounts([likely] * len(parts))
+    open_ = [i for i in range(len(parts)) if amounts(['bank' if (likely == 'card') == (j == i) else 'card' for j in range(len(parts))]) != first]
+    if not open_:
+        res = read([likely] * len(parts))
+        for x in [res['summary'], *(res['summary'].get('accounts') or [])]:
+            x.pop('cardOrBank', None)
+        return res
+    sm['cardOrBankParts'] = [parts[i] for i in open_]
+    sm['readings'] = {}
+    for kinds in itertools.product(('card', 'bank'), repeat=len(open_)):
+        said = dict(zip(open_, kinds))
+        sm['readings'][','.join(kinds)] = read([said.get(i, likely) for i in range(len(parts))])
     return res
