@@ -573,8 +573,8 @@ SEC = VISA + ['Previous Balance 80.00', 'New Balance 0.00', HD[:3], 'Payments an
 for back in ('REFUND BOOK SHOP', 'BOOK SHOP'):
     raw = [page(SEC + [row('03/12', back, '-60.00')])]; r = b.with_readings(lambda k: b.parse_pages(raw, kinds=k))
     ok('a full refund next to a payment without a sign: ' + back, (asks(r) or r['summary']['reconciled']) and amt(r) == [80, -60, 60], r)
-r = typed("""EXAMPLE VISA CARD
-Credit Limit 5,000.00
+r = typed("""EXAMPLE VISA CREDIT CARD
+Payment Due Date 04/25/2026 Minimum Payment $25.00
 Date        Description         Amount    Balance
 03/04/2026  PAYMENT THANK YOU    80.00     320.00
 03/09/2026  BOOK SHOP            60.00     380.00
