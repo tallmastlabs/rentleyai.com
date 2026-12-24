@@ -1,0 +1,2456 @@
+{
+"date": "2026-12-24",
+"boards_read": 706,
+"jobs": [
+{
+"id": "d7389e57-253f-4e10-9fd7-cc4eac13e6d1",
+"company": "AllTrails",
+"title": "Outdoor Data Operations Contractor",
+"location": "Remote",
+"posted": "2026-12-24",
+"url": "https://jobs.lever.co/alltrails/d7389e57-253f-4e10-9fd7-cc4eac13e6d1",
+"pay": "",
+"board": "lever:alltrails"
+},
+{
+"id": "5336720007",
+"company": "Capital Technology Group",
+"title": "DevOps/Data Engineer",
+"location": "Remote",
+"posted": "2026-12-24",
+"url": "https://boards.greenhouse.io/capitaltg/jobs/5336720007?gh_jid=5336720007",
+"pay": "",
+"board": "greenhouse:capitaltg"
+},
+{
+"id": "8999384002",
+"company": "GitLab",
+"title": "Senior Revenue Analytics Analyst",
+"location": "Remote, United States",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8999384002",
+"pay": "USD 132,000–198,000",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "86a5c423-d625-40b6-9982-c7e098163e0a",
+"company": "Aledade",
+"title": "BI Lead Analyst - Growth",
+"location": "Washington DC (marked remote)",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/aledade/86a5c423-d625-40b6-9982-c7e098163e0a",
+"pay": "",
+"board": "lever:aledade"
+},
+{
+"id": "5336078007",
+"company": "Capital Technology Group",
+"title": "Data Engineering Technical Lead",
+"location": "Remote",
+"posted": "2026-12-23",
+"url": "https://boards.greenhouse.io/capitaltg/jobs/5336078007?gh_jid=5336078007",
+"pay": "",
+"board": "greenhouse:capitaltg"
+},
+{
+"id": "6292108004",
+"company": "Dataiku",
+"title": "Sr Data Scientist",
+"location": "United States, Remote",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/dataiku/jobs/6292108004",
+"pay": "USD 160,000–200,000",
+"board": "greenhouse:dataiku"
+},
+{
+"id": "6290796004",
+"company": "Alpaca",
+"title": "Staff Data Engineer",
+"location": "Remote - Americas",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6290796004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "5c088a75-8085-4f0b-a71e-db5146861801",
+"company": "Aledade",
+"title": "BI Lead Analyst - Enterprise",
+"location": "Washington DC (marked remote)",
+"posted": "2026-12-21",
+"url": "https://jobs.lever.co/aledade/5c088a75-8085-4f0b-a71e-db5146861801",
+"pay": "",
+"board": "lever:aledade"
+},
+{
+"id": "f69cafce-6e49-4c2c-b1c5-58f12b2a8922",
+"company": "Aledade",
+"title": "Staff BI Analyst",
+"location": "Washington DC (marked remote)",
+"posted": "2026-12-21",
+"url": "https://jobs.lever.co/aledade/f69cafce-6e49-4c2c-b1c5-58f12b2a8922",
+"pay": "",
+"board": "lever:aledade"
+},
+{
+"id": "8501236",
+"company": "Newsela",
+"title": "Educational Data Analyst",
+"location": "Remote - US",
+"posted": "2026-12-21",
+"url": "https://job-boards.greenhouse.io/newsela/jobs/8501236",
+"pay": "USD 110,000–120,000",
+"board": "greenhouse:newsela"
+},
+{
+"id": "8506527",
+"company": "Wikimedia Foundation",
+"title": "Data Scientist II, Community Growth",
+"location": "Remote",
+"posted": "2026-12-21",
+"url": "https://job-boards.greenhouse.io/wikimedia/jobs/8506527",
+"pay": "",
+"board": "greenhouse:wikimedia"
+},
+{
+"id": "6291603004",
+"company": "Natera",
+"title": "Associate Director, RWD Analytics – Spatial Transcriptomics & Reverse Translation",
+"location": "US Remote",
+"posted": "2026-12-20",
+"url": "https://job-boards.greenhouse.io/natera/jobs/6291603004",
+"pay": "USD 177,800–222,200",
+"board": "greenhouse:natera"
+},
+{
+"id": "797e906f-de6b-4f7b-b9f1-c1a5b26f6397",
+"company": "Aledade",
+"title": "Senior Data Platform Engineer II (Snowflake)",
+"location": "Remote, United States",
+"posted": "2026-12-18",
+"url": "https://jobs.lever.co/aledade/797e906f-de6b-4f7b-b9f1-c1a5b26f6397",
+"pay": "USD 153,000–207,000",
+"board": "lever:aledade"
+},
+{
+"id": "70551dd3-4409-4710-a298-7ec0f91a7b06",
+"company": "Arcadia",
+"title": "Senior Director of Data Engineering",
+"location": "Remote (USA)",
+"posted": "2026-12-18",
+"url": "https://jobs.lever.co/arcadia/70551dd3-4409-4710-a298-7ec0f91a7b06",
+"pay": "USD 200,000–240,000",
+"board": "lever:arcadia"
+},
+{
+"id": "8486611",
+"company": "Doma Technology",
+"title": "Senior Data Analyst",
+"location": "Remote USA",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/doma/jobs/8486611",
+"pay": "USD 92,000–120,000",
+"board": "greenhouse:doma"
+},
+{
+"id": "8500223",
+"company": "DoorDash USA",
+"title": "Associate Manager, Marketing Data Strategy, Data Platforms & Measurement",
+"location": "Atlanta, GA; Austin, TX; Boston, MA; Chicago, IL; Denver, CO; Los Angeles, CA; Miami, FL; New York City, NY; San Francisco, CA; Seattle, WA; Sunnyvale, CA; United States - Remote; Washington D.C.",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8500223",
+"pay": "",
+"board": "greenhouse:doordashusa"
+},
+{
+"id": "8991285002",
+"company": "Calm.com",
+"title": "Director, Data Science",
+"location": "US Remote",
+"posted": "2026-12-17",
+"url": "https://job-boards.greenhouse.io/calm/jobs/8991285002",
+"pay": "",
+"board": "greenhouse:calm"
+},
+{
+"id": "4541376009",
+"company": "Woolpert",
+"title": "Business Intelligence Developer",
+"location": "Remote - United States",
+"posted": "2026-12-17",
+"url": "https://job-boards.greenhouse.io/woolpert/jobs/4541376009",
+"pay": "USD 75,400–94,300",
+"board": "greenhouse:woolpert"
+},
+{
+"id": "4765345005",
+"company": "Wrike",
+"title": "Senior Data Scientist",
+"location": "Poland - Remote",
+"posted": "2026-12-17",
+"url": "https://job-boards.greenhouse.io/wrike/jobs/4765345005",
+"pay": "",
+"board": "greenhouse:wrike"
+},
+{
+"id": "4765346005",
+"company": "Wrike",
+"title": "Senior Data Scientist",
+"location": "Lithuania - Remote",
+"posted": "2026-12-17",
+"url": "https://job-boards.greenhouse.io/wrike/jobs/4765346005",
+"pay": "",
+"board": "greenhouse:wrike"
+},
+{
+"id": "4765347005",
+"company": "Wrike",
+"title": "Senior Data Scientist",
+"location": "Estonia - Remote",
+"posted": "2026-12-17",
+"url": "https://job-boards.greenhouse.io/wrike/jobs/4765347005",
+"pay": "",
+"board": "greenhouse:wrike"
+},
+{
+"id": "8228475003",
+"company": "Affirm",
+"title": "Senior Software Engineer, Backend (Analytics Engineering EU)",
+"location": "Remote Spain",
+"posted": "2026-12-16",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8228475003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "8228477003",
+"company": "Affirm",
+"title": "Senior Software Engineer, Backend (Analytics Engineering EU)",
+"location": "Remote Poland",
+"posted": "2026-12-16",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8228477003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "8488275",
+"company": "Instacart",
+"title": "Data Science PhD Intern",
+"location": "United States - Remote",
+"posted": "2026-12-16",
+"url": "https://instacart.careers/job/?gh_jid=8488275",
+"pay": "",
+"board": "greenhouse:instacart"
+},
+{
+"id": "5328427007",
+"company": "Sparksoft Corporation",
+"title": "BI Developer",
+"location": "Remote/Hybrid if local to Maryland",
+"posted": "2026-12-16",
+"url": "https://job-boards.greenhouse.io/sparksoftcorporation/jobs/5328427007",
+"pay": "",
+"board": "greenhouse:sparksoftcorporation"
+},
+{
+"id": "28f09312-525e-4226-a972-627f8a2be928",
+"company": "Lyra Health",
+"title": "Data Integration Senior Associate",
+"location": "United States (marked remote)",
+"posted": "2026-12-15",
+"url": "https://jobs.lever.co/lyrahealth/28f09312-525e-4226-a972-627f8a2be928",
+"pay": "USD 85,000–115,000",
+"board": "lever:lyrahealth"
+},
+{
+"id": "8470346",
+"company": "Airbnb",
+"title": "Staff Data Scientist, Marketplace Intelligence and Forecasting",
+"location": "San Francisco, CA (marked remote)",
+"posted": "2026-12-14",
+"url": "https://careers.airbnb.com/positions/8470346?gh_jid=8470346",
+"pay": "USD 200,000–242,000",
+"board": "greenhouse:airbnb"
+},
+{
+"id": "6291553004",
+"company": "Mercury",
+"title": "Data Science Manager - GTM",
+"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+"posted": "2026-12-14",
+"url": "https://job-boards.greenhouse.io/mercury/jobs/6291553004",
+"pay": "USD 200,700–250,900",
+"board": "greenhouse:mercury"
+},
+{
+"id": "8405793",
+"company": "Twilio",
+"title": "Staff, Applied Data Scientist",
+"location": "Remote - US",
+"posted": "2026-12-14",
+"url": "https://job-boards.greenhouse.io/twilio/jobs/8405793",
+"pay": "",
+"board": "greenhouse:twilio"
+},
+{
+"id": "8223054003",
+"company": "Affirm",
+"title": "Analytics Lead, Full Stack (Merchant Pricing)",
+"location": "Remote US",
+"posted": "2026-12-11",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8223054003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "8223056003",
+"company": "Affirm",
+"title": "Analytics Lead, Full Stack (Merchant Pricing)",
+"location": "Remote Canada",
+"posted": "2026-12-11",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8223056003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "8221933003",
+"company": "Fivetran",
+"title": "Senior Analytics Engineer, R&D",
+"location": "PHL - Remote",
+"posted": "2026-12-11",
+"url": "https://www.fivetran.com/careers/job?gh_jid=8221933003",
+"pay": "",
+"board": "greenhouse:fivetran"
+},
+{
+"id": "6289483004",
+"company": "Mercury",
+"title": "Senior Data Scientist - Risk ML and AI",
+"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+"posted": "2026-12-11",
+"url": "https://job-boards.greenhouse.io/mercury/jobs/6289483004",
+"pay": "USD 200,700–250,900",
+"board": "greenhouse:mercury"
+},
+{
+"id": "8444302",
+"company": "6sense",
+"title": "Staff Software Engineer - Data Platform & Entity Resolution",
+"location": "United States, Remote",
+"posted": "2026-12-10",
+"url": "https://boards.greenhouse.io/6sense/jobs/8444302?gh_jid=8444302",
+"pay": "",
+"board": "greenhouse:6sense"
+},
+{
+"id": "8464626",
+"company": "Omada Health",
+"title": "Senior Engineering Manager, Data Engineering",
+"location": "Remote, USA",
+"posted": "2026-12-10",
+"url": "https://job-boards.greenhouse.io/omadahealth/jobs/8464626",
+"pay": "",
+"board": "greenhouse:omadahealth"
+},
+{
+"id": "8243697",
+"company": "Coinbase",
+"title": "Staff Software Engineer, Data Platform",
+"location": "Remote - USA",
+"posted": "2026-12-09",
+"url": "https://www.coinbase.com/careers/positions/8243697?gh_jid=8243697",
+"pay": "USD 218,025–256,500",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8432016",
+"company": "Coinbase",
+"title": "Senior Program Manager, Contracts & Analytics",
+"location": "Remote - USA",
+"posted": "2026-12-08",
+"url": "https://www.coinbase.com/careers/positions/8432016?gh_jid=8432016",
+"pay": "USD 148,835–175,100",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8402429",
+"company": "Pinterest",
+"title": "Sr. Software Engineer, Big Data, tvScientific",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-12-08",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=8402429",
+"pay": "USD 183,040–320,320",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "8444915",
+"company": "Reddit",
+"title": "Staff People Analytics Engineer",
+"location": "Remote - United States",
+"posted": "2026-12-08",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8444915",
+"pay": "USD 194,600–272,400",
+"board": "greenhouse:reddit"
+},
+{
+"id": "a4b74446-238a-4741-b92a-4564cb1e64eb",
+"company": "MoonPay",
+"title": "Head of Data Science & Technology (Compliance)",
+"location": "United Kingdom - Remote | London - Hybrid",
+"posted": "2026-12-07",
+"url": "https://jobs.lever.co/moonpay/a4b74446-238a-4741-b92a-4564cb1e64eb",
+"pay": "",
+"board": "lever:moonpay"
+},
+{
+"id": "8440146",
+"company": "Qualtrics",
+"title": "Senior Analyst, Nursing Research & Analytics",
+"location": "United States (Remote)",
+"posted": "2026-12-04",
+"url": "https://www.qualtrics.com/careers/us/en/job/8440146?gh_jid=8440146",
+"pay": "USD 87,000–105,500",
+"board": "greenhouse:qualtrics"
+},
+{
+"id": "8446546",
+"company": "Reddit",
+"title": "Senior Manager, Growth Marketing Strategy & Analytics",
+"location": "Remote - United States",
+"posted": "2026-12-04",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8446546",
+"pay": "USD 232,500–325,500",
+"board": "greenhouse:reddit"
+},
+{
+"id": "8393942",
+"company": "Airbnb",
+"title": "Manager, Data Science - Marketplace Intelligence & Forecasting (Inference)",
+"location": "San Francisco, CA (marked remote)",
+"posted": "2026-12-03",
+"url": "https://careers.airbnb.com/positions/8393942?gh_jid=8393942",
+"pay": "USD 200,000–242,000",
+"board": "greenhouse:airbnb"
+},
+{
+"id": "8338184",
+"company": "Coinbase",
+"title": "Senior Data Scientist, Platform",
+"location": "Remote - USA",
+"posted": "2026-12-03",
+"url": "https://www.coinbase.com/careers/positions/8338184?gh_jid=8338184",
+"pay": "USD 180,370–212,200",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8414600",
+"company": "Pinterest",
+"title": "Data Science Manager II, Content",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-12-03",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=8414600",
+"pay": "USD 164,695–339,078",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "8384746",
+"company": "Pinterest",
+"title": "Data Science Manager II, Search Quality & Intelligence",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-12-03",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=8384746",
+"pay": "USD 164,695–339,078",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "8439924",
+"company": "Podium",
+"title": "Data Engineer",
+"location": "Lehi, Utah, Open to Remote",
+"posted": "2026-12-03",
+"url": "https://job-boards.greenhouse.io/podium81/jobs/8439924",
+"pay": "",
+"board": "greenhouse:podium81"
+},
+{
+"id": "8412652",
+"company": "Upstart",
+"title": "Senior Manager, Analytics Engineering",
+"location": "United States | Remote",
+"posted": "2026-12-03",
+"url": "https://careers.upstart.com/jobs?gh_jid=8412652",
+"pay": "USD 195,300–270,400",
+"board": "greenhouse:upstart"
+},
+{
+"id": "8961599002",
+"company": "Figure Lending",
+"title": "Staff Applied Scientist, Property Analytics",
+"location": "Remote",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/figure/jobs/8961599002",
+"pay": "",
+"board": "greenhouse:figure"
+},
+{
+"id": "8039111003",
+"company": "Affirm",
+"title": "Analytics Manager, Full Stack",
+"location": "Remote US; San Francisco, California, United States",
+"posted": "2026-12-01",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8039111003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "fc35593b-e3da-447c-a20f-9da7fc8cea8f",
+"company": "Arcadia",
+"title": "Engagement Manager, Medicaid Analytics",
+"location": "Remote (USA)",
+"posted": "2026-12-01",
+"url": "https://jobs.lever.co/arcadia/fc35593b-e3da-447c-a20f-9da7fc8cea8f",
+"pay": "USD 140,000–160,000",
+"board": "lever:arcadia"
+},
+{
+"id": "efe2feb2-4d8d-4ad5-bc01-5a0c3ab526be",
+"company": "15Five",
+"title": "Senior Data Scientist",
+"location": "US, Remote",
+"posted": "2026-11-30",
+"url": "https://jobs.lever.co/15five/efe2feb2-4d8d-4ad5-bc01-5a0c3ab526be",
+"pay": "USD 132,500–170,500",
+"board": "lever:15five"
+},
+{
+"id": "9b76562f-8355-4d20-8e15-48feefe1ce93",
+"company": "Included Health",
+"title": "Analyst, Client Analytics",
+"location": "Remote",
+"posted": "2026-11-30",
+"url": "https://jobs.lever.co/includedhealth/9b76562f-8355-4d20-8e15-48feefe1ce93",
+"pay": "",
+"board": "lever:includedhealth"
+},
+{
+"id": "8430329",
+"company": "Litify",
+"title": "Principal Data Scientist (AI)",
+"location": "Anywhere, USA",
+"posted": "2026-11-30",
+"url": "https://job-boards.greenhouse.io/litify/jobs/8430329",
+"pay": "",
+"board": "greenhouse:litify"
+},
+{
+"id": "8963786002",
+"company": "GitLab",
+"title": "Data Scientist, Enterprise Analytics",
+"location": "Remote, United Kingdom",
+"posted": "2026-11-27",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8963786002",
+"pay": "",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "8393933",
+"company": "Twilio",
+"title": "Staff Data Engineer",
+"location": "Remote - Ireland",
+"posted": "2026-11-26",
+"url": "https://job-boards.greenhouse.io/twilio/jobs/8393933",
+"pay": "",
+"board": "greenhouse:twilio"
+},
+{
+"id": "8366660",
+"company": "Dropbox",
+"title": "Marketing Analytics Manager, Revenue Operations",
+"location": "Remote - US: Select locations",
+"posted": "2026-11-25",
+"url": "https://jobs.dropbox.com/listing/8366660?gh_jid=8366660",
+"pay": "USD 152,200–206,000",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "8366661",
+"company": "Dropbox",
+"title": "Marketing Analytics Manager, Revenue Operations",
+"location": "Remote - Canada: Select locations",
+"posted": "2026-11-25",
+"url": "https://jobs.dropbox.com/listing/8366661?gh_jid=8366661",
+"pay": "CAD 130,900–177,100",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "6271487004",
+"company": "Lithic",
+"title": "Engineering Manager, Analytics",
+"location": "Remote - USA; Remote - USA or Canada (British Columbia or Ontario)",
+"posted": "2026-11-25",
+"url": "https://job-boards.greenhouse.io/lithic/jobs/6271487004",
+"pay": "",
+"board": "greenhouse:lithic"
+},
+{
+"id": "4518015009",
+"company": "ŌURA",
+"title": "AI Productivity Senior Data Analyst",
+"location": "Remote - United States",
+"posted": "2026-11-25",
+"url": "https://job-boards.greenhouse.io/oura/jobs/4518015009",
+"pay": "",
+"board": "greenhouse:oura"
+},
+{
+"id": "6270038004",
+"company": "Dataiku",
+"title": "Sr Data Platform Engineer",
+"location": "France, Remote; Spain, Remote; United Kingdom, Remote",
+"posted": "2026-11-24",
+"url": "https://job-boards.greenhouse.io/dataiku/jobs/6270038004",
+"pay": "",
+"board": "greenhouse:dataiku"
+},
+{
+"id": "8259191",
+"company": "Omada Health",
+"title": "Associate Product Manager, Data Governance",
+"location": "Remote, USA",
+"posted": "2026-11-24",
+"url": "https://job-boards.greenhouse.io/omadahealth/jobs/8259191",
+"pay": "",
+"board": "greenhouse:omadahealth"
+},
+{
+"id": "8415439",
+"company": "Stitch Fix",
+"title": "Principal Full-Stack Data Scientist - Foundational Models",
+"location": "Remote, USA",
+"posted": "2026-11-24",
+"url": "https://www.stitchfix.com/careers/jobs?gh_jid=8415439&gh_jid=8415439",
+"pay": "USD 200,000–237,000",
+"board": "greenhouse:stitchfix"
+},
+{
+"id": "8208284003",
+"company": "G-P",
+"title": "Senior Data Engineer — Data Platform",
+"location": "Poland (Remote-First)",
+"posted": "2026-11-23",
+"url": "https://job-boards.greenhouse.io/globalizationpartners/jobs/8208284003",
+"pay": "",
+"board": "greenhouse:globalizationpartners"
+},
+{
+"id": "8407159",
+"company": "Airbnb",
+"title": "Senior Staff Data Scientist - Community Engagement (Inference)",
+"location": "San Francisco, CA (marked remote)",
+"posted": "2026-11-22",
+"url": "https://careers.airbnb.com/positions/8407159?gh_jid=8407159",
+"pay": "USD 232,000–290,000",
+"board": "greenhouse:airbnb"
+},
+{
+"id": "8350696",
+"company": "Airbnb",
+"title": "Staff Data Scientist - Martech Platform (ML/Algos)",
+"location": "San Francisco, CA (marked remote)",
+"posted": "2026-11-20",
+"url": "https://careers.airbnb.com/positions/8350696?gh_jid=8350696",
+"pay": "USD 200,000–242,000",
+"board": "greenhouse:airbnb"
+},
+{
+"id": "b777cb2f-cc83-4eae-8e02-a4f1036fdd69",
+"company": "Aledade",
+"title": "Senior Engineering Manager- Data Modeling",
+"location": "Remote, United States",
+"posted": "2026-11-20",
+"url": "https://jobs.lever.co/aledade/b777cb2f-cc83-4eae-8e02-a4f1036fdd69",
+"pay": "",
+"board": "lever:aledade"
+},
+{
+"id": "8395571",
+"company": "Doximity",
+"title": "Senior Software Engineer, Data Platform",
+"location": "San Francisco, CA or Remote (U.S.)",
+"posted": "2026-11-20",
+"url": "https://job-boards.greenhouse.io/doximity/jobs/8395571",
+"pay": "",
+"board": "greenhouse:doximity"
+},
+{
+"id": "6267449004",
+"company": "Five9",
+"title": "Senior Director, GTM Data Engineering",
+"location": "United States (Remote)",
+"posted": "2026-11-20",
+"url": "https://www.five9.com/about/careers/job-detail?gh_jid=6267449004",
+"pay": "",
+"board": "greenhouse:five9"
+},
+{
+"id": "8957185002",
+"company": "KnowBe4",
+"title": "VP Global Total Rewards and Analytics (Remote)",
+"location": "Remote",
+"posted": "2026-11-20",
+"url": "https://job-boards.greenhouse.io/knowbe4/jobs/8957185002",
+"pay": "",
+"board": "greenhouse:knowbe4"
+},
+{
+"id": "8950375002",
+"company": "Modern Health",
+"title": "Staff Analytics Engineer",
+"location": "Remote - US",
+"posted": "2026-11-20",
+"url": "https://job-boards.greenhouse.io/modernhealth/jobs/8950375002",
+"pay": "USD 160,650–189,000",
+"board": "greenhouse:modernhealth"
+},
+{
+"id": "4512182009",
+"company": "Qventus",
+"title": "Senior Analytics Specialist",
+"location": "Remote, Latin America",
+"posted": "2026-11-20",
+"url": "https://www.qventus.com/company/working-qventus/job?gh_jid=4512182009",
+"pay": "",
+"board": "greenhouse:qventus"
+},
+{
+"id": "5282016007",
+"company": "Sparksoft Corporation",
+"title": "Data Scientist",
+"location": "Remote/Hybrid if local to Maryland",
+"posted": "2026-11-20",
+"url": "https://job-boards.greenhouse.io/sparksoftcorporation/jobs/5282016007",
+"pay": "",
+"board": "greenhouse:sparksoftcorporation"
+},
+{
+"id": "8406513",
+"company": "Stitch Fix",
+"title": "Data Scientist",
+"location": "Remote, USA",
+"posted": "2026-11-20",
+"url": "https://www.stitchfix.com/careers/jobs?gh_jid=8406513&gh_jid=8406513",
+"pay": "USD 170,000–196,000",
+"board": "greenhouse:stitchfix"
+},
+{
+"id": "6265262004",
+"company": "Alpaca",
+"title": "Senior Data Scientist, Research",
+"location": "Remote - Americas",
+"posted": "2026-11-19",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6265262004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "6266531004",
+"company": "Grafana Labs",
+"title": "Senior Engineering Manager, Grafana Data Visualization | Canada | Remote",
+"location": "Canada (Remote)",
+"posted": "2026-11-19",
+"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6266531004",
+"pay": "",
+"board": "greenhouse:grafanalabs"
+},
+{
+"id": "6266529004",
+"company": "Grafana Labs",
+"title": "Senior Engineering Manager, Grafana Data Visualization | USA | Remote",
+"location": "United States (Remote)",
+"posted": "2026-11-19",
+"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6266529004",
+"pay": "",
+"board": "greenhouse:grafanalabs"
+},
+{
+"id": "4755929005",
+"company": "Oportun",
+"title": "Senior Data Scientist (R14369)",
+"location": "Remote - India",
+"posted": "2026-11-19",
+"url": "https://job-boards.greenhouse.io/oportun/jobs/4755929005",
+"pay": "",
+"board": "greenhouse:oportun"
+},
+{
+"id": "4755809005",
+"company": "Oportun",
+"title": "Senior Data Scientist, Model Risk Management (R14365)",
+"location": "Remote - India",
+"posted": "2026-11-19",
+"url": "https://job-boards.greenhouse.io/oportun/jobs/4755809005",
+"pay": "",
+"board": "greenhouse:oportun"
+},
+{
+"id": "5486727008",
+"company": "Cresta",
+"title": "Applied Data Scientist",
+"location": "United States (Remote)",
+"posted": "2026-11-18",
+"url": "https://job-boards.greenhouse.io/cresta/jobs/5486727008",
+"pay": "",
+"board": "greenhouse:cresta"
+},
+{
+"id": "8950134002",
+"company": "Honor",
+"title": "Staff Data Scientist, Agentic AI",
+"location": "Remote Position",
+"posted": "2026-11-18",
+"url": "https://boards.greenhouse.io/honor/jobs/8950134002?gh_jid=8950134002",
+"pay": "USD 191,300–212,500",
+"board": "greenhouse:honor"
+},
+{
+"id": "eecd3f26-6c6a-45cb-ab43-bfc25f940359",
+"company": "Lucidworks",
+"title": "Senior Engineering Manager, Search Intelligence & Data Science",
+"location": "Remote - US",
+"posted": "2026-11-18",
+"url": "https://jobs.lever.co/lucidworks/eecd3f26-6c6a-45cb-ab43-bfc25f940359",
+"pay": "USD 190,000–265,000",
+"board": "lever:lucidworks"
+},
+{
+"id": "8329357",
+"company": "Samsara",
+"title": "Head of Data Science",
+"location": "Remote - SF Bay Area",
+"posted": "2026-11-17",
+"url": "https://www.samsara.com/company/careers/roles/8329357?gh_jid=8329357",
+"pay": "USD 200,200–357,500",
+"board": "greenhouse:samsara"
+},
+{
+"id": "4506567009",
+"company": "ŌURA",
+"title": "Senior Data Analyst, Hardware",
+"location": "Hybrid - Los Angeles, California; Hybrid - San Francisco, California; Remote - Boston, Massachusetts; Remote - New York, New York",
+"posted": "2026-11-17",
+"url": "https://job-boards.greenhouse.io/oura/jobs/4506567009",
+"pay": "",
+"board": "greenhouse:oura"
+},
+{
+"id": "8941877002",
+"company": "Calm.com",
+"title": "Senior Data Scientist - Retention & Lifecycle",
+"location": "US Remote",
+"posted": "2026-11-16",
+"url": "https://job-boards.greenhouse.io/calm/jobs/8941877002",
+"pay": "",
+"board": "greenhouse:calm"
+},
+{
+"id": "5296856007",
+"company": "Chronograph",
+"title": "Senior Software Engineer, Data Platform",
+"location": "Remote",
+"posted": "2026-11-16",
+"url": "https://www.chronograph.pe/jobs/?gh_jid=5296856007",
+"pay": "USD 150,000–180,000",
+"board": "greenhouse:chronograph"
+},
+{
+"id": "8934099002",
+"company": "Figure Lending",
+"title": "Senior Applied Scientist, Property Analytics",
+"location": "Remote",
+"posted": "2026-11-12",
+"url": "https://job-boards.greenhouse.io/figure/jobs/8934099002",
+"pay": "",
+"board": "greenhouse:figure"
+},
+{
+"id": "6255111004",
+"company": "Natera",
+"title": "Sr. Forward Deployed Data Engineer",
+"location": "US Remote",
+"posted": "2026-11-12",
+"url": "https://job-boards.greenhouse.io/natera/jobs/6255111004",
+"pay": "USD 125,000–156,300",
+"board": "greenhouse:natera"
+},
+{
+"id": "8214783",
+"company": "Pinterest",
+"title": "Sales Analytics Intern 2027 (USA)",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-11-12",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=8214783",
+"pay": "",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "aa78369b-9316-4b22-9456-f2ae791f4e27",
+"company": "Arcadia",
+"title": "Principal Software Engineer - Data Platform",
+"location": "Remote (USA)",
+"posted": "2026-11-11",
+"url": "https://jobs.lever.co/arcadia/aa78369b-9316-4b22-9456-f2ae791f4e27",
+"pay": "USD 250,000–350,000",
+"board": "lever:arcadia"
+},
+{
+"id": "5454495008",
+"company": "Backblaze",
+"title": "Security Analytics Engineer",
+"location": "Remote - Colombia ; Remote - Costa Rica ; Remote - Mexico",
+"posted": "2026-11-11",
+"url": "https://job-boards.greenhouse.io/backblaze/jobs/5454495008",
+"pay": "",
+"board": "greenhouse:backblaze"
+},
+{
+"id": "8381660",
+"company": "Earnest",
+"title": "Staff Data Scientist",
+"location": "San Francisco, CA (Remote)",
+"posted": "2026-11-11",
+"url": "https://app.careerpuck.com/job-board/earnest/job/8381660?gh_jid=8381660",
+"pay": "",
+"board": "greenhouse:earnest"
+},
+{
+"id": "8372846",
+"company": "Instacart",
+"title": "Staff Software Engineer, Ads Data Platform",
+"location": "United States - Remote",
+"posted": "2026-11-10",
+"url": "https://instacart.careers/job/?gh_jid=8372846",
+"pay": "USD 265,000–279,500",
+"board": "greenhouse:instacart"
+},
+{
+"id": "8372848",
+"company": "Instacart",
+"title": "Staff Software Engineer, Ads Data Platform",
+"location": "Canada - Remote (ON, AB, BC, or NS Only)",
+"posted": "2026-11-10",
+"url": "https://instacart.careers/job/?gh_jid=8372848",
+"pay": "CAD 229,000–241,500",
+"board": "greenhouse:instacart"
+},
+{
+"id": "5470466008",
+"company": "Keebo",
+"title": "Senior Data Engineer",
+"location": "US - Remote",
+"posted": "2026-11-10",
+"url": "https://job-boards.greenhouse.io/keebo/jobs/5470466008",
+"pay": "",
+"board": "greenhouse:keebo"
+},
+{
+"id": "8360745",
+"company": "ZipRecruiter",
+"title": "Engineering Manager, Big Data, Job Understanding",
+"location": "Remote",
+"posted": "2026-11-09",
+"url": "https://job-boards.greenhouse.io/ziprecruiter/jobs/8360745",
+"pay": "",
+"board": "greenhouse:ziprecruiter"
+},
+{
+"id": "8011130003",
+"company": "Affirm",
+"title": "Analytics Lead, Full Stack",
+"location": "Remote US",
+"posted": "2026-11-06",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8011130003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "8011132003",
+"company": "Affirm",
+"title": "Analytics Lead, Full Stack",
+"location": "Remote Canada",
+"posted": "2026-11-06",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8011132003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "6250516004",
+"company": "Extend",
+"title": "Senior Analytics Engineer",
+"location": "Remote",
+"posted": "2026-11-06",
+"url": "https://job-boards.greenhouse.io/extend/jobs/6250516004",
+"pay": "",
+"board": "greenhouse:extend"
+},
+{
+"id": "8346045",
+"company": "Wikimedia Foundation",
+"title": "Group Product Manager, Data Platforms",
+"location": "Remote",
+"posted": "2026-11-06",
+"url": "https://job-boards.greenhouse.io/wikimedia/jobs/8346045",
+"pay": "",
+"board": "greenhouse:wikimedia"
+},
+{
+"id": "4472288009",
+"company": "ŌURA",
+"title": "Senior Data Scientist, Hardware Quality",
+"location": "Remote - United States",
+"posted": "2026-11-05",
+"url": "https://job-boards.greenhouse.io/oura/jobs/4472288009",
+"pay": "",
+"board": "greenhouse:oura"
+},
+{
+"id": "6248613004",
+"company": "Mercury",
+"title": "Senior Data Scientist - Credit and Lending ML",
+"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+"posted": "2026-11-04",
+"url": "https://job-boards.greenhouse.io/mercury/jobs/6248613004",
+"pay": "USD 166,600–250,900",
+"board": "greenhouse:mercury"
+},
+{
+"id": "6248646004",
+"company": "Mercury",
+"title": "Staff Data Scientist - Credit and Lending ML",
+"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+"posted": "2026-11-04",
+"url": "https://job-boards.greenhouse.io/mercury/jobs/6248646004",
+"pay": "USD 239,000–298,800",
+"board": "greenhouse:mercury"
+},
+{
+"id": "8348432",
+"company": "ZipRecruiter",
+"title": "Senior Software Engineer, Big Data, Tech Enablement",
+"location": "Remote",
+"posted": "2026-11-03",
+"url": "https://job-boards.greenhouse.io/ziprecruiter/jobs/8348432",
+"pay": "",
+"board": "greenhouse:ziprecruiter"
+},
+{
+"id": "8338245",
+"company": "ZipRecruiter",
+"title": "Software Engineer, Big Data, Tech Enablement",
+"location": "Remote",
+"posted": "2026-11-03",
+"url": "https://job-boards.greenhouse.io/ziprecruiter/jobs/8338245",
+"pay": "",
+"board": "greenhouse:ziprecruiter"
+},
+{
+"id": "8925866002",
+"company": "AlphaSense",
+"title": "Principal Engineer, Data Platform",
+"location": "Remote - United States",
+"posted": "2026-10-30",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8925866002",
+"pay": "USD 246,000–339,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "8234710",
+"company": "Stripe",
+"title": "Startup Products Strategy & Operations, Insights & Analytics",
+"location": "Remote US",
+"posted": "2026-10-30",
+"url": "https://stripe.com/jobs/search?gh_jid=8234710",
+"pay": "",
+"board": "greenhouse:stripe"
+},
+{
+"id": "5451373008",
+"company": "Backblaze",
+"title": "Senior Software Engineer - Data Infrastructure",
+"location": "Remote - Colombia",
+"posted": "2026-10-29",
+"url": "https://job-boards.greenhouse.io/backblaze/jobs/5451373008",
+"pay": "",
+"board": "greenhouse:backblaze"
+},
+{
+"id": "8334717",
+"company": "Oscar Health",
+"title": "Provider Data Operations Lead",
+"location": "Remote",
+"posted": "2026-10-29",
+"url": "https://oscarhealth.com/careers/jobs?gh_jid=8334717",
+"pay": "",
+"board": "greenhouse:oscar"
+},
+{
+"id": "8334720",
+"company": "Oscar Health",
+"title": "Provider Data Operations Supervisor",
+"location": "Remote",
+"posted": "2026-10-29",
+"url": "https://oscarhealth.com/careers/jobs?gh_jid=8334720",
+"pay": "",
+"board": "greenhouse:oscar"
+},
+{
+"id": "b26fc3c4-e72d-4974-8c4a-3b3e8d59c4cf",
+"company": "Veeva",
+"title": "Senior Data Scientist",
+"location": "New York - New York City (marked remote)",
+"posted": "2026-10-29",
+"url": "https://jobs.lever.co/veeva/b26fc3c4-e72d-4974-8c4a-3b3e8d59c4cf",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "e314c65f-11aa-44a9-b078-3253eeadd9ef",
+"company": "Veeva",
+"title": "Senior Data Scientist",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2026-10-29",
+"url": "https://jobs.lever.co/veeva/e314c65f-11aa-44a9-b078-3253eeadd9ef",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "8304082",
+"company": "6sense",
+"title": "Sr. Data Scientist, Forward-Deployed",
+"location": "United States, Remote",
+"posted": "2026-10-28",
+"url": "https://boards.greenhouse.io/6sense/jobs/8304082?gh_jid=8304082",
+"pay": "",
+"board": "greenhouse:6sense"
+},
+{
+"id": "5464620008",
+"company": "EQT Corporation",
+"title": "Data Analyst III/Sr",
+"location": "Remote",
+"posted": "2026-10-27",
+"url": "https://job-boards.greenhouse.io/eqtcorporation/jobs/5464620008",
+"pay": "",
+"board": "greenhouse:eqtcorporation"
+},
+{
+"id": "8280111",
+"company": "Pinterest",
+"title": "Sr. Data Scientist, Performance Marketing",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-10-27",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=8280111",
+"pay": "USD 139,764–287,749",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "5462966008",
+"company": "Anthropic",
+"title": "Security Data Engineer",
+"location": "Remote-Friendly (Travel Required) | San Francisco, CA",
+"posted": "2026-10-26",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5462966008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "8324476",
+"company": "Mozilla",
+"title": "Contract Senior Data Analyst, Firefox",
+"location": "Remote UK",
+"posted": "2026-10-26",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8324476",
+"pay": "GBP 58,500–78,000",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8324482",
+"company": "Mozilla",
+"title": "Contract Senior Data Analyst, Firefox",
+"location": "Remote Germany",
+"posted": "2026-10-26",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8324482",
+"pay": "USD 62,100–82,800",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8289345",
+"company": "Reddit",
+"title": "Principal Data Scientist, User Ecosystem",
+"location": "Remote - United States",
+"posted": "2026-10-21",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8289345",
+"pay": "USD 313,000–365,100",
+"board": "greenhouse:reddit"
+},
+{
+"id": "8110339",
+"company": "Reddit",
+"title": "Senior Data Scientist, Safety",
+"location": "Remote - United States",
+"posted": "2026-10-21",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8110339",
+"pay": "USD 190,800–267,100",
+"board": "greenhouse:reddit"
+},
+{
+"id": "5451391008",
+"company": "Backblaze",
+"title": "Senior Software Engineer - Data Infrastructure",
+"location": "Remote - US",
+"posted": "2026-10-20",
+"url": "https://job-boards.greenhouse.io/backblaze/jobs/5451391008",
+"pay": "",
+"board": "greenhouse:backblaze"
+},
+{
+"id": "1c25e552-c4f2-4982-8819-a8550a067027",
+"company": "Crosscountry Consulting",
+"title": "Manager-PE Analytics",
+"location": "United States (marked remote)",
+"posted": "2026-10-20",
+"url": "https://jobs.lever.co/crosscountry-consulting/1c25e552-c4f2-4982-8819-a8550a067027",
+"pay": "",
+"board": "lever:crosscountry-consulting"
+},
+{
+"id": "6229560004",
+"company": "Extend",
+"title": "Senior Data Scientist, Revenue & Risk Analytics",
+"location": "Remote, US",
+"posted": "2026-10-20",
+"url": "https://job-boards.greenhouse.io/extend/jobs/6229560004",
+"pay": "",
+"board": "greenhouse:extend"
+},
+{
+"id": "5264465007",
+"company": "Xometry",
+"title": "Senior Marketing Analyst, Data & Analytics",
+"location": "Buenos Aires, Argentina (marked remote)",
+"posted": "2026-10-19",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5264465007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "8287458",
+"company": "SeatGeek",
+"title": "Senior Data Analyst, Supply",
+"location": "Remote - United States",
+"posted": "2026-10-16",
+"url": "https://seatgeek.com/jobs/8287458?gh_jid=8287458",
+"pay": "",
+"board": "greenhouse:seatgeek"
+},
+{
+"id": "4454668009",
+"company": "ŌURA",
+"title": "Senior ML Data Scientist - Women’s Health",
+"location": "Remote - United States",
+"posted": "2026-10-16",
+"url": "https://job-boards.greenhouse.io/oura/jobs/4454668009",
+"pay": "",
+"board": "greenhouse:oura"
+},
+{
+"id": "1839fe56-7ba3-49f5-819d-545c1021fcd4",
+"company": "Veeva",
+"title": "Data Science Lead",
+"location": "New York - New York City (marked remote)",
+"posted": "2026-10-15",
+"url": "https://jobs.lever.co/veeva/1839fe56-7ba3-49f5-819d-545c1021fcd4",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "c7683352-8cf7-4c19-8e7a-31bd0a248491",
+"company": "Veeva",
+"title": "Data Science Lead",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2026-10-15",
+"url": "https://jobs.lever.co/veeva/c7683352-8cf7-4c19-8e7a-31bd0a248491",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "8282760",
+"company": "Reddit",
+"title": "Analytics Engineer",
+"location": "Remote - United States",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8282760",
+"pay": "USD 164,200–229,990",
+"board": "greenhouse:reddit"
+},
+{
+"id": "8280345",
+"company": "Smartsheet",
+"title": "Sr. Data Scientist II (Remote Eligible)",
+"location": "-REMOTE, USA-",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/smartsheet/jobs/8280345",
+"pay": "",
+"board": "greenhouse:smartsheet"
+},
+{
+"id": "8263282",
+"company": "Airbnb",
+"title": "Senior Software Engineer, Analytics Infrastructure",
+"location": "Brazil (marked remote)",
+"posted": "2026-10-13",
+"url": "https://careers.airbnb.com/positions/8263282?gh_jid=8263282",
+"pay": "",
+"board": "greenhouse:airbnb"
+},
+{
+"id": "0fa5c455-e2b3-437a-a21d-8d0667ea085d",
+"company": "Mom's Meals",
+"title": "Senior Data Engineer",
+"location": "Ankeny, IA (marked remote)",
+"posted": "2026-10-13",
+"url": "https://jobs.lever.co/momsmeals/0fa5c455-e2b3-437a-a21d-8d0667ea085d",
+"pay": "",
+"board": "lever:momsmeals"
+},
+{
+"id": "6221254004",
+"company": "Mercury",
+"title": "Senior Data Scientist - Growth",
+"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+"posted": "2026-10-09",
+"url": "https://job-boards.greenhouse.io/mercury/jobs/6221254004",
+"pay": "USD 200,700–250,900",
+"board": "greenhouse:mercury"
+},
+{
+"id": "8267029",
+"company": "Upstart",
+"title": "Principal Data Scientist, Marketing Measurement",
+"location": "United States | Remote",
+"posted": "2026-10-09",
+"url": "https://careers.upstart.com/jobs?gh_jid=8267029",
+"pay": "USD 195,300–270,400",
+"board": "greenhouse:upstart"
+},
+{
+"id": "8860479002",
+"company": "Figure Lending",
+"title": "Senior Data Analyst",
+"location": "Remote",
+"posted": "2026-10-08",
+"url": "https://job-boards.greenhouse.io/figure/jobs/8860479002",
+"pay": "",
+"board": "greenhouse:figure"
+},
+{
+"id": "7987856",
+"company": "Pinterest",
+"title": "Staff Data Scientist, Trust and Safety",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-10-07",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=7987856",
+"pay": "USD 164,695–339,078",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "8171550",
+"company": "Upstart",
+"title": "Principal Data Scientist",
+"location": "United States | Remote",
+"posted": "2026-10-06",
+"url": "https://careers.upstart.com/jobs?gh_jid=8171550",
+"pay": "USD 195,300–270,400",
+"board": "greenhouse:upstart"
+},
+{
+"id": "8859322002",
+"company": "Netlify",
+"title": "Senior Staff Product Data Scientist (Growth)",
+"location": "Remote",
+"posted": "2026-10-05",
+"url": "https://job-boards.greenhouse.io/netlify/jobs/8859322002",
+"pay": "",
+"board": "greenhouse:netlify"
+},
+{
+"id": "6214066004",
+"company": "Talkspace",
+"title": "Data Analyst",
+"location": "New York, NY (Remote)",
+"posted": "2026-10-01",
+"url": "https://www.talkspace.com/careers/job?gh_jid=6214066004",
+"pay": "",
+"board": "greenhouse:talkspace"
+},
+{
+"id": "6211395004",
+"company": "Extend",
+"title": "Senior Data Platform Engineer, Enterprise Merchant Integrations",
+"location": "Remote",
+"posted": "2026-09-30",
+"url": "https://job-boards.greenhouse.io/extend/jobs/6211395004",
+"pay": "",
+"board": "greenhouse:extend"
+},
+{
+"id": "8232732",
+"company": "Monzo",
+"title": "Staff Data Scientist",
+"location": "Barcelona; Cardiff, London or Remote (UK); London",
+"posted": "2026-09-30",
+"url": "https://job-boards.greenhouse.io/monzo/jobs/8232732",
+"pay": "",
+"board": "greenhouse:monzo"
+},
+{
+"id": "8214129",
+"company": "Upstart",
+"title": "Senior Data Platform Engineer",
+"location": "United States | Remote",
+"posted": "2026-09-29",
+"url": "https://careers.upstart.com/jobs?gh_jid=8214129",
+"pay": "USD 166,900–230,900",
+"board": "greenhouse:upstart"
+},
+{
+"id": "6209461004",
+"company": "Grafana Labs",
+"title": "Senior Backend Engineer - Databases - Analytics | Canada | Remote",
+"location": "Canada (Remote)",
+"posted": "2026-09-28",
+"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6209461004",
+"pay": "",
+"board": "greenhouse:grafanalabs"
+},
+{
+"id": "6206556004",
+"company": "Grafana Labs",
+"title": "Senior Backend Engineer - Databases - Analytics | US | Remote",
+"location": "United States (Remote)",
+"posted": "2026-09-28",
+"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6206556004",
+"pay": "",
+"board": "greenhouse:grafanalabs"
+},
+{
+"id": "8015346",
+"company": "Pinterest",
+"title": "Staff Software, Engineering – Analytics Engineering, Core Data Science",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-09-28",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=8015346",
+"pay": "USD 177,185–364,795",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "6208691004",
+"company": "Alpaca",
+"title": "Senior Data Scientist, Growth",
+"location": "Remote - Americas",
+"posted": "2026-09-25",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6208691004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "8005531003",
+"company": "Motional",
+"title": "Director of Data Science",
+"location": "Boston, Massachusetts, United States; Las Vegas, Nevada, United States; Pittsburgh, Pennsylvania, United States; Remote U.S.",
+"posted": "2026-09-25",
+"url": "https://motional.com/open-positions/?gh_jid=8005531003#/8005531003",
+"pay": "USD 288,000–396,000",
+"board": "greenhouse:motional"
+},
+{
+"id": "4412706009",
+"company": "Qventus",
+"title": "Senior Analytics Specialist",
+"location": "Remote, Canada",
+"posted": "2026-09-24",
+"url": "https://www.qventus.com/company/working-qventus/job?gh_jid=4412706009",
+"pay": "",
+"board": "greenhouse:qventus"
+},
+{
+"id": "ab585a9c-1126-48e2-b4c8-51e808ba5504",
+"company": "Veeva",
+"title": "Data Scientist - Analytics Business Consulting",
+"location": "Spain - Barcelona (marked remote)",
+"posted": "2026-09-24",
+"url": "https://jobs.lever.co/veeva/ab585a9c-1126-48e2-b4c8-51e808ba5504",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "8209014",
+"company": "Pinterest",
+"title": "Staff Technical Program Manager, Data Engineering",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-09-23",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=8209014",
+"pay": "USD 123,684–254,644",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "0382fb4f-23fe-4ae6-90bc-7f6f3257e585",
+"company": "Veeva",
+"title": "Data Scientist - Analytics Business Consulting",
+"location": "United Kingdom - London (marked remote)",
+"posted": "2026-09-22",
+"url": "https://jobs.lever.co/veeva/0382fb4f-23fe-4ae6-90bc-7f6f3257e585",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "4412029009",
+"company": "Healthie",
+"title": "Senior Data Engineer",
+"location": "Remote",
+"posted": "2026-09-20",
+"url": "https://job-boards.greenhouse.io/healthie/jobs/4412029009",
+"pay": "",
+"board": "greenhouse:healthie"
+},
+{
+"id": "8209764",
+"company": "ZipRecruiter",
+"title": "Software Engineer, Big Data",
+"location": "Remote",
+"posted": "2026-09-18",
+"url": "https://job-boards.greenhouse.io/ziprecruiter/jobs/8209764",
+"pay": "",
+"board": "greenhouse:ziprecruiter"
+},
+{
+"id": "8207095",
+"company": "Airbnb",
+"title": "Staff Advanced Analytics, Community Blueprint Quality",
+"location": "San Francisco, California (marked remote)",
+"posted": "2026-09-16",
+"url": "https://careers.airbnb.com/positions/8207095?gh_jid=8207095",
+"pay": "USD 180,000–221,000",
+"board": "greenhouse:airbnb"
+},
+{
+"id": "8206668",
+"company": "Coinbase",
+"title": "Senior Data Scientist, Product",
+"location": "Remote - UK",
+"posted": "2026-09-16",
+"url": "https://www.coinbase.com/careers/positions/8206668?gh_jid=8206668",
+"pay": "GBP 122,400–136,000",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "6194248004",
+"company": "Mercury",
+"title": "Senior Analytics Engineer - Marketing",
+"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+"posted": "2026-09-16",
+"url": "https://job-boards.greenhouse.io/mercury/jobs/6194248004",
+"pay": "USD 166,600–208,300",
+"board": "greenhouse:mercury"
+},
+{
+"id": "8787388002",
+"company": "Octave",
+"title": "Head of Data Platform & AI",
+"location": "Virtual (Remote)",
+"posted": "2026-09-14",
+"url": "https://boards.greenhouse.io/octave/jobs/8787388002?gh_jid=8787388002",
+"pay": "",
+"board": "greenhouse:octave"
+},
+{
+"id": "8197715",
+"company": "Airbnb",
+"title": "Staff Software Engineer, Data Warehouse",
+"location": "USA (marked remote)",
+"posted": "2026-09-11",
+"url": "https://careers.airbnb.com/positions/8197715?gh_jid=8197715",
+"pay": "USD 212,000–265,000",
+"board": "greenhouse:airbnb"
+},
+{
+"id": "8198106",
+"company": "Nextdoor",
+"title": "Staff Data Scientist - Ads Marketplace",
+"location": "US Remote",
+"posted": "2026-09-11",
+"url": "https://about.nextdoor.com/careers-list/?gh_jid=8198106",
+"pay": "",
+"board": "greenhouse:nextdoor"
+},
+{
+"id": "8180833",
+"company": "Coinbase",
+"title": "Senior Market Data Engineer",
+"location": "Remote - USA",
+"posted": "2026-09-04",
+"url": "https://www.coinbase.com/careers/positions/8180833?gh_jid=8180833",
+"pay": "USD 191,250–225,000",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "4731211005",
+"company": "Virtru",
+"title": "Data Warehouse & Analytics Architect",
+"location": "Washington, DC - Remote",
+"posted": "2026-09-04",
+"url": "https://job-boards.greenhouse.io/virtru/jobs/4731211005",
+"pay": "",
+"board": "greenhouse:virtru"
+},
+{
+"id": "60f9796e-9f63-416e-8c7b-8e16cd2ee3dc",
+"company": "JumpCloud",
+"title": "Staff Data Engineer , India",
+"location": "Bangalore, India - Remote",
+"posted": "2026-09-02",
+"url": "https://jobs.lever.co/jumpcloud/60f9796e-9f63-416e-8c7b-8e16cd2ee3dc",
+"pay": "",
+"board": "lever:jumpcloud"
+},
+{
+"id": "7683981",
+"company": "Pinterest",
+"title": "Principal Engineer, Big Data Platform",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-09-02",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=7683981",
+"pay": "USD 242,634–499,541",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "7979875003",
+"company": "Cohere Health",
+"title": "Senior Manager, Data Platform Engineering",
+"location": "Remote; United States",
+"posted": "2026-08-30",
+"url": "https://job-boards.greenhouse.io/coherehealth/jobs/7979875003",
+"pay": "",
+"board": "greenhouse:coherehealth"
+},
+{
+"id": "c20b3c8c-6659-43ed-8b38-4a11cfae0db6",
+"company": "ChowNow",
+"title": "GTM Strategy & Analytics Manager",
+"location": "Remote",
+"posted": "2026-08-29",
+"url": "https://jobs.lever.co/chownow/c20b3c8c-6659-43ed-8b38-4a11cfae0db6",
+"pay": "",
+"board": "lever:chownow"
+},
+{
+"id": "5405666008",
+"company": "Attain Partners",
+"title": "Data Governance, Senior Manager",
+"location": "United States - Remote",
+"posted": "2026-08-25",
+"url": "https://job-boards.greenhouse.io/attainpartners/jobs/5405666008",
+"pay": "USD 170,000–215,000",
+"board": "greenhouse:attainpartners"
+},
+{
+"id": "8152723",
+"company": "OpenSesame",
+"title": "Data Engineering Manager",
+"location": "Remote",
+"posted": "2026-08-24",
+"url": "https://boards.greenhouse.io/opensesame/jobs/8152723?gh_jid=8152723",
+"pay": "",
+"board": "greenhouse:opensesame"
+},
+{
+"id": "5220374007",
+"company": "Xometry",
+"title": "Senior Data Scientist",
+"location": "Buenos Aires, Argentina (marked remote)",
+"posted": "2026-08-24",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5220374007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "8738006002",
+"company": "ZoomInfo Technologies",
+"title": "Head of Data Partnership",
+"location": "Bethesda, Maryland, United States; Remote; Vancouver, Washington, United States; Waltham, Massachusetts, United States",
+"posted": "2026-08-24",
+"url": "https://www.zoominfo.com/careers?gh_jid=8738006002",
+"pay": "USD 143,500–225,500",
+"board": "greenhouse:zoominfo"
+},
+{
+"id": "8144836",
+"company": "Coinbase",
+"title": "Staff Data Engineer, Market Data",
+"location": "Remote - USA",
+"posted": "2026-08-20",
+"url": "https://www.coinbase.com/careers/positions/8144836?gh_jid=8144836",
+"pay": "USD 207,485–244,100",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "1fc1bb17-b865-4fb3-ac0a-7053569d2d59",
+"company": "Lyra Health",
+"title": "Director, Provider Performance & Analytics",
+"location": "United States (marked remote)",
+"posted": "2026-08-20",
+"url": "https://jobs.lever.co/lyrahealth/1fc1bb17-b865-4fb3-ac0a-7053569d2d59",
+"pay": "USD 134,000–184,000",
+"board": "lever:lyrahealth"
+},
+{
+"id": "8707299002",
+"company": "Splice",
+"title": "Data Engineer II (Remote US)",
+"location": "Remote - U.S.",
+"posted": "2026-08-14",
+"url": "https://job-boards.greenhouse.io/splice/jobs/8707299002",
+"pay": "",
+"board": "greenhouse:splice"
+},
+{
+"id": "8129327",
+"company": "ZipRecruiter",
+"title": "Engineering Manager, Big Data",
+"location": "Remote",
+"posted": "2026-08-13",
+"url": "https://job-boards.greenhouse.io/ziprecruiter/jobs/8129327",
+"pay": "",
+"board": "greenhouse:ziprecruiter"
+},
+{
+"id": "8126946",
+"company": "Reddit",
+"title": "Senior Data Scientist - Consumer",
+"location": "Remote - United States",
+"posted": "2026-08-12",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8126946",
+"pay": "USD 190,800–267,100",
+"board": "greenhouse:reddit"
+},
+{
+"id": "8104403",
+"company": "Reddit",
+"title": "Senior Data Scientist, Ads",
+"location": "Remote - United States",
+"posted": "2026-08-12",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8104403",
+"pay": "USD 190,800–267,100",
+"board": "greenhouse:reddit"
+},
+{
+"id": "6140265004",
+"company": "Extend",
+"title": "Data Scientist, Revenue & Risk Analytics",
+"location": "Remote, U.S.",
+"posted": "2026-08-11",
+"url": "https://job-boards.greenhouse.io/extend/jobs/6140265004",
+"pay": "",
+"board": "greenhouse:extend"
+},
+{
+"id": "8120123",
+"company": "Upstart",
+"title": "Staff Data Scientist",
+"location": "United States | Remote",
+"posted": "2026-08-10",
+"url": "https://careers.upstart.com/jobs?gh_jid=8120123",
+"pay": "USD 166,900–230,900",
+"board": "greenhouse:upstart"
+},
+{
+"id": "eafbaf7e-3bd5-445d-b3e2-d5927db6bd9f",
+"company": "Lyra Health",
+"title": "Sr. Data Scientist - AI Research",
+"location": "United States (marked remote)",
+"posted": "2026-08-08",
+"url": "https://jobs.lever.co/lyrahealth/eafbaf7e-3bd5-445d-b3e2-d5927db6bd9f",
+"pay": "USD 128,000–197,000",
+"board": "lever:lyrahealth"
+},
+{
+"id": "5380208008",
+"company": "Cortex",
+"title": "Senior Data Engineer",
+"location": "Remote",
+"posted": "2026-08-07",
+"url": "https://job-boards.greenhouse.io/cortex/jobs/5380208008",
+"pay": "",
+"board": "greenhouse:cortex"
+},
+{
+"id": "8c957e15-b4a8-4b7f-af20-a5982835546b",
+"company": "AllTrails",
+"title": "Manager, Data Engineering and Applied Data Science",
+"location": "Remote",
+"posted": "2026-08-06",
+"url": "https://jobs.lever.co/alltrails/8c957e15-b4a8-4b7f-af20-a5982835546b",
+"pay": "USD 170,000–215,000",
+"board": "lever:alltrails"
+},
+{
+"id": "5176532007",
+"company": "Nift",
+"title": "Applied Data Scientist",
+"location": "Remote, Israel",
+"posted": "2026-08-04",
+"url": "https://job-boards.greenhouse.io/nift/jobs/5176532007",
+"pay": "",
+"board": "greenhouse:nift"
+},
+{
+"id": "8103609",
+"company": "Reddit",
+"title": "Staff Data Scientist - Ads Measurement, Signals, Privacy",
+"location": "Remote - Ontario, Canada",
+"posted": "2026-08-03",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8103609",
+"pay": "",
+"board": "greenhouse:reddit"
+},
+{
+"id": "671f61c5-eb09-4eff-bd00-1a70131433eb",
+"company": "Veeva",
+"title": "Strategy Director - Crossix Analytics - Partner Products",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2026-07-30",
+"url": "https://jobs.lever.co/veeva/671f61c5-eb09-4eff-bd00-1a70131433eb",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "db55960e-c823-450e-8258-99fdc1ca7429",
+"company": "Veeva",
+"title": "Strategy Director - Crossix Analytics - Partner Products",
+"location": "New York - New York City (marked remote)",
+"posted": "2026-07-30",
+"url": "https://jobs.lever.co/veeva/db55960e-c823-450e-8258-99fdc1ca7429",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "8082199",
+"company": "Coinbase",
+"title": "Senior Software Engineer, Data Engineering Platform",
+"location": "Remote - USA",
+"posted": "2026-07-24",
+"url": "https://www.coinbase.com/careers/positions/8082199?gh_jid=8082199",
+"pay": "USD 186,065–218,900",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "7799329003",
+"company": "Affirm",
+"title": "Analytics Lead, Full Stack",
+"location": "Remote UK",
+"posted": "2026-07-17",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/7799329003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "8072076",
+"company": "Reddit",
+"title": "Staff Data Scientist - Ads Measurement, Signals, Privacy",
+"location": "Remote - United States",
+"posted": "2026-07-17",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8072076",
+"pay": "USD 217,000–303,900",
+"board": "greenhouse:reddit"
+},
+{
+"id": "8055515",
+"company": "Omada Health",
+"title": "Senior Software Engineer, Data Platform",
+"location": "Remote, USA",
+"posted": "2026-07-15",
+"url": "https://job-boards.greenhouse.io/omadahealth/jobs/8055515",
+"pay": "",
+"board": "greenhouse:omadahealth"
+},
+{
+"id": "8039914",
+"company": "Samsara",
+"title": "Senior Data Engineer II",
+"location": "Remote - CA; Remote - Chicago; Remote - Houston",
+"posted": "2026-07-10",
+"url": "https://www.samsara.com/company/careers/roles/8039914?gh_jid=8039914",
+"pay": "USD 134,470–203,400",
+"board": "greenhouse:samsara"
+},
+{
+"id": "4713775005",
+"company": "Wrike",
+"title": "Senior Data Scientist",
+"location": "Czech Republic - Remote",
+"posted": "2026-07-10",
+"url": "https://job-boards.greenhouse.io/wrike/jobs/4713775005",
+"pay": "",
+"board": "greenhouse:wrike"
+},
+{
+"id": "4713777005",
+"company": "Wrike",
+"title": "Senior Data Scientist",
+"location": "Cyprus - Remote",
+"posted": "2026-07-10",
+"url": "https://job-boards.greenhouse.io/wrike/jobs/4713777005",
+"pay": "",
+"board": "greenhouse:wrike"
+},
+{
+"id": "4911780101",
+"company": "Prolific",
+"title": "Data Engineer",
+"location": "Remote, UK",
+"posted": "2026-06-29",
+"url": "https://job-boards.eu.greenhouse.io/prolific/jobs/4911780101",
+"pay": "",
+"board": "greenhouse:prolific"
+},
+{
+"id": "7780518003",
+"company": "Descript",
+"title": "Lead Data Scientist, Product",
+"location": "San Francisco, CA or Remote, US",
+"posted": "2026-06-23",
+"url": "https://boards.greenhouse.io/descript/jobs/7780518003?gh_jid=7780518003",
+"pay": "",
+"board": "greenhouse:descript"
+},
+{
+"id": "8561611002",
+"company": "ZoomInfo Technologies",
+"title": "Principal Product Analyst- Product Analytics",
+"location": "Remote",
+"posted": "2026-06-17",
+"url": "https://www.zoominfo.com/careers?gh_jid=8561611002",
+"pay": "USD 136,500–214,500",
+"board": "greenhouse:zoominfo"
+},
+{
+"id": "7771684003",
+"company": "Fivetran",
+"title": "Principal Software Engineer, Data Lakes",
+"location": "Remote, Germany, EMEA",
+"posted": "2026-06-16",
+"url": "https://www.fivetran.com/careers/job?gh_jid=7771684003",
+"pay": "EUR 138,400–173,000",
+"board": "greenhouse:fivetran"
+},
+{
+"id": "8561605002",
+"company": "ZoomInfo Technologies",
+"title": "Lead Product Analyst – Product Analytics",
+"location": "Remote",
+"posted": "2026-06-15",
+"url": "https://www.zoominfo.com/careers?gh_jid=8561605002",
+"pay": "USD 112,840–177,320",
+"board": "greenhouse:zoominfo"
+},
+{
+"id": "7998356",
+"company": "Airbnb",
+"title": "Senior Staff Data Engineer, Data Stewardship",
+"location": "San Francisco, CA (marked remote)",
+"posted": "2026-06-10",
+"url": "https://careers.airbnb.com/positions/7998356?gh_jid=7998356",
+"pay": "USD 248,000–310,000",
+"board": "greenhouse:airbnb"
+},
+{
+"id": "7922530",
+"company": "Samsara",
+"title": "Data Engineer",
+"location": "Remote - US",
+"posted": "2026-06-09",
+"url": "https://www.samsara.com/company/careers/roles/7922530?gh_jid=7922530",
+"pay": "USD 99,365–150,300",
+"board": "greenhouse:samsara"
+},
+{
+"id": "7992889",
+"company": "Samsara",
+"title": "Data Engineer",
+"location": "Remote - Canada",
+"posted": "2026-06-09",
+"url": "https://www.samsara.com/company/careers/roles/7992889?gh_jid=7992889",
+"pay": "CAD 110,500–130,000",
+"board": "greenhouse:samsara"
+},
+{
+"id": "5160148007",
+"company": "Xometry",
+"title": "Principal Data Scientist - Gen AI",
+"location": "Waltham, MA (marked remote)",
+"posted": "2026-06-09",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5160148007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "5160150007",
+"company": "Xometry",
+"title": "Principal Data Scientist - Gen AI",
+"location": "North Bethesda, MD (marked remote)",
+"posted": "2026-06-09",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5160150007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "7858719",
+"company": "Samsara",
+"title": "People Analytics AI Engineer",
+"location": "Remote - DC; Remote - NYC; Remote - Seattle; Remote - SF Bay Area",
+"posted": "2026-06-05",
+"url": "https://www.samsara.com/company/careers/roles/7858719?gh_jid=7858719",
+"pay": "USD 146,370–221,400",
+"board": "greenhouse:samsara"
+},
+{
+"id": "7974605",
+"company": "Reddit",
+"title": "Senior Staff Data Scientist, Consumer Relevance",
+"location": "Remote - United States",
+"posted": "2026-06-01",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/7974605",
+"pay": "USD 232,500–325,500",
+"board": "greenhouse:reddit"
+},
+{
+"id": "16fb294b-eb50-4f1d-a3e9-fd0c34a8594e",
+"company": "Arcadia",
+"title": "Lead Analytics Engineer - Data Modeling & Quality",
+"location": "Remote (USA)",
+"posted": "2026-05-28",
+"url": "https://jobs.lever.co/arcadia/16fb294b-eb50-4f1d-a3e9-fd0c34a8594e",
+"pay": "USD 160,000–185,000",
+"board": "lever:arcadia"
+},
+{
+"id": "7905301",
+"company": "Gemini",
+"title": "Senior Fraud Data Scientist (Credit Card)",
+"location": "New York, New York; Miami, Florida; Remote (USA)",
+"posted": "2026-05-11",
+"url": "https://boards.greenhouse.io/embed/job_app?for=gemini&token=7905301&gh_jid=7905301",
+"pay": "",
+"board": "greenhouse:gemini"
+},
+{
+"id": "a5c713a2-8ec2-456d-ad64-27dcc70c874d",
+"company": "Veeva",
+"title": "Senior Associate - Client Analytics Services",
+"location": "New York - New York City (marked remote)",
+"posted": "2026-04-27",
+"url": "https://jobs.lever.co/veeva/a5c713a2-8ec2-456d-ad64-27dcc70c874d",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "8286a778-a4a9-4280-b3d3-2d6c96839217",
+"company": "Crosscountry Consulting",
+"title": "Senior Consultant- Financial Due Diligence Analytics",
+"location": "United States (marked remote)",
+"posted": "2026-04-06",
+"url": "https://jobs.lever.co/crosscountry-consulting/8286a778-a4a9-4280-b3d3-2d6c96839217",
+"pay": "",
+"board": "lever:crosscountry-consulting"
+},
+{
+"id": "7782805",
+"company": "Twilio",
+"title": "Staff Software Engineer (L4) Data Platform",
+"location": "Remote - US",
+"posted": "2026-04-06",
+"url": "https://job-boards.greenhouse.io/twilio/jobs/7782805",
+"pay": "",
+"board": "greenhouse:twilio"
+},
+{
+"id": "7778693",
+"company": "Instacart",
+"title": "Staff Software Engineer, Data Governance & Foundations",
+"location": "United States - Remote",
+"posted": "2026-04-03",
+"url": "https://instacart.careers/job/?gh_jid=7778693",
+"pay": "USD 265,000–279,500",
+"board": "greenhouse:instacart"
+},
+{
+"id": "81ed817e-cb56-45f8-aac6-e645610798da",
+"company": "Waabi",
+"title": "Senior / Staff Software Engineer, ML Datasets & Data Pipelines",
+"location": "Toronto, ON | San Francisco, CA | Remote US & Canada",
+"posted": "2026-03-26",
+"url": "https://jobs.lever.co/waabi/81ed817e-cb56-45f8-aac6-e645610798da",
+"pay": "",
+"board": "lever:waabi"
+},
+{
+"id": "7721787",
+"company": "Reddit",
+"title": "Staff Data Scientist, Ads",
+"location": "Remote - United States",
+"posted": "2026-03-16",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/7721787",
+"pay": "USD 217,000–303,900",
+"board": "greenhouse:reddit"
+},
+{
+"id": "7721851",
+"company": "Reddit",
+"title": "Staff Data Scientist, Ads",
+"location": "Remote - Ontario, Canada",
+"posted": "2026-03-16",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/7721851",
+"pay": "",
+"board": "greenhouse:reddit"
+},
+{
+"id": "4665626005",
+"company": "Jumio",
+"title": "Data Engineer - II (Biometrics)",
+"location": "Bangalore (marked remote)",
+"posted": "2026-03-11",
+"url": "https://job-boards.greenhouse.io/jumio/jobs/4665626005",
+"pay": "",
+"board": "greenhouse:jumio"
+},
+{
+"id": "f33ac61d-b149-4137-b439-709be0aeb277",
+"company": "Veeva",
+"title": "Data Migration Consultant",
+"location": "Missouri - Kansas City (marked remote)",
+"posted": "2026-03-03",
+"url": "https://jobs.lever.co/veeva/f33ac61d-b149-4137-b439-709be0aeb277",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "44be4bc4-cb38-4c80-80be-80f35f58f83b",
+"company": "Veeva",
+"title": "Business Consultant - Patient Analytics",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2026-02-17",
+"url": "https://jobs.lever.co/veeva/44be4bc4-cb38-4c80-80be-80f35f58f83b",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "7560841",
+"company": "Zocdoc",
+"title": "Staff Data Scientist, Marketplace Analytics",
+"location": "New York, NY; USA Remote",
+"posted": "2026-02-17",
+"url": "https://job-boards.greenhouse.io/zocdoc/jobs/7560841",
+"pay": "USD 200,000–270,000",
+"board": "greenhouse:zocdoc"
+},
+{
+"id": "5114768008",
+"company": "Anthropic",
+"title": "Staff+ Software Engineer, Data Infrastructure",
+"location": "Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA | New York City, NY",
+"posted": "2026-02-13",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5114768008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "2803a9e9-f1db-4729-bc59-9b0197be51b0",
+"company": "Veeva",
+"title": "Business Consultant - Global Analytics",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2026-02-11",
+"url": "https://jobs.lever.co/veeva/2803a9e9-f1db-4729-bc59-9b0197be51b0",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "71fcade2-d6c8-446b-beb7-ffd6875598b6",
+"company": "Veeva",
+"title": "Analytics Engineer - OpenData EMEA (Remote)",
+"location": "Spain - Barcelona (marked remote)",
+"posted": "2026-01-09",
+"url": "https://jobs.lever.co/veeva/71fcade2-d6c8-446b-beb7-ffd6875598b6",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "a04eda9e-a675-4af8-a4ff-ffc177f99876",
+"company": "Veeva",
+"title": "Analytics Engineer - OpenData EMEA (Remote)",
+"location": "Portugal - Lisbon (marked remote)",
+"posted": "2026-01-09",
+"url": "https://jobs.lever.co/veeva/a04eda9e-a675-4af8-a4ff-ffc177f99876",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "dc0b5a84-05ac-4ff4-941b-01cef16048f2",
+"company": "Veeva",
+"title": "Analytics Engineer - OpenData EMEA (Remote)",
+"location": "Germany - Berlin (marked remote)",
+"posted": "2026-01-09",
+"url": "https://jobs.lever.co/veeva/dc0b5a84-05ac-4ff4-941b-01cef16048f2",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "7437356",
+"company": "Pinterest",
+"title": "Staff Software Engineer, Big Data Storage",
+"location": "Palo Alto, CA, US; Remote, US",
+"posted": "2025-12-17",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=7437356",
+"pay": "USD 177,185–364,795",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "4466824f-707e-4f08-b943-5c3c1ce4c2ce",
+"company": "Veeva",
+"title": "Data Operations Lead - OpenData (Remote)",
+"location": "Portugal - Lisbon (marked remote)",
+"posted": "2025-12-17",
+"url": "https://jobs.lever.co/veeva/4466824f-707e-4f08-b943-5c3c1ce4c2ce",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "f3e6e094-cd1e-4bbb-b923-08215e747df4",
+"company": "Veeva",
+"title": "Data Operations Lead - OpenData (Remote)",
+"location": "Spain - Barcelona (marked remote)",
+"posted": "2025-12-17",
+"url": "https://jobs.lever.co/veeva/f3e6e094-cd1e-4bbb-b923-08215e747df4",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "ba944f7c-7f5d-4ef3-9750-0454cb64f987",
+"company": "Veeva",
+"title": "Senior Consultant - Data Analytics",
+"location": "Wisconsin - Madison (marked remote)",
+"posted": "2025-11-14",
+"url": "https://jobs.lever.co/veeva/ba944f7c-7f5d-4ef3-9750-0454cb64f987",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "8012426002",
+"company": "BlackSky",
+"title": "Senior Product Manager, Analytics",
+"location": "Herndon, VA; Remote",
+"posted": "2025-05-30",
+"url": "https://boards.greenhouse.io/blacksky/jobs/8012426002?gh_jid=8012426002",
+"pay": "",
+"board": "greenhouse:blacksky"
+},
+{
+"id": "1276cd2d-eef0-4920-8ad8-2aa41267b327",
+"company": "Veeva",
+"title": "Account Partner - Marketing Analytics",
+"location": "New Jersey - Newark (marked remote)",
+"posted": "2025-04-15",
+"url": "https://jobs.lever.co/veeva/1276cd2d-eef0-4920-8ad8-2aa41267b327",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "70825ca5-2c1c-450b-b3ab-496357897968",
+"company": "Veeva",
+"title": "Account Partner - Marketing Analytics",
+"location": "Pennsylvania - Philadelphia (marked remote)",
+"posted": "2025-04-15",
+"url": "https://jobs.lever.co/veeva/70825ca5-2c1c-450b-b3ab-496357897968",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "ed458e3b-7bc8-4392-9c11-e85b697371f4",
+"company": "Veeva",
+"title": "Account Partner - Marketing Analytics",
+"location": "New York - New York City (marked remote)",
+"posted": "2025-04-15",
+"url": "https://jobs.lever.co/veeva/ed458e3b-7bc8-4392-9c11-e85b697371f4",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "4571081101",
+"company": "Prolific",
+"title": "Analytics Engineer",
+"location": "Remote, UK",
+"posted": "2025-04-08",
+"url": "https://job-boards.eu.greenhouse.io/prolific/jobs/4571081101",
+"pay": "",
+"board": "greenhouse:prolific"
+},
+{
+"id": "6b656fac-75cf-4768-ad43-9422124892d6",
+"company": "Veeva",
+"title": "Data Analyst - OpenData Commercial - Asia Pacific",
+"location": "Taiwan - Taipei (marked remote)",
+"posted": "2025-03-19",
+"url": "https://jobs.lever.co/veeva/6b656fac-75cf-4768-ad43-9422124892d6",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "b4422f94-b4d5-4ba8-bb08-da1b2c9a77f5",
+"company": "Veeva",
+"title": "Product Expert - Marketing Analytics",
+"location": "New York - New York City (marked remote)",
+"posted": "2025-02-25",
+"url": "https://jobs.lever.co/veeva/b4422f94-b4d5-4ba8-bb08-da1b2c9a77f5",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "4517be43-4c6a-4398-9406-18a6100a1a38",
+"company": "Veeva",
+"title": "Senior Business Consultant - Global Analytics",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2025-01-24",
+"url": "https://jobs.lever.co/veeva/4517be43-4c6a-4398-9406-18a6100a1a38",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "6557032",
+"company": "ZipRecruiter",
+"title": "Senior Software Engineer, Big Data",
+"location": "Remote",
+"posted": "2025-01-17",
+"url": "https://job-boards.greenhouse.io/ziprecruiter/jobs/6557032",
+"pay": "",
+"board": "greenhouse:ziprecruiter"
+},
+{
+"id": "8e68c2a9-e0cb-4b68-80fd-f6820563c5e6",
+"company": "Veeva",
+"title": "Strategy Director - Crossix Analytics",
+"location": "New York - New York City (marked remote)",
+"posted": "2024-11-14",
+"url": "https://jobs.lever.co/veeva/8e68c2a9-e0cb-4b68-80fd-f6820563c5e6",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "b9c2e15e-bb0a-4a6b-bc61-075729a60bf9",
+"company": "Veeva",
+"title": "Strategy Director - Crossix Analytics",
+"location": "Pennsylvania - Philadelphia (marked remote)",
+"posted": "2024-11-14",
+"url": "https://jobs.lever.co/veeva/b9c2e15e-bb0a-4a6b-bc61-075729a60bf9",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "6369658",
+"company": "Monzo",
+"title": "Lead Data Scientist",
+"location": "Cardiff, London or Remote (UK)",
+"posted": "2024-11-04",
+"url": "https://job-boards.greenhouse.io/monzo/jobs/6369658",
+"pay": "",
+"board": "greenhouse:monzo"
+},
+{
+"id": "dd5207f8-0f84-4c78-8050-695b60cdd8d9",
+"company": "Veeva",
+"title": "Engagement Manager - Global Analytics",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2024-10-30",
+"url": "https://jobs.lever.co/veeva/dd5207f8-0f84-4c78-8050-695b60cdd8d9",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "48a633ef-ca72-4580-8609-84f3ca3087f1",
+"company": "Veeva",
+"title": "Principal Business Consultant - Global Analytics",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2024-08-19",
+"url": "https://jobs.lever.co/veeva/48a633ef-ca72-4580-8609-84f3ca3087f1",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "6180814",
+"company": "Monzo",
+"title": "Senior Data Scientist",
+"location": "Cardiff, London or Remote (UK)",
+"posted": "2024-08-15",
+"url": "https://job-boards.greenhouse.io/monzo/jobs/6180814",
+"pay": "",
+"board": "greenhouse:monzo"
+},
+{
+"id": "6f4f761a-4850-4d45-8bd2-d693a33e5f26",
+"company": "Veeva",
+"title": "Account Partner - Marketing Analytics",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2024-07-31",
+"url": "https://jobs.lever.co/veeva/6f4f761a-4850-4d45-8bd2-d693a33e5f26",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "6ce96f00-ba0e-48c5-89e7-bc4a69098ae7",
+"company": "Veeva",
+"title": "Data Migration Consultant",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2023-01-06",
+"url": "https://jobs.lever.co/veeva/6ce96f00-ba0e-48c5-89e7-bc4a69098ae7",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "1d8c393a-a358-40fb-971a-9d90905be9bb",
+"company": "Veeva",
+"title": "Data Migration Consultant",
+"location": "Tennessee - Nashville (marked remote)",
+"posted": "2022-07-07",
+"url": "https://jobs.lever.co/veeva/1d8c393a-a358-40fb-971a-9d90905be9bb",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "a5225613-bf30-4473-b0e6-d42eb79ee57e",
+"company": "Veeva",
+"title": "Senior Data Migration Consultant",
+"location": "North Carolina - Raleigh (marked remote)",
+"posted": "2022-07-07",
+"url": "https://jobs.lever.co/veeva/a5225613-bf30-4473-b0e6-d42eb79ee57e",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "5eca795c-48dd-496a-be23-2181068a5450",
+"company": "Metabase",
+"title": "Analytics Engineer",
+"location": "Remote-North & South America",
+"posted": "2020-11-19",
+"url": "https://jobs.lever.co/metabase/5eca795c-48dd-496a-be23-2181068a5450",
+"pay": "",
+"board": "lever:metabase"
+}
+]
+}

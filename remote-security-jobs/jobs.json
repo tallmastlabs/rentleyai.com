@@ -1,0 +1,3006 @@
+{
+"date": "2026-12-24",
+"boards_read": 706,
+"jobs": [
+{
+"id": "8242975003",
+"company": "At-Bay #2",
+"title": "Sr. Security Operations Center (SOC) Team Lead, MDR",
+"location": "Remote (US)",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/atbay/jobs/8242975003",
+"pay": "",
+"board": "greenhouse:atbay"
+},
+{
+"id": "2f8ac181-199b-45bc-bb48-2ab36bcf5884",
+"company": "Aledade",
+"title": "SOC Engineer II",
+"location": "Washington DC (marked remote)",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/aledade/2f8ac181-199b-45bc-bb48-2ab36bcf5884",
+"pay": "",
+"board": "lever:aledade"
+},
+{
+"id": "5dab3f96-9982-4797-9184-0c31f5ab3587",
+"company": "Sysdig",
+"title": "Senior Staff Security Engineer",
+"location": "Flexible - Italy (marked remote)",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/sysdig/5dab3f96-9982-4797-9184-0c31f5ab3587",
+"pay": "",
+"board": "lever:sysdig"
+},
+{
+"id": "8508296",
+"company": "Coinbase",
+"title": "Senior Threat Intelligence Platform Engineer",
+"location": "Remote - USA",
+"posted": "2026-12-22",
+"url": "https://www.coinbase.com/careers/positions/8508296?gh_jid=8508296",
+"pay": "USD 180,370–212,200",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "e5402e2e-32e1-4f54-aed1-3cfe87de842e",
+"company": "EP Wealth",
+"title": "Director, Cybersecurity Risk & Governance",
+"location": "Remote",
+"posted": "2026-12-22",
+"url": "https://jobs.lever.co/epwealth/e5402e2e-32e1-4f54-aed1-3cfe87de842e",
+"pay": "USD 177,000–210,000",
+"board": "lever:epwealth"
+},
+{
+"id": "5320738007",
+"company": "Zscaler",
+"title": "Specialist Account Executive - AI Security",
+"location": "Remote - USA",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5320738007",
+"pay": "",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "5517304008",
+"company": "Attain Partners",
+"title": "Director, Research Security & Export Controls",
+"location": "United States - Remote",
+"posted": "2026-12-21",
+"url": "https://job-boards.greenhouse.io/attainpartners/jobs/5517304008",
+"pay": "USD 180,000–200,000",
+"board": "greenhouse:attainpartners"
+},
+{
+"id": "8977372002",
+"company": "GitLab",
+"title": "Senior Software Engineer (Go), Security Platform: Secrets Manager",
+"location": "Remote, Poland",
+"posted": "2026-12-21",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8977372002",
+"pay": "",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "8977328002",
+"company": "GitLab",
+"title": "Staff Software Engineer (Go), Security Platform: Secrets Manager",
+"location": "Remote, Poland",
+"posted": "2026-12-21",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8977328002",
+"pay": "",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "8977395002",
+"company": "GitLab",
+"title": "Staff Software Engineer, Security Platform: Dependency Firewall and Build Security",
+"location": "Remote, Poland",
+"posted": "2026-12-21",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8977395002",
+"pay": "",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "8227076003",
+"company": "Affirm",
+"title": "Security Risk Management Lead (Security Risk & Compliance)",
+"location": "Remote US",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8227076003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "5513121008",
+"company": "Anthropic",
+"title": "OT Security Engineer, Physical Security and Building Systems",
+"location": "Remote-Friendly (Travel Required), United States",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5513121008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "4737502006",
+"company": "Chainguard",
+"title": "Red Team Manager",
+"location": "United States - Remote",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/chainguard/jobs/4737502006",
+"pay": "USD 205,000–231,000",
+"board": "greenhouse:chainguard"
+},
+{
+"id": "8502159",
+"company": "DoorDash USA",
+"title": "Senior Security Engineer, Proactive Security - Platform",
+"location": "United States - Remote",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8502159",
+"pay": "",
+"board": "greenhouse:doordashusa"
+},
+{
+"id": "4459889009",
+"company": "Eudia",
+"title": "Security Operations & Architecture Lead",
+"location": "Remote, United States",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/eudia/jobs/4459889009",
+"pay": "",
+"board": "greenhouse:eudia"
+},
+{
+"id": "8989352002",
+"company": "Fieldwire",
+"title": "Security Engineer",
+"location": "United States (Remote)",
+"posted": "2026-12-18",
+"url": "https://www.fieldwire.com/job/8989352002?gh_jid=8989352002",
+"pay": "",
+"board": "greenhouse:fieldwire"
+},
+{
+"id": "8232147003",
+"company": "Huntress Labs",
+"title": "Principal Threat Intel Incident Commander",
+"location": "Remote Ireland",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/huntress/jobs/8232147003",
+"pay": "",
+"board": "greenhouse:huntress"
+},
+{
+"id": "8500842",
+"company": "Reddit",
+"title": "Trust & Safety Policy - User Rights Policy Senior Specialist (IE)",
+"location": "Remote - Ireland",
+"posted": "2026-12-18",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8500842",
+"pay": "",
+"board": "greenhouse:reddit"
+},
+{
+"id": "8397860",
+"company": "Upstart",
+"title": "Infrastructure Security Engineer",
+"location": "United States | Remote",
+"posted": "2026-12-18",
+"url": "https://careers.upstart.com/jobs?gh_jid=8397860",
+"pay": "USD 158,700–175,500",
+"board": "greenhouse:upstart"
+},
+{
+"id": "8501196",
+"company": "Upstart",
+"title": "Principal Security Engineer",
+"location": "United States | Remote",
+"posted": "2026-12-18",
+"url": "https://careers.upstart.com/jobs?gh_jid=8501196",
+"pay": "USD 190,600–263,900",
+"board": "greenhouse:upstart"
+},
+{
+"id": "6294581004",
+"company": "Alpaca",
+"title": "Security TPM",
+"location": "Remote - Americas",
+"posted": "2026-12-17",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6294581004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "8496930",
+"company": "DoorDash USA",
+"title": "Senior Corporate Counsel, Cybersecurity",
+"location": "New York, NY; Washington, DC; United States - Remote",
+"posted": "2026-12-17",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8496930",
+"pay": "",
+"board": "greenhouse:doordashusa"
+},
+{
+"id": "71e199c1-c9be-4738-bc73-8bc63cc8c476",
+"company": "Everlywell",
+"title": "Director of Security Engineering",
+"location": "Austin, TX or Nationwide (marked remote)",
+"posted": "2026-12-17",
+"url": "https://jobs.lever.co/everlywell/71e199c1-c9be-4738-bc73-8bc63cc8c476",
+"pay": "",
+"board": "lever:everlywell"
+},
+{
+"id": "052211c1-9a98-4d94-891a-23b120064cae",
+"company": "Hermeus",
+"title": "Cybersecurity Analyst",
+"location": "Los Angeles, CA | Remote",
+"posted": "2026-12-17",
+"url": "https://jobs.lever.co/hermeus/052211c1-9a98-4d94-891a-23b120064cae",
+"pay": "USD 115,000–200,000",
+"board": "lever:hermeus"
+},
+{
+"id": "8986832002",
+"company": "Unqork",
+"title": "Senior Security Operations Analyst",
+"location": "United States (Remote)",
+"posted": "2026-12-17",
+"url": "https://www.unqork.com/career-details/?gh_jid=8986832002",
+"pay": "",
+"board": "greenhouse:unqork"
+},
+{
+"id": "4765175005",
+"company": "Flex",
+"title": "Senior Security Engineer, Application Security",
+"location": "New York, NY; Remote - Global; San Francisco, CA",
+"posted": "2026-12-16",
+"url": "https://job-boards.greenhouse.io/flex/jobs/4765175005",
+"pay": "USD 155,000–190,000",
+"board": "greenhouse:flex"
+},
+{
+"id": "4765207005",
+"company": "Flex",
+"title": "Senior Security Engineer, IT Security",
+"location": "New York, NY; Remote - Global; San Francisco, CA",
+"posted": "2026-12-16",
+"url": "https://job-boards.greenhouse.io/flex/jobs/4765207005",
+"pay": "USD 150,000–190,000",
+"board": "greenhouse:flex"
+},
+{
+"id": "d36dec84-699c-4aab-ac78-b235426ad1cc",
+"company": "Olo",
+"title": "Security Engineer - Blue Team",
+"location": "United Kingdom, Remote",
+"posted": "2026-12-16",
+"url": "https://jobs.lever.co/olo/d36dec84-699c-4aab-ac78-b235426ad1cc",
+"pay": "",
+"board": "lever:olo"
+},
+{
+"id": "8447625",
+"company": "Tanium",
+"title": "VP Security Services",
+"location": "Remote, US",
+"posted": "2026-12-16",
+"url": "https://job-boards.greenhouse.io/tanium/jobs/8447625",
+"pay": "",
+"board": "greenhouse:tanium"
+},
+{
+"id": "8986763002",
+"company": "Unqork",
+"title": "Security Risk and Compliance Analyst",
+"location": "United States (Remote)",
+"posted": "2026-12-16",
+"url": "https://www.unqork.com/career-details/?gh_jid=8986763002",
+"pay": "",
+"board": "greenhouse:unqork"
+},
+{
+"id": "4551640009",
+"company": "Yubico",
+"title": "Technical Product Marketing Director (Cybersecurity & Identity)",
+"location": "Canada, Remote",
+"posted": "2026-12-16",
+"url": "https://job-boards.greenhouse.io/yubico/jobs/4551640009",
+"pay": "",
+"board": "greenhouse:yubico"
+},
+{
+"id": "5310617007",
+"company": "Zscaler",
+"title": "Sr. Staff Threat Hunter",
+"location": "Remote - California, USA; Remote - USA",
+"posted": "2026-12-16",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5310617007",
+"pay": "USD 164,000–205,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8923844002",
+"company": "AlphaSense",
+"title": "Director of Application Security",
+"location": "Remote - United States",
+"posted": "2026-12-15",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8923844002",
+"pay": "USD 230,000–275,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "8986285002",
+"company": "AlphaSense",
+"title": "Director, Product Marketing - Trust & Security",
+"location": "Remote - United States",
+"posted": "2026-12-15",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8986285002",
+"pay": "USD 206,000–283,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "5327751007",
+"company": "HiddenLayer",
+"title": "AI Red Teamer",
+"location": "Remote- US",
+"posted": "2026-12-15",
+"url": "https://job-boards.greenhouse.io/hiddenlayer/jobs/5327751007",
+"pay": "",
+"board": "greenhouse:hiddenlayer"
+},
+{
+"id": "6289969004",
+"company": "Alpaca",
+"title": "DevSecOps Engineer",
+"location": "Remote - Americas",
+"posted": "2026-12-14",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6289969004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "4764382005",
+"company": "Tailscale",
+"title": "Security Operations Engineer",
+"location": "Remote (Canada)",
+"posted": "2026-12-14",
+"url": "https://job-boards.greenhouse.io/tailscale/jobs/4764382005",
+"pay": "CAD 218,420–273,360",
+"board": "greenhouse:tailscale"
+},
+{
+"id": "4764384005",
+"company": "Tailscale",
+"title": "Security Operations Engineer",
+"location": "Remote (United States)",
+"posted": "2026-12-14",
+"url": "https://job-boards.greenhouse.io/tailscale/jobs/4764384005",
+"pay": "USD 163,000–204,000",
+"board": "greenhouse:tailscale"
+},
+{
+"id": "8983649002",
+"company": "Addepar",
+"title": "Staff Information Security Analyst",
+"location": "Remote, USA",
+"posted": "2026-12-11",
+"url": "https://job-boards.greenhouse.io/addepar1/jobs/8983649002",
+"pay": "USD 137,000–205,000",
+"board": "greenhouse:addepar1"
+},
+{
+"id": "22a2f7ad-3ce5-4141-9d6a-4c21cbca1012",
+"company": "Aledade",
+"title": "Senior Security Engineer II - AI",
+"location": "Washington DC (marked remote)",
+"posted": "2026-12-11",
+"url": "https://jobs.lever.co/aledade/22a2f7ad-3ce5-4141-9d6a-4c21cbca1012",
+"pay": "",
+"board": "lever:aledade"
+},
+{
+"id": "8983429002",
+"company": "AlphaSense",
+"title": "Security Operations Analyst II",
+"location": "Remote - United States",
+"posted": "2026-12-11",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8983429002",
+"pay": "USD 93,000–110,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "8464961",
+"company": "Coinbase",
+"title": "Security Engineer, Infrastructure",
+"location": "Remote - USA",
+"posted": "2026-12-11",
+"url": "https://www.coinbase.com/careers/positions/8464961?gh_jid=8464961",
+"pay": "USD 152,405–179,300",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8473395",
+"company": "Wikimedia Foundation",
+"title": "Trust & Safety Lead, Product and Community Practice",
+"location": "Remote",
+"posted": "2026-12-11",
+"url": "https://job-boards.greenhouse.io/wikimedia/jobs/8473395",
+"pay": "",
+"board": "greenhouse:wikimedia"
+},
+{
+"id": "cca8c3c9-97be-457f-9a8b-f790dda655aa",
+"company": "Aledade",
+"title": "Senior Security Engineer I - CIAM",
+"location": "Washington DC (marked remote)",
+"posted": "2026-12-10",
+"url": "https://jobs.lever.co/aledade/cca8c3c9-97be-457f-9a8b-f790dda655aa",
+"pay": "",
+"board": "lever:aledade"
+},
+{
+"id": "8439393",
+"company": "Coinbase",
+"title": "Lead Analyst, Insider Threat",
+"location": "Remote - USA",
+"posted": "2026-12-10",
+"url": "https://www.coinbase.com/careers/positions/8439393?gh_jid=8439393",
+"pay": "USD 193,970–228,200",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8448640",
+"company": "Coinbase",
+"title": "Staff Blockchain Security Engineer",
+"location": "Remote - USA",
+"posted": "2026-12-10",
+"url": "https://www.coinbase.com/careers/positions/8448640?gh_jid=8448640",
+"pay": "USD 218,025–256,500",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "5499517008",
+"company": "Anthropic",
+"title": "Area Lead, Data Center Security (Texas West)",
+"location": "Lubbock, Texas (marked remote)",
+"posted": "2026-12-09",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5499517008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "6285000004",
+"company": "Grafana Labs",
+"title": "AI Staff Application Security Engineer | Germany | Remote",
+"location": "Germany (Remote)",
+"posted": "2026-12-09",
+"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6285000004",
+"pay": "",
+"board": "greenhouse:grafanalabs"
+},
+{
+"id": "6284998004",
+"company": "Grafana Labs",
+"title": "AI Staff Application Security Engineer | Ireland | Remote",
+"location": "Republic of Ireland (Remote)",
+"posted": "2026-12-09",
+"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6284998004",
+"pay": "",
+"board": "greenhouse:grafanalabs"
+},
+{
+"id": "6283240004",
+"company": "Grafana Labs",
+"title": "AI Staff Application Security Engineer | Spain | Remote",
+"location": "Spain (Remote)",
+"posted": "2026-12-09",
+"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6283240004",
+"pay": "",
+"board": "greenhouse:grafanalabs"
+},
+{
+"id": "6285007004",
+"company": "Grafana Labs",
+"title": "AI Staff Application Security Engineer | Sweden | Remote",
+"location": "Sweden (Remote)",
+"posted": "2026-12-09",
+"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6285007004",
+"pay": "",
+"board": "greenhouse:grafanalabs"
+},
+{
+"id": "6283238004",
+"company": "Grafana Labs",
+"title": "AI Staff Application Security Engineer | UK | Remote",
+"location": "United Kingdom (Remote)",
+"posted": "2026-12-09",
+"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6283238004",
+"pay": "",
+"board": "greenhouse:grafanalabs"
+},
+{
+"id": "4541002009",
+"company": "Voyager Technologies",
+"title": "Cyber Incident Response Lead",
+"location": "Remote - United States",
+"posted": "2026-12-09",
+"url": "https://job-boards.greenhouse.io/voyagertechnologiesinc/jobs/4541002009",
+"pay": "USD 145,000–180,000",
+"board": "greenhouse:voyagertechnologiesinc"
+},
+{
+"id": "4541043009",
+"company": "Voyager Technologies",
+"title": "IT & Cybersecurity Business Process Administrator",
+"location": "Remote - United States",
+"posted": "2026-12-09",
+"url": "https://job-boards.greenhouse.io/voyagertechnologiesinc/jobs/4541043009",
+"pay": "USD 85,000–110,000",
+"board": "greenhouse:voyagertechnologiesinc"
+},
+{
+"id": "8209365003",
+"company": "Affirm",
+"title": "Security Risk Management Operations Lead, Third Party Program",
+"location": "Remote US",
+"posted": "2026-12-08",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8209365003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "8209367003",
+"company": "Affirm",
+"title": "Security Risk Management Operations Lead, Third Party Program",
+"location": "Remote Canada",
+"posted": "2026-12-08",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8209367003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "5501601008",
+"company": "Anthropic",
+"title": "Security Technology Consultant",
+"location": "Remote-Friendly (Travel Required), United States",
+"posted": "2026-12-08",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5501601008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "34d275bf-bc13-4ee8-b401-67f1d778b9e3",
+"company": "Offchain Labs",
+"title": "Technical Program Manager (Security & Compliance)",
+"location": "Remote",
+"posted": "2026-12-08",
+"url": "https://jobs.lever.co/offchainlabs/34d275bf-bc13-4ee8-b401-67f1d778b9e3",
+"pay": "",
+"board": "lever:offchainlabs"
+},
+{
+"id": "4758706005",
+"company": "Dotmatics",
+"title": "DevSecOps Engineer | Protein Metrics",
+"location": "Remote - Canada",
+"posted": "2026-12-07",
+"url": "https://www.dotmatics.com/jobs/apply?gh_jid=4758706005",
+"pay": "",
+"board": "greenhouse:dotmatics"
+},
+{
+"id": "8970034002",
+"company": "GitLab",
+"title": "Staff Security Engineer, IAM",
+"location": "Remote, Canada; Remote, United States",
+"posted": "2026-12-07",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8970034002",
+"pay": "USD 168,000–238,000",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "8445428",
+"company": "Reddit",
+"title": "Senior Product Security Engineer",
+"location": "Remote - United States",
+"posted": "2026-12-07",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8445428",
+"pay": "USD 190,800–267,100",
+"board": "greenhouse:reddit"
+},
+{
+"id": "8449657",
+"company": "Upstart",
+"title": "IAM Analyst Lead",
+"location": "United States | Remote",
+"posted": "2026-12-07",
+"url": "https://careers.upstart.com/jobs?gh_jid=8449657",
+"pay": "USD 123,300–179,100",
+"board": "greenhouse:upstart"
+},
+{
+"id": "1716a82a-2aed-4473-8bc1-76fd683cd8b3",
+"company": "Veeva",
+"title": "Security Engineer",
+"location": "Massachusetts - Boston (marked remote)",
+"posted": "2026-12-07",
+"url": "https://jobs.lever.co/veeva/1716a82a-2aed-4473-8bc1-76fd683cd8b3",
+"pay": "",
+"board": "lever:veeva"
+},
+{
+"id": "5319126007",
+"company": "Zscaler",
+"title": "Senior Security Automation Engineer, AI & Business Processes",
+"location": "Remote - USA",
+"posted": "2026-12-07",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5319126007",
+"pay": "USD 134,000–167,500",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "4760737005",
+"company": "Future",
+"title": "Lead Security Engineer",
+"location": "Remote",
+"posted": "2026-12-04",
+"url": "https://job-boards.greenhouse.io/future/jobs/4760737005",
+"pay": "",
+"board": "greenhouse:future"
+},
+{
+"id": "8921160002",
+"company": "Lattice",
+"title": "Senior Security Engineer - Governance, Risk & Compliance",
+"location": "Remote - Canada",
+"posted": "2026-12-04",
+"url": "https://lattice.com/job?gh_jid=8921160002",
+"pay": "",
+"board": "greenhouse:lattice"
+},
+{
+"id": "6cc668cf-c3c5-4d05-be9a-089be24f548f",
+"company": "Sysdig",
+"title": "Fullstack Sr. Software Engineer (Runtime Detection and Response)",
+"location": "Flexible - Italy (marked remote)",
+"posted": "2026-12-04",
+"url": "https://jobs.lever.co/sysdig/6cc668cf-c3c5-4d05-be9a-089be24f548f",
+"pay": "",
+"board": "lever:sysdig"
+},
+{
+"id": "5314190007",
+"company": "Zscaler",
+"title": "Information Security Engineer",
+"location": "Remote - Costa Rica",
+"posted": "2026-12-04",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5314190007",
+"pay": "",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8439388",
+"company": "Coinbase",
+"title": "Cyber Defense & Response Engineer",
+"location": "Remote - USA",
+"posted": "2026-12-03",
+"url": "https://www.coinbase.com/careers/positions/8439388?gh_jid=8439388",
+"pay": "USD 144,500–170,000",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8431811",
+"company": "Coinbase",
+"title": "Staff Software Engineer, Security Platform",
+"location": "Remote - USA",
+"posted": "2026-12-03",
+"url": "https://www.coinbase.com/careers/positions/8431811?gh_jid=8431811",
+"pay": "",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8441910",
+"company": "Fastly",
+"title": "Senior Security Architect (FedRAMP)",
+"location": "San Francisco, CA (marked remote)",
+"posted": "2026-12-03",
+"url": "https://www.fastly.com/about/jobs/apply?gh_jid=8441910",
+"pay": "",
+"board": "greenhouse:fastly"
+},
+{
+"id": "5316031007",
+"company": "Xometry",
+"title": "Staff IAM Security Engineer",
+"location": "North Bethesda, MD (marked remote)",
+"posted": "2026-12-03",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5316031007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "5316032007",
+"company": "Xometry",
+"title": "Staff IAM Security Engineer",
+"location": "Lexington, KY (marked remote)",
+"posted": "2026-12-03",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5316032007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "5316033007",
+"company": "Xometry",
+"title": "Staff IAM Security Engineer",
+"location": "Denver, CO (marked remote)",
+"posted": "2026-12-03",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5316033007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "5316034007",
+"company": "Xometry",
+"title": "Staff IAM Security Engineer",
+"location": "Waltham, MA (marked remote)",
+"posted": "2026-12-03",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5316034007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "8431808",
+"company": "Coinbase",
+"title": "Sr. Manager, Platform and Detection Engineering",
+"location": "Remote - USA",
+"posted": "2026-12-02",
+"url": "https://www.coinbase.com/careers/positions/8431808?gh_jid=8431808",
+"pay": "USD 253,895–298,700",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8436218",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote UK",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8436218",
+"pay": "EUR 81,000–108,000",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8436219",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote France",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8436219",
+"pay": "EUR 65,400–87,200",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8436224",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote Germany",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8436224",
+"pay": "EUR 80,700–107,600",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8436229",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote Netherlands",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8436229",
+"pay": "EUR 78,375–104,500",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8436231",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote Spain",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8436231",
+"pay": "EUR 75,600–100,800",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8436250",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote Sweden",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8436250",
+"pay": "SEK 613,200–817,600",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8436253",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote Finland",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8436253",
+"pay": "EUR 55,650–74,200",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8436258",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote Belgium",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8436258",
+"pay": "USD 72,150–96,200",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8436311",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote Canada",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8436311",
+"pay": "CAD 128,100–170,800",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "8432041",
+"company": "Wikimedia Foundation",
+"title": "Senior Software Engineer (Security)",
+"location": "Remote",
+"posted": "2026-12-02",
+"url": "https://job-boards.greenhouse.io/wikimedia/jobs/8432041",
+"pay": "",
+"board": "greenhouse:wikimedia"
+},
+{
+"id": "8412456",
+"company": "Fastly",
+"title": "Senior Security Engineer - Vulnerability Management",
+"location": "Denver, CO; New York City, NY; San Francisco, CA (marked remote)",
+"posted": "2026-12-01",
+"url": "https://www.fastly.com/about/jobs/apply?gh_jid=8412456",
+"pay": "",
+"board": "greenhouse:fastly"
+},
+{
+"id": "8957660002",
+"company": "GitLab",
+"title": "Senior Recruiter, Security",
+"location": "Remote, United States",
+"posted": "2026-12-01",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8957660002",
+"pay": "USD 104,800–176,400",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "4523963009",
+"company": "TiDB",
+"title": "Chief Information Security Officer",
+"location": "Remote - United States",
+"posted": "2026-12-01",
+"url": "https://job-boards.greenhouse.io/pingcap/jobs/4523963009",
+"pay": "",
+"board": "greenhouse:pingcap"
+},
+{
+"id": "5298629007",
+"company": "Zscaler",
+"title": "Staff DevOps Engineer - Platform Engineering (AI Security)",
+"location": "Remote - USA; Santa Clara, California, USA",
+"posted": "2026-12-01",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5298629007",
+"pay": "USD 164,000–205,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8811715002",
+"company": "Databricks",
+"title": "Senior Staff Security Assurance Engineer - Public Sector",
+"location": "Remote - Virginia; Remote - Washington D.C.; United States",
+"posted": "2026-11-30",
+"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8811715002",
+"pay": "USD 175,400–241,100",
+"board": "greenhouse:databricks"
+},
+{
+"id": "8430326",
+"company": "Litify",
+"title": "Senior Security & Compliance Engineer",
+"location": "Anywhere, USA",
+"posted": "2026-11-30",
+"url": "https://job-boards.greenhouse.io/litify/jobs/8430326",
+"pay": "",
+"board": "greenhouse:litify"
+},
+{
+"id": "8407583",
+"company": "Mozilla",
+"title": "Staff Security Vulnerability Management Engineer",
+"location": "Remote US",
+"posted": "2026-11-30",
+"url": "https://job-boards.greenhouse.io/mozilla/jobs/8407583",
+"pay": "USD 163,000–218,000",
+"board": "greenhouse:mozilla"
+},
+{
+"id": "4732696006",
+"company": "Neo4j",
+"title": "Product Manager for Graph Intelligence Platform Security",
+"location": "London; Malmö; Remote: Germany; Remote: Italy; Remote: Netherlands",
+"posted": "2026-11-30",
+"url": "https://boards.greenhouse.io/neo4j/jobs/4732696006?gh_jid=4732696006",
+"pay": "",
+"board": "greenhouse:neo4j"
+},
+{
+"id": "6273062004",
+"company": "Vercel",
+"title": "Security Software Engineer, Detection & Response",
+"location": "Remote - United States",
+"posted": "2026-11-30",
+"url": "https://job-boards.greenhouse.io/vercel/jobs/6273062004",
+"pay": "",
+"board": "greenhouse:vercel"
+},
+{
+"id": "8216751003",
+"company": "At-Bay #2",
+"title": "SOC Manager",
+"location": "Remote (US)",
+"posted": "2026-11-25",
+"url": "https://job-boards.greenhouse.io/atbay/jobs/8216751003",
+"pay": "",
+"board": "greenhouse:atbay"
+},
+{
+"id": "8417741",
+"company": "SecurityScorecard",
+"title": "Senior Security Engineer, Internet Scanning & Detection",
+"location": "Remote (CAN/LATAM)",
+"posted": "2026-11-25",
+"url": "https://job-boards.greenhouse.io/securityscorecard/jobs/8417741",
+"pay": "",
+"board": "greenhouse:securityscorecard"
+},
+{
+"id": "8937275002",
+"company": "GitLab",
+"title": "Senior Threat Research Engineer, Security Factory: Threat Research",
+"location": "Remote, Israel; Remote, Poland; Remote, United Kingdom",
+"posted": "2026-11-24",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8937275002",
+"pay": "",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "6270715004",
+"company": "Mercury",
+"title": "Senior Detection and Response Engineer",
+"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+"posted": "2026-11-24",
+"url": "https://job-boards.greenhouse.io/mercury/jobs/6270715004",
+"pay": "USD 166,600–208,300",
+"board": "greenhouse:mercury"
+},
+{
+"id": "6267351004",
+"company": "Alpaca",
+"title": "Digital Assets Security Engineer",
+"location": "Remote - Americas",
+"posted": "2026-11-23",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6267351004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "8328568",
+"company": "Dropbox",
+"title": "Security Engineer, Offensive Security",
+"location": "Remote - US: Select locations",
+"posted": "2026-11-23",
+"url": "https://jobs.dropbox.com/listing/8328568?gh_jid=8328568",
+"pay": "USD 193,500–261,900",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "8328573",
+"company": "Dropbox",
+"title": "Security Engineer, Offensive Security",
+"location": "Remote - Mexico",
+"posted": "2026-11-23",
+"url": "https://jobs.dropbox.com/listing/8328573?gh_jid=8328573",
+"pay": "",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "8328556",
+"company": "Dropbox",
+"title": "Senior Security Engineer, Offensive Security",
+"location": "Remote - US: Select locations",
+"posted": "2026-11-23",
+"url": "https://jobs.dropbox.com/listing/8328556?gh_jid=8328556",
+"pay": "USD 214,200–289,800",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "8328561",
+"company": "Dropbox",
+"title": "Senior Security Engineer, Offensive Security",
+"location": "Remote - Mexico",
+"posted": "2026-11-23",
+"url": "https://jobs.dropbox.com/listing/8328561?gh_jid=8328561",
+"pay": "",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "8399913",
+"company": "Stripe",
+"title": "Staff Offensive Security Engineer, Proactive threat",
+"location": "Remote - US",
+"posted": "2026-11-23",
+"url": "https://stripe.com/jobs/search?gh_jid=8399913",
+"pay": "",
+"board": "greenhouse:stripe"
+},
+{
+"id": "a5d2473e-6975-4603-9c82-722a906b5778",
+"company": "Lyra Health",
+"title": "Director, Security Engineering",
+"location": "United States (marked remote)",
+"posted": "2026-11-21",
+"url": "https://jobs.lever.co/lyrahealth/a5d2473e-6975-4603-9c82-722a906b5778",
+"pay": "USD 180,000–247,500",
+"board": "lever:lyrahealth"
+},
+{
+"id": "8399817",
+"company": "Reddit",
+"title": "Principal Engineer, Security",
+"location": "Remote - United States",
+"posted": "2026-11-20",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8399817",
+"pay": "USD 268,700–401,100",
+"board": "greenhouse:reddit"
+},
+{
+"id": "8405813",
+"company": "Twilio",
+"title": "Principal Engineer, Cloud Security",
+"location": "Remote - US",
+"posted": "2026-11-20",
+"url": "https://job-boards.greenhouse.io/twilio/jobs/8405813",
+"pay": "",
+"board": "greenhouse:twilio"
+},
+{
+"id": "8405805",
+"company": "Twilio",
+"title": "Senior Engineer, Security Automation",
+"location": "Remote - US",
+"posted": "2026-11-20",
+"url": "https://job-boards.greenhouse.io/twilio/jobs/8405805",
+"pay": "",
+"board": "greenhouse:twilio"
+},
+{
+"id": "8401855",
+"company": "DataCamp",
+"title": "Curriculum Manager - Cyber Security",
+"location": "Remote",
+"posted": "2026-11-19",
+"url": "https://job-boards.greenhouse.io/datacamp/jobs/8401855",
+"pay": "",
+"board": "greenhouse:datacamp"
+},
+{
+"id": "4730010006",
+"company": "CoreWeave",
+"title": "Senior Security Engineer, Threat Intelligence (Cyber - Actor Analysis)",
+"location": "Sunnyvale, CA / Bellevue, WA / New York, NY / Washington, DC / Livingston, NJ / US - Remote",
+"posted": "2026-11-18",
+"url": "https://coreweave.com/careers/job?4730010006&board=coreweave&gh_jid=4730010006",
+"pay": "",
+"board": "greenhouse:coreweave"
+},
+{
+"id": "4730014006",
+"company": "CoreWeave",
+"title": "Senior Security Engineer, Threat Intelligence (Cyber - Threat Hunting)",
+"location": "Sunnyvale, CA/Livingston, NJ/ Manhattan, NY, Washington, DC/ US - Remote",
+"posted": "2026-11-18",
+"url": "https://coreweave.com/careers/job?4730014006&board=coreweave&gh_jid=4730014006",
+"pay": "",
+"board": "greenhouse:coreweave"
+},
+{
+"id": "4730047006",
+"company": "CoreWeave",
+"title": "Senior Threat Intelligence Specialist II (Protective Security)",
+"location": "Sunnyvale, CA/Bellevue, WA, New York, NY, Washington DC, Livingston, NJ/ US - Remote",
+"posted": "2026-11-18",
+"url": "https://coreweave.com/careers/job?4730047006&board=coreweave&gh_jid=4730047006",
+"pay": "",
+"board": "greenhouse:coreweave"
+},
+{
+"id": "8337276",
+"company": "Nintex",
+"title": "Senior Security Operations Engineer",
+"location": "Remote, US",
+"posted": "2026-11-18",
+"url": "https://www.nintex.com/careers/jobs/?gh_jid=8337276",
+"pay": "",
+"board": "greenhouse:nintex"
+},
+{
+"id": "8335066",
+"company": "Tanium",
+"title": "Security Engineer",
+"location": "Remote, US",
+"posted": "2026-11-18",
+"url": "https://job-boards.greenhouse.io/tanium/jobs/8335066",
+"pay": "",
+"board": "greenhouse:tanium"
+},
+{
+"id": "5298282007",
+"company": "Anduril Industries",
+"title": "Vulnerability Security Engineer",
+"location": "Remote",
+"posted": "2026-11-17",
+"url": "https://boards.greenhouse.io/andurilindustries/jobs/5298282007?gh_jid=5298282007",
+"pay": "USD 114,000–196,000",
+"board": "greenhouse:andurilindustries"
+},
+{
+"id": "47fe5114-708c-4c87-8b20-21481d04430e",
+"company": "Aledade",
+"title": "Senior GRC Engineer II",
+"location": "Austin, TX (marked remote)",
+"posted": "2026-11-16",
+"url": "https://jobs.lever.co/aledade/47fe5114-708c-4c87-8b20-21481d04430e",
+"pay": "USD 132,000–178,000",
+"board": "lever:aledade"
+},
+{
+"id": "4382015009",
+"company": "Eudia",
+"title": "DevSecOps Engineer",
+"location": "Washington, DC, Remote",
+"posted": "2026-11-16",
+"url": "https://job-boards.greenhouse.io/eudia/jobs/4382015009",
+"pay": "",
+"board": "greenhouse:eudia"
+},
+{
+"id": "b8dab5de-b545-457f-b19d-aad8584d36fa",
+"company": "Rover",
+"title": "Global Trust & Safety Policy Manager",
+"location": "Remote | Florida | Georgia | Idaho | Michigan | North Carolina | Texas | Washington",
+"posted": "2026-11-16",
+"url": "https://jobs.lever.co/rover/b8dab5de-b545-457f-b19d-aad8584d36fa",
+"pay": "",
+"board": "lever:rover"
+},
+{
+"id": "8386180",
+"company": "DoorDash USA",
+"title": "Solutions Architect, Business Technology Security",
+"location": "Atlanta, GA; Charlotte, NC; Tampa, FL; Raleigh, NC; Richmond, VA; Charleston, SC; Portland, ME; Wilmington, DE; United States- remote",
+"posted": "2026-11-13",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8386180",
+"pay": "",
+"board": "greenhouse:doordashusa"
+},
+{
+"id": "5267237007",
+"company": "Zscaler",
+"title": "Senior Staff Security Researcher",
+"location": "Remote - USA; Santa Clara, California, USA",
+"posted": "2026-11-13",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5267237007",
+"pay": "USD 180,000–225,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8328511",
+"company": "Dropbox",
+"title": "Application Security Engineer",
+"location": "Remote - US: Select locations",
+"posted": "2026-11-12",
+"url": "https://jobs.dropbox.com/listing/8328511?gh_jid=8328511",
+"pay": "USD 193,500–261,900",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "8328516",
+"company": "Dropbox",
+"title": "Application Security Engineer",
+"location": "Remote - Mexico",
+"posted": "2026-11-12",
+"url": "https://jobs.dropbox.com/listing/8328516?gh_jid=8328516",
+"pay": "",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "8383333",
+"company": "Instacart",
+"title": "Security Incident Manager",
+"location": "Canada - Remote (ON, AB, BC, or NS Only)",
+"posted": "2026-11-12",
+"url": "https://instacart.careers/job/?gh_jid=8383333",
+"pay": "CAD 136,000–143,500",
+"board": "greenhouse:instacart"
+},
+{
+"id": "5454495008",
+"company": "Backblaze",
+"title": "Security Analytics Engineer",
+"location": "Remote - Colombia ; Remote - Costa Rica ; Remote - Mexico",
+"posted": "2026-11-11",
+"url": "https://job-boards.greenhouse.io/backblaze/jobs/5454495008",
+"pay": "",
+"board": "greenhouse:backblaze"
+},
+{
+"id": "8891698002",
+"company": "GitLab",
+"title": "Threat Research Engineer, Security Factory: Threat Research",
+"location": "Remote, Israel; Remote, Poland; Remote, United Kingdom",
+"posted": "2026-11-11",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8891698002",
+"pay": "",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "8374537",
+"company": "Airbnb",
+"title": "Senior Security Engineer, Threat Detection & Incident Response",
+"location": "London, United Kingdom (marked remote)",
+"posted": "2026-11-10",
+"url": "https://careers.airbnb.com/positions/8374537?gh_jid=8374537",
+"pay": "GBP 96,000–120,000",
+"board": "greenhouse:airbnb"
+},
+{
+"id": "6254372004",
+"company": "Alpaca",
+"title": "Third-Party Cyber Risk Specialist",
+"location": "Remote - EMEA",
+"posted": "2026-11-10",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6254372004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "5476579008",
+"company": "Anthropic",
+"title": "Security Engineer, RF and Technical Surveillance Countermeasures",
+"location": "Remote-Friendly (Travel Required) | San Francisco, CA",
+"posted": "2026-11-10",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5476579008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "8328546",
+"company": "Dropbox",
+"title": "Senior Security Engineer, AI Security",
+"location": "Remote - US: Select locations",
+"posted": "2026-11-10",
+"url": "https://jobs.dropbox.com/listing/8328546?gh_jid=8328546",
+"pay": "USD 214,200–289,800",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "8328549",
+"company": "Dropbox",
+"title": "Senior Security Engineer, AI Security",
+"location": "Remote - Canada: Select locations",
+"posted": "2026-11-10",
+"url": "https://jobs.dropbox.com/listing/8328549?gh_jid=8328549",
+"pay": "CAD 205,700–278,300",
+"board": "greenhouse:dropbox"
+},
+{
+"id": "8039312003",
+"company": "LaunchDarkly",
+"title": "Security Analyst - Governance, Risk, and Compliance",
+"location": "Remote - US",
+"posted": "2026-11-10",
+"url": "https://job-boards.greenhouse.io/launchdarkly/jobs/8039312003",
+"pay": "",
+"board": "greenhouse:launchdarkly"
+},
+{
+"id": "8230775",
+"company": "Pinterest",
+"title": "Staff Security Software Engineer, Detection & Response",
+"location": "Seattle, WA, US; Remote, US",
+"posted": "2026-11-10",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=8230775",
+"pay": "USD 177,185–364,795",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "4478021009",
+"company": "ŌURA",
+"title": "AI Security Engineer, Detection and Response",
+"location": "Remote - United States",
+"posted": "2026-11-10",
+"url": "https://job-boards.greenhouse.io/oura/jobs/4478021009",
+"pay": "",
+"board": "greenhouse:oura"
+},
+{
+"id": "5239707007",
+"company": "Zscaler",
+"title": "Security Compliance Specialist",
+"location": "Remote - USA",
+"posted": "2026-11-09",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5239707007",
+"pay": "USD 118,000–148,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8035736003",
+"company": "Affirm",
+"title": "Senior Security Engineer - Insider Threat",
+"location": "Remote Canada",
+"posted": "2026-11-06",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8035736003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "93fa7e55-5cb4-4b59-a4bc-569e3ac9c8ea",
+"company": "Fly",
+"title": "Platform Security Engineer",
+"location": "Remote",
+"posted": "2026-11-05",
+"url": "https://jobs.lever.co/fly/93fa7e55-5cb4-4b59-a4bc-569e3ac9c8ea",
+"pay": "USD 180,000–225,000",
+"board": "lever:fly"
+},
+{
+"id": "4733115005",
+"company": "Tailscale",
+"title": "Security Software Engineer",
+"location": "Remote (United States)",
+"posted": "2026-11-05",
+"url": "https://job-boards.greenhouse.io/tailscale/jobs/4733115005",
+"pay": "USD 163,000–226,000",
+"board": "greenhouse:tailscale"
+},
+{
+"id": "4733116005",
+"company": "Tailscale",
+"title": "Security Software Engineer",
+"location": "Remote (Canada)",
+"posted": "2026-11-05",
+"url": "https://job-boards.greenhouse.io/tailscale/jobs/4733116005",
+"pay": "CAD 218,420–302,840",
+"board": "greenhouse:tailscale"
+},
+{
+"id": "8927887002",
+"company": "Alloy",
+"title": "Senior Solutions Architect - IAM",
+"location": "Remote",
+"posted": "2026-11-03",
+"url": "https://www.alloy.com/about/jobs/detail?gh_jid=8927887002&gh_jid=8927887002",
+"pay": "",
+"board": "greenhouse:alloy"
+},
+{
+"id": "6241656004",
+"company": "Alpaca",
+"title": "AI Security Engineer",
+"location": "Remote - Americas",
+"posted": "2026-11-03",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6241656004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "6241653004",
+"company": "Alpaca",
+"title": "IT Security Engineer",
+"location": "Remote - Americas",
+"posted": "2026-11-03",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6241653004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "6241652004",
+"company": "Alpaca",
+"title": "Security Operations Engineer",
+"location": "Remote - Americas",
+"posted": "2026-11-03",
+"url": "https://job-boards.greenhouse.io/alpaca/jobs/6241652004",
+"pay": "",
+"board": "greenhouse:alpaca"
+},
+{
+"id": "8350749",
+"company": "Reddit",
+"title": "Senior Software Engineer, GRC",
+"location": "Remote - United States",
+"posted": "2026-11-03",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8350749",
+"pay": "USD 190,800–267,100",
+"board": "greenhouse:reddit"
+},
+{
+"id": "8045376003",
+"company": "Affirm",
+"title": "Senior Manager, Security Incident Response",
+"location": "Remote US",
+"posted": "2026-10-30",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8045376003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "8045378003",
+"company": "Affirm",
+"title": "Senior Manager, Security Incident Response",
+"location": "Remote Canada",
+"posted": "2026-10-30",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8045378003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "8337751",
+"company": "DoorDash USA",
+"title": "Senior Software Engineer, Proactive Security - Platform",
+"location": "United States - Remote",
+"posted": "2026-10-30",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8337751",
+"pay": "",
+"board": "greenhouse:doordashusa"
+},
+{
+"id": "8334023",
+"company": "Fastly",
+"title": "Senior Software Engineer, Edge Security",
+"location": "San Francisco, CA (marked remote)",
+"posted": "2026-10-30",
+"url": "https://www.fastly.com/about/jobs/apply?gh_jid=8334023",
+"pay": "",
+"board": "greenhouse:fastly"
+},
+{
+"id": "5419154008",
+"company": "Anthropic",
+"title": "Staff / Senior Data Center Security Engineer",
+"location": "Remote-Friendly (Travel Required) | San Francisco, CA",
+"posted": "2026-10-29",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5419154008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "8155281",
+"company": "DoorDash USA",
+"title": "Senior Director, Global Cyber Defense",
+"location": "United States - Remote",
+"posted": "2026-10-29",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8155281",
+"pay": "",
+"board": "greenhouse:doordashusa"
+},
+{
+"id": "bc178398-a102-4c60-9647-e170c704f9fc",
+"company": "Saviynt",
+"title": "VP, Product Marketing – Identity Security Portfolio",
+"location": "Remote US",
+"posted": "2026-10-29",
+"url": "https://jobs.lever.co/saviynt/bc178398-a102-4c60-9647-e170c704f9fc",
+"pay": "",
+"board": "lever:saviynt"
+},
+{
+"id": "8334213",
+"company": "SecurityScorecard",
+"title": "Senior Security Engineer",
+"location": "Remote (US/LATAM)",
+"posted": "2026-10-29",
+"url": "https://job-boards.greenhouse.io/securityscorecard/jobs/8334213",
+"pay": "",
+"board": "greenhouse:securityscorecard"
+},
+{
+"id": "8919758002",
+"company": "Figure Lending",
+"title": "Senior Application Security Engineer",
+"location": "Remote",
+"posted": "2026-10-28",
+"url": "https://job-boards.greenhouse.io/figure/jobs/8919758002",
+"pay": "",
+"board": "greenhouse:figure"
+},
+{
+"id": "8016932003",
+"company": "Affirm",
+"title": "Software Engineer II - Enterprise IAM",
+"location": "Remote Canada",
+"posted": "2026-10-27",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8016932003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "5462972008",
+"company": "Anthropic",
+"title": "Autonomous Systems Security Engineer",
+"location": "Remote-Friendly (Travel Required) | San Francisco, CA",
+"posted": "2026-10-27",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5462972008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "8036613003",
+"company": "Affirm",
+"title": "Security Risk Management Lead",
+"location": "Remote Canada",
+"posted": "2026-10-26",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/8036613003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "5462966008",
+"company": "Anthropic",
+"title": "Security Data Engineer",
+"location": "Remote-Friendly (Travel Required) | San Francisco, CA",
+"posted": "2026-10-26",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5462966008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "8325767",
+"company": "Axios",
+"title": "Senior Security Engineer",
+"location": "Remote",
+"posted": "2026-10-26",
+"url": "https://job-boards.greenhouse.io/axios/jobs/8325767",
+"pay": "",
+"board": "greenhouse:axios"
+},
+{
+"id": "4708770006",
+"company": "Chainguard",
+"title": "Strategy & Operations Senior Manager, Security and Technology",
+"location": "United States - Remote",
+"posted": "2026-10-26",
+"url": "https://job-boards.greenhouse.io/chainguard/jobs/4708770006",
+"pay": "USD 200,000–235,000",
+"board": "greenhouse:chainguard"
+},
+{
+"id": "8319444",
+"company": "Coinbase",
+"title": "Security Engineer, Corporate Security",
+"location": "Remote - USA",
+"posted": "2026-10-26",
+"url": "https://www.coinbase.com/careers/positions/8319444?gh_jid=8319444",
+"pay": "USD 152,405–179,300",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8319448",
+"company": "Coinbase",
+"title": "Senior Security Engineer, Corporate Security",
+"location": "Remote - USA",
+"posted": "2026-10-26",
+"url": "https://www.coinbase.com/careers/positions/8319448?gh_jid=8319448",
+"pay": "USD 186,065–218,900",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "5241329007",
+"company": "Zscaler",
+"title": "Specialist Account Executive - Data Security",
+"location": "Remote - Canada",
+"posted": "2026-10-26",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5241329007",
+"pay": "CAD 120,750–172,500",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "4719783006",
+"company": "Chainguard",
+"title": "Principal Product Security Engineer",
+"location": "United States - Remote",
+"posted": "2026-10-23",
+"url": "https://job-boards.greenhouse.io/chainguard/jobs/4719783006",
+"pay": "USD 229,000–258,000",
+"board": "greenhouse:chainguard"
+},
+{
+"id": "4724289006",
+"company": "Chainguard",
+"title": "Principal Product Security Engineer",
+"location": "Canada - Remote",
+"posted": "2026-10-23",
+"url": "https://job-boards.greenhouse.io/chainguard/jobs/4724289006",
+"pay": "",
+"board": "greenhouse:chainguard"
+},
+{
+"id": "4724290006",
+"company": "Chainguard",
+"title": "Principal Product Security Engineer",
+"location": "United Kingdom - Remote",
+"posted": "2026-10-23",
+"url": "https://job-boards.greenhouse.io/chainguard/jobs/4724290006",
+"pay": "",
+"board": "greenhouse:chainguard"
+},
+{
+"id": "5270247007",
+"company": "Zscaler",
+"title": "Staff Backend Developer - Threat Intelligence",
+"location": "Remote - UK",
+"posted": "2026-10-23",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5270247007",
+"pay": "",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "e5909011-8f57-4a50-a0e2-578e31b6f114",
+"company": "GoodLeap",
+"title": "Staff Security Engineer, Security Operations",
+"location": "Roseville, CA - HQ | San Francisco, CA | Austin, TX | Seattle, WA | Remote, US | New York | West Palm Beach, FL",
+"posted": "2026-10-21",
+"url": "https://jobs.lever.co/goodleap/e5909011-8f57-4a50-a0e2-578e31b6f114",
+"pay": "USD 167,400–265,200",
+"board": "lever:goodleap"
+},
+{
+"id": "6e36e882-4801-46f8-82fd-6dc54df3dd41",
+"company": "Olo",
+"title": "Staff Security Engineer - Blue Team (UK)",
+"location": "United Kingdom, Remote",
+"posted": "2026-10-21",
+"url": "https://jobs.lever.co/olo/6e36e882-4801-46f8-82fd-6dc54df3dd41",
+"pay": "",
+"board": "lever:olo"
+},
+{
+"id": "8306164",
+"company": "Rubrik",
+"title": "Manager, CyberSecurity Risk Management",
+"location": "Remote",
+"posted": "2026-10-21",
+"url": "https://www.rubrik.com/company/careers/departments/job.8306164?gh_jid=8306164",
+"pay": "USD 181,600–272,400",
+"board": "greenhouse:rubrik"
+},
+{
+"id": "5456812008",
+"company": "Anthropic",
+"title": "Manager, Cybersecurity Sales Specialist",
+"location": "Austin, TX | Remote-Friendly, United States; Boston, MA; Chicago, IL; San Francisco, CA | Seattle, WA | New York City, NY | Washington, DC",
+"posted": "2026-10-20",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5456812008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "5450499008",
+"company": "Backblaze",
+"title": "Vulnerability Management Engineer",
+"location": "Remote - Colombia ; Remote - Costa Rica ; Remote - Mexico",
+"posted": "2026-10-19",
+"url": "https://job-boards.greenhouse.io/backblaze/jobs/5450499008",
+"pay": "",
+"board": "greenhouse:backblaze"
+},
+{
+"id": "5268774007",
+"company": "Capital Technology Group",
+"title": "CyberArk SME / DevOps Engineer",
+"location": "Remote (US)",
+"posted": "2026-10-19",
+"url": "https://boards.greenhouse.io/capitaltg/jobs/5268774007?gh_jid=5268774007",
+"pay": "",
+"board": "greenhouse:capitaltg"
+},
+{
+"id": "4745281005",
+"company": "Endor Labs",
+"title": "Staff/Principal Product Security Engineer",
+"location": "Remote - US",
+"posted": "2026-10-19",
+"url": "https://job-boards.greenhouse.io/endorlabs/jobs/4745281005",
+"pay": "",
+"board": "greenhouse:endorlabs"
+},
+{
+"id": "8288570",
+"company": "MetaMask",
+"title": "Senior Manager, Application Security",
+"location": "EMEA - Remote",
+"posted": "2026-10-16",
+"url": "https://job-boards.greenhouse.io/consensys/jobs/8288570",
+"pay": "",
+"board": "greenhouse:consensys"
+},
+{
+"id": "8284458",
+"company": "Fastly",
+"title": "Threat Detection Analyst (Japanese Speaking Required)",
+"location": "Australia (Remote)",
+"posted": "2026-10-15",
+"url": "https://www.fastly.com/about/jobs/apply?gh_jid=8284458",
+"pay": "",
+"board": "greenhouse:fastly"
+},
+{
+"id": "0011a5a5-66ef-4bb8-aca5-fc2e2294b1f2",
+"company": "Fullscript",
+"title": "Staff Security Engineer, AI-Driven Detection & Response",
+"location": "Ottawa, ON | Calgary, AB | Toronto, ON (marked remote)",
+"posted": "2026-10-15",
+"url": "https://jobs.lever.co/fullscript/0011a5a5-66ef-4bb8-aca5-fc2e2294b1f2",
+"pay": "",
+"board": "lever:fullscript"
+},
+{
+"id": "7997051003",
+"company": "G-P",
+"title": "Senior Application Security Engineer",
+"location": "United Kingdom (Remote-First)",
+"posted": "2026-10-15",
+"url": "https://job-boards.greenhouse.io/globalizationpartners/jobs/7997051003",
+"pay": "",
+"board": "greenhouse:globalizationpartners"
+},
+{
+"id": "8256245",
+"company": "Datadog",
+"title": "Enterprise Security Sales Specialist",
+"location": "California, USA, Remote",
+"posted": "2026-10-14",
+"url": "https://careers.datadoghq.com/detail/8256245/?gh_jid=8256245",
+"pay": "USD 124,000–165,000",
+"board": "greenhouse:datadog"
+},
+{
+"id": "8281762",
+"company": "DoorDash USA",
+"title": "Staff Security Engineer, Security Enablement",
+"location": "United States - Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8281762",
+"pay": "",
+"board": "greenhouse:doordashusa"
+},
+{
+"id": "a0196239-ed3e-4bb0-9760-a52c2fcc0e21",
+"company": "Metabase",
+"title": "Security Engineer",
+"location": "Global Remote",
+"posted": "2026-10-14",
+"url": "https://jobs.lever.co/metabase/a0196239-ed3e-4bb0-9760-a52c2fcc0e21",
+"pay": "",
+"board": "lever:metabase"
+},
+{
+"id": "8032193003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Network & Zero Trust",
+"location": "Argentina, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8032193003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8032194003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Network & Zero Trust",
+"location": "Brazil, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8032194003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8032197003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Network & Zero Trust",
+"location": "Mexico, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8032197003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8032198003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Network & Zero Trust",
+"location": "Türkiye, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8032198003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8032215003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Network & Zero Trust",
+"location": "India, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8032215003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031664003",
+"company": "Sezzle",
+"title": "Senior Software Engineer, Security Platform",
+"location": "Argentina, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031664003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031665003",
+"company": "Sezzle",
+"title": "Senior Software Engineer, Security Platform",
+"location": "Türkiye, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031665003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031666003",
+"company": "Sezzle",
+"title": "Senior Software Engineer, Security Platform",
+"location": "India, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031666003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031667003",
+"company": "Sezzle",
+"title": "Senior Software Engineer, Security Platform",
+"location": "Mexico, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031667003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031668003",
+"company": "Sezzle",
+"title": "Senior Software Engineer, Security Platform",
+"location": "Chile, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031668003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031669003",
+"company": "Sezzle",
+"title": "Senior Software Engineer, Security Platform",
+"location": "Brazil, Remote",
+"posted": "2026-10-14",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031669003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8612865002",
+"company": "Databricks",
+"title": "Sr. Staff Security Software Engineer - Agentic Security Engineering",
+"location": "Remote - California",
+"posted": "2026-10-13",
+"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8612865002",
+"pay": "USD 205,700–282,800",
+"board": "greenhouse:databricks"
+},
+{
+"id": "8031256003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Detection & Response",
+"location": "Argentina, Remote",
+"posted": "2026-10-13",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031256003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031436003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Detection & Response",
+"location": "Türkiye, Remote",
+"posted": "2026-10-13",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031436003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031441003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Detection & Response",
+"location": "India, Remote",
+"posted": "2026-10-13",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031441003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031444003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Detection & Response",
+"location": "Mexico, Remote",
+"posted": "2026-10-13",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031444003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031467003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Detection & Response",
+"location": "Chile, Remote",
+"posted": "2026-10-13",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031467003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8031469003",
+"company": "Sezzle",
+"title": "Senior Security Engineer, Detection & Response",
+"location": "Brazil, Remote",
+"posted": "2026-10-13",
+"url": "https://job-boards.greenhouse.io/sezzle/jobs/8031469003",
+"pay": "",
+"board": "greenhouse:sezzle"
+},
+{
+"id": "8841962002",
+"company": "Databricks",
+"title": "Staff Security Engineer, Enterprise Security",
+"location": "Remote - California; United States",
+"posted": "2026-10-12",
+"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8841962002",
+"pay": "USD 175,400–241,100",
+"board": "greenhouse:databricks"
+},
+{
+"id": "ad268dbb-1307-4dbc-aede-e50ab252758f",
+"company": "Ro",
+"title": "Senior Director, Product Security",
+"location": "New York, NY or Remote",
+"posted": "2026-10-12",
+"url": "https://jobs.lever.co/ro/ad268dbb-1307-4dbc-aede-e50ab252758f",
+"pay": "",
+"board": "lever:ro"
+},
+{
+"id": "8738179002",
+"company": "GitLab",
+"title": "Senior Software Engineer, Security Factory: Code Security",
+"location": "Remote, Canada; Remote, United States",
+"posted": "2026-10-10",
+"url": "https://job-boards.greenhouse.io/gitlab/jobs/8738179002",
+"pay": "USD 139,200–235,200",
+"board": "greenhouse:gitlab"
+},
+{
+"id": "5449091008",
+"company": "Anthropic",
+"title": "Cybersecurity Sales Specialist",
+"location": "Austin, TX | Remote-Friendly, United States; Boston, MA; Chicago, IL; San Francisco, CA | Seattle, WA | New York City, NY | Washington, DC",
+"posted": "2026-10-09",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5449091008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "4716922006",
+"company": "Chainguard",
+"title": "Senior Product Security Engineer",
+"location": "United States - Remote",
+"posted": "2026-10-08",
+"url": "https://job-boards.greenhouse.io/chainguard/jobs/4716922006",
+"pay": "USD 157,000–184,000",
+"board": "greenhouse:chainguard"
+},
+{
+"id": "8250452",
+"company": "Tanium",
+"title": "Senior Security Engineer",
+"location": "Remote, US",
+"posted": "2026-10-08",
+"url": "https://job-boards.greenhouse.io/tanium/jobs/8250452",
+"pay": "",
+"board": "greenhouse:tanium"
+},
+{
+"id": "5261047007",
+"company": "Zscaler",
+"title": "Regional Sales Director, Data Security - EMEA & APJ",
+"location": "Remote - Netherlands; Remote - UK",
+"posted": "2026-10-08",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5261047007",
+"pay": "",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8262622",
+"company": "Axios",
+"title": "IT Security Specialist",
+"location": "Remote",
+"posted": "2026-10-07",
+"url": "https://job-boards.greenhouse.io/axios/jobs/8262622",
+"pay": "",
+"board": "greenhouse:axios"
+},
+{
+"id": "8243201",
+"company": "Cloudflare",
+"title": "Senior Software Engineer - Security Platform",
+"location": "Distributed",
+"posted": "2026-10-07",
+"url": "https://boards.greenhouse.io/cloudflare/jobs/8243201?gh_jid=8243201",
+"pay": "",
+"board": "greenhouse:cloudflare"
+},
+{
+"id": "7945bd10-4cae-4213-a8d0-063203da3fa4",
+"company": "Entrata",
+"title": "Senior Director of Cyber Defense",
+"location": "United States (marked remote)",
+"posted": "2026-10-07",
+"url": "https://jobs.lever.co/entrata/7945bd10-4cae-4213-a8d0-063203da3fa4",
+"pay": "USD 221,100–367,000",
+"board": "lever:entrata"
+},
+{
+"id": "7987856",
+"company": "Pinterest",
+"title": "Staff Data Scientist, Trust and Safety",
+"location": "San Francisco, CA, US; Remote, US",
+"posted": "2026-10-07",
+"url": "https://www.pinterestcareers.com/jobs/?gh_jid=7987856",
+"pay": "USD 164,695–339,078",
+"board": "greenhouse:pinterest"
+},
+{
+"id": "5239089007",
+"company": "Zscaler",
+"title": "Security-Compliance Program Manager",
+"location": "Remote - USA",
+"posted": "2026-10-07",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5239089007",
+"pay": "USD 140,000–175,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "0763f69c-e551-4d45-bd3b-91df3260d8ff",
+"company": "Coupa",
+"title": "Sr Security Engineer - 11917",
+"location": "Pune, India (marked remote)",
+"posted": "2026-10-05",
+"url": "https://jobs.lever.co/coupa/0763f69c-e551-4d45-bd3b-91df3260d8ff",
+"pay": "",
+"board": "lever:coupa"
+},
+{
+"id": "4739273005",
+"company": "Cleo (US)",
+"title": "Staff Application & Product Security Engineer",
+"location": "Remote US",
+"posted": "2026-10-02",
+"url": "https://job-boards.greenhouse.io/cleo/jobs/4739273005",
+"pay": "",
+"board": "greenhouse:cleo"
+},
+{
+"id": "5243486007",
+"company": "Zscaler",
+"title": "Principal Threat Researcher",
+"location": "Bellevue, Washington, USA; Remote - USA; Santa Clara, California, USA",
+"posted": "2026-10-01",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5243486007",
+"pay": "USD 171,500–245,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "5243488007",
+"company": "Zscaler",
+"title": "Staff Threat Researcher",
+"location": "Bellevue, Washington, USA; Remote - USA; Santa Clara, California, USA; USA - Update Location",
+"posted": "2026-10-01",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5243488007",
+"pay": "USD 122,500–175,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "5249895007",
+"company": "Zscaler",
+"title": "Manager, MDR & Threat Hunting",
+"location": "Bellevue, Washington, USA; Remote - USA; Santa Clara, California, USA; USA - Update Location",
+"posted": "2026-09-30",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5249895007",
+"pay": "USD 143,500–205,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "5434691008",
+"company": "Anthropic",
+"title": "Staff / Senior Physical Security Systems Engineer",
+"location": "Remote-Friendly (Travel Required) | San Francisco, CA",
+"posted": "2026-09-29",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5434691008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "8241565",
+"company": "Rubrik",
+"title": "Senior Manager,Information Security",
+"location": "Remote",
+"posted": "2026-09-29",
+"url": "https://www.rubrik.com/company/careers/departments/job.8241565?gh_jid=8241565",
+"pay": "USD 212,800–319,200",
+"board": "greenhouse:rubrik"
+},
+{
+"id": "8007184003",
+"company": "ABACUS",
+"title": "Analyst, Cybersecurity",
+"location": "Remote in US",
+"posted": "2026-09-28",
+"url": "https://abacustechnology.com/about/careers/current-vacancies/?gh_jid=8007184003",
+"pay": "",
+"board": "greenhouse:abacus"
+},
+{
+"id": "8836996002",
+"company": "Expel",
+"title": "Senior Detection & Response Engineer",
+"location": "Remote",
+"posted": "2026-09-26",
+"url": "https://expel.com/about/career-listing/8836996002?gh_jid=8836996002",
+"pay": "USD 142,900–207,200",
+"board": "greenhouse:expel"
+},
+{
+"id": "8233889",
+"company": "Stripe",
+"title": "Offensive Security Engineer",
+"location": "US - Remote",
+"posted": "2026-09-25",
+"url": "https://stripe.com/jobs/search?gh_jid=8233889",
+"pay": "",
+"board": "greenhouse:stripe"
+},
+{
+"id": "8612868002",
+"company": "Databricks",
+"title": "Staff Security Engineer, Incident Response",
+"location": "Belgium; Croatia; Finland; Ireland; Israel; Norway; Portugal; Remote - Denmark; Remote - France; Remote - Germany; Remote - Italy; Remote - Netherlands; Remote - Spain; Remote - Sweden; Remote - United Kingdom; Saudi Arabia; Serbia; Sweden; Switzerland",
+"posted": "2026-09-24",
+"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8612868002",
+"pay": "",
+"board": "greenhouse:databricks"
+},
+{
+"id": "8839604002",
+"company": "AlphaSense",
+"title": "Senior Product Security Engineer",
+"location": "Remote - Canada",
+"posted": "2026-09-23",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8839604002",
+"pay": "CAD 159,000–219,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "8839906002",
+"company": "AlphaSense",
+"title": "Senior Product Security Engineer",
+"location": "Remote - United Kingdom",
+"posted": "2026-09-23",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8839906002",
+"pay": "GBP 90,000–122,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "8839934002",
+"company": "AlphaSense",
+"title": "Senior Product Security Engineer",
+"location": "Remote - Ireland",
+"posted": "2026-09-23",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8839934002",
+"pay": "EUR 103,000–141,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "8817028002",
+"company": "BlackSky",
+"title": "Principal DevSecOps Architect",
+"location": "Remote, USA",
+"posted": "2026-09-23",
+"url": "https://boards.greenhouse.io/blacksky/jobs/8817028002?gh_jid=8817028002",
+"pay": "",
+"board": "greenhouse:blacksky"
+},
+{
+"id": "0dce2d6a-7e11-40a3-bd2c-a96055f4ee12",
+"company": "JumpCloud",
+"title": "Senior Software Engineer - Privileged Access Management (PAM / IAM)- India",
+"location": "Bangalore, India - Remote",
+"posted": "2026-09-22",
+"url": "https://jobs.lever.co/jumpcloud/0dce2d6a-7e11-40a3-bd2c-a96055f4ee12",
+"pay": "",
+"board": "lever:jumpcloud"
+},
+{
+"id": "8435357002",
+"company": "AlphaSense",
+"title": "Senior Product Security Engineer",
+"location": "Remote - United States",
+"posted": "2026-09-21",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8435357002",
+"pay": "USD 182,000–228,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "5208421007",
+"company": "Zscaler",
+"title": "Insider Risk Security Engineer",
+"location": "Remote - USA",
+"posted": "2026-09-21",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5208421007",
+"pay": "USD 134,000–167,500",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "5422950008",
+"company": "Anthropic",
+"title": "Security Technology Deployment Specialist",
+"location": "Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA | New York City, NY",
+"posted": "2026-09-19",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5422950008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "8209803",
+"company": "Coinbase",
+"title": "Senior Threat Intelligence Engineer",
+"location": "Remote - USA",
+"posted": "2026-09-16",
+"url": "https://www.coinbase.com/careers/positions/8209803?gh_jid=8209803",
+"pay": "USD 180,370–212,200",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "7997048003",
+"company": "G-P",
+"title": "Senior Application Security Engineer",
+"location": "Ireland (Remote-First)",
+"posted": "2026-09-16",
+"url": "https://job-boards.greenhouse.io/globalizationpartners/jobs/7997048003",
+"pay": "",
+"board": "greenhouse:globalizationpartners"
+},
+{
+"id": "7994553003",
+"company": "Affirm",
+"title": "Staff Security Engineer, Enterprise AI",
+"location": "Remote US",
+"posted": "2026-09-15",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/7994553003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "7994555003",
+"company": "Affirm",
+"title": "Staff Security Engineer, Enterprise AI",
+"location": "Remote Canada",
+"posted": "2026-09-15",
+"url": "https://job-boards.greenhouse.io/affirm/jobs/7994555003",
+"pay": "",
+"board": "greenhouse:affirm"
+},
+{
+"id": "29b0bfe6-1890-4175-8c53-0639b7f404f8",
+"company": "Aledade",
+"title": "Senior Security Engineer II - IAM",
+"location": "Austin, TX (marked remote)",
+"posted": "2026-09-15",
+"url": "https://jobs.lever.co/aledade/29b0bfe6-1890-4175-8c53-0639b7f404f8",
+"pay": "",
+"board": "lever:aledade"
+},
+{
+"id": "8205118",
+"company": "Samsara",
+"title": "Staff Application Security Engineer",
+"location": "Remote - Seattle",
+"posted": "2026-09-15",
+"url": "https://www.samsara.com/company/careers/roles/8205118?gh_jid=8205118",
+"pay": "USD 165,200–295,000",
+"board": "greenhouse:samsara"
+},
+{
+"id": "8205139",
+"company": "Samsara",
+"title": "Staff Application Security Engineer",
+"location": "Remote - DC",
+"posted": "2026-09-15",
+"url": "https://www.samsara.com/company/careers/roles/8205139?gh_jid=8205139",
+"pay": "USD 165,200–295,000",
+"board": "greenhouse:samsara"
+},
+{
+"id": "8205146",
+"company": "Samsara",
+"title": "Staff Application Security Engineer",
+"location": "Remote - NYC",
+"posted": "2026-09-15",
+"url": "https://www.samsara.com/company/careers/roles/8205146?gh_jid=8205146",
+"pay": "USD 165,200–295,000",
+"board": "greenhouse:samsara"
+},
+{
+"id": "8205149",
+"company": "Samsara",
+"title": "Staff Application Security Engineer",
+"location": "Remote - Dallas",
+"posted": "2026-09-15",
+"url": "https://www.samsara.com/company/careers/roles/8205149?gh_jid=8205149",
+"pay": "USD 165,200–295,000",
+"board": "greenhouse:samsara"
+},
+{
+"id": "8790919002",
+"company": "Calendly",
+"title": "Senior Manager, Product Security",
+"location": "Remote - US",
+"posted": "2026-09-10",
+"url": "https://job-boards.greenhouse.io/calendly/jobs/8790919002",
+"pay": "USD 265,582–312,450",
+"board": "greenhouse:calendly"
+},
+{
+"id": "5418977008",
+"company": "Anthropic",
+"title": "Security Engineer, Offensive Security",
+"location": "Remote-Friendly, United States; San Francisco, CA | Seattle, WA | New York City, NY | Washington, DC",
+"posted": "2026-09-09",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5418977008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "4963991101",
+"company": "JetBrains",
+"title": "Staff Software Developer (IAM)",
+"location": "Amsterdam, Netherlands; Belgrade, Serbia; Berlin, Germany; Limassol, Cyprus; London, United Kingdom; Madrid, Spain; Munich, Germany; Paphos, Cyprus; Prague, Czech Republic; Remote, Germany; Warsaw, Poland; Yerevan, Armenia",
+"posted": "2026-09-04",
+"url": "https://job-boards.eu.greenhouse.io/jetbrains/jobs/4963991101",
+"pay": "",
+"board": "greenhouse:jetbrains"
+},
+{
+"id": "7852183",
+"company": "Samsara",
+"title": "Staff Application Security Engineer",
+"location": "Atlanta, Georgia, United States; Remote - FL; Remote - PA",
+"posted": "2026-09-04",
+"url": "https://www.samsara.com/company/careers/roles/7852183?gh_jid=7852183",
+"pay": "USD 165,200–295,000",
+"board": "greenhouse:samsara"
+},
+{
+"id": "8177619",
+"company": "Coinbase",
+"title": "Threat Intelligence Platform Engineer",
+"location": "Remote - USA",
+"posted": "2026-09-03",
+"url": "https://www.coinbase.com/careers/positions/8177619?gh_jid=8177619",
+"pay": "USD 144,500–170,000",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "7983514003",
+"company": "ABACUS",
+"title": "Project Manager, Incident Response",
+"location": "Remote in UK",
+"posted": "2026-09-02",
+"url": "https://abacustechnology.com/about/careers/current-vacancies/?gh_jid=7983514003",
+"pay": "",
+"board": "greenhouse:abacus"
+},
+{
+"id": "5229003007",
+"company": "Zscaler",
+"title": "Principal Product Specialist-Web Security / SSE / Zero Trust",
+"location": "Remote - USA",
+"posted": "2026-09-02",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5229003007",
+"pay": "USD 164,500–235,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8167666",
+"company": "Coinbase",
+"title": "Manager, GRC",
+"location": "Remote - USA",
+"posted": "2026-08-31",
+"url": "https://www.coinbase.com/careers/positions/8167666?gh_jid=8167666",
+"pay": "USD 193,970–228,200",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8167571",
+"company": "Coinbase",
+"title": "Staff Software Engineer, Security Platform",
+"location": "Remote - India",
+"posted": "2026-08-31",
+"url": "https://www.coinbase.com/careers/positions/8167571?gh_jid=8167571",
+"pay": "",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8165441",
+"company": "Coinbase",
+"title": "Software Engineer, Security Platform",
+"location": "Remote - India",
+"posted": "2026-08-28",
+"url": "https://www.coinbase.com/careers/positions/8165441?gh_jid=8165441",
+"pay": "INR 4,408,400–4,408,400",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "6163780004",
+"company": "Warp",
+"title": "Software Engineer, Enterprise Security",
+"location": "Remote within US & Canada",
+"posted": "2026-08-26",
+"url": "https://job-boards.greenhouse.io/warp/jobs/6163780004",
+"pay": "",
+"board": "greenhouse:warp"
+},
+{
+"id": "4706351006",
+"company": "Chainguard",
+"title": "Senior Security Analyst, Governance and Trust",
+"location": "United States - Remote",
+"posted": "2026-08-25",
+"url": "https://job-boards.greenhouse.io/chainguard/jobs/4706351006",
+"pay": "USD 119,000–140,000",
+"board": "greenhouse:chainguard"
+},
+{
+"id": "8154315",
+"company": "DoorDash USA",
+"title": "Staff Security Engineer, Proactive Security - AI",
+"location": "United States - Remote",
+"posted": "2026-08-24",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8154315",
+"pay": "",
+"board": "greenhouse:doordashusa"
+},
+{
+"id": "8152861",
+"company": "DoorDash USA",
+"title": "Staff Security Engineer, Proactive Security - Dasher",
+"location": "United States - Remote",
+"posted": "2026-08-24",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8152861",
+"pay": "",
+"board": "greenhouse:doordashusa"
+},
+{
+"id": "8693315002",
+"company": "AlphaSense",
+"title": "Security Operations Analyst II",
+"location": "- Vancouver Office; Remote - Canada",
+"posted": "2026-08-20",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8693315002",
+"pay": "CAD 65,000–90,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "8141240",
+"company": "Datadog",
+"title": "Senior Security Sales Engineer",
+"location": "Florida, USA, Remote; Georgia, USA, Remote; Massachusetts, USA, Remote; New York, USA, Remote",
+"posted": "2026-08-19",
+"url": "https://careers.datadoghq.com/detail/8141240/?gh_jid=8141240",
+"pay": "USD 149,000–198,000",
+"board": "greenhouse:datadog"
+},
+{
+"id": "8141243",
+"company": "Datadog",
+"title": "Senior Security Sales Engineer",
+"location": "California, USA, Remote; Colorado, USA, Remote; Washington, USA, Remote",
+"posted": "2026-08-19",
+"url": "https://careers.datadoghq.com/detail/8141243/?gh_jid=8141243",
+"pay": "USD 149,000–198,000",
+"board": "greenhouse:datadog"
+},
+{
+"id": "5196229007",
+"company": "Zscaler",
+"title": "Principal Specialist Sales Engineer, Data Security - Majors, East",
+"location": "Remote - D.C., USA; Remote - Maryland, USA; Remote - Massachusetts, USA; Remote - New Jersey, USA; Remote - New York, USA; Remote - Virginia, USA",
+"posted": "2026-08-12",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5196229007",
+"pay": "USD 175,875–251,250",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8676367002",
+"company": "AlphaSense",
+"title": "Principal Product Manager, Security and Identity Platform",
+"location": "New York, New York, United States; Remote",
+"posted": "2026-08-10",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8676367002",
+"pay": "USD 190,000–250,000",
+"board": "greenhouse:alphasense"
+},
+{
+"id": "fe6d1978-4c7f-44c1-8d1e-4de15f23efa7",
+"company": "Aledade",
+"title": "Staff Security Engineer - IAM",
+"location": "Austin, TX (marked remote)",
+"posted": "2026-08-06",
+"url": "https://jobs.lever.co/aledade/fe6d1978-4c7f-44c1-8d1e-4de15f23efa7",
+"pay": "",
+"board": "lever:aledade"
+},
+{
+"id": "8103605",
+"company": "Domino",
+"title": "Vulnerability Engineer",
+"location": "Remote India",
+"posted": "2026-08-05",
+"url": "https://job-boards.greenhouse.io/dominodatalab/jobs/8103605",
+"pay": "",
+"board": "greenhouse:dominodatalab"
+},
+{
+"id": "8089353",
+"company": "Stripe",
+"title": "Software Engineer, Vulnerability Management",
+"location": "US - Remote",
+"posted": "2026-08-05",
+"url": "https://stripe.com/jobs/search?gh_jid=8089353",
+"pay": "",
+"board": "greenhouse:stripe"
+},
+{
+"id": "8649856002",
+"company": "Discord",
+"title": "Engineering Manager, Platform Security",
+"location": "Remote (West Coast)",
+"posted": "2026-07-27",
+"url": "https://job-boards.greenhouse.io/discord/jobs/8649856002",
+"pay": "USD 248,000–310,000",
+"board": "greenhouse:discord"
+},
+{
+"id": "4929188101",
+"company": "Airship",
+"title": "Information Security Architect",
+"location": "Remote - U.S.",
+"posted": "2026-07-21",
+"url": "https://job-boards.eu.greenhouse.io/airship/jobs/4929188101",
+"pay": "",
+"board": "greenhouse:airship"
+},
+{
+"id": "8074982",
+"company": "Gemini",
+"title": "Senior Manager, Platform Security",
+"location": "New York, New York; Miami, Florida; Remote (USA)",
+"posted": "2026-07-21",
+"url": "https://boards.greenhouse.io/embed/job_app?for=gemini&token=8074982&gh_jid=8074982",
+"pay": "",
+"board": "greenhouse:gemini"
+},
+{
+"id": "8065040",
+"company": "Twilio",
+"title": "Senior Security Engineer, Incident Response",
+"location": "Remote - US",
+"posted": "2026-07-17",
+"url": "https://job-boards.greenhouse.io/twilio/jobs/8065040",
+"pay": "",
+"board": "greenhouse:twilio"
+},
+{
+"id": "8064692",
+"company": "Coinbase",
+"title": "Compliance, Threat & Risk Assessment Manager",
+"location": "Remote - USA",
+"posted": "2026-07-14",
+"url": "https://www.coinbase.com/careers/positions/8064692?gh_jid=8064692",
+"pay": "USD 162,010–190,600",
+"board": "greenhouse:coinbase"
+},
+{
+"id": "8060755",
+"company": "Zocdoc",
+"title": "Senior Staff Security Engineer, Vulnerability Management",
+"location": "USA Remote",
+"posted": "2026-07-14",
+"url": "https://job-boards.greenhouse.io/zocdoc/jobs/8060755",
+"pay": "USD 200,000–290,000",
+"board": "greenhouse:zocdoc"
+},
+{
+"id": "5177341007",
+"company": "Labelbox",
+"title": "Cyber Security Intern (contract)",
+"location": "Remote, United States",
+"posted": "2026-07-07",
+"url": "https://job-boards.greenhouse.io/labelbox/jobs/5177341007",
+"pay": "",
+"board": "greenhouse:labelbox"
+},
+{
+"id": "8612863002",
+"company": "Databricks",
+"title": "Principal Security Field Engineer",
+"location": "Remote - California",
+"posted": "2026-07-06",
+"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8612863002",
+"pay": "USD 243,300–334,500",
+"board": "greenhouse:databricks"
+},
+{
+"id": "8044767",
+"company": "Reddit",
+"title": "Senior Backend Engineer, IAM",
+"location": "Remote - United States",
+"posted": "2026-07-02",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8044767",
+"pay": "USD 190,800–267,100",
+"board": "greenhouse:reddit"
+},
+{
+"id": "834bee14-249a-4b7b-a276-15c0ae57ff27",
+"company": "Aledade",
+"title": "Senior Security Engineer II - DSPM",
+"location": "Austin, TX (marked remote)",
+"posted": "2026-06-30",
+"url": "https://jobs.lever.co/aledade/834bee14-249a-4b7b-a276-15c0ae57ff27",
+"pay": "USD 153,000–207,000",
+"board": "lever:aledade"
+},
+{
+"id": "5174743007",
+"company": "Zscaler",
+"title": "Principal AI Security Specialist, BeNeLux & Nordics",
+"location": "Remote - Netherlands",
+"posted": "2026-06-29",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5174743007",
+"pay": "EUR 112,875–161,250",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "5174759007",
+"company": "Zscaler",
+"title": "Principal AI Security Specialist - East",
+"location": "Remote - Massachusetts, USA; Remote - New Jersey, USA; Remote - New York, USA; Remote - Pennsylvania, USA",
+"posted": "2026-06-28",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5174759007",
+"pay": "USD 175,875–251,250",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "5174765007",
+"company": "Zscaler",
+"title": "Principal AI Security Specialist - Federal",
+"location": "McLean, Virginia, USA; Remote - D.C., USA",
+"posted": "2026-06-28",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5174765007",
+"pay": "USD 175,875–251,250",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8031491",
+"company": "Reddit",
+"title": "Staff Software Engineer, Identity & Access Management",
+"location": "Remote - United States",
+"posted": "2026-06-26",
+"url": "https://job-boards.greenhouse.io/reddit/jobs/8031491",
+"pay": "USD 217,000–303,900",
+"board": "greenhouse:reddit"
+},
+{
+"id": "6102335004",
+"company": "Vercel",
+"title": "Security Engineer, Cloud",
+"location": "Remote - United States",
+"posted": "2026-06-26",
+"url": "https://job-boards.greenhouse.io/vercel/jobs/6102335004",
+"pay": "",
+"board": "greenhouse:vercel"
+},
+{
+"id": "ecadff42-8121-4952-beb6-debc10d640ba",
+"company": "Greenlight",
+"title": "Staff Product Security Engineer",
+"location": "Atlanta (Remote Friendly)",
+"posted": "2026-06-25",
+"url": "https://jobs.lever.co/greenlight/ecadff42-8121-4952-beb6-debc10d640ba",
+"pay": "",
+"board": "lever:greenlight"
+},
+{
+"id": "5213833008",
+"company": "Backblaze",
+"title": "Sr. AI Security Engineer",
+"location": "Remote - Colombia ; Remote - Costa Rica ; Remote - Mexico",
+"posted": "2026-06-08",
+"url": "https://job-boards.greenhouse.io/backblaze/jobs/5213833008",
+"pay": "",
+"board": "greenhouse:backblaze"
+},
+{
+"id": "b4474afd-c31d-499a-b959-dae8082b732d",
+"company": "Fullscript",
+"title": "Staff, Security Engineer",
+"location": "Ottawa, ON | Toronto, ON | Calgary, AB | Vancouver, BC (marked remote)",
+"posted": "2026-06-05",
+"url": "https://jobs.lever.co/fullscript/b4474afd-c31d-499a-b959-dae8082b732d",
+"pay": "",
+"board": "lever:fullscript"
+},
+{
+"id": "7905050",
+"company": "Gemini",
+"title": "Staff Platform Security Engineer",
+"location": "New York, New York; Miami, Florida; Remote (USA)",
+"posted": "2026-05-12",
+"url": "https://boards.greenhouse.io/embed/job_app?for=gemini&token=7905050&gh_jid=7905050",
+"pay": "",
+"board": "greenhouse:gemini"
+},
+{
+"id": "5129997007",
+"company": "Zscaler",
+"title": "Senior Professional Services Consultant - AI Security",
+"location": "Remote - USA",
+"posted": "2026-05-11",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5129997007",
+"pay": "USD 143,500–205,000",
+"board": "greenhouse:zscaler"
+},
+{
+"id": "8535777002",
+"company": "Udacity",
+"title": "Cybersecurity Technical Mentor - Independent Contractor (US Canada, Europe, MENA, India & APAC Timezones)",
+"location": "Remote",
+"posted": "2026-05-07",
+"url": "https://job-boards.greenhouse.io/udacity/jobs/8535777002",
+"pay": "",
+"board": "greenhouse:udacity"
+},
+{
+"id": "d7724d91-fc91-4697-baf3-008de0ee5e37",
+"company": "Offchain Labs",
+"title": "Security Engineer",
+"location": "Remote",
+"posted": "2026-05-05",
+"url": "https://jobs.lever.co/offchainlabs/d7724d91-fc91-4697-baf3-008de0ee5e37",
+"pay": "",
+"board": "lever:offchainlabs"
+},
+{
+"id": "5204308008",
+"company": "Backblaze",
+"title": "Sr. Software Engineer - Application Security",
+"location": "Remote - Colombia ; Remote - Costa Rica ; Remote - Mexico",
+"posted": "2026-04-30",
+"url": "https://job-boards.greenhouse.io/backblaze/jobs/5204308008",
+"pay": "",
+"board": "greenhouse:backblaze"
+},
+{
+"id": "5205495008",
+"company": "Anthropic",
+"title": "Incident Response Manager - Product & Engineering",
+"location": "Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA",
+"posted": "2026-04-29",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5205495008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "4d3cbb40-5ff1-4db2-8640-b55f4c06662d",
+"company": "Olo",
+"title": "Senior Security Engineer - Blue Team",
+"location": "United Kingdom, Remote",
+"posted": "2026-04-14",
+"url": "https://jobs.lever.co/olo/4d3cbb40-5ff1-4db2-8640-b55f4c06662d",
+"pay": "",
+"board": "lever:olo"
+},
+{
+"id": "5183044008",
+"company": "Anthropic",
+"title": "Anthropic Fellows Program, AI Safety & Security",
+"location": "London, UK; Ontario, CAN; Remote-Friendly, United States; San Francisco, CA",
+"posted": "2026-04-10",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/5183044008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "7767161",
+"company": "Upstart",
+"title": "Senior Enterprise Security Engineer",
+"location": "United States | Remote",
+"posted": "2026-04-08",
+"url": "https://careers.upstart.com/jobs?gh_jid=7767161",
+"pay": "USD 164,800–228,400",
+"board": "greenhouse:upstart"
+},
+{
+"id": "5084676007",
+"company": "Xometry",
+"title": "Staff Cyber Resilience Engineer",
+"location": "North Bethesda, MD (marked remote)",
+"posted": "2026-03-24",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5084676007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "5084677007",
+"company": "Xometry",
+"title": "Staff Cyber Resilience Engineer",
+"location": "Lexington, KY (marked remote)",
+"posted": "2026-03-24",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5084677007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "5084678007",
+"company": "Xometry",
+"title": "Staff Cyber Resilience Engineer",
+"location": "Denver, CO (marked remote)",
+"posted": "2026-03-24",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5084678007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "5084679007",
+"company": "Xometry",
+"title": "Staff Cyber Resilience Engineer",
+"location": "Waltham, MA (marked remote)",
+"posted": "2026-03-24",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5084679007",
+"pay": "",
+"board": "greenhouse:xometry"
+},
+{
+"id": "8430837002",
+"company": "Databricks",
+"title": "Staff Security Assurance Engineer",
+"location": "Remote - Washington D.C.; Washington, D.C.",
+"posted": "2026-02-24",
+"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8430837002",
+"pay": "",
+"board": "greenhouse:databricks"
+},
+{
+"id": "7593283",
+"company": "Upstart",
+"title": "Principal Platform Security Engineer",
+"location": "United States | Remote",
+"posted": "2026-02-10",
+"url": "https://careers.upstart.com/jobs?gh_jid=7593283",
+"pay": "USD 190,600–263,900",
+"board": "greenhouse:upstart"
+},
+{
+"id": "5788954004",
+"company": "Vercel",
+"title": "Software Engineer, Trust & Safety",
+"location": "Remote - United States",
+"posted": "2026-02-02",
+"url": "https://job-boards.greenhouse.io/vercel/jobs/5788954004",
+"pay": "",
+"board": "greenhouse:vercel"
+},
+{
+"id": "7554877",
+"company": "Datadog",
+"title": "Senior Security Sales Engineer",
+"location": "Illinois, USA, Remote; Texas, USA, Remote",
+"posted": "2026-01-23",
+"url": "https://careers.datadoghq.com/detail/7554877/?gh_jid=7554877",
+"pay": "USD 149,000–198,000",
+"board": "greenhouse:datadog"
+},
+{
+"id": "7423902",
+"company": "Rubrik",
+"title": "Staff Platform Product Manager, Platform & Cloud Security",
+"location": "US - Remote",
+"posted": "2025-12-17",
+"url": "https://www.rubrik.com/company/careers/departments/job.7423902?gh_jid=7423902",
+"pay": "USD 211,400–317,000",
+"board": "greenhouse:rubrik"
+},
+{
+"id": "7132132",
+"company": "Datadog",
+"title": "Enterprise Security Sales Specialist",
+"location": "District of Columbia, USA, Remote; North Carolina, USA, Remote",
+"posted": "2025-08-12",
+"url": "https://careers.datadoghq.com/detail/7132132/?gh_jid=7132132",
+"pay": "USD 124,000–165,000",
+"board": "greenhouse:datadog"
+},
+{
+"id": "5dc0b755-8c1f-43c8-b268-df4b372a31d1",
+"company": "Offchain Labs",
+"title": "Senior Offensive Security Engineer",
+"location": "Remote",
+"posted": "2025-05-23",
+"url": "https://jobs.lever.co/offchainlabs/5dc0b755-8c1f-43c8-b268-df4b372a31d1",
+"pay": "",
+"board": "lever:offchainlabs"
+},
+{
+"id": "4502508008",
+"company": "Anthropic",
+"title": "Staff+ Application Security Engineer",
+"location": "Remote-Friendly (Travel-Required) | San Francisco, CA | Seattle, WA | New York City, NY",
+"posted": "2025-01-22",
+"url": "https://job-boards.greenhouse.io/anthropic/jobs/4502508008",
+"pay": "",
+"board": "greenhouse:anthropic"
+},
+{
+"id": "e5d0f1ac-3126-481e-857f-db6ae8eb67e9",
+"company": "Anchorage",
+"title": "Member of Technical Staff, Security Engineering - Cryptography",
+"location": "United States (marked remote)",
+"posted": "2025-01-17",
+"url": "https://jobs.lever.co/anchorage/e5d0f1ac-3126-481e-857f-db6ae8eb67e9",
+"pay": "",
+"board": "lever:anchorage"
+}
+]
+}
