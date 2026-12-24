@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuilds /remote-ml-jobs/, /remote-data-jobs/ and /remote-security-jobs/ from the companies' public job boards. Run once a day by .github/workflows/remote-ml-jobs.yml.
+"""Rebuilds /remote-ml-jobs/, /remote-data-jobs/, /remote-security-jobs/ and /hiring-now/ from the companies' public job boards. Run once a day by .github/workflows/remote-ml-jobs.yml.
 
 Sources: only Greenhouse's Job Board API and Lever's Postings API, both public and made for showing published jobs.
 Never add Ashby: it does not support tools that aggregate its postings. Check another service's terms before adding it.
 Any trouble with a list (too few boards answer, it shrinks by half) leaves that live page as it was and ends with an error; the other lists are still written.
 
-  build.py            read the boards, write the files in the three folders
+  build.py            read the boards, write the files in the four folders
   build.py <file>     take the boards' answers from a JSON file instead (for tests)
 """
 import collections, concurrent.futures, csv, datetime as dt, functools, html, io, json, os, re, sys, threading, time, traceback, urllib.error, urllib.parse, urllib.request, urllib.robotparser
@@ -123,8 +123,8 @@ def money(cur, lo, hi):
     return ""
 
 
-def rows(board, data, wanted=wanted):
-    """The remote jobs with a wanted title in one board's answer."""
+def rows(board, data, wanted=wanted, anywhere=False):
+    """The remote jobs (or, with anywhere, all jobs) with a wanted title in one board's answer."""
     kind, slug = board.split(":", 1)
     out = []
     for j in (data.get("jobs") if kind == "greenhouse" else data) or []:
@@ -142,7 +142,9 @@ def rows(board, data, wanted=wanted):
             continue
         if not (r["posted"] and u.scheme == "https" and u.hostname and "@" not in u.netloc and wanted(r["title"])):
             continue
-        if (REMOTE.search(place) or REMOTE.search(r["location"])) and not NOT_REMOTE.search(place + " " + r["location"]):
+        if anywhere:
+            out.append(r)
+        elif (REMOTE.search(place) or REMOTE.search(r["location"])) and not NOT_REMOTE.search(place + " " + r["location"]):
             if not REMOTE.search(r["location"]):
                 r["location"] = (r["location"] + " (marked remote)").strip()
             r["board"] = board
@@ -244,15 +246,86 @@ def make(one, boards, get, today, root):
     with open(os.path.join(HERE, one["words"]), encoding="utf-8") as f:
         made = files(jobs, read, today, f.read(), one["folder"], one["name"])
     made["jobs.json"] = json.dumps({"date": today, "boards_read": read, "jobs": [{k: v for k, v in r.items() if (k, v) != ("seen", today)} for r in jobs]}, ensure_ascii=False, indent=0) + "\n"
+    save(root, one["folder"], today, made)
+
+
+def save(root, folder, today, made):
     for name, body in made.items():
-        with open(os.path.join(out, name), "w", encoding="utf-8", newline="") as f:
+        with open(os.path.join(root, folder, name), "w", encoding="utf-8", newline="") as f:
             f.write(body)
     # the page's own date in the site map
     path = os.path.join(root, "sitemap.xml")
     with open(path, encoding="utf-8") as f:
         site = f.read()
     with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(re.sub(r"(/%s/</loc><lastmod>)[\d-]+" % one["folder"], r"\g<1>" + today, site))
+        f.write(re.sub(r"(/%s/</loc><lastmod>)[\d-]+" % folder, r"\g<1>" + today, site))
+
+
+def newest(boards, get, today):
+    """The companies with a job posted in the last seven days, newest first, and how many boards answered."""
+    since = (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat()
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        answers = dict(zip(boards, pool.map(lambda b: get(list_url(b)), boards)))
+    firms, read = {}, 0
+    for b, (status, data) in answers.items():
+        if status != 200 or not isinstance(data, dict if b.startswith("greenhouse") else list):
+            continue
+        try:
+            found = rows(b, data, lambda t: not POOL.search(t), anywhere=True)
+        except (AttributeError, TypeError, KeyError) as e:
+            print("odd answer from", b, type(e).__name__)
+            continue
+        read += 1
+        for r in found:
+            if r["posted"] <= today:
+                firms.setdefault(r["company"].lower(), {})[r["id"]] = r  # a firm with two boards is one firm
+    out = []
+    for jobs in firms.values():
+        jobs = sorted(jobs.values(), key=lambda r: (r["posted"], r["id"]), reverse=True)
+        new = [r for r in jobs if r["posted"] >= since]
+        if new:
+            titles = {}
+            for r in new:
+                titles.setdefault(r["title"].lower(), r)
+            out.append({"company": new[0]["company"], "posted": new[0]["posted"], "new": len(new), "open": len(jobs),
+                        "jobs": [{k: r[k] for k in ("title", "location", "posted", "url")} for r in list(titles.values())[:3]]})
+    out.sort(key=lambda c: (-c["new"], c["company"].lower()))
+    out.sort(key=lambda c: c["posted"], reverse=True)
+    return out, read, since
+
+
+def make_hiring(one, boards, get, today, root):
+    """Rebuilds /hiring-now/, or says why it left it alone."""
+    out = os.path.join(root, one["folder"])
+    try:
+        with open(os.path.join(out, "companies.json"), encoding="utf-8") as f:
+            was = len(json.load(f)["companies"])
+    except FileNotFoundError:
+        was = 0
+    firms, read, since = newest(boards, get, today)
+    print("%s: %d of %d boards read, %d companies (%d before), %d jobs since %s" % (one["folder"], read, len(boards), len(firms), was, sum(c["new"] for c in firms), since))
+    if read < 0.8 * len(boards) or len(firms) < max(one["least"], was / 2):
+        return "too little came back"
+    e, d = html.escape, lambda v: "%d %s" % (dt.date.fromisoformat(v).day, dt.date.fromisoformat(v).strftime("%b %Y"))
+    link = lambda j: '<a href="%s" rel="nofollow">%s%s</a>' % (e(j["url"]), e(j["title"]), ' <span class="mut">%s</span>' % e(short(j["location"])) if j["location"] else "")
+    row = lambda c: '<tr><td>%s</td><td>%s</td><td class="n">%s</td><td class="n">%s</td><td>%s</td></tr>' % (
+        c["posted"], e(c["company"]), format(c["new"], ","), format(c["open"], ","), "".join(map(link, c["jobs"])))
+    top = sorted(firms, key=lambda c: -c["new"])[:5]
+    fill = {"C": format(len(firms), ","), "N": format(sum(c["new"] for c in firms), ","), "B": str(read), "DAY": d(today), "SINCE": d(since),
+            "TOP": ", ".join("%s (%s)" % (e(c["company"]), format(c["new"], ",")) for c in top), "ROWS": "\n".join(map(row, firms))}
+    with open(os.path.join(HERE, one["words"]), encoding="utf-8") as f:
+        page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: fill[m[1]], f.read())
+    sheet = io.StringIO()
+    w = csv.writer(sheet)
+    w.writerow(["company", "newest_post", "posted_in_last_7_days", "open_jobs", "newest_job", "location", "url"])
+    for c in firms:
+        j = c["jobs"][0]
+        w.writerow([safe(c["company"]), c["posted"], c["new"], c["open"], safe(j["title"]), safe(j["location"]), j["url"]])
+    save(root, one["folder"], today, {"index.html": page, one["folder"] + ".csv": sheet.getvalue(),
+         "companies.json": json.dumps({"date": today, "since": since, "boards_read": read, "companies": firms}, ensure_ascii=False, indent=0) + "\n"})
+
+
+HIRING = {"key": "hiring", "folder": "hiring-now", "words": "page-hiring.txt", "make": make_hiring, "least": 100}
 
 
 def main(get=fetch, today=None, root=ROOT, boards=None):
@@ -261,9 +334,9 @@ def main(get=fetch, today=None, root=ROOT, boards=None):
         with open(os.path.join(HERE, "boards.txt"), encoding="utf-8") as f:
             boards = f.read().split()
     get, stopped = functools.lru_cache(None)(get), []  # one reading serves every list
-    for one in LISTS:
+    for one in LISTS + [HIRING]:
         try:
-            why = make(one, boards, get, today, root)
+            why = one.get("make", make)(one, boards, get, today, root)
         except Exception as e:  # one list's trouble must not hold back the others
             traceback.print_exc()
             why = type(e).__name__
