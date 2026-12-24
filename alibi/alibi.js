@@ -12,7 +12,7 @@
   /* ---- the link. Not secret, only sealed: a glance at it doesn't give the answers away ---- */
   const mask = (id, i) => { let h = 7 + i * 131; for (const ch of id) h = (h * 33 + ch.charCodeAt(0) + i) & 255; return h; };
   const seal = (id, bytes) => id + btoa(String.fromCharCode(...bytes.map((b, i) => b ^ mask(id, i)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const open = s => { try { if (!/^[a-z0-9]{4}[\w-]{4,80}$/.test(s)) return null; const id = s.slice(0, 4), b = [...atob(s.slice(4).replace(/-/g, '+').replace(/_/g, '/'))].map((x, i) => x.charCodeAt(0) ^ mask(id, i)); return { id, b }; } catch (e) { return null; } };
+  const open = s => { try { if (!/^[a-z0-9]{4}[\w-]{3,80}$/.test(s)) return null; const id = s.slice(0, 4), b = [...atob(s.slice(4).replace(/-/g, '+').replace(/_/g, '/'))].map((x, i) => x.charCodeAt(0) ^ mask(id, i)); return { id, b }; } catch (e) { return null; } };
   const enc = n => [...new TextEncoder().encode(n || '')], dec = b => new TextDecoder().decode(new Uint8Array(b));
   const pack = a => a.reduce((v, x, i) => v | (x === 'you' ? 1 << i : 0), 0), unpack = (v, f) => [0, 1, 2].map(i => (v >> i & 1) ^ f ? 'you' : 'them');
   const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), v => (v % 36).toString(36)).join('');
@@ -60,10 +60,10 @@
       if (o.pose) Object.assign(q, o.pose(who, left) || {});
       A.rac(x, y, s, who, q);
     };
-    A.seat(() => { if (W) A.swan(W[0], W[1], W[2], { t, fries: ate === 'swan' }); const order = d === 'them' ? ['you', 'them'] : ['them', 'you']; order.forEach(one); });
+    A.seat(() => { if (W) A.swan(W[0], W[1], W[2], { t, fries: ate === 'swan' || h === 'swan' }); const order = d === 'them' ? ['you', 'them'] : ['them', 'you']; order.forEach(one); });
     A.carFront(cx, dy, spin); 
     if (o.box) A.box(d === 'both' ? cx - 96 : d === 'swan' ? cx + 10 : cx - 20, 548 + dy, A.pop(o.boxK ?? 1) * .92, 1 - e * .82);
-    if (h && act === 'hungry') { if (h === 'swan') A.bubble(cx - 170, 300, "I'm starving.", (k - .9) * 1.6, -40); const w = h === 'both' ? ['you', 'them'] : h === 'swan' ? [] : [h]; w.forEach((who, i) => { const q = P[who]; A.bubble(q[0] + (h === 'both' ? (i ? 60 : -60) : q[0] < cx ? -30 : 40), h === 'both' && i ? 262 : 348 - (h === 'both' ? 0 : 0), "I'm not hungry.", (k - .1) * 1.6, 0); }); }
+    if (h && act === 'hungry') { if (h === 'swan') A.bubble(W ? cx + 60 : cx - 170, W ? 262 : 300, "I'm not hungry.", (k - .9) * 1.6, W ? 60 : -40); const w = h === 'both' ? ['you', 'them'] : h === 'swan' ? [] : [h]; w.forEach((who, i) => { const q = P[who]; A.bubble(q[0] + (h === 'both' ? (i ? 60 : -60) : q[0] < cx ? -30 : 40), h === 'both' && i ? 262 : 348 - (h === 'both' ? 0 : 0), "I'm not hungry.", (k - .1) * 1.6, 0); }); }
     if (o.tags) { const l = P.you[0] < P.them[0] ? 'you' : 'them', r = l === 'you' ? 'them' : 'you', wide = z => { c.font = '700 34px BarlowC, sans-serif'; return c.measureText(o.tags[z]).width / 2 + 24; }, push = Math.max(0, wide(l) + wide(r) - (P[r][0] - P[l][0])) / 2; tag(P[l][0] - push, 720, o.tags[l], l); tag(P[r][0] + push, 720, o.tags[r], r); }
   }
   function tag(x, y, txt, who) { const c = A.c; c.font = '700 34px BarlowC, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(txt).width + 34; A.P(A.COL[who], A.INK, 6, () => A.rr(x - w / 2, y - 25, w, 50, 12)); c.fillStyle = A.INK; c.fillText(txt, x, y + 2); }
@@ -92,22 +92,23 @@
   };
 
   /* ---- panel ---- */
-  function panel(h, p, btns, two) {
+  function panel(h, p, btns, two, hold) { // hold: a moment before the buttons work, for fingers still tapping
     $('h').textContent = h; $('p').textContent = p || ''; $('sent').textContent = ''; $('sign').hidden = true; const b = $('btns'); b.textContent = ''; b.className = two ? 'two' : '';
-    for (const [txt, cls, fn] of btns || []) { const e = document.createElement('button'); e.type = 'button'; e.textContent = txt; e.className = cls; e.onclick = () => { wake(); fn(e); }; b.append(e); }
+    for (const [txt, cls, fn] of btns || []) { const e = document.createElement('button'); e.type = 'button'; e.textContent = txt; e.className = cls; if (hold) { e.disabled = true; setTimeout(() => { e.disabled = false; }, 600); } e.onclick = () => { wake(); fn(e); }; b.append(e); }
     for (const [id, i] of [['hitL', 0], ['hitR', 1]]) { $(id).hidden = !two; $(id).onclick = two ? () => b.children[i] && b.children[i].click() : null; }
   }
   const ask = (h, p) => new Promise(r => { let done = 0; const f = w => () => { if (done++) return; panel(h, ''); r(w); }; panel(h, p, [['Me', 'you', f('you')], [pal, 'them', f('them')]], true); });
 
   async function questions(first) {
-    me = []; const q = QUIET ? .4 : 1;
+    me = []; const st = load(), sp = QUIET ? 2.5 : (st.own || []).length || st.last ? 1.8 : 1.2; // quicker once they know it; a tap on the picture skips ahead
+    const wait = s => Promise.race([new Promise(r => setTimeout(r, s / sp * 1000)), new Promise(r => $('pic').addEventListener('pointerdown', r, { once: true }))]);
     show((t, w) => stand(t, w)); me[0] = await ask('Who drove?', first); count(caseIn ? 'witness-start' : 'start');
-    S.hop(); show((t, w) => stand(t, w, me[0])); await wait(1.25 * q); S.drive();
-    show((t, w) => { const e = A.ez(t / 1.5); night(me, w, { cx: 490 - 60 * e, shop: 1300 - 970 * e, off: e * 1100, spin: e * 20, moving: e < 1 }); A.cam(w, 'YOUR STORY', 0); }); await wait(1.55 * q); S.talk();
+    S.hop(); show((t, w) => stand(t * sp, w, me[0])); await wait(1.25); S.drive();
+    show((t, w) => { const e = A.ez(t * sp / 1.5); night(me, w, { cx: 490 - 60 * e, shop: 1300 - 970 * e, off: e * 1100, spin: e * 20, moving: e < 1 }); A.cam(w, 'YOUR STORY', 0); }); await wait(1.55); S.talk();
     show((t, w) => { night(me, w, { act: 'ask', tags: TAGS }); A.bubble(700, 262, 'Hungry?', t * 2, 40); A.cam(w, 'YOUR STORY', 0); }); me[1] = await askSeats("Who said they weren't hungry?");
-    S.talk(); show((t, w) => { night(me, w, { act: 'hungry', k: t }); A.cam(w, 'YOUR STORY', 0); }); await wait(1.7 * q); S.hop();
+    S.talk(); show((t, w) => { night(me, w, { act: 'hungry', k: t * sp }); A.cam(w, 'YOUR STORY', 0); }); await wait(1.7); S.hop();
     show((t, w) => { night(me, w, { box: 1, boxK: t * 1.4, tags: TAGS }); A.cam(w, 'YOUR STORY', 0); }); me[2] = await askSeats('And who ate nearly all the fries?');
-    S.munch(); show((t, w) => { night(me, w, { box: 1, act: 'eat', k: t }); A.cam(w, 'YOUR STORY', 0); }); await wait(1.9 * q);
+    S.munch(); show((t, w) => { night(me, w, { box: 1, act: 'eat', k: t * sp }); A.cam(w, 'YOUR STORY', 0); }); await wait(1.9);
   }
   // in the car the driver sits on the right, so the touch areas follow the seats
   async function askSeats(h) { const p = ask(h); if (me[0] === 'you') { const l = $('hitL').onclick; $('hitL').onclick = $('hitR').onclick; $('hitR').onclick = l; } return p; }
@@ -154,16 +155,17 @@
   const clash = (mine, theirs) => mine === theirs ? mine : mine === 'you' ? 'both' : 'swan';
   const LIES = [
     { both: 'Two drivers. One tiny car.', swan: 'So the swan was driving.' },
-    { both: 'Nobody was hungry. The fries are gone.', swan: 'You were both starving. Obviously.' },
+    { both: 'Nobody was hungry. The fries are gone.', swan: "So the swan wasn't hungry." },
     { both: 'You both confessed. To the wrong crime.', swan: 'So the swan ate the fries.' }];
-  const SAID = [['you drove', 'drove', 'you did'], ["you weren't hungry", "wasn't hungry", "you weren't"], ['you ate them', 'ate them', 'you did']];
-  function ending(mine, theirs) {
+  const SAID = [['you drove', 'drove', 'you did'], ["you weren't hungry", "wasn't hungry", "you weren't"], ['you ate the fries', 'ate the fries', 'you did']];
+  function ending(mine, theirs, id) {
     const m = [0, 1, 2].map(i => clash(mine[i], theirs[i])), bad = [0, 2, 1].filter(i => mine[i] !== theirs[i]);
-    const free = !bad.length, first = bad[0]; return { m, free, bad, head: free ? 'Nobody checked the trunk.' : LIES[first][m[first]], first };
+    const free = !bad.length, first = bad[id ? mask(id, 9) % bad.length : 0]; // the case picks the lie, so both people read the same one
+     return { m, free, bad, head: free ? 'Nobody checked the trunk.' : LIES[first][m[first]], first };
   }
   function photo(e, t, w, tags) {
-    const hungry = !e.free && e.bad[0] === 1;
-    night(e.m, w, e.free ? { final: 1, box: 1, act: 'x', swanAt: 'trunk', k: t - .7, shades: 1, tags } : { final: 1, tense: 1, tags, box: !hungry, act: hungry ? 'hungry' : 'x', k: hungry ? t : 9, swanAt: e.m[0] === 'swan' ? '' : 'trunk', swanFries: e.m[2] === 'swan', shades: 0 });
+    const hungry = !e.free && e.first === 1;
+    night(e.m, w, e.free ? { final: 1, box: 1, act: 'x', swanAt: 'trunk', k: t - .7, shades: 1, tags } : { final: 1, tense: 1, tags, box: !hungry, act: hungry ? 'hungry' : 'x', k: hungry ? t : 9, swanAt: e.m[0] === 'swan' ? '' : 'trunk', swanFries: e.m[2] === 'swan' || hungry && e.m[1] === 'swan', shades: 0 });
     A.cam(w, 'EVIDENCE', 0); if (t < .35) { A.c.fillStyle = `rgba(255,255,255,${1 - t / .35})`; A.c.fillRect(0, 0, 1000, 760); }
     A.stamp(e.free ? 'FREE TO GO' : 'GUILTY', 262, 170, e.free ? '#1c8f5f' : '#d8283f', (t - .9) * 3, -.1, 92);
   }
@@ -173,14 +175,14 @@
   let caseIn = null;
   function begin() { // someone new, or someone who wants their own
     caseIn = null; pal = 'My friend'; TAGS = { you: 'ME', them: 'MY FRIEND' }; show(intro);
-    panel("Somebody stole the mayor's swan.", 'The police think it was you. Your alibi: you were getting fries with a friend. Now you two have to tell the same story.', [["That's my story", 'go', async () => { await questions("Pick a real friend. They'll get the same three questions."); const c = { id: newId(), mine: me, hop: 1, name: '' }; save({ last: c, own: [...(load().own || []), c].slice(-12) }); count('sealed'); sealed(c); }]]);
+    panel("Somebody stole the mayor's swan.", 'The police think it was you. Your alibi: you were getting fries with a friend. Now you two have to tell the same story.', [["That's my story", 'go', async () => { await questions("Think of one real friend. They'll get the same three questions later."); const c = { id: newId(), mine: me, hop: 1, name: '' }; save({ last: c, own: [...(load().own || []), c].slice(-12) }); count('sealed'); sealed(c); }]]);
   }
   function sealed(c, better) {
     show((t, w) => { night(c.mine, w, { box: 1, final: 1, k: 9 }); A.cam(w, 'YOUR STORY', 0); A.stamp('NO WITNESS', 500, 190, '#d8283f', (t - .3) * 3, -.07, 112); }); setTimeout(S.stamp, 420);
     panel(better ? 'Same story. Better witness.' : 'Now you need a witness.', better ? 'Send your story to somebody smarter. They answer the same three questions without seeing yours.' : "Your friend answers the same three questions without seeing yours. One different answer and you both go down. We never see who you send it to.", [['Send it to my witness', 'go', async () => {
       const raw = $('name').value.trim(), n = await okName(raw); if (raw && !n) { $('nmsg').textContent = "We can't show that name. Try another first name, or leave it empty."; $('name').focus(); return; }
       c.name = n; save({ last: c, name: n, own: [...(load().own || []).filter(o => o.id !== c.id), c].slice(-12) }); $('nmsg').textContent = '';
-      if (await send(ASKING, statement(c), better ? 'better-witness' : 'send')) { $('h').textContent = 'Now act normal.'; $('p').textContent = "They'll send you the verdict when the police are done with them."; $('btns').firstChild.textContent = 'Send it again'; }
+      if (await send(ASKING, statement(c), better ? 'better-witness' : 'send')) { $('h').textContent = 'Now act normal.'; $('p').textContent = "They'll send you the verdict when the police are done with them."; $('btns').firstChild.textContent = 'Send it again'; $('sign').hidden = true; }
     }]]); $('sign').hidden = false; $('name').value = c.name || load().name || ''; names();
   }
   $('sign').onsubmit = e => { e.preventDefault(); $('btns').firstChild.click(); };
@@ -188,20 +190,20 @@
   function witness(c, name) { // a friend opens a statement
     caseIn = c; pal = name || 'My friend'; TAGS = { you: 'ME', them: (name || 'My friend').toUpperCase() }; show(intro); count('witness-open');
     panel(name ? name + ' says you were together last night.' : 'Your friend says you were together last night.', `Somebody stole the mayor's swan. ${name || 'Your friend'} told the police you two were getting fries. Tell the same story, or you both go down.`, [["I'll cover for them", 'go', async () => {
-      await questions('Say what ' + (name || 'your friend') + ' would say.'); const theirs = c.A.map(x => x === 'you' ? 'them' : 'you'); const mine = me.slice();
+      await questions(name ? `${name} already told the police. Pick who you think ${name} named.` : 'Your friend already told the police. Pick who you think they named.'); const theirs = c.A.map(x => x === 'you' ? 'them' : 'you'); const mine = me.slice();
       count('witness-done-' + Math.min(c.hop, 4)); save({ last: { id: newId(), mine, hop: c.hop + 1, name: load().name || '' } });
       await compare(theirs, mine, (name ? name.toUpperCase() + "'S" : "YOUR FRIEND'S") + ' STORY', 'YOUR STORY');
       finish(mine, theirs, name, { id: c.id, A: c.A, B: mine, hop: c.hop, nA: name, nB: load().name || '' });
     }]]);
   }
-  function finish(mine, theirs, name, v) {
-    const e = ending(mine, theirs), who = name || 'your friend', tags = { you: 'ME', them: (name || 'MY FRIEND').toUpperCase() }; show((t, w) => photo(e, t, w, tags)); setTimeout(e.free ? S.good : S.honk, 1000);
+  function finish(mine, theirs, name, v, id) {
+    const e = ending(mine, theirs, v ? v.id : id), who = name || 'your friend', tags = { you: 'ME', them: (name || 'MY FRIEND').toUpperCase() }; show((t, w) => photo(e, t, w, tags)); setTimeout(e.free ? S.good : S.honk, 1000);
     const b = [];
-    if (v) b.push(['Send ' + (name || 'them') + ' the verdict', 'go', () => send(e.free ? "The police bought it. We're free. Look what was in the trunk." : "We're going to jail. The police say: " + e.head, verdict(v), 'verdict-send')]);
+    if (v) b.push(['Send ' + (name || 'them') + ' the verdict', 'go', () => send(e.free ? "The police bought it. We're free. Look what was in the trunk." : "We're going to jail. The police say: " + e.head, verdict({ ...v, nB: load().name || '' }), 'verdict-send')]);
     b.push(['Find me a better witness', v ? '' : 'go', () => { const o = load().last; const c = v ? o : { ...caseIn.own }; c.mine = c.mine || mine; sealed({ ...c, id: v ? c.id : newId(), hop: v ? c.hop : c.hop }, true); }]);
     b.push(['Save the picture', 'plain', () => keepsake(e, { you: (load().name || 'Suspect 1').toUpperCase(), them: (name || 'Suspect 2').toUpperCase() }).toBlob(bl => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'evidence.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); count('picture'); }, 'image/jpeg', .9)]);
     const F = name || 'Your friend', sd = SAID[e.first];
-    panel(e.free ? "You're both free to go." : e.head, e.free ? `You and ${who} told exactly the same story. Nobody checked the trunk.` : `${e.m[e.first] === 'both' ? `You say ${sd[0]}. So does ${who}.` : `You say ${who} ${sd[1]}. ${F} says ${sd[2]}.`} You're both going to jail${e.bad.length > 1 ? `, and that was only one of your ${e.bad.length === 3 ? 'three' : 'two'} lies.` : '.'}`, b);
+    panel(e.free ? "You're both free to go." : e.head, e.free ? `You and ${who} told exactly the same story. Nobody checked the trunk.` : `${e.m[e.first] === 'both' ? `You say ${sd[0]}. So does ${who}.` : `You say ${who} ${sd[1]}. ${F} says ${sd[2]}.`} You're both going to jail${e.bad.length > 1 ? `, and that was only one of your ${e.bad.length === 3 ? 'three' : 'two'} lies.` : '.'}`, b, false, true);
   }
   async function start() {
     const m = /^#([av])=([\w-]+)$/.exec(location.hash), o = m && open(m[2]), st = load(); if (!o) return begin();
@@ -213,11 +215,16 @@
       if (m[1] === 'v' && o.b[0] === 162) {
         const A1 = unpack(o.b[1] & 7, 0), B1 = unpack(o.b[1] >> 3 & 7, 0), nA = await okName(dec(o.b.slice(4, 4 + o.b[3]))), nB = await okName(dec(o.b.slice(4 + o.b[3]))), own = (st.own || []).find(x => x.id === o.id);
         const flip = a => a.map(x => x === 'you' ? 'them' : 'you');
-        show(intro); count(own ? 'verdict-open' : 'verdict-other');
-        if (own) { caseIn = { own }; panel((nB || 'Your witness') + ' has talked to the police.', '', [['Hear what they said', 'go', async () => { await compare(A1, flip(B1), 'YOUR STORY', (nB ? nB.toUpperCase() + "'S" : "YOUR WITNESS'S") + ' STORY'); finish(A1, flip(B1), nB); }]]); return; }
+        const hear = mine => { caseIn = { own: mine }; return async () => { await compare(A1, flip(B1), 'YOUR STORY', (nB ? nB.toUpperCase() + "'S" : "YOUR WITNESS'S") + ' STORY'); finish(A1, flip(B1), nB, null, o.id); }; };
+        show(intro);
+        if (own) { count('verdict-open'); panel((nB || 'Your witness') + ' has talked to the police.', '', [['Hear what they said', 'go', hear(own)]]); return; }
+        // not the browser it was sent from: a chat app's own browser, or somebody else looking on
+        const who = await new Promise(r => panel((nB || 'The witness') + ' has talked to the police.', nA ? `${nA} asked for an alibi. Is that you?` : 'Was it you who asked for an alibi?', [[nA ? "I'm " + nA : 'Yes, that was me', 'go', () => r('own')], ["No, I'm just being nosy", '', () => r('other')]]));
+        if (who === 'own') { count('verdict-open'); hear({ id: o.id, mine: A1, hop: o.b[2], name: nA })(); return; }
+        count('verdict-other');
         // a bystander: show how it ended, then offer them their own
-        const e = ending(A1, flip(B1)), a = nA || 'Suspect 1', b = nB || 'Suspect 2'; show((t, w) => photo(e, t, w, { you: a.toUpperCase(), them: b.toUpperCase() }));
-        panel(e.free ? `${a} and ${b} got away with it.` : `${a} and ${b} are going to jail.`, e.free ? 'Their stories matched. Nobody checked the trunk.' : 'The police say: ' + e.head.replace(/^You were/, 'They were').replace(/^You both/, 'They both'), [['Could you do better?', 'go', () => begin()]]); return;
+        const e = ending(A1, flip(B1), o.id), a = nA || 'Suspect 1', b = nB || 'Suspect 2'; show((t, w) => photo(e, t, w, { you: a.toUpperCase(), them: b.toUpperCase() }));
+        panel(e.free ? `${a} and ${b} got away with it.` : `${a} and ${b} are going to jail.`, e.free ? 'Their stories matched. Nobody checked the trunk.' : 'The police say: ' + e.head.replace(/^You both/, 'They both'), [['Could you do better?', 'go', () => begin()]]); return;
       }
     } catch (e) { }
     begin();
