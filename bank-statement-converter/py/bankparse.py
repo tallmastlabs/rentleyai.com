@@ -59,7 +59,7 @@ H_CREDIT = re.compile(r'^(crédits?|haben|gutschrift|abonos?|accrediti|entrate|c
 H_AMOUNT = re.compile(r'^(betrag|umsatz|montant|importe|importo|bedrag|amount|amounts|\$\s*amount|transaction\s*amount|value|amount\s*\(\S+\))$', re.I)
 H_BAL = re.compile(r'^(saldo|solde|kontostand|balance|running\s*balance|daily\s*balance|ledger\s*balance|balance\s*\(\S+\))$', re.I)
 # what is left to borrow or spend: never an amount, never money in ('Available Balance' and 'Balance Available' stay a balance)
-H_AVAIL = re.compile(r'^((available|avail\.?|remaining|unused|open)\s*(credit|cr\.?|funds|limit|spend)|credit\s*(available|avail\.?|remaining|left|limit)|funds\s*(available|remaining)|available(\s*to\s*(spend|use|borrow))?|(open|available)\s*to\s*buy)$', re.I)
+H_AVAIL = re.compile(r'^((available|avail\.?|remaining|unused|open)\s*(credit|cr\.?|funds|spend)|credit\s*(available|avail\.?|remaining|left)|funds\s*(available|remaining)|available(\s*to\s*(spend|use|borrow))?|(open|available)\s*to\s*buy)$', re.I)
 H_DATE = re.compile(r'^(buchungstag|buchungsdatum|datum|date\s*(d[\'’]\s*)?op[ée]ration|fecha|date|txn\s*date|tran\.?\s*date|trans\.?\s*date|transaction\s*date|date\s*of\s*(transaction|trans\.?)|post(ing|ed)?\s*date|booking\s*date|trans|post|date\s*posted|effective\s*date)$', re.I)
 H_ODATE = re.compile(r'^(valuta|wertstellung|date\s*(de\s*)?valeur|valeur|fecha\s*valor|value\s*(dt|date)\.?|val\.?\s*date)$', re.I)
 H_REF = re.compile(r'^(number|no\.?|check\s*(number|no\.?|#)|chq\.?\s*(no\.?)?|chq\.?/ref\.?\s*no\.?|cheque\s*(number|no\.?)|ref(erence)?\.?\s*(no\.?|number|#)?|check|serial\s*(no\.?)?|doc\.?\s*no\.?)$', re.I)
@@ -91,9 +91,7 @@ def _heading_lines(pages):
     for p in pages:
         for l, kind in _under_rows(lines_of(p)):
             if kind == 'head':
-                # (a 'Credit Limit' column doesn't make it a card: an account with an overdraft has one too)
-                av = [c for c in _header_roles(l) or [] if c[0] == 'avail']
-                heads.append(' '.join(w.t for w in l if not any(c[1] <= w.x0 and w.x1 <= c[2] for c in av)))
+                heads.append(' '.join(w.t for w in l))
             elif first is None:
                 first = len(heads)
     return heads, len(heads) if first is None else first
@@ -381,10 +379,10 @@ def _header_at(lines, li):
         if not near or len(near) > 6 or abs(near[0].y0 - y) > h * 2.2 or any(re.search(r'\d', w.t) for w in near):
             continue
         for w in near:
-            if not re.match(r'(available|avail\.?|remaining)$', w.t, re.I):
-                continue
+            if not re.match(r'(available|avail\.?|remaining)$', w.t, re.I) or any(v is not w and max(v.x0 - w.x1, w.x0 - v.x1) < h * 1.5 for v in near):
+                continue        # (a word of a sentence or a title: 'Available Credit Summary')
             over = [j for j, c in enumerate(hr) if w.x0 < c[2] and c[1] < w.x1]
-            if not over and w.x0 > min(c[1] for c in hr):
+            if not over and w.x0 > min([c[1] for c in hr if c[0] in ('debit', 'credit', 'amount')] or [1e9]):
                 return sorted(hr + [('avail', w.x0, w.x1)], key=lambda c: c[1])
             if len(over) == 1 and hr[over[0]][0] == 'credit':
                 return _header_roles(lines[li], (w.x0, w.x1))
@@ -394,21 +392,17 @@ def _header_at(lines, li):
 def _left_to_spend(monies, cols, label):
     """The number printed under 'Available Credit', if there is one. `label`: a summary line, whose only number may stand anywhere."""
     mc = sorted((c for c in cols or [] if c[0] in ('avail', 'debit', 'credit', 'amount', 'balance')), key=lambda c: c[1])
-    av = next((c for c in mc if c[0] == 'avail'), None)
-    if not av or not monies or label and len(monies) == 1:
+    k = next((k for k, c in enumerate(mc) if c[0] == 'avail'), None)
+    if k is None or label and len(monies) == 1:
         return []
-    # one number for each column, counting Debit and Credit as one: the order says which it is, however they are aligned
-    ms = sorted(monies, key=lambda m: m[0].x0)
-    one = [c for k, c in enumerate(mc) if not (k and c[0] in ('debit', 'credit') and mc[k - 1][0] in ('debit', 'credit'))]
-    for want in (mc, one):
-        if len(want) > 1 and (len(ms) == len(want) or len(ms) > len(want) and want is mc):
-            return [ms[want.index(av) - len(want)]]
-    dist = lambda w, c: min(abs(w.x1 - c[2]), abs((w.x0 + w.x1) / 2 - (c[1] + c[2]) / 2), abs(w.x0 - c[1]) + 3)
-    m = min(ms, key=lambda m: dist(m[0], av))
-    w = m[0]
-    if w.x0 < av[1] - 12 and len(ms) == 1 and av is mc[-1] or w.x1 < av[1] - 12 or w.x0 > av[2] + 12:
-        return []       # a lone number that starts under the column before it
-    return [m] if all(dist(w, av) < dist(w, c) for c in mc if c is not av) else []
+    # its middle stands between the start of this heading and the start of the next, whichever side the numbers are lined up on
+    mid = lambda m: (m[0].x0 + m[0].x1) / 2
+    end = mc[k + 1][1] if k + 1 < len(mc) else 1e9
+    under = [m for m in monies if mc[k][1] - 6 <= mid(m) < end]
+    off = lambda m, c: min(abs(m[0].x1 - c[2]), abs(mid(m) - (c[1] + c[2]) / 2), abs(m[0].x0 - c[1]) + 3)
+    if k + 1 < len(mc) or len(monies) == 1:      # with nothing to its right the last number is it; elsewhere it must also be the nearest column
+        under = [m for m in under if all(off(m, mc[k]) < off(m, c) for c in mc if c is not mc[k])]
+    return [max(under, key=mid)] if under else []
 
 
 NOISE = re.compile(r'^[|©§~‘’\'`".,:;=_\-—–«»*•°]+$')
@@ -773,57 +767,18 @@ def _says_card(lines):
         r'\b(your|pay|view|online|payments?|from|to|purchases?)\b|\d[.,]\d\d\b', x, re.I) for x in lines)
 
 
-def _sum_fits(txs, opening, closing):
-    s = sum(t.get('amount') or 0 for t in txs)
-    return min(abs(opening + s - closing), abs(opening - s - closing)) < 0.006
-
-
-def _by_available(txs, left_at):
-    """{row: 1 or -1} where the available credit beside the rows shows it: money in raises it, a purchase lowers it.
-    Rows it can't show (the first one) follow those it can, when every minus sign goes one way."""
-    left = [left_at.get(id(t['_monies'][-1][0])) if t.get('_monies') else None for t in txs]
-    best = {}
-    ds = [t['date'] for t in txs if t.get('date')]
-    for step in (-1, 1):        # oldest first, or newest first
-        if any((x > y) if step < 0 else (x < y) for x, y in zip(ds, ds[1:])):
-            continue        # the dates run the other way
-        got, pairs = {}, 0
-        for i, t in enumerate(txs):
-            j = i + step
-            if not (0 <= j < len(txs)) or None in (left[i], left[j]) or not t.get('_amt'):
-                continue
-            pairs += 1
-            if abs(abs(left[i] - left[j]) - t['_amt']) < 0.006:
-                got[i] = 1 if left[i] > left[j] else -1
-        if len(got) * 2 > pairs and len(got) > len(best):
-            best = got
-        elif len(got) == len(best) and got != best:
-            return {}       # it fits both ways round
-    minus = {k for i, k in best.items() if txs[i]['_mark'] == '-'}
-    plain = {k for i, k in best.items() if txs[i]['_mark'] in (None, '+')}
-    if len(minus) < 2 and len(plain) < 2 and minus != plain and any(t['_mark'] == '-' for t in txs):
-        way = next(iter(minus)) if minus else -next(iter(plain))
-        for i, t in enumerate(txs):
-            if t.get('_amt') and t['_side'] == 'amount' and t['_mark'] in (None, '+', '-'):
-                best.setdefault(i, way if t['_mark'] == '-' else -way)
-    elif plain == {1} and not any(t['_mark'] for t in txs):
-        for i, t in enumerate(txs):
-            if t.get('_amt') and t['_side'] == 'amount' and _PAYS_CARD.search(t['description']):
-                best.setdefault(i, 1)       # payments only: the first one too
-    return best
-
-
 def _bank_signs(txs, opening, closing):
     """A card whose purchases carry the minus sign and whose payments don't ('PAYMENT THANK YOU 80.00', 'BOOK SHOP -60.00')."""
     rows = [(t['_mark'], t['_amt'], t['description']) for t in txs if t.get('_amt') and t['_side'] == 'amount']
-    if any(re.search(r'\brevers|\breturned|\bbounced|\bfail|\bdeclin|\bcancel', d, re.I) or m == '-' and re.search(r'\b(payment|pymt|pmt|auto\W?pay)\b', d, re.I) and not re.search(r'\bfee', d, re.I) for m, _, d in rows):
+    if any(re.search(r'\brevers|\breturn|\b(rev|rvsl|void(ed)?|nsf)\b|\bbounced|\bfail|\bdeclin|\bcancel|\breject|\bchargeback', d, re.I)
+           or m == '-' and re.search(r'\b(payment|pymt|pmt|(auto|bill)\W?pay|direct\s+debit|transfer|deposit)\b', d, re.I) and not re.search(r'\bfee', d, re.I) for m, _, d in rows):
         return False
     back = lambda d: _PAYS_CARD.search(d) or _PLAIN_PAY.match(d) or _CARD_CREDIT.search(d)
     if any(m not in (None, '+', '-') for m, _, _ in rows) or not any(m != '-' and _PAYS_CARD.search(d) for m, _, d in rows) \
             or not any(m == '-' for m, _, _ in rows) or any((m == '-') == bool(back(d)) for m, _, d in rows):
         return False
-    # the balances may say that the minus signs are money in after all
-    return None in (opening, closing) or abs(opening + sum(-a if m == '-' else a for m, a, _ in rows) - closing) > 0.006
+    # where balances are printed, they have to say so too
+    return None in (opening, closing) or abs(opening - sum(-a if m == '-' else a for m, a, _ in rows) - closing) < 0.006
 
 
 def _money_owed(txs, opening, lines):
@@ -1132,7 +1087,6 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     # pass 1: header columns, candidate dates (for day-first detection and year anchors)
     header = None
     headers = {}
-    left_at = {}        # amount on a row -> the available credit printed beside it
     num_dates, full_dates, off_dates, stmt_dates, text_dates = [], [], [], [], []
     for pi, lines in enumerate(page_lines):
         for li, l in enumerate(lines):
@@ -1361,11 +1315,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                 pm = parse_money(wt, style)
                 if pm and (w.x0 > page_width * 0.35 or cols or bal_label):
                     monies.append((w, pm))
-            left_ = {id(m[0]): m[1] for m in _left_to_spend(monies, cols, not lead_date and bool(bal_label or SKIP_BAL.search(text) or TOTAL.search(text)))}
+            left_ = {id(m[0]) for m in _left_to_spend(monies, cols, not lead_date and bool(bal_label or SKIP_BAL.search(text) or TOTAL.search(text)))}
             if left_:
                 monies = [m for m in monies if id(m[0]) not in left_]
-                v = list(left_.values())[-1]
-                left_at.update((id(m[0]), -v[0] if v[1] in ('-', 'DR') else v[0]) for m in monies)
                 l = [w for w in l if id(w) not in left_]
                 text = ' '.join(w.t for w in l)
             if monies and cols and not bal_label and not TOTAL.search(text) and any(c[0] == 'desc' for c in cols) \
@@ -1675,44 +1627,38 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     # '+45.10' under a card's purchases: what is owed goes up by it, and the printed balances say so
     plus_out = is_card and None not in (opening, closing) and min(opening, closing) >= 0 and 'CR' not in (marks.get('open'), marks.get('close')) \
         and not any(t['_mark'] == '+' and (_CARD_CREDIT.search(t['description']) or _PLAIN_PAY.match(t['description']) or _PAYS_CARD.search(t['description'])) for t in txs) and abs(opening + sum((-1 if t['_mark'] in ('-', 'CR') else 1) * (t['_amt'] or 0) for t in txs) - closing) < 0.006
-    ways = {} if has_bal_col else _by_available(txs, left_at)
     as_bank = is_card and not has_bal_col and _bank_signs(txs, opening, closing)
     # sign: explicit evidence first
-    for ways in (ways, {}, ways) if ways else ({},):
-        for i, t in enumerate(txs):
-            a, mark, side = t['_amt'], t['_mark'], t['_side']
-            if a is None:
-                t['amount'] = None; continue
-            if side == 'debit':
-                s = -1
-            elif side == 'credit':
-                s = 1
-            elif i in ways:
-                s = ways[i]
-            elif as_bank and mark in ('-', '+', None):
-                s = -1 if mark == '-' else 1
-            elif asked and not (owed is None and mark is None):
-                s = 1 if mark in ('-', 'CR') else -1
-            elif ask and owed is not None and not has_bal_col and opening is not None and closing is not None:
-                # a bank account: the balances add up with the signs as printed, so a heading such as 'Purchases' changes nothing
-                s = -1 if mark in ('-', 'DR') or mark is None and any(t2['_mark'] == 'CR' for t2 in txs) else 1
-            elif mark in ('-', 'DR'):
-                s = -1 if not is_card or mark == 'DR' else 1
-            elif mark in ('CR', '+'):
-                s = -1 if mark == '+' and plus_out and side == 'amount' else 1
-            elif t['_section']:
-                s = 1 if t['_section'] == '+' else -1
-            elif is_card:
-                s = -1
-                if has_bal_col and side == 'amount' and mark is None:
-                    s = 1 if _PAYS_CARD.search(t['description']) else -1
-                    t['_guess'] = t is txs[0]
-            else:
-                s = None
-            t['_s'] = s
-            t['amount'] = a if s is None else s * a
-        if None in (opening, closing) or _sum_fits(txs, opening, closing):
-            break       # where the balances only fit without the available credit, it moved for another reason
+    for t in txs:
+        a, mark, side = t['_amt'], t['_mark'], t['_side']
+        if a is None:
+            t['amount'] = None; continue
+        if side == 'debit':
+            s = -1
+        elif side == 'credit':
+            s = 1
+        elif as_bank and mark in ('-', '+', None):
+            s = -1 if mark == '-' else 1
+        elif asked and not (owed is None and mark is None):
+            s = 1 if mark in ('-', 'CR') else -1
+        elif ask and owed is not None and not has_bal_col and opening is not None and closing is not None:
+            # a bank account: the balances add up with the signs as printed, so a heading such as 'Purchases' changes nothing
+            s = -1 if mark in ('-', 'DR') or mark is None and any(t2['_mark'] == 'CR' for t2 in txs) else 1
+        elif mark in ('-', 'DR'):
+            s = -1 if not is_card or mark == 'DR' else 1
+        elif mark in ('CR', '+'):
+            s = -1 if mark == '+' and plus_out and side == 'amount' else 1
+        elif t['_section']:
+            s = 1 if t['_section'] == '+' else -1
+        elif is_card:
+            s = -1
+            if has_bal_col and side == 'amount' and mark is None:
+                s = 1 if _PAYS_CARD.search(t['description']) else -1
+                t['_guess'] = t is txs[0]
+        else:
+            s = None
+        t['_s'] = s
+        t['amount'] = a if s is None else s * a
     # a card's running balance is money owed: turn it round, so that the arithmetic below reads like a bank account's
     owed = has_bal_col if asked else is_card and owed
     if unsure:

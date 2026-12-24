@@ -499,4 +499,56 @@ Date         Description          Amount   Available Credit
 03/16/2026   BOOK SHOP             50.00             870.00
 New Balance 180.00""")
 ok('the dates say which row came first', amt(r) == [-30, -50] and r['summary']['reconciled'], r)
+r = typed("""Visa Platinum Card
+Previous Balance 80.00
+Date        Description                         Amount        Credit Limit $1,000.00
+03/15/2026  DIRECT DEBIT                        -80.00
+03/16/2026  BOOK SHOP                            60.00
+New Balance 60.00""")
+ok('a credit limit beside the headings still says card', amt(r) == [80, -60], r)
+for one, two in (('DIRECT DEBIT', 'PAYMENT RECEIVED - RETURN'), ('ONLINE BILL PAY', 'PAYMENT RECEIVED RVSL')):
+    r = typed(f"""Credit Card Statement
+Date         Description                        Amount
+03/15/2026   {one:<35}-80.00
+03/18/2026   {two:<35} 80.00
+Total Credits                                    80.00
+Total Debits                                     80.00""")
+    ok('and so is ' + two, amt(r) == [80, -80], r)
+r = typed("""Everyday Checking
+Opening Balance 1000.00
+Date         Description             Available Funds        Amount
+03/15/2026   CASH DEPOSIT                     980.00        +20.00
+03/16/2026   GAS STATION                     1000.00        -20.00
+Closing Balance 1000.00""")
+ok('a hold released does not turn the signs', amt(r) == [20, -20], r)
+r = typed("""Credit Card Statement
+Credit Limit $1,000.00
+Previous Balance 90.00
+Date        Description                      Available              Amount
+03/15/2026  BOOK SHOP                           850.00               60.00
+03/16/2026  PAYMENT THANK YOU                   800.00              -50.00
+New Balance 100.00""")
+ok('nor on a card', amt(r) == [-60, 50], r)
+r = typed("""Credit Card Statement
+Previous Balance 100.00
+Date         Description                    Amount           Available
+03/15/2026   SHOP GBP 25.00                  30.00
+03/15/2026   REFUND GBP -25.00              -30.00
+03/15/2026   CAFE                            20.00              880.00
+New Balance 120.00""")
+ok('an empty cell takes nothing from the row', amt(r) == [-30, 30, -20], r)
+r = typed("""Checking Account
+Opening Balance 100.00
+Date         Description                   Debit            Credit   Available Funds
+03/15/2026   PAYROLL                        0.00            300.00
+03/15/2026   CAFE                          20.00              0.00            380.00
+Closing Balance 380.00""")
+ok('nor beside a zero', amt(r) == [300, -20], r)
+r = typed("""Checking Account
+Opening Balance 100.00
+Date         Description      Debit         Credit        Balance       Available
+03/15/2026   CAFE                      20.00                       80.00
+03/15/2026   PAYROLL                                300.00        380.00        380.00
+Closing Balance 380.00""")
+ok('available at the end of the day only', amt(r) == [-20, 300], r)
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)
