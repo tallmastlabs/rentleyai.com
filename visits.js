@@ -1,13 +1,14 @@
 // GoatCounter: https://www.goatcounter.com
 // This file is released under the ISC license: https://opensource.org/licenses/ISC
 //
-// Rentley's copy. Changed in three places, each marked RENTLEY:
+// Rentley's copy. Changed in four places, each marked RENTLEY:
 //  1. Our own visits aren't counted. A browser is ours if it opened any page with ?ours in the address
 //     (remembered; ?ours=0 undoes it, /ours/ shows it), if it is driven by a program, or if it is the
 //     browser inside the Claude app. No fingerprint, nothing is sent anywhere.
 //  2. The event "real-visitor" is sent once a page view, at the first tap, key press or wheel turn.
 //     GoatCounter counts it once per visit (a few hours), so its number is close to people, not pages or bots.
 //  3. It doesn't break where the browser blocks storage.
+//  4. Players on a game site that frames our page are counted, but only for the sites named in the code.
 ;(function() {
 	'use strict';
 
@@ -44,6 +45,10 @@
 	}
 
 	window.goatcounter = window.goatcounter || {}
+
+	// RENTLEY 4: game sites that show our own page inside theirs. Their players count; other frames still don't.
+	if (/[?&]ref=ilovewebgames(?=&|$)/.test(location.search))
+		window.goatcounter.allow_frame = true
 
 	// Load settings from data-goatcounter-settings.
 	var s = document.querySelector('script[data-goatcounter]')
