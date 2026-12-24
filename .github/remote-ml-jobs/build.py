@@ -105,11 +105,15 @@ def pay_url(board, job):
     return "%s/%s?pay_transparency=true" % (list_url(board), urllib.parse.quote(job["id"], safe=""))
 
 
+def moment(v):
+    t = dt.datetime.fromtimestamp(v / 1000, dt.timezone.utc) if isinstance(v, (int, float)) else dt.datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    return t.astimezone(dt.timezone.utc)
+
+
 def day(v):
     """A board's own time as YYYY-MM-DD, or None."""
     try:
-        t = dt.datetime.fromtimestamp(v / 1000, dt.timezone.utc) if isinstance(v, (int, float)) else dt.datetime.fromisoformat(str(v).replace("Z", "+00:00"))
-        return t.astimezone(dt.timezone.utc).date().isoformat()
+        return moment(v).date().isoformat()
     except (ValueError, OverflowError, OSError, TypeError):
         return None
 
@@ -145,6 +149,7 @@ def rows(board, data, wanted=wanted, anywhere=False):
         if not (r["posted"] and u.scheme == "https" and u.hostname and "@" not in u.netloc and wanted(r["title"])):
             continue
         if anywhere:
+            r["at"] = moment(j.get("first_published") if kind == "greenhouse" else j.get("createdAt")).isoformat()
             out.append(r)
         elif (REMOTE.search(place) or REMOTE.search(r["location"])) and not NOT_REMOTE.search(place + " " + r["location"]):
             if not REMOTE.search(r["location"]):
@@ -265,7 +270,7 @@ def save(root, folder, today, made):
 
 def newest(boards, get, today):
     """The companies with a job posted in the last seven days, newest first, and how many boards answered."""
-    since = (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat()
+    since = (dt.date.fromisoformat(today) - dt.timedelta(days=6)).isoformat()  # today and the six days before
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         answers = dict(zip(boards, pool.map(lambda b: get(list_url(b)), boards)))
     firms, read = {}, 0
@@ -284,7 +289,7 @@ def newest(boards, get, today):
                 firms.setdefault(r["company"].lower(), {})[r["id"]] = r  # a firm with two boards is one firm
     out = []
     for jobs in firms.values():
-        jobs = sorted(jobs.values(), key=lambda r: (r["posted"], r["id"]), reverse=True)
+        jobs = sorted(jobs.values(), key=lambda r: (r["at"], r["id"]), reverse=True)
         new = [r for r in jobs if r["posted"] >= since]
         if new:
             titles = {}
@@ -314,7 +319,7 @@ def make_hiring(one, boards, get, today, root):
     row = lambda c: '<tr><td>%s</td><td>%s</td><td class="n">%s</td><td class="n">%s</td><td>%s</td></tr>' % (
         c["posted"], e(c["company"]), format(c["new"], ","), format(c["open"], ","), "".join(map(link, c["jobs"])))
     top = sorted(firms, key=lambda c: -c["new"])[:5]
-    fill = {"C": format(len(firms), ","), "N": format(sum(c["new"] for c in firms), ","), "B": str(read), "DAY": d(today), "SINCE": d(since),
+    fill = {"C": format(len(firms), ","), "N": format(sum(c["new"] for c in firms), ","), "B": str(read), "DAY": d(today), "TIME": dt.datetime.now(dt.timezone.utc).strftime("%H:%M"), "SINCE": d(since),
             "TOP": ", ".join("%s (%s)" % (e(c["company"]), format(c["new"], ",")) for c in top), "ROWS": "\n".join(map(row, firms))}
     with open(os.path.join(HERE, one["words"]), encoding="utf-8") as f:
         page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: fill[m[1]], f.read())
