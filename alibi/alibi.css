@@ -5,7 +5,7 @@
 [hidden]{display:none!important}
 html{height:100%;background:#1c1c4d;color:#f1f3ff;-webkit-text-size-adjust:100%}
 body{min-height:100%;font:500 17px/1.45 Barlow,system-ui,sans-serif;touch-action:manipulation}
-main{min-height:100dvh;display:flex;flex-direction:column;max-width:min(760px,calc((100dvh - 290px)*1.316));min-width:min(100%,420px);margin:0 auto}
+main{min-height:100dvh;display:flex;flex-direction:column;max-width:min(760px,calc((100dvh - 350px)*1.316));min-width:min(100%,420px);margin:0 auto}
 #pic{position:relative;line-height:0;overflow:hidden}
 canvas{width:100%;height:auto;display:block}
 .hit{position:absolute;top:20%;bottom:0;width:50%;background:none;border:0;padding:0;cursor:pointer}

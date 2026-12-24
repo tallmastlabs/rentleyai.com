@@ -31,7 +31,7 @@
   let ac, muted = !!load().muted; const lab = () => { $('mute').textContent = muted ? 'Sound off' : 'Sound on'; }; lab();
   $('mute').onclick = () => { muted = !muted; save({ muted }); lab(); };
   function tone(f0, f1, d, type = 'sine', v = .12, when = 0) { if (muted || !ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); }
-  const wake = () => { try { ac = ac || new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch (e) { } };
+  const wake = () => { try { ac = ac || new (window.AudioContext || webkitAudioContext)(); const r = ac.resume(); r && r.catch(() => { }); } catch (e) { } };
   const S = { hop: () => tone(260, 620, .16, 'triangle'), drive: () => tone(62, 118, .9, 'sawtooth', .05), talk: () => { tone(330, 250, .12, 'square', .04); tone(280, 210, .14, 'square', .04, .15); }, munch: () => { for (let i = 0; i < 7; i++) tone(190 - i * 6, 70, .06, 'square', .06, i * .15); }, stamp: () => { tone(130, 38, .22, 'sine', .4); tone(900, 200, .04, 'square', .05); }, honk: () => { tone(300, 236, .2, 'sawtooth', .1); tone(320, 215, .3, 'sawtooth', .1, .25); }, good: () => { tone(520, 520, .12, 'triangle'); tone(784, 784, .22, 'triangle', .12, .12); } };
 
   /* ---- the night. a = [drove, not hungry, ate the fries], each you, them, both, swan or null. n = how far the story has got, k = seconds since the last answer ---- */
@@ -75,7 +75,7 @@
   const wait = s => new Promise(r => setTimeout(r, s * 1000));
 
   const intro = (t, w) => { // the footage: a tiny car, two paper bags, one swan
-    const u = t % 5.2, cx = u < 1.5 ? -420 + A.ez(u / 1.5) * 880 : u < 3.4 ? 460 : 460 + Math.pow((u - 3.4) / 1.8, 2) * 1300, go = u < 1.4 || u > 3.5;
+    const u = (t + .55) % 5.2, cx = u < 1.5 ? -420 + A.ez(u / 1.5) * 880 : u < 3.4 ? 460 : 460 + Math.pow((u - 3.4) / 1.8, 2) * 1300, go = u < 1.4 || u > 3.5;
     A.sky(w); A.shop(330, w, { look: cx < 700 ? -1 : 1, face: u > 1.3 }); A.road(0); const dy = go ? Math.sin(w * 23) * 3 : 0;
     A.carBack(cx, dy, { wheel: 1 }); A.trunk(cx, dy, A.pop((u - 1.7) * .9), () => A.swan(16, 44 + 210 * (1 - A.ez((u - 1.7) * 2)), .84, { t: w, look: -1 }));
     A.seat(() => { for (const x of [cx - 116, cx + 74]) { A.rac(x, 520 + dy, .82, 'you', { t: w }); A.bag(x, 520 + dy, .92, go ? w : 0); } }); A.carFront(cx, dy, cx / 56);
