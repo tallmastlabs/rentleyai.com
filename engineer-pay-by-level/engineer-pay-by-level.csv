@@ -1,10 +1,10 @@
 level_word_in_title,postings_with_usd_range,p25_usd,median_midpoint_usd,p75_usd,companies,top_company,top_company_share_pct,same_company_vs_senior_pct,companies_in_same_company_comparison
-Junior / new grad,40,140000,150000,155000,10,Palantir,42,-18.8,4
-Level II / III,35,152322,158000,171000,8,Affirm,40,,
-No level word,1549,153500,193000,267000,49,Anduril Industries,40,-13.9,23
-Senior,1203,171500,200000,222500,42,Anduril Industries,50,0,
+Junior / new grad,38,140000,150000,155000,10,Palantir,45,-10.4,3
+Level II / III,27,149300,171000,175750,8,Brex,33,,
+No level word,1548,153500,193000,267000,49,Anduril Industries,40,-13.9,23
+Senior,1190,171500,202482,222500,42,Anduril Industries,51,0,
 Lead,76,171500,208250,261900,19,Anduril Industries,53,,
-Staff,699,226200,260450,306000,41,Anduril Industries,18,17.6,22
-Principal,71,241500,259000,335000,17,Anduril Industries,34,21.3,4
-Manager,289,210000,260450,317000,42,Anduril Industries,16,16.5,16
+Staff,681,230100,262500,308010,41,Anduril Industries,19,17.6,22
+Principal,70,241500,258750,336012,17,Anduril Industries,34,22.6,3
+Manager,285,211000,260450,317000,42,Anduril Industries,16,15.4,15
 Director and above,68,256000,294750,366000,19,Anduril Industries,49,,
