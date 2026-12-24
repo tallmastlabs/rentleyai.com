@@ -37,12 +37,13 @@ PLAY = """
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 const review = await import(process.argv[2]);
-const { r, pages, truth, order, only } = JSON.parse(readFileSync(process.argv[3], 'utf8'));
+const { r, pages, truth, order, only, typed } = JSON.parse(readFileSync(process.argv[3], 'utf8'));
 const x = { r, src: {}, doubts: null }, log = [], asked = [];
 const look = () => JSON.parse(spawnSync('python3', [process.argv[4], '--look'], { input: JSON.stringify({ pages, r: x.r, before: x.changed ? x.before : null }), encoding: 'utf8', maxBuffer: 1e9 }).stdout.trim().split('\\n').pop());
 const got = () => { const l = look(); if (l.r) x.r = l.r; review.take(x, l); };
 const plain = (s) => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'");
 review.start(x); got();
+for (const [w, date] of typed || []) { const t = x.r.transactions.find((q) => q.description === w), v = (value) => ({ value }); review.fix(x, String(t.k), { elements: { date: v(date), description: v(w), out: v(t.amount < 0 ? String(-t.amount) : ''), in: v(t.amount > 0 ? String(t.amount) : ''), balance: v('') } }); got(); }
 for (let i = 0; i < 12; i++) {
   const html = review.questions(x, 0), asks = html.split('<div class="ask">').slice(1).map((h) => ({ h: plain(h), b: [...h.matchAll(/data-rev="0,(\\w+),([^"]*)">([^<]*)</g)].map((m) => ({ what: m[1], id: plain(m[2]), label: m[3] })) }));
   asked.push(asks.length);
@@ -59,11 +60,11 @@ console.log(JSON.stringify({ r: x.r, open: review.questions(x, 0).length > 0, lo
 nice_ = lambda d: __import__('datetime').date.fromisoformat(d).strftime('%B %-d, %Y')
 
 
-def play(pages, r, truth, order, only=0):
+def play(pages, r, truth, order, only=0, typed=()):
     """The whole conversation, with a new second look after every answer, as on the page."""
     with tempfile.TemporaryDirectory() as t:
         js, data = os.path.join(t, 'a.mjs'), os.path.join(t, 'd.json')
-        open(js, 'w').write(PLAY); json.dump({'r': r, 'pages': [[(w.x0, w.y0, w.x1, w.y1, w.t) for w in p] for p in pages], 'truth': truth, 'order': order, 'only': only}, open(data, 'w'))
+        open(js, 'w').write(PLAY); json.dump({'r': r, 'pages': [[(w.x0, w.y0, w.x1, w.y1, w.t) for w in p] for p in pages], 'truth': truth, 'order': order, 'only': only, 'typed': typed}, open(data, 'w'))
         got = subprocess.run(['node', js, 'file://' + os.path.abspath(os.path.join(HERE, '..', 'review.js')), data, os.path.abspath(__file__)], capture_output=True, text=True)
     if got.returncode:
         print(got.stderr[-1500:]); sys.exit(1)
@@ -149,6 +150,13 @@ for years in ('/2026', ''):
         out = {t['description']: t['date'] for t in got['r']['transactions']}
         if out != good or got['open'] or [t['account'] for t in got['r']['transactions']] != [t['account'] for t in r['transactions']]:
             fails.append('two orders'); print('WRONG: two accounts, two orders', years, order, out, got['open'], got['log'])
+# a date typed by hand first, and then the year answered: the other rows follow from both
+for by_hand in ([('HILLFOG', '2024-12-28')], [('MAYBANKER', '2025-01-05')], [('HILLFOG', '2024-12-28'), ('MAYBANKER', '2025-01-05')], [('MAYBANKER', '2025-01-05'), ('HILLFOG', '2024-12-28')]):
+    n += 1
+    pages, r = read(ny('12/28', '01/05'))
+    got = play(pages, r, {'HILLFOG': '2024'}, (), typed=by_hand)
+    if [t['date'] for t in got['r']['transactions']] != ['2024-12-28', '2025-01-05'] or got['open']:
+        fails.append('typed'); print('WRONG: typed, then the year', by_hand, [t['date'] for t in got['r']['transactions']], got['open'], got['log'])
 # one point about several rows: saying that one is right says nothing about the others
 for name in ('pending-inline', 'doublefees', 'three waiting', 'upcoming', 'CR and DR under Credit / Debit', 'dollars beside euros', 'recap, no totals'):
     if name not in typed.CASES:

@@ -49,6 +49,14 @@ for (const c of JSON.parse(readFileSync(process.argv[2], 'utf8'))) {
       else if (/Which currency/.test(a.h)) go('USD');
       else if (/belong to one account/.test(a.h)) { if (c.n === 1) go('Yes, one account'); }
     }
+    // now and then somebody corrects a row by hand instead of answering
+    const off = x.r.transactions.filter((t) => truth[t.description] && (!right(t) || rnd(6) === 0));
+    if (off.length && rnd(3) === 0) {
+      const t = off[rnd(off.length)], w = truth[t.description], v = (o) => ({ value: o == null ? '' : String(o) });
+      log.push('typed:' + t.description + ' ' + t.date + '>' + w.date);
+      const said = review.fix(x, String(t.k), { elements: { date: v(w.date), description: v(t.description), out: v(w.amount < 0 ? -w.amount : null), in: v(w.amount > 0 ? w.amount : null), balance: v(t.balance) } });
+      if (said) throw new Error(said); await look(); continue;
+    }
     if (!can.length) for (const z of btns) if (z.what === 'ok' && /match page/.test(z.label) && x.r.transactions.every(right)) can.push(z);
     if (!can.length) { state = 'stuck'; log.push(asks.map((a) => a.h.slice(0, 160).replace(/<[^>]*>/g,'')).join(' || ')); break; }
     const z = can[rnd(can.length)]; log.push(`${z.what}:${z.label}`); review.act(x, z.what, z.id); await look();

@@ -314,6 +314,17 @@ async function sourceOf(doc) {
   }
   return { doc, pages, ocr, pictures };
 }
+// Entries that stand in two files, and what the visitor said about them. Asked once nothing else is open.
+const entriesTwice = () => (results.some(held) ? { asks: [], open: [], gone: new Map() } : review.twice(results, results.said || (results.said = new Map())));
+$('#results').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-twice]');
+  if (!b) return;
+  const [n, what] = b.dataset.twice.split(','), q = entriesTwice().asks[n];
+  if (!q || q.what === what) return;
+  results.said.set(q.id, what);
+  if (results.some((x) => x.saved)) results.again = 'You changed something after you saved: download again below.';
+  changed(results[0], '#results .ask button, #downloads button');
+});
 // Nothing can be saved before every question is answered and every page that had to be compared was
 const held = (x) => !x.error && (asking(x) || x.checking || (x.r.transactions.length > 0 && review.waiting(x)));
 
@@ -382,7 +393,8 @@ $('#results').addEventListener('click', (e) => {
   const b = e.target.closest('[data-ask]');
   if (!b) return;
   const [n, i, kind] = b.dataset.ask.split(','), x = results[n], saved = x.saved;
-  if (kind.startsWith('all')) results.forEach((y) => { if (y.base) { y.picks = y.picks.map((v, j) => v || (parts(y)[j].signs ? null : kind.slice(3))); settle(y); } });
+  if (kind.startsWith('all')) results.forEach((y) => { if (y.base && asking(y)) { y.picks = y.picks.map((v, j) => v || (parts(y)[j].signs ? null : kind.slice(3))); settle(y); } });
+  else if (x.picks[i] === kind) return;       // the same answer again changes nothing
   else { x.picks[i] = kind; settle(x); }
   results.rev = (results.rev || 0) + 1;
   if (saved) results.again = 'You changed an answer after you saved: download again below.';
@@ -462,6 +474,10 @@ function render() {
   const box = $('#results'), down = window.scrollY;
   const at = [...box.querySelectorAll('.wrap, .pic')].map((w) => [w.scrollLeft, w.scrollTop]);
   box.innerHTML = '';
+  // the same entries in two files are asked about last, once every row stands as it will be saved
+  const same = entriesTwice();
+  results.forEach((x) => { x.gone = same.gone; });
+  same.asks.forEach((q, n) => box.insertAdjacentHTML('beforeend', `<section class="res" id="twice${n}" tabindex="-1">${review.twiceAsk(q, n)}</section>`));
   for (const [n, x] of results.entries()) {
     const { name, r, checking, error } = x, ask = asking(x);
     if (error) { box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3><p class="bad">Not converted. ${esc(error)}</p></section>`); continue; }
@@ -492,7 +508,7 @@ ${question(x, n)}${plain ? '' : review.questions(x, n)}${results.length > 1 && t
   pictures();
   box.querySelectorAll('.wrap, .pic').forEach((w, i) => { if (at[i]) [w.scrollLeft, w.scrollTop] = at[i]; });
   if (down) window.scrollTo(0, down);
-  $('#downloads').hidden = results.some(held) || !results.some((x) => !x.out && x.r.transactions.length);
+  $('#downloads').hidden = results.some(held) || same.open.length > 0 || !results.some((x) => !x.out && x.r.transactions.length);
   offerHelp(false);
 }
 
@@ -527,17 +543,22 @@ async function download(fmt) {
   // once more on the rows exactly as they are about to be saved
   results.forEach((x) => { if (!x.error && !x.out && !asking(x) && !x.checking && x.r.transactions.length && x.edit == null) look(x); });
   if (results.some(held)) { render(); return; }
+  const same = entriesTwice();
+  if (same.open.length) { render(); return; }
   if (fmt === 'ofx' && results.filter((x) => !x.out && !x.error && x.r.transactions.length).map(review.askMoney).some(Boolean)) {
     render(); status('An OFX file has to say which currency it is in, and the statement does not show it. Answer the question above the rows, then save again.');
     return;
   }
-  const ok = results.filter((x) => !x.out && x.r.transactions.length);
+  const ok = results.filter((x) => !x.out && x.r.transactions.length).map((x) => {
+    const rows = x.r.transactions.filter((t) => !same.gone.has(t.k)), cut = x.r.transactions.length - rows.length;
+    return cut ? { ...x, r: { ...x.r, transactions: rows }, cut, from: [...new Set(x.r.transactions.filter((t) => same.gone.has(t.k)).map((t) => same.gone.get(t.k).file))] } : x;
+  });
   if (!ok.length) return;
   const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';
   const unfinished = () => (mine.left ? ` ${mine.left === 1 ? 'One more file is' : `${mine.left} more files are`} still being read and not in it.` : '')
     + (mine.some((x) => x.checking) ? ' This is the first reading: the scan is still being checked.' : '');
   const early = unfinished(), rev = mine.rev;
-  p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, { ...x.r, summary: { ...x.r.summary, checks: review.facts(x) } }])));
+  p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, { ...x.r, summary: { ...x.r.summary, checks: [...review.facts(x), ...(x.cut ? [`${x.cut} row${x.cut > 1 ? 's' : ''} left out here: also in ${x.from.join(' and ')}`] : [])] } }])));
   const call = {
     xlsx: 'export.to_xlsx([(n, r) for n, r in json.loads(_files)])',
     csv: 'export.to_csv(json.loads(_files))',
@@ -788,7 +809,7 @@ function report(n, failed) {
     see();
     return;
   }
-  const wait = results.filter((x) => held(x)).reduce((k, x) => k + Math.max(1, review.open(x).length), 0);
+  const wait = results.filter((x) => held(x)).reduce((k, x) => k + Math.max(1, review.open(x).length), 0) || entriesTwice().open.length;
   if (wait) {
     status(`${n} transactions read. ${wait === 1 ? 'One thing' : `${wait} things`} to look at before you can save.${lost}`);
     const a = document.createElement('a'); a.href = '#results'; a.textContent = 'Go to the first one';

@@ -1,5 +1,5 @@
 """Write parsed statements as Excel, CSV, QuickBooks Online CSV, Xero CSV and OFX."""
-import collections, csv, io, datetime as dt, re
+import csv, io, datetime as dt, re
 
 COLS = ['date', 'description', 'reference', 'debit', 'credit', 'amount', 'balance', 'balanceCheck', 'page', 'note']
 HEAD = ['Date', 'Description', 'Reference', 'Debit (money out)', 'Credit (money in)', 'Amount', 'Balance', 'Balance check', 'Page', 'Note']
@@ -133,18 +133,6 @@ def _posted(txs):
 def notes(files, fmt):
     """What the buyer has to know about the files just saved: a list of sentences."""
     out = []
-    # the same rows on two statements: importing both would book them twice
-    whole = [(n, r) for n, r in files if not _two(r)]
-    rows = [collections.Counter((t['date'], t['amount'], t['description']) for t in (r['transactions'] if fmt in ('xlsx', 'csv') else _posted(r['transactions'])) if t['amount']) for _, r in whole]
-    for i, a in enumerate(rows):
-        for j in range(i + 1, len(rows)):
-            x, y = whole[i][1]['summary'], whole[j][1]['summary']
-            if any(x.get(k) and y.get(k) and x[k] != y[k] for k in ('accountEnding', 'accountCheck', 'currency')):
-                continue
-            k = sum((a & rows[j]).values())
-            if k:
-                out.append(f"{whole[i][0]} and {whole[j][0]} share {k} row{'s' if k > 1 else ''} with the same date, amount and text: "
-                           "if they are the same account, delete the copies so nothing is booked twice.")
     groups = by_account(files)
     wait = sum(len(g['txs']) - len(_posted(g['txs'])) for g in groups)
     if wait and fmt in ('quickbooks', 'xero', 'ofx'):
@@ -276,12 +264,14 @@ def to_ofx(txs, summary, card=False):
         bal = 0.0 - bal
     # no closing balance printed: leave it out, never make one up
     ledger = '<LEDGERBAL>\n<BALAMT>%.2f\n<DTASOF>%s120000\n</LEDGERBAL>\n' % (bal, d1) if bal is not None else ''
+    named = summary.get('accountName') or ''
+    kind = 'SAVINGS' if re.match(r'savings\b', named) else 'MONEYMRKT' if re.match(r'money\s+market', named) else 'CHECKING'
     if card:
         acct = '<CCACCTFROM>\n<ACCTID>' + acctid + '\n</CCACCTFROM>\n'
         wrap = ('<CREDITCARDMSGSRSV1>\n<CCSTMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<CCSTMTRS>\n<CURDEF>' + cur + '\n' + acct,
                 '</CCSTMTRS>\n</CCSTMTTRNRS>\n</CREDITCARDMSGSRSV1>\n')
     else:
-        acct = '<BANKACCTFROM>\n<BANKID>000000000\n<ACCTID>' + acctid + '\n<ACCTTYPE>CHECKING\n</BANKACCTFROM>\n'
+        acct = '<BANKACCTFROM>\n<BANKID>000000000\n<ACCTID>' + acctid + '\n<ACCTTYPE>' + kind + '\n</BANKACCTFROM>\n'
         wrap = ('<BANKMSGSRSV1>\n<STMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<STMTRS>\n<CURDEF>' + cur + '\n' + acct,
                 '</STMTRS>\n</STMTTRNRS>\n</BANKMSGSRSV1>\n')
     head = ('OFXHEADER:100\nDATA:OFXSGML\nVERSION:102\nSECURITY:NONE\nENCODING:USASCII\nCHARSET:1252\nCOMPRESSION:NONE\nOLDFILEUID:NONE\nNEWFILEUID:NONE\n\n'

@@ -111,7 +111,43 @@ C['investments pair']=('Brokerage Account\nCurrency: USD\nOpening Balance 1,000.
 
 # what these give is right although they were written to stop: rows after the closing balance are left out, and a misread is not possible in the others
 FINE = {'fee summary dup': ['-12', '12', '-25'], 'date w weekday': [], 'ordinal': [], 'chain newest first': ['-25', '-5'], 'kwd': [], 'jpy': []}
-if __name__ == '__main__':
+# the state of a payment, printed in a column, under it, or as a letter explained below; and numbers that are not the account's
+HS=lambda *n: f'{"Date":<14}{"Status":<12}{"Description":<30}'+''.join(f'{x:>12}' for x in n)
+RS=lambda d,s,t,*a: f'{d:<14}{s:<12}{t:<30}'+''.join(f'{x:>12}' for x in a)
+RE=lambda d,t,a,s: f'{d:<14}{t:<30}{a:>12}    {s}'
+for w in ['Pending','Authorized','Hold','Declined','Void','Processing','Cancelled','Scheduled','In progress','Reversed','Failed','Rejected','Returned','Memo','Not posted','Uncleared','Expired','Blocked','Reserved','Requested','Open','Estimated','Awaiting','Queued','Submitted']:
+    C['col front '+w]=(S(RS('03/16/2026','Posted','RIVER CAFE','-25.00'),RS('03/19/2026',w,'LAGOON INN','-80.00'),RS('03/20/2026',w,'LAGOON INN CREDIT','80.00'),h=HS('Amount')),'ask')
+    C['col behind '+w]=(S(RE('03/16/2026','RIVER CAFE','-25.00','Posted'),RE('03/19/2026','LAGOON INN','-80.00',w),RE('03/20/2026','LAGOON INN CREDIT','80.00',w),h=RE('Date','Description','Amount','Status')),'ask')
+    C['line under '+w]=(S(base,R('03/19/2026','LAGOON INN','-80.00'),' '*14+w,R('03/20/2026','LAGOON INN CREDIT','80.00'),' '*14+w),'ask')
+    C['letter '+w]=(S(base,R('03/19/2026','LAGOON INN *','-80.00'),R('03/20/2026','LAGOON INN CREDIT *','80.00'),tail=('* '+w,)),'ask')
+C['P code']=(S(RS('03/16/2026','P','RIVER CAFE','-25.00'),RS('03/19/2026','A','LAGOON INN','-80.00'),RS('03/20/2026','A','LAGOON INN CREDIT','80.00'),h=HS('Amount'),tail=('P = posted, A = authorized only',)),'ask')
+C['all posted col']=(S(RS('03/16/2026','Posted','RIVER CAFE','-25.00'),RS('03/19/2026','Posted','LAGOON INN','-80.00'),RS('03/20/2026','Posted','LAGOON INN CREDIT','80.00'),h=HS('Amount')),['-25','-80','80'])
+C['cleared col']=(S(RE('03/16/2026','RIVER CAFE','-25.00','Cleared'),RE('03/19/2026','INN','-80.00','Cleared'),RE('03/20/2026','INN CREDIT','80.00','Cleared'),h=RE('Date','Description','Amount','Status')),['-25','-80','80'])
+C['authorized on']=(S(R('03/16/2026','PURCHASE AUTHORIZED ON 03/15 CAFE','-25.00'),R('03/17/2026','PURCHASE AUTHORIZED ON 03/16 INN','-80.00'),R('03/18/2026','PURCHASE RETURN AUTHORIZED ON 03/17 INN','80.00')),['-25','-80','80'])
+# account number elsewhere
+bodies=lambda *t: '\n'.join(t)+'\nCurrency: USD\nOpening Balance 1,000.00\n'+H+'\n'+base+'\nClosing Balance 975.00'
+C['acc next line']=(bodies('Everyday Checking Account','Linked debit card','4567','Account number','77112233'),['-25'],'2233')
+C['acc columns']=(bodies('Everyday Checking Account','Account number      Debit card number      Statement date','77112233            4111 1111 1111 4567   03/31/2026'),['-25'],'2233')
+C['acc columns swapped']=(bodies('Everyday Checking Account','Debit card number      Account number','4111 1111 1111 4567    77112233'),['-25'],'2233')
+C['customer next line']=(bodies('Everyday Checking Account','Customer number','889900112','Account number','77112233'),['-25'],'2233')
+C['overdraft from']=(bodies('Everyday Checking Account','Overdraft protection account 55667788','Account number 77112233'),['-25'],'2233')
+C['overdraft only']=(bodies('Everyday Checking Account','Overdraft protection from savings account ending 7788'),['-25'],'none')
+C['card only bank']=(bodies('Everyday Checking Account','Debit card ending 4567'),['-25'],'none')
+C['old account no']=(bodies('Everyday Checking Account','Previous account number 11112222','New account number 77112233'),['-25'],'2233')
+C['acc in footer']=(S(base,title='Everyday Checking Account',tail=('Questions? Pay to account number 99887766 at our bank','Account number 77112233')),['-25'],'2233')
+C['account col']=(S(f'{"03/16/2026":<14}{"****1111":<12}{"RIVER CAFE":<30}{"-25.00":>12}',f'{"03/17/2026":<14}{"****2222":<12}{"OWL":<30}{"-5.00":>12}',c='970.00',h=f'{"Date":<14}{"Account":<12}{"Description":<30}{"Amount":>12}'),'ask')
+# a payment by plan that the balance beside it already counts was made; one with no balance may still be waiting
+C['scheduled, made']=(S(R('03/16/2026','SCHEDULED TRANSFER TO SAVINGS','-25.00','975.00'),h=HB),['-25'])
+C['scheduled, no balances']=(S(R('03/16/2026','RIVER CAFE','-25.00'),R('03/19/2026','SCHEDULED TRANSFER TO SAVINGS','-80.00'),R('03/20/2026','SCHEDULED TRANSFER TO SAVINGS','80.00')),'ask')
+for z in (' ','0.00'):
+    bal,rows=1000,[]
+    for k in range(20):
+        n='ABCDEFGHIJKLMNOPQRST'[k]
+        if k%3: bal-=k+5.25; rows.append(R(f'03/{k+11:02}/2026',f'SHOP {n}',f'{k+5.25:.2f}',z))
+        else: bal+=k+50; rows.append(R(f'03/{k+11:02}/2026',f'PAY {n}',z,f'{k+50:.2f}'))
+    C['empty column '+repr(z)]=(S(*rows,c=f'{bal:,.2f}',h=R('Date','Description','Debit','Credit')),[f'{k+50}' if not k%3 else f'-{k+5.25}' for k in range(20)])
+PLAIN={'scheduled, made',"empty column ' '","empty column '0.00'",'all posted col','cleared col','authorized on','ytd','credit limit'}
+if __name__=='__main__':
     bad = 0
     for name, (text, want, *more) in C.items():
         pages, r = typed.read(text); doubts = proof.check(pages, r)['doubts']; tx = [t for t in r['transactions'] if not t.get('pending')]
@@ -119,6 +155,7 @@ if __name__ == '__main__':
         want = FINE.get(name, want); more += [None] * 2
         right = isinstance(want, list) and got == want and (not more[1] or not tx or days == more[1]) and (not more[0] or r['summary'].get('accountEnding') in (None, more[0]))
         good = bool(doubts) or right or want == 'any' or want == 'ask' and (len(tx) <= 1 and name.split(':')[0] in ('group', 'inline', 'mark') or not tx)
+        if name in PLAIN and doubts: good = False      # an ordinary statement: no question
         bad += not good
         if not good or '-v' in sys.argv:
             print('ok   ' if good else 'WRONG', name, got, days, [d['kind'] for d in doubts])

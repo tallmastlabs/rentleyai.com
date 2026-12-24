@@ -72,6 +72,7 @@ function roll(own, y) {
   for (const f of ['date', 'dateOther']) {
     let last = null;
     for (const r of own) {
+      if (r.dayByHand && last) { last = r.date || last; continue; } // a date somebody typed stays, and the rows after it follow from it
       if (!r[f]) continue;
       const at = last ? +last.slice(0, 4) : y, all = (last ? [at, at - 1, at + 1] : [y]).map((v) => inYear(r[f], v - +r[f].slice(0, 4))).filter(Boolean);
       r[f] = all.length ? (last ? all.reduce((a, b) => (Math.abs(day(b) - day(last)) < Math.abs(day(a) - day(last)) ? b : a)) : all[0]) : null;
@@ -93,6 +94,7 @@ const view = (x, n, page) => (x.src && x.src.doc && page ? `<details class="page
 /** One row of the table, or its editor. */
 export function row(x, n, t, notes = '', plain = false) {
   if (x.edit === t.k && !x.boxed) return `<tr><td colspan="6">${editor(n, t)}</td></tr>`;
+  if (x.gone && x.gone.has(t.k)) notes += `<br><span class="mut">Not saved from here: it is the same entry as in ${esc(x.gone.get(t.k).file)}.</span>`;
   return `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}${notes}</td><td class="n">${cash(t.debit)}</td><td class="n">${cash(t.credit)}</td><td class="n">${cash(t.balance)}</td><td>${plain ? '' : btn(n, 'edit', t.k, 'Edit', true)}</td></tr>`;
 }
 export const HEAD = '<tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th><th class="n">Balance</th><th></th></tr>';
@@ -119,7 +121,7 @@ export function questions(x, n) {
   for (const d of todo.filter((q) => !byRow(q))) {
     const k = keyOf(x, d), t = rowsOf(x, d)[0];
     if (d.kind === 'order') {
-      const a = d.read && !(x.r.summary.otherWay && x.fixed > (x.year ? x.year.length : 0)) ? rowsOf(x, d).find((r) => r.date && other(r) && other(r) !== r.date) : null;
+      const a = d.read && !(x.r.summary.otherWay && x.fixed > (x.year ? x.year.length : 0)) ? rowsOf(x, d).find((r) => r.date && !r.dayByHand && other(r) && other(r) !== r.date) : null;
       if (a) box(d, `<b>Which date is right for "${esc(a.description)}"?</b> ${esc(d.text)} Your answer sets all ${d.rows.length} dates.`, btn(n, 'ok', k, nice(a.date)), btn(n, 'turn', k, nice(other(a))));
       else box(d, `<b>${esc(d.text)}</b> Correct the rows in the table below, or say that they are right.`, btn(n, 'ok', k, 'The dates are right'));
     } else if (d.kind === 'year') {
@@ -194,7 +196,7 @@ export function act(x, what, id) {
   const settled = () => rowsOf(x, hit).forEach((r) => { if (r.note) r.note = r.note.replace(/Date is far from the rows around it; check it against the statement\.\s*/, '').trim() || null; });
   if (what === 'ok') {
     // the year of the first row is right: the others must follow from it too
-    if (hit && hit.kind === 'year') { const own = rowsOf(x, hit).filter((r) => !r.dayByHand), was = own.map((r) => r.date).join(); roll(own, hit.year); if (own.map((r) => r.date).join() !== was) { x.year = [...(x.year || []), hit.account ?? 0]; return done('year'); } }
+    if (hit && hit.kind === 'year') { const own = rowsOf(x, hit), was = own.map((r) => r.date).join(); roll(own, hit.year); if (own.map((r) => r.date).join() !== was) { x.year = [...(x.year || []), hit.account ?? 0]; return done('year'); } }
     x.ok.add(id); if (hit && hit.kind === 'order') settled(); return true; }
   if (what === 'right') {
     for (const d of x.doubts) if (byRow(d) && rowsOf(x, d).includes(t)) { if (d.kind === 'way') x.said.set(t.k, Math.sign(t.amount)); else x.yes.add(yes(d, t)); }
@@ -247,7 +249,7 @@ export function act(x, what, id) {
     return done('money');
   }
   if (what === 'year') {
-    const y = +id.slice(id.lastIndexOf('^') + 1), own = rowsOf(x, hit).filter((r) => !r.dayByHand);
+    const y = +id.slice(id.lastIndexOf('^') + 1), own = rowsOf(x, hit);
     roll(own, y); x.year = [...(x.year || []), hit.account ?? 0]; return done('year');
   }
   if (what === 'swap' || what === 'kind') {
@@ -274,7 +276,7 @@ export function fix(x, k, form) {
   if ((o == null) === (i == null)) return 'Fill in either money out or money in.';
   if (o < 0 || i < 0) return 'Write the amount without a minus: the column says which way it goes.';
   if (!g('date') || !g('description')) return 'A row needs a date and a description.';
-  if (t.fresh || t.date !== g('date')) t.dayByHand = true;
+  if (t.fresh || t.date !== g('date')) { t.dayByHand = true; delete t.dateOther; } // typed by hand: there is no other way to read it
   Object.assign(t, { date: g('date'), description: g('description'), amount: o == null ? i : -o || 0, balance: b, byHand: true });
   if (!/by hand/.test(t.note || '')) t.note = `${t.note ? `${t.note} ` : ''}${t.fresh ? 'Added' : 'Corrected'} by hand.`;
   delete t.fresh; delete t.guess;
@@ -294,3 +296,46 @@ export function take(x, look) {
 
 /** Nothing of this file may be saved while this is true. */
 export const waiting = (x) => !x.out && (!x.doubts || x.edit != null || open(x).length > 0 || x.r.transactions.some((t) => t.fresh || unread(t)));
+
+// ---- the same entry on two statements: saved twice it would be booked twice
+const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const units = (x) => {
+  const s = x.r.summary, one = !Array.isArray(s.accounts) || s.accounts.length < 2;
+  return one ? [{ x, a: s, rows: x.r.transactions }] : s.accounts.map((a) => ({ x, a, file: s, rows: x.r.transactions.filter((t) => t.account === a.account) }));
+};
+// what is printed says that they are two accounts
+const apart = (u, v) => ['accountEnding', 'accountCheck', 'currency'].some((k) => { const p = u.a[k] || (u.file || {})[k], q = v.a[k] || (v.file || {})[k]; return p && q && p !== q; });
+/** The files and accounts that share entries, each with the rows to leave out when they are the same ones. `said`: the answers so far. */
+export function twice(files, said = new Map()) {
+  const all = files.filter((x) => !x.out && !x.error && x.r.transactions.length).flatMap(units), gone = new Map(), asks = [];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const u = all[i], v = all[j], known = u.a.accountEnding && u.a.accountEnding === v.a.accountEnding;
+    if (apart(u, v)) continue;
+    const left = new Map(), pairs = [];
+    for (const t of u.rows) if (t.amount && !gone.has(t.k)) { const at = `${t.date}~${t.amount}`; if (left.has(at)) left.get(at).push(t); else left.set(at, [t]); }
+    for (const t of v.rows) {
+      if (!t.amount || gone.has(t.k)) continue;
+      const fits = left.get(`${t.date}~${t.amount}`) || [], q = fits.find((r) => norm(r.description) === norm(t.description)) || fits[0];
+      if (q) { fits.splice(fits.indexOf(q), 1); pairs.push([q, t]); }
+    }
+    const alike = pairs.filter(([q, t]) => norm(q.description) === norm(t.description)).length;
+    // two accounts of one paper can carry the same fee on the same day; a whole list that comes back is a copy
+    if (u.x === v.x ? alike < 2 || alike < Math.min(u.rows.length, v.rows.length) : !(alike || known && pairs.length || pairs.length > 2)) continue;
+    const id = pairs.flat().map(sig).join('|'), what = said.get(id);
+    // of a pending row and the same one posted, the posted one stays
+    if (what === 'once') pairs.forEach(([q, t]) => { const [out, stays, f] = q.pending && !t.pending ? [q, t, v] : [t, q, u]; gone.set(out.k, { file: f.x.name, k: stays.k }); });
+    asks.push({ id, a: u, b: v, pairs, what, alike });
+  }
+  return { asks, gone, open: asks.filter((q) => !q.what) };
+}
+const place = (u, v) => `${esc(u.x.name)}${u.x === v.x ? `, account ${u.a.account}` : ''}`;
+/** The question above the files. `n`: its place in the list. */
+export function twiceAsk(q, n) {
+  const k = q.pairs.length, b = (what, label, alt) => `<button type="button" class="btn${alt ? ' alt' : ''}" data-twice="${n},${what}">${label}</button>`;
+  const where = q.a.x === q.b.x ? `twice in ${esc(q.a.x.name)}` : `both in ${place(q.a, q.b)} and in ${place(q.b, q.a)}`;
+  if (q.what) return `<p class="told">${k} entr${k > 1 ? 'ies are' : 'y is'} ${where}. ${q.what === 'once' ? 'You said they are copies: they are saved once.' : 'You said they are different: all of them are saved.'} ${q.what === 'once' ? b('both', 'Save all of them', true) : b('once', 'Save them once', true)}</p>`;
+  const list = q.pairs.map(([s, t]) => `<tr><td>${esc(s.date)}</td><td>${esc(s.description)}${norm(s.description) === norm(t.description) ? '' : `<br><span class="mut">and: ${esc(t.description)}</span>`}</td><td class="n">${s.amount < 0 ? cash(-s.amount) : ''}</td><td class="n">${s.amount > 0 ? cash(s.amount) : ''}</td></tr>`).join('');
+  return `<div class="ask" role="group" aria-label="The same entries twice?"><p><b>${k === 1 ? 'Is this one entry, or two?' : `Are these ${k} entries the same ones?`}</b> ${k === 1 ? 'It is' : 'They are'} ${where}, with the same date and amount. If ${k === 1 ? 'it is one payment' : 'they are the same payments'}, saving both would book ${k === 1 ? 'it' : 'them'} twice.</p>
+<div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th></tr>${list}</table></div>
+<p>${b('once', k === 1 ? 'The same one: save it once' : 'The same ones: save them once')}${b('both', k === 1 ? 'Two different ones: save both' : 'Different ones: save all of them')}</p></div>`;
+}

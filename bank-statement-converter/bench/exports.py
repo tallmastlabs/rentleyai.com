@@ -97,8 +97,8 @@ ok("a payee's account number doesn't split the statement", len(x) == 1, [n for n
 h1 = parse(['Account Number 12345678', 'Statement Period: 01/01/2026 to 01/15/2026', HD[:3], row('01/03', 'CAFE', '-5.00'), row('01/15', 'PHONE BILL', '-20.00')])
 h2 = parse(['Account Number 12345678', 'Statement Period: 01/15/2026 to 01/31/2026', HD[:3], row('01/15', 'PHONE BILL', '-20.00'), row('01/20', 'SHOP', '-7.00')])
 hs = [('h1.pdf', h1), ('h2.pdf', h2)]
-ok('overlapping statements stay apart, with a warning', len(e.import_files(hs, 'xero')) == 2 and any('share 1 row ' in n for n in e.notes(hs, 'xlsx')), e.notes(hs, 'xlsx'))
-ok('no warning without shared rows', e.notes([J, F, O], 'xlsx') == [], e.notes([J, F, O], 'xlsx'))
+ok('overlapping statements stay apart', len(e.import_files(hs, 'xero')) == 2, '')      # the page asks about the shared row: bench/twice.py
+ok('nothing to say about three plain statements', e.notes([J, F, O], 'xlsx') == [], e.notes([J, F, O], 'xlsx'))
 r, x = out('t', [yj, 'Opening Balance 100.00', HD[:3], row('01/03', 'CAFE', '-5.00', right=410), row('01/04', 'HOTEL EUR 100.00 @ 1.1000', '-110.00', right=410), row('01/06', 'REFUND HOTEL EUR 100.00 @ 1.1000', '110.00', right=410), 'Closing Balance 95.00'])
 ok('a purchase with its rate and amount on one line', [t['amount'] for t in r['transactions']] == [-5, -110, 110], r['transactions'])
 r, x = out('t', [yj, 'Opening Balance £100.00', HD, row('01/03', 'CAFE', '-£5.00', '£95.00'), row('01/04', 'HOTEL', '-£10.00', '£85.00'), [(110, 'Original currency: USD')], row('01/06', 'SHOP', '-£15.00', '£70.00'), [(110, 'Original currency: USD')], 'Closing Balance £70.00'])
