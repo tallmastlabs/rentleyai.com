@@ -281,6 +281,13 @@ for name, words, rows, cl, want in (('EXAMPLE BUSINESS', [(40, 'Purchases'), (-3
                                     ('Travel Money Card', [(40, 'Purchases'), (-300, '+24.99')], [row('03/04', 'J DOE', '24.99'), row('03/09', 'CAFE', '-5.00')], '119.99', [24.99, -5]),
                                     ('EXAMPLE BUSINESS', [(40, 'Purchases'), (-300, '100.00')], [row('03/04', 'J DOE', '100.00 CR'), row('03/09', 'CAFE', '2.00 DR'), row('03/10', 'SHOP', '98.00 DR')], '100.00', [100, -2, -98])):
     r = parse([name, yj, 'Previous Balance 100.00', 'New Balance ' + cl, HD[:3]] + rows + [words]); ok('the total printed below the rows: ' + name, [t['amount'] for t in r['transactions']][:len(want)] == want, r)
+two = [row('03/04', 'PAYMENT THANK YOU', '-80.00'), row('03/09', 'GROCERY STORE', '60.00')]
+for name in ('EXAMPLE REWARDS', 'TRAVEL REWARDS VISA', 'Cash Rewards Visa'):
+    for extra in ([], ['Cash Advances 0.00'], ['Currency: USD'], ['Fees 0.00', 'Interest 0.00']):
+        for rows in (two, [row('03/04', 'AUTOPAY PAYMENT', '-80.00'), two[1]]):
+            r = total(name, ['Payments -80.00', 'Purchases 60.00'] + extra, rows, '80.00', '60.00'); ok('card summary: %s %s' % (name, extra), [t['amount'] for t in r['transactions']] == [80, -60], r)
+for words in (['Purchases 24.99', 'Payments 80.00'], ['Payments 80.00', 'Purchases 24.99', 'Fees 0.00'], ['Payments 80.00', 'Purchases 24.99', 'Interest 0.00']):
+    r = total('EXAMPLE BUSINESS', words, [row('03/04', 'BALANCE ADJUSTMENT', '24.99'), row('03/09', 'DIRECT DEBIT ENERGY', '-80.00')], '100.00', '44.99'); ok('an adjustment and a direct debit stay', not r['summary']['reconciled'] or [t['amount'] for t in r['transactions']] == [24.99, -80], r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])

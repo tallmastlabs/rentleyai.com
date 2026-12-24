@@ -798,8 +798,10 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if not paid and (any(moved(t) for t in rows) or any(_ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) for x in above)
                      or any(_INTEREST_IN.search(t['description']) for t in rows)):
         return False
-    if not refunds and all(t.get('_mark') != 'DR' for t in rows) and _purchases_raise(lowers, raises, heads):
-        own = any(re.search(r'\b(pre-?paid|travel|money|currency|gift|re-?load\w*|cash)\b', x, re.I) for x in above)
+    # for a payment that says no 'thank you'; without any payment row it could be a bank's direct debit
+    pay_row = any(_PLAIN_PAY.match(t['description']) or _PAYS_CARD.search(t['description']) for t in lowers)
+    if not paid and pay_row and not refunds and all(t.get('_mark') != 'DR' for t in rows) and _purchases_raise(lowers, raises, heads):
+        own = any(re.search(r'\bpre-?paid\b|\bre-?load|\btravel\s+(money|card|wallet)|\b(money|currency|gift|cash)\s*(card|account|wallet)\b', x, re.I) for x in above)
         return True if not own and _summary_adds_purchases(opening, closing, heads) else None
     if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
         return None if title and prev and len(raises) > len(lowers) else False
