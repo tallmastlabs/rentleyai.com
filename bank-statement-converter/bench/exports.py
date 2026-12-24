@@ -402,4 +402,27 @@ r = both(['Online Banking', 'Account ending 1822', 'Previous Balance 500.00', 'P
 ok('reversed purchases are credits', either(r, [38.2, 64]), r)
 r = both(['Online Banking', 'Account ending 7450', 'Opening Balance 100.00', 'Credits', HD[:3], T('04/05', 'ACME INC', '+50.00'), 'Card purchases', T('04/13', 'HIGHLAND FUEL', '25.00'), T('04/14', 'HIGHLAND FUEL REVERSAL', '25.00CR'), 'Closing Balance 150.00'])
 ok('a printed plus stays money in', either(r, [50, -25, 25]), r)
+# and its third look
+r = both(['Platinum Reserve Credit Card', 'Previous Balance 300.00', T('04/05/2026', 'BILL PAY RECEIVED', '-300.00'), 'New Balance 0.00'])
+ok('a Reserve Credit Card is a card', amt(r) == [300] and r['summary']['reconciled'], r)
+r = both(['Credit Card Statement', 'Previous Balance 0.00', T('05/14/2026', 'BOOK STORE REFUND', '+35.00'), 'New Balance 35.00CR'])
+ok('a refund that leaves a credit balance is money in', amt(r) == [35], r)
+r = both(['Credit Card Statement', 'Previous Balance -100.00', T('05/14/2026', 'PAYMENT RECEIVED', '+100.00'), 'New Balance 0.00'])
+ok('and so is a payment of a debt printed below zero', amt(r) == [100], r)
+r = both(['Savings Account ending 1111', 'Beginning Balance 500.00', T('03/15/2026', 'INTEREST EARNED', '1.00'), 'Ending Balance 501.00', 'Checking Account ending 2222', 'Overdraft Protection', 'Credit Limit 250.00', 'Opening Balance 100.00', T('03/19/2026', 'PAYROLL', '1200.00'), 'Closing Balance 1300.00'])
+ok('an overdraft limit on two lines makes no card', amt(r) == [1, 1200] and r['summary']['reconciled'], r)
+r = both(['Everyday Account', 'Credit Limit 500.00', 'Previous Balance 100.00', D4, T('04/05/2026', 'ACH CREDIT ACME INC', '+350.00', '450.00'), 'New Balance 450.00', [(110, 'Total Deposits'), (-460, '350.00')]])
+ok('a deposits total under the rows says bank', amt(r) == [350], r)
+for l in ([T('11/15/2026', 'ONLINE PAYMENT 4826 STATEMENT BALANCE', '-85.00')], [[(40, '11/15/2026'), (110, 'ONLINE PAYMENT')], [(110, 'STATEMENT BALANCE'), (-380, '-85.00')]]):
+    r = both(['Credit Card Statement'] + l); ok('a payment that ends in STATEMENT BALANCE is a row', amt(r) == [85], r)
+r = both(['Opening Balance 100.00', 'Credits', T('04/05/2026', 'ACME INC', '50.00'), 'Fees', T('04/08/2026', 'MONTHLY SERVICE FEE', '10.00'), T('04/09/2026', 'FEE REVERSAL', '10.00CR'), 'Closing Balance 150.00'])
+ok('headings that agree with the balances settle the signs', amt(r) == [50, -10, 10] and r['summary']['reconciled'], r)
+r = both(['Checking Account ending 1111', 'Opening Balance 500.00', D4, T('12/10/2026', 'BIRCH PHARMACY', '-16.45', '483.55'), [(40, '12/11/2026'), (110, 'CARD REFUND')], [(110, 'HARBOR BOOKS'), (-380, '23.55'), (-460, '507.10')], [(110, 'OAK CAFE'), (-380, '-14.80'), (-460, '492.30')],
+          'Savings Account ending 2222', 'Opening Balance 600.00', D4, T('12/12/2026', 'DEPOSIT', '10.00', '610.00')])
+ok('rows over two lines stay with their account', amt(r) == [-16.45, 23.55, -14.8, 10] and [t.get('account') for t in r['transactions']] == [1, 1, 1, 2], r)
+r = both(['Visa Card ending 1111', 'Opening Balance 100.00', 'Purchases', T('03/15/2026', 'CITY MARKET', '50.00'), 'New Balance 150.00', 'Online Banking Activity', 'Opening Balance 150.00', T('03/20/2026', 'PAYMENT', '-100.00'), 'Closing Balance 50.00'])
+ok('a question each when the balances meet and the labels agree', parts(r, [-50, -100]) and all(len(q['accounts']) == 1 for q in r['summary'].get('cardOrBankParts', [])), r)
+r = both(['Visa Platinum Card', 'Account ending 1010', 'Suffix 06', 'Opening Balance 75.00', 'Purchases', T('03/14/2026', 'STATION CAFE', '25.00'), 'New Balance 100.00', 'Account ending 1010', 'Regular Share 01', 'Opening Balance 100.00', T('03/31/2026', 'INTEREST', '1.25'), 'Closing Balance 101.25',
+          'Checking Account ending 9911', 'Opening Balance 500.00', T('03/14/2026', 'RENT', '-90.00'), 'Closing Balance 410.00'])
+ok('two products of one member: a question each', parts(r, [-25, 1.25, -90]) and all(len(q['accounts']) == 1 for q in r['summary'].get('cardOrBankParts', [])), r)
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)
