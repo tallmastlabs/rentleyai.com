@@ -127,6 +127,43 @@ got = [(t['description'], abs(t['amount'])) for t in r['transactions']]
 if got != [('SHOE SHOP', 50.0), ('CAFE', 5.0), ('LATE FEE', 10.0), ('INTEREST ON PURCHASES', 1.5)]:
     fails.append('slip'); print('WRONG: headings in the middle, payment slip', got)
 
+# two accounts read as one: a second balance to start from stands among the rows
+joined = ['Checking Account', YR, 'Opening Balance 100.00', head((A, 'Amount')), row('03/02/2026', 'PAYROLL', (A, '50.00')), row('03/05/2026', 'DELI', (A, '-20.00')), 'Closing Balance 130.00',
+          'Card Services', 'Previous Balance 130.00', 'New Balance 164.99', head((A, 'Amount')), row('03/15/2026', 'GAS STATION', (A, '34.99'))]
+pages, r = read(joined)
+sm = r['summary']; sm.pop('accounts', None); sm.pop('readings', None); sm.pop('cardOrBank', None)
+sm.update(openingBalance=100.0, closingBalance=164.99, statementType='bank', reconciled=True)
+for t, v in zip(r['transactions'], (50.0, -20.0, 34.99)): t.pop('account', None); t['amount'] = v
+n += 1
+if not any(d['kind'] == 'account' for d in proof.check(pages, r)['doubts']):
+    fails.append('joined'); print('WRONG: two accounts read as one passed')
+# a store's card whose balances also fit a bank account: nothing printed says which it is, so it must be asked
+for kind_, sign in (('bank', 1), ('credit card', -1)):
+    pages, r = read(['Pine Street', YR, 'Previous Balance 100.00', head((A, 'Amount'), (B, 'Balance')), row('03/02/2026', 'STATION CAFE', (A, '28.00'), (B, '128.00')), row('03/20/2026', 'TRANSFER CAFE', (A, '-50.00'), (B, '78.00')), 'New Balance 78.00'])
+    for key in ('readings', 'cardOrBank', 'cardOrBankParts', 'askAbout'): r['summary'].pop(key, None)
+    r['summary'].update(statementType=kind_, reconciled=True)
+    for t, v in zip(r['transactions'], (28.0, -50.0)): t['amount'] = v * sign
+    n += 1
+    if not any(d['kind'] == 'type' for d in proof.check(pages, r)['doubts']):
+        fails.append('unnamed ' + kind_); print('WRONG: account of no shown kind passed as', kind_)
+
+# a last row without a date of its own is left out: the closing balance and the line itself give it away
+pages, r = read(['Everyday Checking', YR, 'Balance brought forward 299.95', head((A, 'Amount'), (B, 'Balance')), row('03/13/2026', 'TRANSFER CAFE', (A, '-125.27'), (B, '174.68')), row('03/25/2026', 'DEPOSIT', (A, '289.89'), (B, '464.57')),
+                 [(X, 'CORNER MARKET'), (A, '-10.06'), (B, '454.51')], 'Balance carried forward 454.51'])
+r['transactions'] = r['transactions'][:2]; r['summary'].update(closingBalance=None, reconciled=None)
+n += 1
+if not {'sum', 'missed'} <= {d['kind'] for d in proof.check(pages, r)['doubts']}:
+    fails.append('undated last row'); print('WRONG: an undated last row was left out unseen')
+
+# amounts with the same mark go the same way: the first row has no balance before it, the second shows what a plus is
+pages, r = read(['Mastercard Account', YR, head((A, 'Amount'), (B, 'Balance')), row('03/02/2026', 'BOOK SHOP', (A, '+18.86'), (B, '289.88')), row('03/03/2026', 'SHOE SHOP', (A, '+55.01'), (B, '234.87'))])
+for key in ('readings', 'cardOrBank', 'cardOrBankParts', 'askAbout'): r['summary'].pop(key, None)
+r['summary'].update(statementType='credit card')
+for t, v in zip(r['transactions'], (-18.86, 55.01)): t['amount'] = v
+n += 1
+if not any(d['kind'] == 'way' and 0 in d['rows'] for d in proof.check(pages, r)['doubts']):
+    fails.append('same mark'); print('WRONG: the same mark was read both ways')
+
 # a correction is counted again, and undoing it gives the first sums back
 for name, rows in (('bank', twice), ('two columns', swap)):
     n += 1

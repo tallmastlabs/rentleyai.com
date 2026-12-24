@@ -51,6 +51,7 @@ _ACCOUNT = re.compile(r'^\W*(?:\w+\W+){0,3}(checking|savings|current|money\s+mar
 _LEFT = re.compile(r'\b(available|avail|remaining|left|unused)\b', re.I)
 _PERIOD = re.compile(r'\b(period|statement|from|between|through|thru|to|ending|closing|activity|beginning|opening|date|as\s+of|zeitraum|du|vom)\b|[-–]', re.I)
 _COPY = re.compile(r'\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownloaded\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b', re.I)
+_OPENS = re.compile(r'\b(opening|previous|beginning|starting|prior|last)\s+(statement\s+)?balance\b|\b(brought|balance)\s+forward\b', re.I)
 _ACCT = re.compile(r'\b(?:account|acct|a/c|konto|compte)\b\W*(?:number|no\.?|#|ending(?:\s+in)?|num|nummer)\W*((?:[xX*•]+[\s-]*)*\d[\dxX*•\s-]{2,24}\d)', re.I)
 
 E0 = 0.006
@@ -453,7 +454,7 @@ class _Look:
                         pass        # two entries side by side
                     else:
                         continue        # a second number on a row's own line: an exchange rate, a limit, a foreign amount
-                inside = first is not None and first <= li <= last
+                inside = first is not None and (first <= li <= last or last < li <= last + 3 and all(self.lines[pi][k]['m'] - self.lines[pi][k - 1]['m'] < 30 for k in range(last + 1, li + 1)))
                 aligned = any(abs(t.x1 - u.x1) < 2.5 for t in free for u in here)
                 words = [w for w in _norm(l['t']) if not w.isdigit()]
                 if dated and not words and self._balances_above(pi, li):
@@ -467,6 +468,15 @@ class _Look:
         # where the printed opening and closing balance prove the sum, a line left out can only be wrong together with others that cancel it
         if self.proof and all(p['ok'] == 'sum' for p in self.proof.values()) and not self._cancel([v for *_, v in lost]):
             return
+        # the running balances alone can't show that the last rows are there: a closing balance they don't reach does
+        end = max(((t.page, t.line, i) for i, t in self.spot.items()), default=None)
+        if end and len(self.proof) == 1 and next(iter(self.proof.values()))['ok'] == 'chain' and tx[end[2]].get('balance') is not None:
+            for pi in range(end[0], len(self.lines)):
+                for li, l in enumerate(self.lines[pi]):
+                    if (pi, li) > end[:2] and re.search(r'\b(closing|ending|final)\s+balance\b|\b(balance\s+)?carried\s+forward\b', l['t'], re.I) and self.at[pi, li]:
+                        v = [min(t.vals) for t in self.at[pi, li]]
+                        if not any(k in self.known for t in self.at[pi, li] for k in t.vals) and not any(d['kind'] == 'sum' for d in self.doubts):
+                            self.doubt('sum', f'The rows end at {tx[end[2]]["balance"]:,.2f}, and "{l["t"][:80]}" is printed below them. A row may be missing.', [], None)
         for pi, li, l, vals in lost:
             text, before = l['t'][:140], [i for i, t in self.spot.items() if t.page == pi and t.line < li]
             self.doubt('missed', 'This line of the page is in no row: "%s"' % text, [], pi + 1, line=text, at=li, amount=vals[0] / 100, after=max(before) if before else min((i for i, t in enumerate(tx) if t['page'] > pi), default=len(tx)) - 1)
@@ -579,7 +589,7 @@ class _Look:
         totals = self._totals(a)
         if summed and printed['o'] and printed['c']:
             kind = 'sum'
-        elif steps and steps >= len(rows) - 1 - sum(1 for i in rows if tx[i].get('balance') is None):
+        elif steps and steps >= len(rows) - 1 - sum(1 for i in rows if tx[i].get('balance') is None) and tx[rows[-1]].get('balance') is not None and (op is not None or tx[rows[0]].get('balance') is not None):
             kind = 'chain'
         elif totals:
             kind = 'totals'
@@ -686,6 +696,8 @@ class _Look:
 
     def _word(self, i):
         d, card = self.tx[i]['description'] or '', self.card_of(i)
+        if re.match(r'\W*returns?\b(?!\s*(of|check|cheque|item|payment|pmt|fee|charge|deposit|debit|ach|dd|direct|unpaid))', d, re.I) and not re.search(r'\b(fee|charge)\b', d, re.I):
+            return 1        # goods taken back to a shop
         if card:
             return 1 if _PAID.search(d) else 1 if _BACKIN.search(d) and not re.search(_BACK, d, re.I) else -1 if _CARDOUT.search(d) else 0
         return 1 if _BANKIN.search(d) and not re.search(r'\bfee\b|\bcharge\b|return|revers|bounced|\btax\b|service', d, re.I) else -1 if _BANKOUT.search(d) and not re.search(r'revers|refund|return|credit|\bfrom\b', d, re.I) else 0
@@ -749,6 +761,10 @@ class _Look:
                     if key[1] and any(sign[i] > 0 for i in g):
                         few = min((1, -1), key=lambda k: sum(1 for i in g if sign[i] == k))
                         odd = [i for i in g if sign[i] == few]
+                        # rows settled by their balances say which way that mark goes; the rest must follow them
+                        shown_ = {sign[i] for i in g if i in p['each']}
+                        if len(shown_) == 1:
+                            odd = [i for i in g if sign[i] not in shown_]
                         for i in odd:
                             if i not in p['each'] and words[i] != sign[i]:
                                 self.doubt('way', 'It is printed like the rows that go the other way.', [i], tx[i]['page'])
@@ -882,6 +898,19 @@ class _Look:
                 self.doubt('type', f'{name} read as a bank account, but it also reads like a credit card: "%s"' % say[0][:80], [], account=a.get('account'))
             elif card and bank and not say:
                 self.doubt('type', f'{name} read as a credit card, but it also reads like a bank account: "%s"' % bank[0][:80], [], account=a.get('account'))
+            else:
+                # printed balances fit both ways round, a card's and a bank account's: something must show which it is
+                own = [i for i in self.spot if not accts or self.tx[i].get('account') == a.get('account')]
+                if self.proof.get(a.get('account') if accts else None, {}).get('ok') and not any(self._word(i) * self.tx[i]['amount'] > 0 for i in own if self.tx[i].get('amount')):
+                    top, skip = [], start != (-1, -1)
+                    for pi, ls in enumerate(self.lines):
+                        for li, l in enumerate(ls):
+                            if (start < (pi, li) < min(mine) or not accts and (pi, li) > max(mine)) and (pi, li) not in used:
+                                skip = skip and not self.at[pi, li]     # what follows the last row of the account before may be the rest of its description
+                                if not skip:
+                                    top.append(l['t'])
+                    if not any((_CARDISH if card else _BANKISH).search(t) for t in top):
+                        self.doubt('type', f'{name} read as a {"credit card" if card else "bank account"}, but nothing printed shows that. If it is the other kind, money in and money out change places.', [], account=a.get('account'))
 
     def whose(self):
         sm, tx = self.sm, self.tx
@@ -914,6 +943,23 @@ class _Look:
                     nos.setdefault(m[1][-4:], (pi, l['t']))
         if len(nos) > 1 and not accts:
             self.doubt('account', 'More than one account or card number is printed (ending %s), and all rows were read as one account.' % ' and '.join(sorted(nos)[:4]), [], None)
+        # a balance to start from, printed among the rows of one account: another account or another statement begins there
+        own = collections.defaultdict(list)
+        for i, t in self.spot.items():
+            own[tx[i].get('account') if accts else None].append((t.page, t.line, i))
+        from_ = {a.get('account') if accts else None: a.get('openingBalance') for a in accts or [sm]}
+        for acc, at in own.items():
+            at.sort()
+            for (p1, l1, h), (p2, l2, i) in zip(at, at[1:]):
+                closed = bool(p1 != p2 and tx[h].get('date') and tx[i].get('date') and tx[i]['date'] < tx[h]['date'])      # the dates start again
+                for pi in range(p1, p2 + 1):
+                    for li in range(l1 + 1 if pi == p1 else 0, l2 if pi == p2 else len(self.lines[pi])):
+                        l, m = self.lines[pi][li], _OPENS.search(self.lines[pi][li]['t'])
+                        closed = closed or bool(re.search(r'\b(closing|ending|new)\s+balance\b', l['t'], re.I))
+                        # "brought forward" at the top of the next page only carries the sum over, unless a closing balance came before it or the dates start again
+                        same = lambda t: round(abs(from_.get(acc) or -1) * 100) in t.vals      # the account's own opening balance, printed once more
+                        if m and self.at[pi, li] and not any(map(same, self.at[pi, li])) and (closed or p1 == p2 or 'forward' not in m[0].lower()) and not any(d['kind'] == 'account' and d.get('account') == acc for d in self.doubts):
+                            self.doubt('account', f'"{l["t"][:80]}" is printed among the rows, so another account or another statement may begin there.', [], None, account=acc)
         cur = sm.get('currency')
         used = collections.Counter(t.cur for t in self.spot.values() if t.cur)
         for i, t in self.spot.items():
@@ -1084,8 +1130,13 @@ def check(pages, res, ocr_pages=(), pictures=()):
         top, end = min((s.y for s in t), default=0), max((s.y for s in t), default=1e9)
         if k._sure():
             break       # the printed balances leave no room for another row
-        if pi not in k.ocr and y1 > top - 12 and (y0 < end + 40 or not t) and x1 - x0 > 120:
-            k.doubt('compare', 'Part of this page is a picture, which we could not read. Look for rows inside it.', k.rows_of(pi), pi + 1, picture=True)
+        here = next((d for d in k.doubts if d['kind'] == 'compare' and d['page'] == pi + 1), None)
+        # a page that is compared anyway: say so of any picture below its headings; otherwise only of one next to the rows
+        if pi not in k.ocr and y1 > top - 12 and (here or y0 < end + 40 or not t) and x1 - x0 > 120 and not (here and here.get('picture')):
+            if here:
+                here['text'] += ' Part of this page is a picture, which we could not read: look inside it for rows, because none of those are in the table.'; here['picture'] = True
+            else:
+                k.doubt('compare', 'Part of this page is a picture, which we could not read. Look for rows inside it.', k.rows_of(pi), pi + 1, picture=True)
     good = [p['ok'] for p in k.proof.values()]
     if all(good):
         k.facts.append('Printed totals match' if set(good) == {'totals'} else 'Printed balances match')
