@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Checks for build.py with made-up readings."""
+import importlib.util, os, sys
+sys.dont_write_bytecode = True
+H = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location("build", os.path.join(H, "build.py")); b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
+G, L = "greenhouse:a", "lever:b"
+ms = lambda s: int(b.dt.datetime.fromisoformat(s).timestamp() * 1000)
+g = lambda i, t, title="Job", url="https://x.example/1", c="Acme Job Board": [G, i, c, title, "Oslo", t, url]
+l = lambda i, t: [L, i, "Bee", "Lever " + i, "", ms(t), "https://jobs.lever.co/b/" + i]
+in1, before, after = g("in1", "2026-12-25T00:00:00-05:00"), g("before", "2026-12-24T23:59:59-05:00"), g("after", "2026-12-25T21:00:00-08:00")
+in2 = g("in2", "2026-12-25T23:59:00-05:00", '<b>&"')
+old, made, waited, latecomer = l("old", "2026-11-01T00:00:00+00:00"), l("made", "2026-12-25T12:00:00+00:00"), l("waited", "2026-12-01T12:00:00+00:00"), l("latecomer", "2026-12-25T12:00:00+00:00")
+s = lambda at, jobs, read=(G, L): {"at": at, "read": list(read), "jobs": jobs}
+snaps = [s("2026-12-25T04:45:00Z", [before, old]), s("2026-12-25T18:00:00Z", [before, old, in1, made, waited]), s("2026-12-26T05:30:00Z", [before, old, in2, made, after]), s("2026-12-26T09:00:00Z", [before, old, in2, after, latecomer])]
+p = {x["id"].split("/")[1]: x for x in b.choose(snaps, "2026-12-25")}
+assert set(p) == {"in1", "in2", "made", "waited"}, set(p)       # in1 was closed again the same day and is still found
+assert not p["in1"]["open"] and p["in2"]["open"] and not p["made"]["open"] and p["waited"]["time"] is None and p["in1"]["company"] == "Acme"
+assert "waited" not in {x["id"].split("/")[1] for x in b.choose([s("2026-12-25T04:45:00Z", [old], [G])] + snaps[1:], "2026-12-25")}  # its board wasn't read before the day
+assert all(x["open"] for x in b.choose(snaps[:3] + [s("2026-12-26T09:00:00Z", [], [])], "2026-12-25"))
+assert not b.choose([s("2026-12-25T18:00:00Z", [g("x", "2026-12-25T12:00:00-05:00", url="javascript:alert(1)"), g("t", "2026-12-25T12:00:00-05:00", "Test Job")])], "2026-12-25")
+with open(os.path.join(H, "page.txt"), encoding="utf-8") as f: t = f.read()
+made, posts, firms = b.make(snaps, "2026-12-25", {G + "/in2": "Why & how"}, t)
+page = made["index.html"]
+assert "{{" not in page and "2 companies posted a job on Christmas Day" in page and "&lt;b&gt;" in page and "<b>&" not in page.split("<main")[1].replace("<b>&lt;", "") and page.count("<circle") == 3 and "Why &amp; how" in page and "closed since" in page
+assert "scheduled" in page and "Ashby" not in page and "/visits.js" in page and "Rentley" in page
+assert made["jobs-posted-2026-12-25.csv"].count("\n") == 5
+print("all good")
