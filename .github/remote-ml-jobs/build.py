@@ -21,10 +21,10 @@ REMOTE = re.compile(r"\bremote\b|anywhere|\bdistributed\b", re.I)
 NOT_REMOTE = re.compile(r"\b(?:not|non|no)[ -]remote\b|\bin[ -]?office\b", re.I)
 LABEL = re.compile(r"\bAI[- ](?:first|natives?|enabled|focus(?:ed)?)\b", re.I)  # "Payroll Specialist (AI First)" is a payroll job
 # DBT is also a kind of therapy
-DATA = re.compile(r"\bdata (?:engineer|analy|scien|architect|platform|infra|warehous|model|governance|quality|pipeline|integration|migration|lake|operations)|\banalytics?\b|business intelligence|\bBI\b|\bETL\b|^(?!.*(?:therap|psycholog|counsel|licensed)).*\bdbt\b|\bbig data\b", re.I)
-SECURITY = re.compile(r"\bsecurity\b|\bcyber|\bappsec\b|\binfosec\b|\b(?:dev)?secops\b|\bIAM\b|identity (?:and|&) access|\bred team|\bpen(?:etration)?[ -]?test|\bthreats?\b|\bvulnerabilit|\bdetection (?:engineer|(?:and|&) response)|\bincident respon|\bSOC (?:analyst|engineer|manager|lead)|\bGRC\b|\btrust (?:and|&) safety\b|\bmalware\b|\bbot detection\b", re.I)
+DATA = re.compile(r"\bdata (?:engineer|analy|scien|architect|platform|infra|warehous|model|governance|quality|pipeline|integration|migration|lake|operations|visuali[sz])|\b(?:head|director|vp) of data(?! cent)\b|\btableau\b|\banalytics?\b|business intelligence|\bBI\b|\bETL\b|^(?!.*(?:therap|psycholog|counsel|licensed)).*\bdbt\b|\bbig data\b", re.I)
+SECURITY = re.compile(r"\bsecurity\b|\bcyber|\bappsec\b|\binfosec\b|\b(?:dev)?secops\b|\bIAM\b|identity (?:and|&) access|\bred team|\bpen(?:etration)?[ -]?test|\bthreats?\b|\bvulnerabilit|\bdetection (?:engineer|(?:and|&) response)|\bincident respon|\bSOC (?:tier \d |L\d )?(?:analyst|engineer|manager|lead)|\bSIEM\b|\bGRC\b|\btrust (?:and|&) safety\b|\bmalware\b|\bbot detection\b", re.I)
 # the word is there, the work isn't
-NOT_SECURITY = re.compile(r"\bsecurity clearance\b|\b(?:national|homeland|social|food) security\b|\bsecurity (?:guard|officer|deposit|master)\b", re.I)
+NOT_SECURITY = re.compile(r"\bsecurity clearance\b|\b(?:national|homeland|social|food) security\b|\bsecurity (?:guard|deposit|master)\b|^(?!.*\b(?:information|systems?|cyber\w*|chief)\b).*\bsecurity officer\b", re.I)
 AGENT = "rentley-remote-ml-jobs"
 # Lever doesn't give a company's name, so an address that doesn't read as one gets it here
 NAMES = {"lever:" + k: v for k, v in {
