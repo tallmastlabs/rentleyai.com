@@ -1,7 +1,8 @@
 // Bank statement converter that runs entirely in the browser.
 // pdf.js reads the PDF, tesseract.js OCRs scanned pages, and the same Python parser the API uses
 // (bankparse.py, export.py) runs in Pyodide. The file is never uploaded anywhere.
-import { pageWords, textChars } from './words.js';
+import { pageWords, pagePictures, textChars } from './words.js?v=20261224f';
+import * as review from './review.js?v=20261224f';
 
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs';
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs';
@@ -32,13 +33,14 @@ async function loadPyOnce(say) {
   say('Loading the converter (first time only, about 10 MB, then cached)...');
   if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
   const py = await loadPyodide({ indexURL: PYODIDE });
-  const [a, b] = await Promise.all(['py/bankparse.py?v=20261224e', 'py/export.py?v=20261224e'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
+  const [a, b, c] = await Promise.all(['py/bankparse.py?v=20261224f', 'py/export.py?v=20261224f', 'py/proof.py?v=20261224f'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
   py.FS.mkdirTree('/rentley');
   py.FS.writeFile('/rentley/bankparse.py', a);
   py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
+  py.FS.writeFile('/rentley/proof.py', c);
   await py.runPythonAsync(`
 import sys, json; sys.path.insert(0, '/rentley')
-import bankparse, export
+import bankparse, export, proof
 def run(js):
     d = json.loads(js)
     pages = [[bankparse.Word(w['x0'], w['y0'], w['x1'], w['y1'], w['t']) for w in p] for p in d['pages']]
@@ -48,6 +50,15 @@ def run(js):
         return r
     r = bankparse.with_readings(parse)
     return json.dumps(r)
+_src = {}
+def source(name, js):
+    d = json.loads(js)
+    _src[name] = ([[bankparse.Word(w['x0'], w['y0'], w['x1'], w['y1'], w['t']) for w in p] for p in d['pages']], d['ocr'], d['pictures'])
+def look(name, js, before):
+    r = json.loads(js)
+    if before:
+        proof.recount(r, json.loads(before))
+    return json.dumps({'r': r, **proof.check(_src[name][0], r, _src[name][1], _src[name][2])})
 `);
   return py;
 }
@@ -240,13 +251,14 @@ async function convert(file, live, open) {
   const say = (m) => { if (live()) status(m); };
   const doc = file.images ? await imageDoc(file.images) : await openPdf(file, live);
   open.push(doc);
-  const pages = [], ocr = [];
+  const pages = [], ocr = [], pictures = [];
   for (let i = 1; i <= doc.numPages; i++) {
     say(`${file.name}: reading page ${i} of ${doc.numPages}...`);
     if (!live()) return null;
     const page = await doc.getPage(i);
     let ws = await pageWords(page);
     if (textChars(ws) < 40) { say(`${file.name}: page ${i} is scanned, running OCR in your browser...`); ws = await ocrPage(page, 300, 'best', say); ocr.push(i - 1); }
+    else pictures.push(...(await pagePictures(page)).map((b) => [i - 1, ...b]));
     pages.push(ws);
   }
   const width = (await doc.getPage(1)).getViewport({ scale: 1 }).width;
@@ -256,9 +268,10 @@ async function convert(file, live, open) {
   // a text statement with picture pages (check images): if the text pages reconcile alone, the OCR rows were noise
   if (ocr.length && ocr.length < pages.length && unsure(r.summary)) {
     const r2 = parse(p, { pages: pages.map((w, i) => (ocr.includes(i) ? [] : w)), width, ocr: [] });
-    if (r2.summary.reconciled === true && r2.transactions.length) { r2.summary.imagePagesIgnored = ocr.length; return { r: r2 }; }
+    if (r2.summary.reconciled === true && r2.transactions.length) { r2.summary.imagePagesIgnored = ocr.length; return { r: r2, src: { doc, pages: pages.map((w, i) => (ocr.includes(i) ? [] : w)), ocr: [], pictures: [...pictures, ...ocr.map((i) => [i, 0, 0, 9999, 9999])] } }; }
   }
-  if (!ocr.length || !unsure(r.summary)) return { r };
+  const src = { doc, pages, ocr, pictures };
+  if (!ocr.length || !unsure(r.summary)) return { r, src };
   const again = async (going, tell) => {
     let noFast = false; // the second model could not be loaded: skip its checks, still do the others
     for (const [k, [dpi, kind]] of REREADS.entries()) {
@@ -277,16 +290,36 @@ async function convert(file, live, open) {
         if (!going()) return null;
       }
       const r2 = parse(p, { pages: alt, width, ocr });
-      if (r2.summary.reconciled === true && r2.transactions.length) { r2.summary.ocrRetried = dpi; return r2; }
+      if (r2.summary.reconciled === true && r2.transactions.length) { r2.summary.ocrRetried = dpi; src.pages = alt; return r2; }
     }
     return null;
   };
-  return { r, again };
+  return { r, again, src };
 }
+
+// The second look: py/proof.py compares the rows with the words of the page, and review.js asks about whatever it can't show.
+let named = 0;
+function look(x) {
+  if (!x.src.name) { x.src.name = `f${++named}`; py.globals.get('source')(x.src.name, JSON.stringify({ pages: x.src.pages, ocr: x.src.ocr, pictures: x.src.pictures })); }
+  const got = JSON.parse(py.globals.get('look')(x.src.name, JSON.stringify(x.r), x.changed ? JSON.stringify(x.before) : ''));
+  x.r = got.r;
+  review.take(x, got);
+}
+// Files read by the page pack's server are opened here too: the second look and the pictures of the pages need the pages themselves.
+async function sourceOf(doc) {
+  const pages = [], ocr = [], pictures = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i), ws = await pageWords(page);
+    if (textChars(ws) < 40) { ocr.push(i - 1); pages.push([]); } else { pages.push(ws); pictures.push(...(await pagePictures(page)).map((b) => [i - 1, ...b])); }
+  }
+  return { doc, pages, ocr, pictures };
+}
+// Nothing can be saved before every question is answered and every page that had to be compared was
+const held = (x) => !x.error && (asking(x) || x.checking || (x.r.transactions.length > 0 && review.waiting(x)));
 
 const money = (v) => (v === null || v === undefined ? '' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 // rows we changed or flagged while reading a scan; QuickBooks, Xero and OFX files have no column for that note
-const noted = (r) => r.transactions.filter((t) => t.note).length;
+const noted = (r) => r.transactions.filter((t) => t.note && !t.byHand).length;
 // the balances agree, but the statement also prints totals for money in or out and those differ
 const offTotals = (s) => s.reconciled === true && s.printedTotalsCheck === 'mismatch';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -311,7 +344,11 @@ function mix(x) {
 }
 function settle(x, reading) {
   if (reading) { x.r = reading; x.base = reading.summary.readings ? reading : null; }
-  if (!x.base) return;
+  if (x.base) answer(x);
+  // from here on x.r is a copy of its own that the visitor may correct
+  if (!asking(x) && !x.checking && x.r.transactions.length) { review.start(x); look(x); }
+}
+function answer(x) {
   if (!x.picks || x.picks.length !== parts(x).length) x.picks = parts(x).map(() => null);
   if (asking(x)) { x.r = x.base; return; }
   const from = x.base.summary, pick = mix(x);
@@ -369,43 +406,105 @@ $('#results').addEventListener('click', (e) => {
   if (next) next.focus();
 });
 
+// Answers and corrections of the second look
+function changed(x, focus) {
+  if (x.saved && !results.again) results.again = 'You changed something after you saved: download again below.';
+  results.rev = (results.rev || 0) + 1;
+  render();
+  if (results.report) results.report();
+  const el = focus && $(focus);
+  if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); }
+}
+$('#results').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rev]');
+  if (!b) return;
+  const [, n, what, id] = b.dataset.rev.match(/^(\d+),(\w+),(.*)$/s), x = results[n];
+  if (what === 'leave') { x.out = !x.out; changed(x); return; }
+  if (!review.act(x, what, id)) return;
+  const editing = x.edit != null;
+  if (!['edit', 'cancel', 'add', 'first', 'missing'].includes(what)) look(x);
+  changed(x, editing ? `form[data-fix^="${n},"] input` : `#file${n} .ask button, #file${n}`);
+});
+$('#results').addEventListener('submit', (e) => {
+  const f = e.target.closest('form[data-fix]');
+  if (!f) return;
+  e.preventDefault();
+  const [n, k] = f.dataset.fix.split(','), x = results[n], wrong = review.fix(x, k, f), p = f.querySelector('.bad');
+  if (wrong) { p.textContent = wrong; p.hidden = false; return; }
+  look(x);
+  changed(x, `#file${n} .ask button, #file${n}`);
+});
+// The pictures of the pages, drawn when they come into view and kept for the next time the list is drawn
+async function picture(x, page) {
+  const all = x.pics = x.pics || {};
+  if (!all[page]) all[page] = (async () => {
+    const p = await x.src.doc.getPage(page), one = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: Math.min(2.5, 1500 / one.width) });
+    const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    await draw(() => p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise);
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+    return { url: URL.createObjectURL(blob), w: c.width, h: c.height };
+  })().then((got) => { all[page].got = got; return got; }, (e) => { delete all[page]; throw e; });
+  return all[page];
+}
+const showPicture = (el, x, page) => {
+  const put = (g) => { const i = new Image(g.w, g.h); i.src = g.url; i.alt = `Page ${page} of ${x.name}`; el.replaceChildren(i); };
+  const kept = x.pics && x.pics[page] && x.pics[page].got;
+  if (kept) put(kept);
+  else picture(x, page).then(put, (e) => { console.warn(e); el.textContent = 'This page could not be drawn. Open your statement and compare it there.'; });
+};
+const near = 'IntersectionObserver' in window ? new IntersectionObserver((list) => list.forEach((i) => { if (i.isIntersecting) { near.unobserve(i.target); i.target.go(); } }), { rootMargin: '600px' }) : { observe: (el) => el.go(), disconnect() {} };
+function pictures() {
+  near.disconnect();
+  for (const el of document.querySelectorAll('#results [data-page]')) {
+    const [n, page] = el.dataset.page.split(',').map(Number), x = results[n];
+    if (!x.src || !x.src.doc) continue;
+    if (el.tagName === 'DETAILS') { const d = el, box = d.querySelector('.pic'); d.addEventListener('toggle', () => { if (d.open) { (x.seen = x.seen || new Set()).add(page); showPicture(box, x, page); } else if (x.seen) x.seen.delete(page); }); if (x.seen && x.seen.has(page)) d.open = true; } else if (x.pics && x.pics[page] && x.pics[page].got) showPicture(el, x, page); else { el.go = () => showPicture(el, x, page); near.observe(el); }
+  }
+}
+// closes the documents and pictures of files that are no longer on the page
+function letGo(list) {
+  for (const x of list) {
+    if (x.src && x.src.doc) Promise.resolve(x.src.doc.destroy()).catch(() => {});
+    if (x.src && x.src.name && py) py.runPython(`_src.pop('${x.src.name}', None)`);
+    for (const p of Object.values(x.pics || {})) p.then((g) => URL.revokeObjectURL(g.url), () => {});
+  }
+}
+
 function render() {
-  const box = $('#results');
-  const at = [...box.querySelectorAll('.wrap')].map((w) => [w.scrollLeft, w.scrollTop]);
+  const box = $('#results'), down = window.scrollY;
+  const at = [...box.querySelectorAll('.wrap, .pic')].map((w) => [w.scrollLeft, w.scrollTop]);
   box.innerHTML = '';
   for (const [n, x] of results.entries()) {
     const { name, r, checking, error } = x, ask = asking(x);
     if (error) { box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3><p class="bad">Not converted. ${esc(error)}</p></section>`); continue; }
     const s = r.summary;
-    const badge = checking ? `<span class="bad">First reading, not checked yet: ${s.reconciled === false ? "the rows don't add up to the printed balances or totals" : 'one of the printed balances could not be read'}. We are reading the scan again and will update this if a reading adds up.</span>`
-      : s.reconciled === true ? (s.accounts ? `<span class="ok">Each of the ${s.accounts.length || s.accounts} ${s.sectionKind === 'periods' ? 'statements in this file' : 'accounts'} reconciled to the penny</span>` : s.openingBalance == null ? '<span class="ok">Matches the printed totals to the penny</span>' : '<span class="ok">Reconciled to the penny</span>')
-      : s.reconciled === false && !s.rowsFailingBalanceCheck && s.openingBalance == null && s.closingBalance == null ? `<span class="bad">Does not reconcile: the rows don't add up to the printed totals for money in and out.</span>`
-      : s.reconciled === false && !s.rowsFailingBalanceCheck ? `<span class="bad">Does not reconcile: ${r.transactions.some((t) => t.balanceCheck === 'ok') ? 'the rows match their printed balances, but they' : 'the rows'} don't reach the closing balance${s.difference ? ` (off by ${money(s.difference)})` : ''}. A row may be missing or misread, money in and money out may be mixed up, or the statement shows only part of the period.</span>`
-      : s.reconciled === false ? `<span class="bad">Does not reconcile: ${s.rowsFailingBalanceCheck} row(s) disagree with the printed balance${s.difference ? `, off by ${money(s.difference)}` : ''}. Red rows below.</span>`
-      : s.signUnsure ? `<span class="bad">${esc(s.reconcileNote)}</span>`
-      : s.ocrPages && (s.openingBalance == null) !== (s.closingBalance == null) ? '<span class="bad">Could not read both the opening and closing balance on this scan, so the rows could not be checked. Compare them with the statement before importing.</span>'
-      : (s.ocrPages ? '<span class="bad">No balances or totals printed, so the rows from this scan could not be checked. Compare them with the statement before importing.</span>' : '<span class="mut">No opening/closing balance printed, so no total check</span>');
+    const todo = ask || checking ? 0 : review.open(x).length, bare = !(x.facts || []).some((f) => /^Printed/.test(f));
+    const badge = checking ? `<span class="bad">First reading, not checked yet: ${s.reconciled === false ? "the rows don't add up to the printed balances or totals" : 'one of the printed balances could not be read'}. We are reading the scan again and will show the questions when that is done.</span>`
+      : (s.reconciled === false ? `<span class="bad">The rows don't add up to the printed balances or totals${s.difference ? ` (off by ${money(s.difference)})` : ''}.</span> ` : bare ? '<span class="bad">Nothing printed on it proves the sum of its rows.</span> ' : '')
+        + (todo ? `<span class="bad">${todo} thing${todo > 1 ? 's' : ''} to look at before you can save.</span>` : `<span class="ok">${esc(review.facts(x).join('. '))}${review.facts(x).length ? '.' : ''}</span>`);
     if (ask) {
       // no money in or out yet: that is what the answer decides
       const plain = r.transactions.map((t) => `<tr><td>${esc(t.date)}</td><td>${esc(t.description)}</td><td class="n">${money(t.amount == null ? null : Math.abs(t.amount))}</td></tr>`).join('');
-      box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3>
+      box.insertAdjacentHTML('beforeend', `<section class="res" id="file${n}" tabindex="-1"><h3>${esc(name)}</h3>
 <p>${s.transactions} transactions, ${esc(s.firstDate || '?')} to ${esc(s.lastDate || '?')}, ${s.pages} page(s)${s.ocrPages ? `, ${s.ocrPages} scanned` : ''}. Answer below to fill in money in and money out.</p>
 ${question(x, n)}
 <div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Amount</th></tr>${plain}</table></div></section>`);
       continue;
     }
-    const rows = r.transactions.map((t) => `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}</td><td class="n">${money(t.debit)}</td><td class="n">${money(t.credit)}</td><td class="n">${money(t.balance)}</td></tr>`).join('');
+    if (x.out) { box.insertAdjacentHTML('beforeend', `<section class="res" id="file${n}" tabindex="-1"><h3>${esc(name)}</h3><p>Left out: it won't be in what you save. <button class="btn alt" data-rev="${n},leave,">Take it back in</button></p></section>`); continue; }
     const k = noted(r);
-    const care = (s.dateOrderUnsure ? `<br><span class="bad">This statement doesn't show whether its dates put the day or the month first. We read them ${s.dayFirstDates ? 'day' : 'month'} first: check the dates.</span>` : '')
-      + (offTotals(s) ? `<br><span class="bad">The printed totals for money in or out differ from the rows below${s.openingBalance == null ? '' : `, although the balances agree`}. Compare them with your statement.</span>` : '')
+    const care = (offTotals(s) ? `<br><span class="bad">The printed totals for money in or out differ from the rows below. Compare them with your statement.</span>` : '')
       + (k ? `<br><span class="bad">We changed or flagged ${k} row${k > 1 ? 's' : ''} while reading this file. Compare ${k > 1 ? 'them' : 'it'} with your statement: look for the grey notes below.</span>` : '')
-      + (s.ocrPages && s.reconciled === true ? '<br><span class="mut">Adding up checks the amounts, not the dates, and it can miss pending items that cancel out. Compare the dates with your scan.</span>' : '');
-    box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3>
-<p>${s.transactions} transactions, ${esc(s.firstDate || '?')} to ${esc(s.lastDate || '?')}, ${s.pages} page(s)${s.ocrPages ? `, ${s.ocrPages} scanned` : ''}. ${s.openingBalance == null && s.closingBalance == null ? '' : `Opening ${money(s.openingBalance)} · `}in ${money(s.totalCredits)} · out ${money(s.totalDebits)}${s.openingBalance == null && s.closingBalance == null ? '' : ` · closing ${money(s.closingBalance)}`}. ${badge}${s.accounts && s.reconcileNote && /not read/.test(s.reconcileNote) ? ` <span class="mut">${esc(s.reconcileNote.split(". ").slice(1).join(". "))}</span>` : ""}${s.datesToCheck ? ` <span class="bad">${s.datesToCheck} date(s) look out of place next to the rows around them; see the notes.</span>` : ""}${care}</p>
-${question(x, n)}<div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th><th class="n">Balance</th></tr>${rows}</table></div></section>`);
+      + (checking || !r.transactions.length ? '' : '<br><span class="mut">Matching balances prove the amounts together, not every date and description. If a row is wrong, press Edit beside it.</span>');
+    const plain = checking || !r.transactions.length, both = s.openingBalance == null && s.closingBalance == null;
+    box.insertAdjacentHTML('beforeend', `<section class="res" id="file${n}" tabindex="-1"><h3>${esc(name)}</h3>
+<p>${s.transactions} transactions, ${esc(s.firstDate || '?')} to ${esc(s.lastDate || '?')}, ${s.pages} page(s)${s.ocrPages ? `, ${s.ocrPages} scanned` : ''}. ${both ? '' : `Opening ${money(s.openingBalance)} · `}in ${money(s.totalCredits)} · out ${money(s.totalDebits)}${both ? '' : ` · closing ${money(s.closingBalance)}`}. ${r.transactions.length ? badge : ''}${care}</p>
+${question(x, n)}${plain ? '' : review.questions(x, n)}${results.length > 1 && todo ? `<p><button class="btn alt" data-rev="${n},leave,">Leave this file out</button></p>` : ''}${plain ? `<div class="wrap"><table>${review.HEAD}${r.transactions.map((t) => review.row(x, n, t, '', true)).join('')}</table></div>` : review.table(x, n)}</section>`);
   }
-  box.querySelectorAll('.wrap').forEach((w, i) => { if (at[i]) [w.scrollLeft, w.scrollTop] = at[i]; });
-  $('#downloads').hidden = results.some(asking) || !results.some((x) => x.r.transactions.length);
+  pictures();
+  box.querySelectorAll('.wrap, .pic').forEach((w, i) => { if (at[i]) [w.scrollLeft, w.scrollTop] = at[i]; });
+  if (down) window.scrollTo(0, down);
+  $('#downloads').hidden = results.some(held) || !results.some((x) => !x.out && x.r.transactions.length);
   offerHelp(false);
 }
 
@@ -436,14 +535,17 @@ async function download(fmt) {
   const mine = results; // choosing new files replaces this list: then an export still waiting to start is dropped
   const p = await loadPy();
   if (fmt === 'xlsx' && !xlReady) { status('Loading the Excel writer (first time only)...'); await loadXl(); }
-  if (mine !== results || results.some(asking)) return;
-  const ok = results.filter((x) => x.r.transactions.length);
+  if (mine !== results) return;
+  // once more on the rows exactly as they are about to be saved
+  results.forEach((x) => { if (!x.error && !x.out && !asking(x) && !x.checking && x.r.transactions.length && x.edit == null) look(x); });
+  if (results.some(held)) { render(); return; }
+  const ok = results.filter((x) => !x.out && x.r.transactions.length);
   if (!ok.length) return;
   const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';
   const unfinished = () => (mine.left ? ` ${mine.left === 1 ? 'One more file is' : `${mine.left} more files are`} still being read and not in it.` : '')
     + (mine.some((x) => x.checking) ? ' This is the first reading: the scan is still being checked.' : '');
   const early = unfinished(), rev = mine.rev;
-  p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, x.r])));
+  p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, { ...x.r, summary: { ...x.r.summary, checks: review.facts(x) } }])));
   const call = {
     xlsx: 'export.to_xlsx([(n, r) for n, r in json.loads(_files)])',
     csv: 'export.to_csv(json.loads(_files))',
@@ -565,6 +667,7 @@ async function convertAll(files, open, job) {
   const imgs = files.filter(isImage).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   files = files.filter((f) => !isImage(f));
   if (imgs.length) files.push({ name: imgs.length === 1 ? imgs[0].name : `${imgs.length} photos (${imgs[0].name} to ${imgs[imgs.length - 1].name})`, images: imgs });
+  letGo(results);
   results = [];
   // decided once for all the files of a run: ticking the box halfway never uploads the rest, unticking it stops uploads
   const server = usedServer = !!packOn();
@@ -575,8 +678,15 @@ async function convertAll(files, open, job) {
   for (const f of files) {
     const read = async () => {
       if (!server || f.images || !packOn()) return convert(f, live, open);
-      await (await openPdf(f, live, true)).destroy();
-      return live() ? (packOn() ? { r: await serverConvert(f, live) } : convert(f, live, open)) : null;
+      const doc = await openPdf(f, live, true);
+      open.push(doc);
+      if (!live()) return null;
+      if (!packOn()) return convert(f, live, open);
+      const r = await serverConvert(f, live);
+      await loadPy();
+      const src = await sourceOf(doc);
+      if (r.summary.imagePagesIgnored) { src.pictures.push(...src.ocr.map((i) => [i, 0, 0, 9999, 9999])); src.ocr = []; }
+      return { r, src };
     };
     const had = open.length;
     try {
@@ -593,15 +703,16 @@ async function convertAll(files, open, job) {
         got = await read();
       }
       if (!live()) return;
-      const { r, again } = got;
-      if (!again) open.splice(had).forEach((d) => Promise.resolve(d.destroy()).catch(() => {}));
+      const { r, again, src } = got;
+      // the page's pictures stay available: this document is closed when other files are chosen
+      for (const d of open.splice(had)) if (d !== src.doc) Promise.resolve(d.destroy()).catch(() => {});
       const parts = f.images || [f], hashes = [];
       for (const p of parts) hashes.push(await sha256Hex(p));
       const source = { sourceBytes: parts.reduce((k, p) => k + p.size, 0), sourceSha256: hashes.every(Boolean) ? hashes.join(' ') : null };
       if (!live()) return;
       const stamp = (x) => { Object.assign(x.summary, { convertedAt: new Date().toISOString().slice(0, 19) + 'Z' }, source); return x; };
       results.left--;
-      const x = { name: f.name, again, stamp, checking: !!again };
+      const x = { name: f.name, again, stamp, checking: !!again, src };
       settle(x, stamp(r)); results.push(x);
       if (results.saved && r.transactions.length) results.again = MORE;
       render();
@@ -624,7 +735,7 @@ async function convertAll(files, open, job) {
     // the first reading is on the page with its downloads; keep checking the scan behind it
     const n1 = count();
     if (n1) { ev('bsc-converted'); counted = true; }
-    (results.report = () => status(n1 ? `First reading: ${n1} transactions. ${results.some(asking) ? 'Answer the question below to save them' : 'You can download now'}, but ${todo.length > 1 ? `${todo.length} scans aren't` : "the scan isn't"} checked yet.${results.again && ` ${results.again}`}` : 'The first reading found no transactions.'))();
+    (results.report = () => status(n1 ? `First reading: ${n1} transactions. ${todo.length > 1 ? `${todo.length} scans don't` : "The scan doesn't"} add up yet, so we are reading ${todo.length > 1 ? 'them' : 'it'} again. You can save when that is done.` : 'The first reading found no transactions.'))();
     let stopped = false, stop;
     const halt = new Promise((ok) => { stop = () => { stopped = true; ok(); }; });
     const going = () => live() && !stopped;
@@ -638,16 +749,16 @@ async function convertAll(files, open, job) {
         if (better) {
           if (x.saved && x.r.transactions.length) results.again = 'A later reading of your scan adds up and replaced the one you saved: download it again below.';
           else if (results.saved) results.again = MORE;
-          settle(x, x.stamp(better));
         }
-        x.checking = false;
+        x.checking = false; x.again = null;
+        settle(x, better ? x.stamp(better) : x.r === x.base ? x.base : x.r);
         render();
       }
     })();
     await Promise.race([checks, halt]);
     if (!live()) return;
     showCheck('');
-    todo.forEach((x) => { x.checking = false; x.again = null; });
+    todo.forEach((x) => { if (x.checking) { x.checking = false; x.again = null; settle(x); } });
     render();
   }
   const n = count();
@@ -685,14 +796,22 @@ function report(n, failed) {
     see();
     return;
   }
-  window.rentleyBankResults = results;
-  if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
+  const wait = results.filter((x) => held(x)).reduce((k, x) => k + Math.max(1, review.open(x).length), 0);
+  if (wait) {
+    status(`${n} transactions read. ${wait === 1 ? 'One thing' : `${wait} things`} to look at before you can save.${lost}`);
+    const a = document.createElement('a'); a.href = '#results'; a.textContent = 'Go to the first one';
+    a.addEventListener('click', (e) => { const el = $('#results .ask, #results .side .btn'); if (el) { e.preventDefault(); el.scrollIntoView({ block: 'center' }); } });
+    $('#status').append(' ', a, '.');
+    return;
+  }
+  const got = results.filter((x) => !x.error && !x.out);
+  n = got.reduce((k, x) => k + x.r.transactions.length, 0);
+  window.rentleyBankResults = got;
+  if (n && window.rentleyAfterBank) window.rentleyAfterBank(got);
   // the verdict and the rows sit under the download notes, a long way down on a phone, so say it here too
-  const got = results.filter((x) => !x.error), sums = got.map((x) => x.r.summary.reconciled);
-  const verdict = got.some((x) => offTotals(x.r.summary)) ? (got.length > 1 ? ' At least one file prints totals that differ from its rows: see the red note below.' : " They add up to the printed balances, but the printed totals for money in or out differ. Compare them with your statement.")
-    : sums.every((v) => v === true) ? ' They add up to the printed balances or totals.'
-    : sums.includes(false) ? (got.length > 1 ? " At least one file doesn't add up to its printed balances or totals." : " They don't add up to the printed balances or totals.")
-    : got.length > 1 ? " Some files couldn't be checked against printed balances." : " They couldn't be checked against printed balances.";
+  const sums = got.map((x) => x.r.summary.reconciled), proven = got.every((x) => (x.facts || []).some((f) => /^Printed/.test(f)));
+  const verdict = sums.includes(false) ? (got.length > 1 ? " At least one file doesn't add up to its printed balances or totals." : " They don't add up to the printed balances or totals.")
+    : proven ? ' They add up to the printed balances or totals.' : got.length > 1 ? " Some files print nothing that proves their sum: you compared their pages." : ' The statement prints nothing that proves their sum: you compared its pages.';
   status(n ? `Done: ${n} transactions.${verdict} ${results.again || 'Pick a format below.'}${lost}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
   if (n) see();
 }

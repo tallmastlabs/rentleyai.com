@@ -1,0 +1,115 @@
+"""Lasting tests for the second look (py/proof.py): wrong readings that add up must be stopped, right ones must pass, and a
+correction must be counted again. All statements are invented. Usage: python3 second_look.py. Exit code 1 when one fails."""
+import copy, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'py'))
+import bankparse as b, proof
+W = 5.0
+
+
+def page(rows):
+    ws, y = [], 60
+    for r in rows:
+        for x, t in [(40, r)] if isinstance(r, str) else r:
+            if x < 0:
+                x = -x - len(t) * W         # negative x = right edge
+            for w in t.split(' '):
+                ws.append(b.Word(x, y, x + len(w) * W, y + 9, w)); x += (len(w) + 0.6) * W
+        y += 14
+    return ws
+
+
+D, X, A, B, C = 40, 110, -380, -460, -540
+YR = 'Statement Period: 03/01/2026 to 03/31/2026'
+head = lambda *m: [(D, 'Date'), (X, 'Description')] + list(m)
+row = lambda d, x, *m: [(D, d), (X, x)] + list(m)
+fails, n = [], 0
+
+
+def read(rows):
+    pages = [page(p) for p in (rows if isinstance(rows[0], list) and isinstance(rows[0][0], (str, list)) else [rows])]
+    r = b.with_readings(lambda k: b.parse_pages(pages, 612.0, set(), k))
+    return pages, r
+
+
+def case(name, rows, damage=None, stop=True, answer=None, kind=None, pictures=(), want=None):
+    """damage(rows of the reading) turns a right reading into the wrong one under test. want: the amounts it must hold."""
+    global n
+    n += 1
+    pages, r = read(rows)
+    if answer and r['summary'].get('readings'):
+        r = proof.mix(r, [answer] * len(r['summary']['cardOrBankParts']))
+    if damage:
+        r = copy.deepcopy(r); damage(r['transactions']); proof.recount(r, copy.deepcopy(r['summary']))
+        r['summary']['reconciled'] = True if r['summary'].get('reconciled') is not False else False
+    got = proof.check(pages, r, (), pictures)
+    kinds = [d['kind'] for d in got['doubts']]
+    if bool(kinds) != stop or kind and kind not in kinds or want and [t['amount'] for t in r['transactions']] != want:
+        fails.append(name); print('WRONG:', name, kinds, [(t['date'], t['description'], t['amount'], t['balance']) for t in r['transactions']], got['doubts'][:3])
+    return pages, r
+
+
+def turn(*which):
+    def go(t):
+        for i in which:
+            t[i]['amount'] = -t[i]['amount']
+    return go
+
+
+OUTIN = head((A, 'Paid out'), (B, 'Paid in'))
+swap = ['Current Account', YR, 'Opening Balance 500.00', OUTIN, row('03/02', 'TRANSFER TO SAVINGS', (A, '120.00')), row('03/05', 'TRANSFER FROM SAVINGS', (B, '120.00')), row('03/09', 'GROCER', (A, '20.00')), 'Closing Balance 480.00']
+case('two columns, as printed', swap, stop=False, want=[-120.0, 120.0, -20.0])
+case('two equal amounts swapped between the columns', swap, turn(0, 1), kind='way')
+
+HB = head((A, 'Amount'), (C, 'Balance'))
+twice = ['Checking Account', YR, 'Opening Balance 100.00', head((A, 'Amount')), row('03/02', 'CAFE NORTH', (A, '-8.50')), row('03/03', 'CAFE SOUTH', (A, '-8.50')), row('03/04', 'PAYROLL', (A, '200.00')), 'Closing Balance 283.00']
+case('two rows of one amount', twice, stop=False, want=[-8.5, -8.5, 200.0])
+def double(t): t[1] = {**copy.deepcopy(t[0])}
+case('one of them doubled, the other dropped', twice, double)
+def days(t): t[0]['date'], t[2]['date'] = t[2]['date'], t[0]['date']
+case('two dates swapped', twice, days, kind='date')
+def names(t): t[0]['description'], t[2]['description'] = t[2]['description'], t[0]['description']
+case('two descriptions swapped', twice, names, kind='text')
+
+left = ['VISA CREDIT CARD STATEMENT', YR, 'Credit limit 1,000.00', 'Balance represents available credit', 'Opening Balance 600.00', HB, row('03/05', 'SHOE SHOP', (A, '50.00'), (C, '650.00')), 'Closing Balance 650.00']
+case('a card whose balance is the credit that is left', left, kind='way')
+left2 = ['VISA', 'Account ending 2222', YR, 'Opening Balance 920.00', HB, row('03/04', 'PAYMENT THANK YOU', (A, '80.00'), (C, '1,000.00')), row('03/09', 'BOOK SHOP', (A, '60.00'), (C, '940.00')), row('03/31', 'LATE FEE', (A, '29.00'), (C, '911.00')), 'Closing Balance 911.00']
+case('the same without words that say so', left2, kind='type')
+case('an unsigned payment beside unsigned purchases', ['VISA CREDIT CARD STATEMENT', YR, 'Payment due date 04/20/2026', head((A, 'Amount')), row('03/04', 'PAYMENT THANK YOU', (A, '80.00')), row('03/09', 'BOOK SHOP', (A, '60.00'))])
+case('a card and a bank account read as one', ['Checking Account', YR, 'Opening Balance 835.00', 'Closing Balance 1,900.00', head((A, 'Amount')), row('03/01', 'YOGA STUDIO', (A, '-580.00')), row('03/22', 'DEPOSIT', (A, '1,645.00')), 'American Express', 'Account ending 5499',
+      'Balance brought forward 1,900.00', 'New Balance 2,130.00', head((A, 'Amount')), row('03/02', 'AUTOPAY STATEMENT BALANCE', (A, '-42.00')), row('03/12', 'DELI', (A, '272.00'))])
+case('no year printed', ['Checking Account', 'Opening Balance 100.00', head((A, 'Amount')), row('03/14', 'CAFE', (A, '-8.50')), 'Closing Balance 91.50'], kind='year')
+case('day or month first', ['Current Account', 'Statement 2026', 'Opening Balance 100.00', head((A, 'Amount')), row('03/04/2026', 'CAFE', (A, '-8.50')), row('05/04/2026', 'SHOP', (A, '-1.50')), 'Closing Balance 90.00'], kind='order')
+case('no balances and no totals', ['Checking Account', YR, head((A, 'Amount')), row('03/14', 'CAFE', (A, '-8.50')), row('03/15', 'PAYROLL', (A, '20.00'))], kind='compare')
+case('nothing shows which way money went', ['Checking Account', YR, head((A, 'Amount'), (C, 'Balance')), row('03/28', 'RETURN HOME DEPOT', (A, '77.79'), (C, '4,524.85')), 'Closing Balance 4,524.85'], kind='way')
+case('rows inside a picture of the page', ['Checking Account', YR, head((A, 'Amount')), row('03/14', 'CAFE', (A, '-8.50')), row('03/15', 'PAYROLL', (A, '20.00'))], pictures=[(0, 40, 150, 560, 400)], kind='compare')
+foreign = ['VISA CREDIT CARD STATEMENT', YR, 'Previous Balance 0.00', head((A, 'Amount')), row('03/02', 'HOTEL PARIS EUR 100.00', (A, '108.40')), row('03/09', 'CAFE', (A, '5.00')), 'New Balance 113.40']
+def euros(t): t[0]['amount'] = -100.0
+case('the foreign amount taken for the billed one', foreign, euros, kind='sum')
+def gone(t): del t[0]
+case('a row left out', twice, gone, kind='sum')
+two = ['Checking Account 1111', 'Account ending 1111', YR, 'Opening Balance 100.00', 'Closing Balance 120.00', head((A, 'Amount')), row('03/02', 'SHOP A', (A, '-30.00')), row('03/03', 'DEPOSIT', (A, '50.00')),
+       'Savings Account 2222', 'Account ending 2222', YR, 'Opening Balance 100.00', 'Closing Balance 120.00', head((A, 'Amount')), row('03/04', 'SHOP B', (A, '-30.00')), row('03/05', 'DEPOSIT', (A, '50.00'))]
+def across(t):
+    if t[0].get('account') != t[2].get('account'): t[0]['account'], t[2]['account'] = t[2]['account'], t[0]['account']
+    else: t[0]['amount'] = -31.0
+case('rows of two accounts exchanged', two, across)
+
+# the day a purchase was made is the one that is saved when a posting day is printed beside it
+n += 1
+_, r = read(['VISA CREDIT CARD STATEMENT', 'Statement Period: 12/15/2026 to 01/14/2027', 'Previous Balance 0.00', [(D, 'Trans date'), (100, 'Post date'), (170, 'Description'), (A, 'Amount')], [(D, '12/31/2026'), (100, '01/02/2027'), (170, 'SHOE SHOP'), (A, '50.00')], [(D, '01/05/2027'), (100, '01/06/2027'), (170, 'CAFE'), (A, '5.00')], 'New Balance 55.00'])
+if [t['date'] for t in r['transactions']] != ['2026-12-31', '2027-01-05']:
+    fails.append('two dates'); print('WRONG: two dates', [(t['date'], t['description']) for t in r['transactions']])
+
+# a correction is counted again, and undoing it gives the first sums back
+for name, rows in (('bank', twice), ('two columns', swap)):
+    n += 1
+    _, r = read(rows); first = copy.deepcopy(r); before = copy.deepcopy(r['summary'])
+    r['transactions'][0]['amount'] -= 1; proof.recount(r, before); off = r['summary']['reconciled']
+    r['transactions'][0]['amount'] += 1; proof.recount(r, before)
+    keys = ('reconciled', 'totalCredits', 'totalDebits', 'netChange')
+    if off is not False or any(r['summary'][k] != first['summary'][k] for k in keys):
+        fails.append('recount ' + name); print('WRONG: recount', name, off, [(first['summary'][k], r['summary'][k]) for k in keys])
+
+print(f'{n - len(fails)} of {n} second-look cases right')
+sys.exit(bool(fails))

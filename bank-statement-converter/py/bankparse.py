@@ -478,6 +478,8 @@ def _split_multi(lines, style):
     for l in lines:
         cuts = []
         seen_money = False
+        if any(re.fullmatch(r'[*^]+', w.t) for w in l):     # Chase: '1114 * ^ 06/17 1,361.06', the marks point at footnotes
+            l = [w for k, w in enumerate(l) if not (re.fullmatch(r'[*^]+', w.t) and any(_CHECK_NO.match(x.t) for x in l[max(0, k - 2):k]) and any(_date_parts(l, j) for j in range(k + 1, min(len(l), k + 3))))]
         num_first = len(l) > 2 and _CHECK_NO.match(l[0].t) and _date_parts(l, 1)     # 'Number Date Amount  Number Date Amount'
         for k, w in enumerate(l):
             if parse_money(w.t, style):
@@ -1294,9 +1296,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                     elif any(t.get('_held') for t in txs):
                         pending_sec = 'doubt'       # a table on the next page: the pending one goes on, or the posted one starts
                 continue
-            if cols and cols[0][0] == 'ref' and not check_summary and len(l) > 2 and _CHECK_NO.match(l[0].t) and _date_parts(l, 1):
+            if (cols and cols[0][0] == 'ref' or len(l) - (_date_parts(l, 1) or (0, 0, 0, 9))[3] == 2 and parse_money(l[-1].t, style)) and not check_summary and len(l) > 2 and _CHECK_NO.match(l[0].t) and _date_parts(l, 1):
                 n = _date_parts(l, 1)[3]
-                l = l[1:1 + n] + [l[0]] + l[1 + n:]         # 'Number  Date  Amount': the date leads, the check number follows
+                d_ = l[1]
+                l = [Word(-1, d_.y0, d_.x1, d_.y1, d_.t)] + l[2:1 + n] + [l[0]] + l[1 + n:]         # 'Number  Date  Amount': the date leads, the check number follows
             text = ' '.join(w.t for w in l)
             if cols and l:
                 right_edge = max(c[2] for c in cols)
@@ -1914,6 +1917,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                 and any(re.match(r'\s*purchases?\b', ' '.join(w.t for w in l), re.I) for pl in page_lines for l in pl) \
                 and not _BANK_WORDS.search(fulltext):
             is_card = reconciled = True     # 'Previous Balance' + purchases = 'New Balance': money owed on a card
+        if not reconciled and not is_card and not ask and not has_bal_col and mism == 0 and total and opening >= 0 and closing >= 0 and abs(opening - total - closing) < 0.01 \
+                and any(t['amount'] and t['amount'] > 0 and _PAID_CARD.search(t['description']) for t in txs) and not any(t.get('_guess') for t in txs) \
+                and (_CARD_NAME.search(fulltext) or re.search(r'thank\s*you|\bcredit\s+(card|limit|line)\b|\b(remaining|available)\s+credit\b', fulltext, re.I)) and not _BANK_WORDS.search(fulltext):
+            is_card = reconciled = True     # payments received lower the balance: it is what is owed
     elif mism:
         reconciled = False
     if unsure and reconciled:
@@ -2399,6 +2406,10 @@ def parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
     # 'blank.'), and their tiny '.' separators glue onto the visible words ('13,228.12.', 'DEP.')
     out_pages = []
     for p in pages:
+        # Chase marks the parts of a page with invisible words ('*end*checks paidsection3') that stand on the rows
+        mark = max([w.y1 - w.y0 for w in p if re.match(r'\*(start|end)\*', w.t)] or [0])
+        if 0 < mark < 3:
+            p = [w for w in p if w.y1 - w.y0 > 1.3 * mark]
         tiny = [w for w in p if w.y1 - w.y0 < 1.0]
         if len(tiny) >= 10:
             p = [w for w in p if w.y1 - w.y0 >= 1.0]

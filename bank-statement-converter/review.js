@@ -1,0 +1,207 @@
+// What the second look (py/proof.py) could not show on the page is asked here, and nothing can be saved before each point is
+// answered or the row is corrected. An answer belongs to the rows as they stood: change a row and its question comes back.
+// x: one file. x.r the reading in use, x.src its pages, x.doubts and x.facts from the second look, x.ok the answers.
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const cash = (v) => (v == null ? '' : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const btn = (n, act, id, label, alt) => `<button type="button" class="btn${alt ? ' alt' : ''}" data-rev="${n},${act},${esc(id)}">${label}</button>`;
+
+let uid = 0;
+/** A reading that may be corrected: its own copy, every row with a name of its own. */
+export function start(x) {
+  x.r = structuredClone(x.r);
+  delete x.r.summary.readings;
+  x.r.transactions.forEach((t) => { t.k = ++uid; });
+  x.before = structuredClone(x.r.summary);
+  x.ok = new Set(); x.said = new Map(); x.fixed = 0; x.edit = null; x.extra = []; x.doubts = null; x.facts = [];
+  delete x.kind; delete x.turned; delete x.year; delete x.turnedAll; delete x.changed;
+}
+
+const rowsOf = (x, d) => d.rows.map((k) => x.r.transactions.find((t) => t.k === k)).filter(Boolean);
+const sig = (t) => [t.k, t.date, t.description, t.amount, t.balance].join('~');
+const onPage = (x, page) => x.r.transactions.filter((t) => t.page === page);
+const keyOf = (x, d) => [d.kind, d.account ?? '', d.page ?? '', d.line ?? '', d.at ?? '', d.all ? 'all' : '', d.kind === 'compare' ? onPage(x, d.page).map(sig).join('|') : d.rows.length ? rowsOf(x, d).map(sig).join('|') : d.all ? x.r.transactions.map((t) => t.k + (t.amount > 0 ? '+' : '-')).join('') : d.text].join('#');
+const byRow = (d) => d.rows.length && ['row', 'date', 'way', 'text'].includes(d.kind) || d.kind === 'account' && d.rows.length > 0;
+const unread = (t) => t.amount == null || !t.date;
+
+/** The points still open. A page the visitor compared with its picture settles the points about its rows. */
+export function open(x) {
+  if (!x.doubts) return [];
+  const pages = x.doubts.filter((d) => d.kind === 'compare'), left = pages.filter((d) => !x.ok.has(keyOf(x, d)));
+  const seen = new Set(pages.map((d) => d.page));
+  const list = [...x.doubts, ...x.extra].filter((d) => {
+    if (d.kind === 'compare') return left.includes(d);
+    if (d.kind === 'sum') return !pages.length && !x.ok.has(keyOf(x, d));
+    const rows = rowsOf(x, d);
+    if (rows.some(unread)) return true;
+    if (x.ok.has(keyOf(x, d))) return false;
+    if (d.kind === 'way' && rows.length && rows.every((t) => x.said.get(t.k) === Math.sign(t.amount))) return false;
+    return !((byRow(d) && d.kind !== 'way' || d.kind === 'missed') && seen.has(d.page));       // asked with the page's picture, which can't show which way money went
+  });
+  // first which way the whole statement goes: that answer often settles its single rows
+  const whole = list.filter((d) => d.kind === 'way' && d.all);
+  return whole.length ? list.filter((d) => d.kind !== 'way' || d.all) : list;
+}
+
+const nice = (iso) => { const d = new Date(`${iso}T12:00:00Z`); return Number.isNaN(+d) ? '?' : d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+const turned = (iso) => `${iso.slice(0, 4)}-${iso.slice(8)}-${iso.slice(5, 7)}`;
+const label = (t) => `<b>${esc(t.date || 'no date')}</b> ${esc(t.description || 'no description')} <b>${t.amount != null ? `${cash(Math.abs(t.amount))} ${t.amount > 0 ? 'money in' : 'money out'}` : 'no amount'}</b>`;
+
+function editor(n, t) {
+  const f = (name, type, v, extra = '') => `<label>${name[1]} <input name="${name[0]}" type="${type}" value="${esc(v ?? '')}" ${extra}></label>`;
+  return `<form class="fix" data-fix="${n},${t.k}">${f(['date', 'Date'], 'date', t.date, 'required')}${f(['description', 'Description'], 'text', t.description, 'required')}
+${f(['out', 'Money out'], 'text', t.amount != null && t.amount <= 0 ? (-t.amount || 0).toFixed(2) : '', 'inputmode="decimal"')}${f(['in', 'Money in'], 'text', t.amount > 0 ? t.amount.toFixed(2) : '', 'inputmode="decimal"')}${f(['balance', 'Balance, if printed'], 'text', t.balance == null ? '' : t.balance.toFixed(2), 'inputmode="decimal"')}
+${t.guess ? `<p class="mut">The line reads "${esc(t.description)}". Leave only the description, and put the amount (${cash(t.guess)}) under money out or money in.</p>` : ''}<p class="bad" hidden></p><p><button class="btn">Save this row</button>${btn(n, 'cancel', t.k, 'Cancel', true)}${t.fresh ? '' : btn(n, 'add', t.k, 'Add a row under it', true) + btn(n, 'delete', t.k, 'Delete this row', true)}</p></form>`;
+}
+
+const view = (x, n, page) => (x.src && x.src.doc && page ? `<details class="page" data-page="${n},${page}"><summary>See page ${page}</summary><div class="pic"></div></details>` : '');
+
+/** One row of the table, or its editor. */
+export function row(x, n, t, notes = '', plain = false) {
+  if (x.edit === t.k && !x.boxed) return `<tr><td colspan="6">${editor(n, t)}</td></tr>`;
+  return `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}${notes}</td><td class="n">${cash(t.debit)}</td><td class="n">${cash(t.credit)}</td><td class="n">${cash(t.balance)}</td><td>${plain ? '' : btn(n, 'edit', t.k, 'Edit', true)}</td></tr>`;
+}
+export const HEAD = '<tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th><th class="n">Balance</th><th></th></tr>';
+
+/** The questions of a file, above its table. */
+export function questions(x, n) {
+  const todo = open(x), out = [];
+  x.boxed = false; // the row being corrected has its form in its question, or else in the table
+  if (!todo.length) return '';
+  const sum = x.doubts.find((d) => d.kind === 'sum');
+  if (sum) out.push(`<div class="ask"><p><b>${esc(sum.text)}</b> Correct the row that is wrong, add the one that is missing, or delete one that doesn't belong: the check runs again after every change.${sum.rows.length ? ' It goes wrong at the red row.' : ''}</p>${todo.some((d) => d.kind === 'sum') ? `<p>${btn(n, 'ok', keyOf(x, sum), 'I have compared every row, save it as it is', true)}</p>` : ''}</div>`);
+  const box = (d, text, ...b) => out.push(`<div class="ask"><p>${text}</p><p>${b.join('')}</p>${view(x, n, d.page || (rowsOf(x, d)[0] || {}).page || 1)}</div>`);
+  for (const d of todo.filter((q) => !byRow(q))) {
+    const k = keyOf(x, d), t = rowsOf(x, d)[0];
+    if (d.kind === 'order') {
+      const a = d.read ? rowsOf(x, d).find((r) => r.date && turned(r.date) !== r.date) : null;
+      if (a) box(d, `<b>Which date is right for "${esc(a.description)}"?</b> ${esc(d.text)} Your answer sets all ${d.rows.length} dates.`, btn(n, 'ok', k, nice(a.date)), btn(n, 'turn', k, nice(turned(a.date))));
+      else box(d, `<b>${esc(d.text)}</b> Correct the rows in the table below, or say that they are right.`, btn(n, 'ok', k, 'The dates are right'));
+    } else if (d.kind === 'year') box(d, `<b>Which year is this statement from?</b> ${esc(d.text)}`, btn(n, 'ok', k, `${d.year}`), btn(n, 'year', `${k}^-1`, `${d.year - 1}`), btn(n, 'year', `${k}^1`, `${d.year + 1}`));
+    else if (d.kind === 'type') {
+      const card = kindOf(x, d) === 'credit card';
+      box(d, `<b>Is this a credit card or a bank account?</b> ${esc(d.text)}`, btn(n, card ? 'ok' : 'kind', k, 'Credit card'), btn(n, card ? 'kind' : 'ok', k, 'Bank account'));
+    } else if (d.kind === 'way') {
+      const own = x.r.transactions.filter((r) => r.amount && (d.account == null || r.account === d.account)), r = own[0];
+      box(d, `<b>Is "${esc(r && r.description)}" for ${cash(Math.abs(r ? r.amount : 0))} money in or money out?</b> ${esc(d.text)} Your answer sets all ${own.length} rows.`, btn(n, r && r.amount > 0 ? 'ok' : 'swap', k, 'Money in'), btn(n, r && r.amount > 0 ? 'swap' : 'ok', k, 'Money out'));
+    } else if (d.kind === 'missed') box(d, `<b>Is this line of page ${d.page} a transaction?</b> "${esc(d.line)}"`, btn(n, 'missing', k, 'Yes, add it'), btn(n, 'ok', k, "No, it isn't one"));
+    else if (d.kind === 'account') box(d, `<b>Do all these rows belong to one account?</b> ${esc(d.text)} If they don't, split the PDF and convert each account on its own.`, btn(n, 'ok', k, 'Yes, one account'));
+    else if (d.kind !== 'compare' && d.kind !== 'sum') box(d, `<b>${esc(d.text)}</b>`, btn(n, 'ok', k, 'It is right'));
+  }
+  // rows one by one, with everything that speaks against each
+  const per = new Map();
+  for (const d of todo.filter(byRow)) for (const t of rowsOf(x, d)) per.set(t, [...(per.get(t) || []), d]);
+  let k = 0;
+  for (const [t, ds] of per) {
+    if (++k > 25) break;
+    if (x.edit === t.k) x.boxed = true;
+    const way = ds.some((d) => d.kind === 'way'), other = ds.some((d) => d.kind !== 'way');
+    out.push(`<div class="ask"><p>${label(t)}</p><p>${[...new Set(ds.map((d) => d.text))].map(esc).join(' ')}</p>${x.edit === t.k ? editor(n, t) : `<p>${unread(t) ? '' : way && !other ? btn(n, 'in', t.k, 'Money in') + btn(n, 'out', t.k, 'Money out') : btn(n, 'right', t.k, 'It is right as shown')}${btn(n, 'edit', t.k, 'Correct it', true)}</p>`}${view(x, n, t.page)}</div>`);
+  }
+  if (per.size > 25) out.push(`<p class="mut">${per.size - 25} more rows to look at after these.</p>`);
+  return out.join('');
+}
+
+const kindOf = (x, d) => ((x.r.summary.accounts || []).find((a) => a.account === d.account) || x.r.summary).statementType || x.r.summary.statementType;
+
+/** The rows, page by page beside a picture of the page where nothing printed proves them; one table otherwise. */
+export function table(x, n) {
+  const pages = (x.doubts || []).filter((d) => d.kind === 'compare');
+  if (!pages.length) return `<div class="wrap"><table>${HEAD}${x.r.transactions.map((t) => row(x, n, t)).join('')}</table></div>`;
+  const left = open(x), say = (t) => (x.doubts || []).filter((d) => byRow(d) && rowsOf(x, d).includes(t)).map((d) => `<br><span class="bad">${esc(d.text)}</span>`).join('');
+  const all = [...new Set([...pages.map((d) => d.page), ...x.r.transactions.map((t) => t.page)])].sort((a, b) => a - b);
+  return all.map((page) => {
+    const d = pages.find((q) => q.page === page), rows = onPage(x, page), wait = d && left.includes(d);
+    const lines = (x.doubts || []).filter((q) => q.kind === 'missed' && q.page === page);
+    const last = rows[rows.length - 1];
+    return `<section class="side${d ? '' : ' plain'}"><h4>Page ${page}</h4>${d ? `<p>${esc(d.text)}</p><div class="two"><div class="pic" data-page="${n},${page}" tabindex="0" aria-label="Picture of page ${page}">${x.src && x.src.doc ? 'Drawing the page...' : 'Open your statement at this page and compare.'}</div><div>` : ''}
+<div class="wrap"><table>${HEAD}${rows.map((t) => row(x, n, t, d ? say(t) : '')).join('')}</table></div>
+${d ? `${lines.length ? `<p class="bad">Lines of this page that are in no row:</p>${lines.map((q) => `<p>"${esc(q.line)}" ${btn(n, 'missing', keyOf(x, q), 'Add it', true)}</p>`).join('')}` : ''}${last ? '' : `<p>We found no rows on this page.</p>`}<p>${last ? '' : btn(n, 'first', page, 'Add a row', true)}${wait ? (rows.some(unread) ? '<span class="bad">Fill in the missing date or amount first.</span>' : btn(n, 'ok', keyOf(x, d), rows.length ? `All ${rows.length} rows match page ${page}, money in and money out too, and none is missing` : `Page ${page} has no transactions`)) : '<span class="ok">Compared by you.</span>'}</p></div></div>` : ''}</section>`;
+  }).join('');
+}
+
+/** What is known about the rows, in words that claim no more than that. */
+export function facts(x) {
+  if (!x.ok) return [];
+  const say = [...(x.facts || [])], own = [...x.ok].filter((k) => !k.startsWith('compare#')).length + x.said.size;
+  const seen = (x.doubts || []).filter((d) => d.kind === 'compare' && x.ok.has(keyOf(x, d))).length;
+  if (seen) say.push(`${seen} page${seen > 1 ? 's' : ''} compared by you`);
+  if (own) say.push(`${own} point${own > 1 ? 's' : ''} confirmed by you`);
+  if (x.fixed) say.push(`${x.fixed} change${x.fixed > 1 ? 's' : ''} made by you`);
+  return say;
+}
+
+const amount = (s) => { const v = String(s).replace(/[\s$€£,]/g, ''); return v === '' ? null : /^-?\d+(\.\d{1,2})?$/.test(v) ? Math.round(parseFloat(v) * 100) / 100 : NaN; };
+
+/** Returns true when the reading changed or a question was answered. */
+export function act(x, what, id) {
+  const tx = x.r.transactions, at = tx.findIndex((t) => String(t.k) === id), t = tx[at], hit = [...x.doubts, ...x.extra].find((d) => keyOf(x, d) === (what === 'year' ? id.replace(/\^-?1$/, '') : id));
+  const done = (why) => { x.fixed++; x.changed = why; return true; };
+  if (what === 'ok') { x.ok.add(id); return true; }
+  if (what === 'right') {
+    for (const d of x.doubts) if (byRow(d) && rowsOf(x, d).includes(t)) { if (d.kind === 'way') x.said.set(t.k, Math.sign(t.amount)); else x.ok.add(keyOf(x, d)); }
+    return true;
+  }
+  if (what === 'in' || what === 'out') {
+    const s = what === 'in' ? 1 : -1;
+    x.said.set(t.k, s);
+    if (Math.sign(t.amount) !== s) { t.amount = -t.amount; return done('way'); }
+    return true;
+  }
+  if (what === 'edit') { x.edit = t.k; return true; }
+  if (what === 'cancel') { if (t && t.fresh) tx.splice(at, 1); x.edit = null; return true; }
+  if (what === 'delete') { tx.splice(at, 1); x.edit = null; return done('delete'); }
+  const blank = (page, near) => { const c = { date: near ? near.date : null, description: '', reference: null, amount: null, debit: null, credit: null, balance: null, balanceCheck: null, page, k: ++uid, fresh: true, ...(near && near.account ? { account: near.account } : {}) }; x.edit = c.k; return c; };
+  if (what === 'add') { tx.splice(at + 1, 0, blank(t.page, t)); return true; }
+  if (what === 'first') { const p = +id, j = tx.findIndex((r) => r.page > p); tx.splice(j < 0 ? tx.length : j, 0, blank(p, tx[Math.max(0, (j < 0 ? tx.length : j) - 1)])); return true; }
+  if (!hit) return false;
+  if (what === 'missing') {
+    const j = tx.findIndex((r) => r.k === hit.after) + 1, c = blank(hit.page, tx[Math.max(0, j - 1)]);
+    c.description = hit.line; c.guess = hit.amount;
+    tx.splice(j, 0, c);
+    return true;
+  }
+  if (what === 'turn') { rowsOf(x, hit).forEach((r) => { if (r.date && +r.date.slice(8) <= 12) r.date = turned(r.date); }); x.turned = true; x.said.set('order', 1); return done('order'); }
+  if (what === 'year') { const by = +id.slice(id.lastIndexOf('^') + 1); tx.forEach((r) => { if (r.date) r.date = `${+r.date.slice(0, 4) + by}${r.date.slice(4)}`; }); x.year = true; return done('year'); }
+  if (what === 'swap' || what === 'kind') {
+    if (what === 'kind') {
+      const a = (x.r.summary.accounts || []).find((q) => q.account === hit.account) || x.r.summary;
+      a.statementType = kindOf(x, hit) === 'credit card' ? 'bank' : 'credit card'; if (!x.r.summary.accounts) x.r.summary.statementType = a.statementType;
+      x.kind = [...(x.kind || []), hit.account ?? 0];
+      // its signs were read for the other kind: ask about them once more
+      x.extra = [{ kind: 'way', all: true, account: hit.account, rows: [], page: null, text: 'It was read as the other kind before.' }];
+      return done('kind');
+    }
+    tx.forEach((r) => { if (r.amount && (hit.account == null || r.account === hit.account)) r.amount = -r.amount; });
+    x.turnedAll = [...(x.turnedAll || []), hit.account ?? 0];
+    return done('swap');
+  }
+  return false;
+}
+
+/** The form of a corrected row. Returns a message when something is missing. */
+export function fix(x, k, form) {
+  const t = x.r.transactions.find((r) => String(r.k) === k), g = (name) => form.elements[name].value.trim();
+  const o = amount(g('out')), i = amount(g('in')), b = amount(g('balance'));
+  if ([o, i, b].some(Number.isNaN)) return 'Write amounts like 1234.56.';
+  if ((o == null) === (i == null)) return 'Fill in either money out or money in.';
+  if (o < 0 || i < 0) return 'Write the amount without a minus: the column says which way it goes.';
+  if (!g('date') || !g('description')) return 'A row needs a date and a description.';
+  Object.assign(t, { date: g('date'), description: g('description'), amount: o == null ? i : -o || 0, balance: b, byHand: true });
+  if (!/by hand/.test(t.note || '')) t.note = `${t.note ? `${t.note} ` : ''}${t.fresh ? 'Added' : 'Corrected'} by hand.`;
+  delete t.fresh; delete t.guess;
+  x.said.set(t.k, Math.sign(t.amount)); x.edit = null; x.fixed++; x.changed = 'row';
+  return '';
+}
+
+/** Takes over a new second look. Its points name rows by their place; here they get the rows' own names, which outlive an added row. */
+export function take(x, look) {
+  const tx = x.r.transactions, name = (i) => (tx[i] ? tx[i].k : null);
+  x.facts = look.facts;
+  // answers that hold for the whole file must not be asked again in other words
+  x.doubts = look.doubts.filter((d) => !(d.kind === 'order' && x.turned) && !(d.kind === 'year' && x.year) && !(d.kind === 'type' && (x.kind || []).includes(d.account ?? 0))
+    && !(d.kind === 'way' && d.all && (x.turnedAll || []).includes(d.account ?? 0)))
+    .map((d) => ({ ...d, rows: d.rows.map(name), ...('after' in d ? { after: name(d.after) } : {}) }));
+}
+
+/** Nothing of this file may be saved while this is true. */
+export const waiting = (x) => !x.out && (!x.doubts || x.edit != null || open(x).length > 0 || x.r.transactions.some((t) => t.fresh || unread(t)));

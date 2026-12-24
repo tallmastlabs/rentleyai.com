@@ -344,6 +344,8 @@ def to_xlsx(files):
         sm = res['summary']
         rec = sm.get('reconciled')
         chk = 'balances match' if rec is True else ('mismatch: see red rows' if rec is False else 'not checked (no balances found)')
+        if sm.get('checks'):        # the page's own words about what was shown, compared or answered
+            chk = ('The rows do not add up to the printed balances. ' if rec is False else '') + '. '.join(sm['checks'])
         if sm.get('cardOrBank') in ('card', 'bank'):
             chk += '; credit card or bank account: as you answered'
         elif sm.get('cardOrBank') == 'signs':

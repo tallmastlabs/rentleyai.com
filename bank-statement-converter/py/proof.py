@@ -1,0 +1,1079 @@
+"""A second look at a reading, before anything is saved.
+
+It rereads the words of the page by itself (its own lines, numbers and dates, nothing from the parser but the finished rows) and
+asks of every row: where on the page does it stand, is that its amount and its date, and what shows that the money went in or out?
+What it can't show becomes a doubt. The page hides the downloads until each doubt is answered or corrected; the API marks them.
+
+check(pages, res, ocr_pages) -> {'doubts': [...], 'facts': [...]}
+A doubt: {'kind', 'text', 'rows': [row numbers from 0], 'page': page number from 1 or None, 'account'}. Kinds:
+  sum      the rows don't add up            compare  nothing printed can prove the rows, or it is a scan: compare the page
+  row      a row that isn't on the page     missed   a line of the page that is in no row
+  date     a date that isn't the printed one, 'order' day or month first, 'year' no year printed
+  way      money in or out isn't shown, or something contradicts it     type  card or bank account
+  text     a description that differs       account  more accounts or currencies than the reading has
+"""
+import re, datetime as dt, collections
+
+_CUR = r'(?:US|CA|C|AU|A|NZ|S|HK)?\$|[€£¥₹]|USD|EUR|GBP|INR|CAD|AUD|NZD|CHF|SGD|ZAR|HKD|Rs\.?'
+_NUM = re.compile(r'^(?P<a>[-–−(+]*)(?P<cur>%s)?(?P<b>[-–−(+]*)(?P<n>\d{1,3}(?:[.,\'’\s]\d{2,3})+[.,]\d{2}|\d+[.,]\d{2})(?P<c>\)|[-–−+]|CR|DR|OD|C|D|S|H)?[*]*$' % _CUR, re.I)
+_CODE = {'$': 'USD', '€': 'EUR', '£': 'GBP', '¥': 'JPY', '₹': 'INR', 'RS': 'INR', 'RS.': 'INR', 'US$': 'USD', 'CA$': 'CAD', 'C$': 'CAD', 'AU$': 'AUD', 'A$': 'AUD', 'NZ$': 'NZD', 'S$': 'SGD', 'HK$': 'HKD'}
+_MONTHS = {}
+for i_, names_ in enumerate(('jan januar january januari janvier enero gennaio janv', 'feb februar february februari fevrier février febrero febbraio fév',
+                             'mar mrz marz märz march maart mars marzo', 'apr april avril abril aprile avr', 'may mai mei mayo maggio', 'jun june juni juin junio giugno',
+                             'jul july juli juillet julio luglio juil', 'aug august augustus août aout agosto', 'sep sept september septembre septiembre settembre',
+                             'oct okt october oktober octobre octubre ottobre', 'nov november novembre noviembre', 'dec dez december dezember décembre decembre diciembre dicembre déc'), 1):
+    for n_ in names_.split():
+        _MONTHS[n_] = i_
+_D1 = re.compile(r'^(\d{1,2})([/.\-])(\d{1,2})(?:\2(\d{4}|\d{2})?)?$')
+_D2 = re.compile(r'^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$')
+_D3 = re.compile(r'^(\d{1,2})[-/ ]?([^\W\d_]{3,10})\.?(?:[-/ ,]*(\d{4}|\d{2}))?\.?$')
+_D4 = re.compile(r'^([^\W\d_]{3,10})\.?[-/ ]?(\d{1,2})(?:[-/ ,]+(\d{4}|\d{2}))?\.?$')
+
+_BAL = re.compile(r'\b(balances?|saldo|solde|brought\s+forward|carried\s+forward|b/f|c/f|bal)\b|kontostand', re.I)
+_SUMWORD = re.compile(r'\b(sub-?totals?|totals?|summe|sum|average|minimum|limit|available|ytd|year[- ]to[- ]date|apr|percentage|rate|owed|due|past\s+due|over\s*limit)\b', re.I)
+_COL_IN = re.compile(r'^(deposits?|credits?|receipts?|additions|received|lodgements?|haben|gutschrift(en)?|cr[ée]dit|abonos?|in)$', re.I)
+_COL_OUT = re.compile(r'^(withdrawals?|withdrawn|debits?|subtractions|soll|lastschrift(en)?|d[ée]bit|cargos?|purchases?|charges?|spent|out|cheques?)$', re.I)
+_COL_BAL = re.compile(r'^(balances?|saldo|solde|kontostand|bal\.?)$', re.I)
+_COL_AMT = re.compile(r'^(amounts?|betrag|montant|importe|value|amt\.?)$', re.I)
+_COL_ANY = re.compile(r'^(date|datum|fecha|description|details|transactions?|particulars|narration|reference|payee|merchant|libell[ée]|buchungstext|verwendungszweck)$', re.I)
+_SEC_IN = re.compile(r'^\W*(deposits?|other\s+credits|credits?(?!\s+(card|limit|line|union|score|report))|additions|money\s+in|paid\s+in|receipts|(electronic|mobile|atm|other|direct)\s+(deposits|credits|additions)|payments?\s*(and|&|,)\s*(other\s+)?(credits|refunds)|payments?\s+received|refunds)\b', re.I)
+_SEC_OUT = re.compile(r'^\W*(withdrawals?|debits?|subtractions|checks?(\s+paid)?|cheques|(service\s+)?(fees|charges)|purchases?|card\s+(purchases|transactions)|interest\s+charged|fees\s+charged|cash\s+advances?|balance\s+transfers?|money\s+out|paid\s+out|(electronic|atm|other|online)\s+(withdrawals|debits|payments|subtractions)|new\s+(charges|purchases))\b', re.I)
+_BACK = r'\b(fee|charge|return(ed)?|revers\w*|unpaid|fail\w*|declined|bounced|insufficient|nsf)\b'
+_PAID = re.compile(r'^\W*((online|internet|mobile|auto\w*|web|electronic|ach|direct\s+debit|bank|your|regular|recurring|scheduled|bpay|e-?|card)\W+)*(payments?|pymt|pmt|autopay)\b(?!.*%s)|\bthank\s*you\b|\bpayments?\s+(received|thank)|\bpayment\s*-\s*thank' % _BACK, re.I)
+_BACKIN = re.compile(r'\b(refund(ed)?|cash\s*back|statement\s+credit|credit\s+(adjustment|voucher)|rebate|reward\s+credit)\b', re.I)
+_CARDOUT = re.compile(r'\b(late\s+fee|annual\s+fee|interest\s+charged?|finance\s+charge|cash\s+advance|purchase|foreign\s+transaction\s+fee)\b', re.I)
+_BANKIN = re.compile(r'^\W*(((mobile|cash|atm|check|cheque|remote|opening|initial|counter|branch|direct|payroll|online)\s+)*(deposit|dep)\b|direct\s+dep|payroll\b|salary\b|wages\b|refund\b|interest\s+(paid|earned|credit)|credit\s+interest|transfer\s+from\b|incoming\b|(zelle|wire)\s+(payment\s+)?from\b)', re.I)
+_BANKOUT = re.compile(r'^\W*(atm\s+(cash\s+)?withdrawal|cash\s+withdrawal|withdrawal\b|(debit\s+card|card|pos|visa)\s+purchase|purchase\b|transfer\s+to\b|(bill|direct\s+debit)\s+pay|standing\s+order|direct\s+debit\b|(monthly|service|maintenance|overdraft|atm|wire)\s+(\w+\s+)?(fee|charge)|che(ck|que)\s*#?\s*\d+|(zelle|wire)\s+(payment\s+)?to\b)', re.I)
+_CARDISH = re.compile(r'\bminimum\s+(payment|amount)\b|\bpayment\s+due\b|\bcredit\s+limit\b|\bcash\s+advance\s+limit\b|\bcredit\s+card\b(?!\s+(payment|pmt|pymt|bill))|\bamount\s+owed\b|\bavail(able|\.)?\s+credit\b|\bcredit\s+available\b|^\W*(?!.*\b(debit|prepaid|cheque|check(ing)?|bank)\b).*\b(visa|master\s*card|amex|american\s+express|credit\s+card|discover)\b', re.I)
+_BANKISH = re.compile(r'\b(checking|savings|current\s+account|money\s+market|deposits?|withdrawals?|overdraft|sort\s+code|iban|routing|share\s+draft|debit\s+card)\b', re.I)
+_CARDNAME = re.compile(r'^\W*(?!.*\b(debit|prepaid|cheque|check(ing)?|bank)\b)(?:\w+\W+){0,3}(visa|master\s*card|amex|american\s+express|credit\s+card|discover)\W*(?:\w+\W*){0,3}$', re.I)
+_ACCOUNT = re.compile(r'^\W*(?:\w+\W+){0,3}(checking|savings|current|money\s+market|deposit)\s+(account|summary|statement)\b', re.I)
+_LEFT = re.compile(r'\b(available|avail|remaining|left|unused)\b', re.I)
+_PERIOD = re.compile(r'\b(period|statement|from|between|through|thru|to|ending|closing|activity|beginning|opening|date|as\s+of|zeitraum|du|vom)\b|[-–]', re.I)
+_COPY = re.compile(r'\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownloaded\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b', re.I)
+_ACCT = re.compile(r'\b(?:account|acct|a/c|konto|compte)\b\W*(?:number|no\.?|#|ending(?:\s+in)?|num|nummer)\W*((?:[xX*•]+[\s-]*)*\d[\dxX*•\s-]{2,24}\d)', re.I)
+
+E0 = 0.006
+
+
+class _Tok:
+    __slots__ = ('page', 'line', 'x0', 'x1', 'y', 'vals', 'neg', 'mark', 'cur', 'used', 'n', 'bare')
+
+
+def _lines(words):
+    """The words of a page in lines, by the middle of their height."""
+    out = []
+    for w in sorted((w for w in words if w.t.strip()), key=lambda w: ((w.y0 + w.y1) / 2, w.x0)):
+        m, h = (w.y0 + w.y1) / 2, max(1.0, w.y1 - w.y0)
+        for l in reversed(out[-4:]):
+            if abs(l['m'] - m) < 0.45 * max(h, l['h'] * 0.8):
+                l['w'].append(w); break
+        else:
+            out.append({'m': m, 'h': h, 'w': [w]})
+    out.sort(key=lambda l: l['m'])
+    for l in out:
+        l['w'].sort(key=lambda w: w.x0)
+        l['t'] = ' '.join(w.t for w in l['w'])
+    return out
+
+
+def _dates(ws):
+    """Every date on a line: (first word, words, [(day, month)...], year or None, both orders possible)."""
+    out, i = [], 0
+    while i < len(ws):
+        hit = None
+        for n in (3, 2, 1):
+            if i + n > len(ws):
+                continue
+            if n > 1 and any(ws[k + 1].x0 - ws[k].x1 > 1.6 * (ws[k].y1 - ws[k].y0) for k in range(i, i + n - 1)):
+                continue
+            t = ' '.join(w.t for w in ws[i:i + n]).strip(',;:()')
+            hit = _date(t, n)
+            if hit and n == 1 and re.fullmatch(r'\d+\.\d+\.', ws[i].t) and i > 1 and not (out and out[-1][0] + out[-1][1] == i):
+                hit = None      # '9.24.' in the middle of a line is an amount
+            if hit:
+                out.append((i, n) + hit); i += n; break
+        if not hit:
+            i += 1
+    return out
+
+
+def _date(t, n=1):
+    m = _D2.match(t)
+    if m:
+        y, a, b = int(m[1]), int(m[2]), int(m[3])
+        return ([(b, a)], y, False) if 1 <= a <= 12 and 1 <= b <= 31 else None
+    m = _D1.match(t)
+    if m:
+        a, b, y = int(m[1]), int(m[3]), m[4]
+        if m[2] == '.' and y is None and not t.endswith('.'):
+            return None         # 12.50 is money
+        o = [(d, mo) for d, mo in ((a, b), (b, a)) if 1 <= d <= 31 and 1 <= mo <= 12]
+        return (o, _year(y), True) if o else None
+    for rx, d, mo in ((_D3, 1, 2), (_D4, 2, 1)):
+        m = rx.match(t)
+        if m and m[mo].lower().strip('.') in _MONTHS and 1 <= int(m[d]) <= 31:
+            y = m[3]
+            if y and len(y) == 2 and n > 1 and not re.search(r"[-/,']\s*\d\d$", t):
+                return None         # '03 Jan 24 HOUR FITNESS': the shorter date is read, and the number stays text
+            return [(int(m[d]), _MONTHS[m[mo].lower().strip('.')])], _year(y), False
+    return None
+
+
+def _year(y):
+    return None if not y else int(y) if len(y) == 4 else 2000 + int(y)
+
+
+def _money(ws, page, li, y):
+    """The amounts of a line, with the marks around them, and every way the digits can be read ('1 234,56')."""
+    out = []
+    for k, w in enumerate(ws):
+        m = _NUM.match(w.t.strip(',;:.'))
+        if not m:
+            continue
+        t = _Tok()
+        t.page, t.line, t.x0, t.x1, t.y, t.used, t.n = page, li, w.x0, w.x1, y, None, k
+        d = re.sub(r'\D', '', m['n'])
+        t.vals = {int(d)}
+        h = w.y1 - w.y0
+        j, whole = k - 1, m['n']
+        while j >= 0 and re.fullmatch(r'[-–−(+$€£]*\d{1,3}', ws[j].t) and ws[j + 1].x0 - ws[j].x1 < 0.6 * h and re.match(r'\d{3}(\D|$)', whole):
+            whole = re.sub(r'\D', '', ws[j].t) + whole
+            t.vals.add(int(re.sub(r'\D', '', whole))); t.x0 = ws[j].x0; j -= 1
+        pre = m['a'] + m['b'] + (ws[k - 1].t if k and re.fullmatch(r'[-–−(+$€£]+', ws[k - 1].t) and w.x0 - ws[k - 1].x1 < h else '')
+        post = (m['c'] or '') + (ws[k + 1].t if k + 1 < len(ws) and re.fullmatch(r'[-–−)+]|CR|DR|OD|[CDHS]|Cr|Dr', ws[k + 1].t) and ws[k + 1].x0 - w.x1 < 1.5 * h else '')
+        t.mark = 'CR' if re.search(r'CR|^C$|H$', post, re.I) else 'DR' if re.search(r'DR|OD|^D$|S$', post, re.I) else '-' if re.search(r'[-–−(]', pre) or re.search(r'[-–−)]', post) else '+' if '+' in pre + post else ''
+        c = m['cur'] or (ws[k - 1].t if k and re.fullmatch(_CUR, ws[k - 1].t.strip('-(+'), re.I) and w.x0 - ws[k - 1].x1 < 2 * h else '') \
+            or (ws[k + 1].t if k + 1 < len(ws) and re.fullmatch(r'USD|EUR|GBP|INR|CAD|AUD|NZD|CHF|SGD|ZAR|HKD', ws[k + 1].t) and ws[k + 1].x0 - w.x1 < 2 * h else '')
+        t.cur = _CODE.get(c.strip('-(+').upper(), c.strip('-(+').upper()) if c else ''
+        out.append(t)
+    return out
+
+
+def _norm(s):
+    return re.findall(r'[^\W_]+', s.lower())
+
+
+def _match(rows, toks, score):
+    """Each row its own amount on the page: the pairing with the best score. Rows and amounts all have the same value."""
+    n, k = len(rows), len(toks)
+    if n * k > 4000:        # hundreds of equal amounts: in the order they are printed
+        return {r: t for r, t in zip(rows, toks)}
+    cost = [[-score(r, t) for t in toks] + [1000.0] * n for r in rows]
+    m = k + n
+    u, v, p, way = [0.0] * (n + 1), [0.0] * (m + 1), [0] * (m + 1), [0] * (m + 1)
+    for i in range(1, n + 1):
+        p[0] = i; j0 = 0
+        minv, seen = [float('inf')] * (m + 1), [False] * (m + 1)
+        while True:
+            seen[j0] = True
+            i0, delta, j1 = p[j0], float('inf'), 0
+            for j in range(1, m + 1):
+                if not seen[j]:
+                    c = cost[i0 - 1][j - 1] - u[i0] - v[j]
+                    if c < minv[j]:
+                        minv[j] = c; way[j] = j0
+                    if minv[j] < delta:
+                        delta = minv[j]; j1 = j
+            for j in range(m + 1):
+                if seen[j]:
+                    u[p[j]] += delta; v[j] -= delta
+                else:
+                    minv[j] -= delta
+            j0 = j1
+            if p[j0] == 0:
+                break
+        while j0:
+            p[j0] = p[way[j0]]; j0 = way[j0]
+    return {rows[p[j] - 1]: toks[j - 1] for j in range(1, k + 1) if p[j]}
+
+
+def _iso(s):
+    try:
+        return dt.date.fromisoformat(s)
+    except (TypeError, ValueError):
+        return None
+
+
+class _Look:
+    def __init__(self, pages, res, ocr_pages):
+        self.res, self.sm, self.tx = res, res['summary'], res['transactions']
+        self.ocr = set(ocr_pages)
+        self.lines, self.toks, self.dates = [], [], []
+        for pi, p in enumerate(pages):
+            mark = max([w.y1 - w.y0 for w in p if re.match(r'\*(start|end)\*', w.t)] or [0])
+            if 0 < mark < 3:
+                p = [w for w in p if w.y1 - w.y0 > 1.3 * mark]     # invisible marks
+            tiny = [w for w in p if w.y1 - w.y0 < 1.0]
+            ls = _lines([w for w in p if not (len(tiny) >= 10 and w.y1 - w.y0 < 1.0) and w.t != 'blank'])
+            self.lines.append(ls)
+            self.dates.append([_dates(l['w']) for l in ls])
+            for li, l in enumerate(ls):
+                indate = {k for d in self.dates[pi][li] for k in range(d[0], d[0] + d[1])}
+                self.toks += [t for t in _money(l['w'], pi, li, l['m']) if t.n not in indate]
+        self.at = collections.defaultdict(list)
+        for t in self.toks:
+            self.at[t.page, t.line].append(t)
+        self.doubts, self.facts = [], []
+        self.card = self.sm.get('statementType') == 'credit card'
+
+    def doubt(self, kind, text, rows=(), page=None, **more):
+        self.doubts.append({'kind': kind, 'text': text, 'rows': sorted(set(rows)), 'page': page, **more})
+
+    def rows_of(self, pi):
+        return [i for i, t in enumerate(self.tx) if t['page'] == pi + 1]
+
+    # ---- where each row stands
+    def place(self):
+        tx, self.spot = self.tx, {}
+        groups = collections.defaultdict(list)
+        for i, t in enumerate(tx):
+            if t.get('amount') is not None and t['page'] - 1 not in self.ocr:
+                groups[t['page'] - 1, round(abs(t['amount']) * 100)].append(i)
+        for (pi, v), rows in groups.items():
+            toks = [t for t in self.toks if t.page == pi and v in t.vals]
+            words = {id(t): self._near(t) for t in toks}
+            when = {id(t): self._when(t) for t in toks}
+            order = sorted(rows)
+            def score(i, t):
+                r, s = tx[i], 1.0
+                d = _iso(r['date'])
+                own = _norm(r['description'] or '')
+                line, around = words[id(t)]
+                if own:
+                    s += 6.0 * sum(1 for w in own if w in line) / len(own) + 2.0 * sum(1 for w in own if w in around) / len(own)
+                if d and any((d.day, d.month) in o for o, *_ in when[id(t)]):
+                    s += 3.0
+                if t.n < len(self.lines[pi][t.line]['w']) - 1 and r.get('balance') is not None and any(u is not t and u.x0 > t.x0 and round(abs(r['balance']) * 100) in u.vals for u in self.at[pi, t.line]):
+                    s += 2.0        # its balance stands to the right of it
+                if _BAL.search(self.lines[pi][t.line]['t']) and not own:
+                    s -= 3.0
+                return s - 0.001 * abs(order.index(i) - toks.index(t))
+            for i, t in _match(rows, toks, score).items():
+                self.spot[i] = t; t.used = i
+        gone = [i for i, t in enumerate(tx) if t.get('amount') is not None and t['page'] - 1 not in self.ocr and i not in self.spot]
+        for i in gone:
+            self.doubt('row', "We can't find this row's amount on the page.", [i], tx[i]['page'])
+        none = [i for i, t in enumerate(tx) if t.get('amount') is None or not t.get('date')]
+        for i in none:
+            self.doubt('row', 'The amount of this row could not be read.' if tx[i].get('amount') is None else 'The date of this row could not be read.', [i], tx[i]['page'])
+
+    def _near(self, t):
+        ls = self.lines[t.page]
+        return set(_norm(ls[t.line]['t'])), set(_norm(' '.join(l['t'] for l in ls[max(0, t.line - 2):t.line + 6])))
+
+    def _when(self, t):
+        """The dates that can belong to an amount, the likeliest first: the one its line (or its half of the line) starts with, then
+        the one the row above starts with when the amount stands on a second line, then any other on the line, then the last one above."""
+        ws, ds = self.lines[t.page][t.line]['w'], self.dates[t.page][t.line]
+        give = lambda ds, ws: [(d[2], d[3], d[4], ws[d[0]].x0) for d in ds]
+        before = max([u.n for u in self.at[t.page, t.line] if u.n < t.n] or [-1])
+        starts = lambda ws, d, a: not any(re.search(r'[^\W\d_]{2}', w.t) for w in ws[a + 1:d[0]])
+        left = [d for d in ds if d[0] < t.n]
+        half = [d for d in left if d[0] > before]
+        if half and starts(ws, half[0], before):
+            return give(half, ws)
+        if left and starts(ws, left[0], -1):
+            return give(left, ws)
+        # the row began on a line above
+        for li in range(t.line - 1, max(-1, t.line - 5), -1):
+            up, wu = self.dates[t.page][li], self.lines[t.page][li]['w']
+            if self.at[t.page, li]:
+                break
+            if up and starts(wu, up[0], -1):
+                return give(up, wu)
+        if ds:
+            return give(half or left or ds, ws)
+        for pi in range(t.page, -1, -1):
+            for li in range((t.line if pi == t.page else len(self.lines[pi])) - 1, -1, -1):
+                up, wu = self.dates[pi][li], self.lines[pi][li]['w']
+                if up and starts(wu, up[0], -1) and not (len(up) > 1 and re.fullmatch(r'to|bis|au|until|through|-|–', wu[min(len(wu) - 1, up[0][0] + up[0][1])].t, re.I)):
+                    return give(up[:1], wu)
+        if t.line + 1 < len(self.lines[t.page]) and self.dates[t.page][t.line + 1]:
+            return give(self.dates[t.page][t.line + 1], self.lines[t.page][t.line + 1]['w'])
+        return []
+
+    # ---- dates
+    def when(self):
+        tx, both, bad = self.tx, [], []
+        orders = collections.Counter()
+        full = []
+        for pi, ls in enumerate(self.lines):
+            for li, l in enumerate(ls):
+                for d in self.dates[pi][li]:
+                    if d[3]:
+                        full.append((pi, li, d, l['t']))
+        year_free = False
+        for i, tok in self.spot.items():
+            d = _iso(tx[i]['date'])
+            if not d:
+                continue
+            seen = self._when(tok)
+            hit = [(o, y, num) for o, y, num, _ in seen if (d.day, d.month) in o and (y is None or y == d.year)]
+            if not hit:
+                bad.append(i); continue
+            o, y, num = hit[0]
+            if (o, y) != (seen[0][0], seen[0][1]) and seen[0][0] != o:
+                bad.append(i); continue         # a later date on the line than the first one
+            year_free = year_free or all(h[1] is None for h in hit)
+            if num and d.day != d.month:
+                raw = o[0]          # (first number, second number) when both orders are possible, else the only one
+                if len(o) == 2:
+                    orders['day' if raw == (d.day, d.month) else 'month'] += 1
+                    both.append(i)
+        for i in bad:
+            self.doubt('date', "This row's date isn't the one printed beside it.", [i], tx[i]['page'])
+        if both:
+            if len(orders) > 1:
+                self.doubt('order', 'Some dates were read with the day first and others with the month first.', both)
+            else:
+                way = next(iter(orders))
+                if not self._order_shown(way, full):
+                    a = tx[both[0]]['date']
+                    self.doubt('order', "Nothing on this statement shows whether its dates put the day or the month first.", both, None, read=way)
+        rows = [(_iso(t['date']), i) for i, t in enumerate(tx) if _iso(t.get('date')) and t['page'] - 1 not in self.ocr]
+        if rows and year_free:
+            self._years(rows, full)
+
+    def _order_shown(self, way, full):
+        k = 0 if way == 'day' else 1        # which number is the month's: the other must pass 12 somewhere
+        for pi, ls in enumerate(self.lines):
+            for li, l in enumerate(ls):
+                for w in l['w']:
+                    m = _D1.match(w.t.strip(',;:()'))
+                    if m and (m[2] != '.' or m[4]):
+                        a, b = int(m[1]), int(m[3])
+                        if way == 'day' and a > 12 and b <= 12 or way == 'month' and b > 12 and a <= 12:
+                            return True
+        if self.sm.get('dateOrderUnsure'):
+            return False
+        # a month in words: the rows must fall in it, and only this way round
+        named = {(o[0][1], y) for _, _, (_, _, o, y, num), t in full if not num and not _COPY.search(t)}
+        if named:
+            here = {(_iso(t['date']).month) for t in self.tx if _iso(t.get('date'))}
+            months = {m for m, _ in named}
+            near = months | {(m - 2) % 12 + 1 for m in months}
+            other = {(_iso(t['date']).day) for t in self.tx if _iso(t.get('date'))}
+            if here <= near and not other <= near:
+                return True
+        # a printed period in numbers that only makes sense one way
+        for pi, ls in enumerate(self.lines):
+            for li, l in enumerate(ls):
+                ds = [d for d in self.dates[pi][li] if d[4] and d[3] and len(d[2]) == 2]
+                if len(ds) == 2 and not self.at[pi, li]:
+                    ok = {}
+                    for j, w in enumerate(('day', 'month')):
+                        try:
+                            a, b = (dt.date(d[3], d[2][j][1], d[2][j][0]) for d in ds)
+                            rows = [_iso(t['date']) for t in self.tx if _iso(t.get('date'))]
+                            turned = [dt.date(r.year, r.day, r.month) if w != way and r.day <= 12 else r for r in rows]
+                            ok[w] = 20 <= (b - a).days <= 100 and all(a - dt.timedelta(6) <= r <= b + dt.timedelta(6) for r in turned)
+                        except ValueError:
+                            ok[w] = False
+                    if ok[way] and not ok['month' if way == 'day' else 'day']:
+                        return True
+        return False
+
+    def _years(self, rows, full):
+        ends, spans = [], []
+        on = [self.tx[i]['page'] - 1 for _, i in rows]
+        full = [x for x in full if min(on) - 1 <= x[0] <= max(on) + 1]      # not the dates of other papers bound in the same file
+        for pi, li, d, text in full:
+            if _COPY.search(text) and not re.search(r'\bperiod\b|\bstatement\s+(date|from)\b', text, re.I):
+                continue
+            for day, mon in d[2]:
+                try:
+                    ends.append(dt.date(d[3], mon, day))
+                except ValueError:
+                    pass
+        yrs = set() if ends else {int(y) for ls in self.lines for l in ls if not _COPY.search(l['t']) and re.search(r'\b(statement|period|month|year|%s)\b' % '|'.join(m for m in _MONTHS if len(m) > 2), l['t'], re.I)
+                                 for y in re.findall(r'(?<![\d.,/-])(20\d\d)(?![\d.,/-]\d)', l['t'])}
+        if not ends and not yrs:
+            y = rows[0][0].year
+            self.doubt('year', f'No year is printed on this statement. We used {y}.', [i for _, i in rows], None, year=y)
+            return
+        for pi, ls in enumerate(self.lines):
+            for li, l in enumerate(ls):
+                ds = [d for d in self.dates[pi][li] if d[3]]
+                if len(ds) == 2 and (not self.at[pi, li] or re.search(r'\bperiod\b', l['t'], re.I)):
+                    got = []
+                    for da, ma in ds[0][2]:
+                        for db, mb in ds[1][2]:
+                            try:
+                                got.append((dt.date(ds[0][3], ma, da), dt.date(ds[1][3], mb, db)))
+                            except ValueError:
+                                pass
+                    got = [x for x in got if 5 <= (x[1] - x[0]).days <= 370]
+                    if got:
+                        spans.append(min(got, key=lambda x: x[1] - x[0]))      # 12/01/25 - 12/31/25 is December, not most of a year
+        for d, i in rows:
+            if spans and not any(a - dt.timedelta(75) <= d <= b + dt.timedelta(20) for a, b in spans):
+                self.doubt('date', "This row's date lies outside the period the statement prints.", [i], self.tx[i]['page'])
+            elif ends and not any(-46 <= (e - d).days <= 366 for e in ends) or yrs and not ({d.year, d.year + 1} & yrs):
+                self.doubt('date', "This row's year doesn't fit the dates the statement prints.", [i], self.tx[i]['page'])
+
+    # ---- lines that are in no row
+    def missed(self):
+        tx = self.tx
+        cols, lost = collections.defaultdict(list), []
+        for i, t in self.spot.items():
+            cols[t.page].append(t)
+        for pi, ls in enumerate(self.lines):
+            if pi in self.ocr:
+                continue
+            here = cols.get(pi, [])
+            first = min((t.line for t in here), default=None)
+            last = max((t.line for t in here), default=None)
+            taken = {t.line for t in here}
+            bal = {}
+            for i, t in self.spot.items():
+                if t.page == pi and tx[i].get('balance') is not None:
+                    v = round(abs(tx[i]['balance']) * 100)
+                    for li in (t.line, t.line + 1, t.line + 2, t.line - 1):
+                        for u in self.at[pi, li]:
+                            if u.used is None and v in u.vals:
+                                bal[id(u)] = i
+            for li, l in enumerate(ls):
+                free = [t for t in self.at[pi, li] if t.used is None and id(t) not in bal]
+                if not free or _BAL.search(l['t']) or _SUMWORD.search(l['t']) and not (self.dates[pi][li] and self.dates[pi][li][0][0] == 0):
+                    continue
+                dated = bool(self.dates[pi][li]) and self.dates[pi][li][0][0] <= 1
+                if li in taken:
+                    if dated and len(self.dates[pi][li]) > 1 and any(d[0] > min(t.n for t in free) for d in self.dates[pi][li]):
+                        pass        # two entries side by side
+                    else:
+                        continue        # a second number on a row's own line: an exchange rate, a limit, a foreign amount
+                inside = first is not None and first <= li <= last
+                aligned = any(abs(t.x1 - u.x1) < 2.5 for t in free for u in here)
+                words = [w for w in _norm(l['t']) if not w.isdigit()]
+                if dated and not words and self._balances_above(pi, li):
+                    continue        # a daily balance table repeats the balances of the rows
+                if self._repeats(pi, li, free):
+                    continue        # a list of checks or card payments that stand in the rows above as well
+                if dated and (inside or aligned or here == []) or inside and aligned and words:
+                    if not self._explained(pi, li, free):
+                        lost.append((pi, li, l, [min(t.vals) for t in free]))
+
+        # where the printed opening and closing balance prove the sum, a line left out can only be wrong together with others that cancel it
+        if self.proof and all(p['ok'] == 'sum' for p in self.proof.values()) and not self._cancel([v for *_, v in lost]):
+            return
+        for pi, li, l, vals in lost:
+            text, before = l['t'][:140], [i for i, t in self.spot.items() if t.page == pi and t.line < li]
+            self.doubt('missed', 'This line of the page is in no row: "%s"' % text, [], pi + 1, line=text, at=li, amount=vals[0] / 100, after=max(before) if before else min((i for i, t in enumerate(tx) if t['page'] > pi), default=len(tx)) - 1)
+
+    @staticmethod
+    def _cancel(lines):
+        """Can some of these lines, each with one of its amounts as money in or out, come to nothing together?"""
+        sums = {0: 0}           # sum -> fewest lines
+        for vals in lines:
+            new = dict(sums)
+            for s, n in sums.items():
+                for v in vals:
+                    for k in (s + v, s - v):
+                        if k == 0 and n:
+                            return True
+                        if k not in new:
+                            new[k] = n + 1
+            sums = new
+            if len(sums) > 40000:
+                return True
+        return False
+
+    def _balances_above(self, pi, li):
+        for k in range(li - 1, -1, -1):
+            l = self.lines[pi][k]
+            if any(re.search(r'[^\W\d_]{3}', w.t) for w in l['w']) and not self.dates[pi][k]:
+                return bool(_BAL.search(l['t'])) or bool(re.match(r'^\W*(date|amount|\W)+$', l['t'], re.I)) and self._balances_above(pi, k)
+        return False
+
+    def _repeats(self, pi, li, free):
+        if not hasattr(self, 'have'):
+            self.have = {(round(abs(t['amount']) * 100), _iso(t['date']).day, _iso(t['date']).month) for t in self.tx if t.get('amount') and _iso(t.get('date'))}
+        return self._sure() and all(any((v, d, m) in self.have for v in t.vals for o, *_ in self._when(t)[:1] for d, m in o) for t in free)
+
+    def _sure(self):
+        return bool(self.proof) and all(p['ok'] == 'sum' for p in self.proof.values())
+
+    def _explained(self, pi, li, free):
+        """Foreign amounts, rates and the like, which stand under a row and belong to it."""
+        t = self.lines[pi][li]['t']
+        return bool(re.search(r'\b(exchange|conversion|rate|foreign|original|local)\b|@|\bfx\b', t, re.I) or any(u.cur and self.sm.get('currency') and u.cur != self.sm['currency'] for u in free)) and not (self.dates[pi][li] and self.dates[pi][li][0][0] == 0)
+
+    # ---- adding up
+    def add_up(self):
+        sm, tx = self.sm, self.tx
+        accts = sm.get('accounts') if isinstance(sm.get('accounts'), list) else None
+        self.known = set()
+        for a in [sm] + (accts or []):
+            for k in ('openingBalance', 'closingBalance', 'totalCredits', 'totalDebits'):
+                if a.get(k) is not None:
+                    self.known.add(round(abs(a[k]) * 100))
+        for t in tx:
+            if t.get('balance') is not None:
+                self.known.add(round(abs(t['balance']) * 100))
+        self.proof = {}
+        for a in accts or [sm]:
+            rows = [i for i, t in enumerate(tx) if not accts or t.get('account') == a.get('account')]
+            self.proof[a.get('account') if accts else None] = self._sum(a, rows)
+
+    def _sum(self, a, rows):
+        tx = self.tx
+        rows = [i for i in rows if not tx[i].get('pending')]
+        op, cl = a.get('openingBalance'), a.get('closingBalance')
+        total = sum(tx[i]['amount'] or 0 for i in rows)
+        card = a.get('statementType', self.sm.get('statementType')) == 'credit card'
+        ways = []
+        printed = {k: v is not None and self._printed(v) for k, v in (('o', op), ('c', cl))}
+        summed = None
+        if op is not None and cl is not None:
+            fits = [s for s in (1, -1) if abs(op + s * total - cl) < 0.01]
+            summed = bool(fits)
+            ways = fits
+        # the running balances, one by one
+        chain, steps, bad, own, prev = [], 0, [], 0, op
+        way, left = ways[0] if len(ways) == 1 else None, False
+        have = [i for i in rows if tx[i].get('balance') is not None]
+        if have:
+            best = None
+            for s in ([way] if way else [1, -1]):
+                prev, b, ok = op, [], 0
+                run = 0.0
+                for i in rows:
+                    run += tx[i]['amount'] or 0
+                    if tx[i].get('balance') is None:
+                        continue
+                    if prev is not None:
+                        if abs(prev + s * run - tx[i]['balance']) < 0.01:
+                            ok += 1
+                        else:
+                            b.append(i)
+                    prev, run = tx[i]['balance'], 0.0
+                if best is None or len(b) < len(best[1]):
+                    best = (s, b, ok)
+            way, bad, steps = best
+            if bad and summed and ways:     # a column of the credit that is left moves against the balance that is owed
+                prev, run, off = None, 0.0, 0
+                for i in rows:
+                    run += tx[i]['amount'] or 0
+                    if tx[i].get('balance') is not None:
+                        off += prev is not None and abs(prev - way * run - tx[i]['balance']) >= 0.01
+                        prev, run = tx[i]['balance'], 0.0
+                if not off:
+                    bad, left = [], True
+        name = f"account {a['account']}" if a.get('account') else ''
+        if a.get('reconciled') is False or summed is False or bad:
+            gap = abs(abs(op + (way or (-1 if card else 1)) * total) - abs(cl)) if summed is False else None
+            self.doubt('sum', ("The rows don't add up to the printed balances" if op is not None and cl is not None or bad else "The rows don't add up to the printed totals") + (f' of {name}' if name else '')
+                       + (f": they are off by {gap:,.2f}" if gap else '') + '. A row may be missing or wrong.', bad, None, account=a.get('account'))
+            return {'ok': False, 'way': way, 'each': set(), 'card': card}
+        totals = self._totals(a)
+        if summed and printed['o'] and printed['c']:
+            kind = 'sum'
+        elif steps and steps >= len(rows) - 1 - sum(1 for i in rows if tx[i].get('balance') is None):
+            kind = 'chain'
+        elif totals:
+            kind = 'totals'
+        else:
+            kind = None
+        # rows with a balance of their own on both sides are settled one by one
+        each, prev_has = set(), op is not None and printed['o']
+        for i in rows:
+            has = tx[i].get('balance') is not None and not left
+            if has and prev_has:
+                each.add(i)
+            prev_has = has
+        return {'ok': kind, 'way': way, 'each': each, 'card': card, 'rows': rows, 'gap': None if op is None or cl is None or not (printed['o'] and printed['c']) else cl - op, 'totals': totals}
+
+    def _printed(self, v):
+        c = round(abs(v) * 100)
+        for t in self.toks:
+            if c in t.vals:
+                ls = self.lines[t.page]
+                if any(_BAL.search(l['t']) or re.search(r'\b(opening|closing|owed|owing|start|end)\b', l['t'], re.I) for l in ls[max(0, t.line - 3):t.line + 2]):
+                    return True
+        return any(t['page'] - 1 in self.ocr for t in self.tx)
+
+    def _totals(self, a):
+        """Both totals, money in and money out, printed on lines that say so."""
+        got = 0
+        for key, rx in (('totalCredits', r'credit|deposit|\bin\b|payment|addition|receipt|refund'), ('totalDebits', r'debit|withdraw|\bout\b|purchase|charge|subtract|fee|check|spent')):
+            v = a.get(key)
+            if not v:
+                got += 1 if v == 0 else 0
+                continue
+            c = round(v * 100)
+            got += any(c in t.vals and t.used is None and any(re.search(rx, l['t'], re.I) or re.search(r'\btotal', l['t'], re.I) for l in self.lines[t.page][max(0, t.line - 2):t.line + 1]) for t in self.toks)
+        return got == 2 and bool(a.get('totalCredits') or a.get('totalDebits')) and a.get('printedTotalsCheck') == 'ok'
+
+    # ---- money in or out
+    def _columns(self):
+        """For every amount in use: what the heading of its column says ('in', 'out', 'amount', 'balance' or '')."""
+        heads = []          # (page, line, [(role, x0, x1, left)])
+        for pi, ls in enumerate(self.lines):
+            for li, l in enumerate(ls):
+                if self.at[pi, li] or len(l['w']) > 22:
+                    continue
+                roles, any_ = [], 0
+                ws = l['w']
+                for k, w in enumerate(ws):
+                    t = re.sub(r'\([^)]*\)|[^\w]', '', w.t)
+                    near = ws[k - 1].t if k and w.x0 - ws[k - 1].x1 < 1.2 * (w.y1 - w.y0) else ''
+                    after = ws[k + 1].t if k + 1 < len(ws) and ws[k + 1].x0 - w.x1 < 1.2 * (w.y1 - w.y0) else ''
+                    if re.fullmatch(r'in|out', t, re.I) and not re.match(r'(paid|money|payments?|amounts?)\W*$', near, re.I) and (near or after):
+                        continue
+                    if _COL_IN.match(t):
+                        r = 'left' if _LEFT.search(near) or re.match(r'(limit|card|line)', after, re.I) else 'in'
+                    elif _COL_OUT.match(t):
+                        r = 'out'
+                    elif re.match(r'payments?$', t, re.I) and not after:
+                        r = 'pay'
+                    elif _COL_BAL.match(t):
+                        r = 'left' if _LEFT.search(near) else 'balance'
+                    elif _COL_AMT.match(t):
+                        r = 'amount'
+                        if roles and near and roles[-1][0] in ('in', 'out', 'pay'):
+                            roles[-1] = (roles[-1][0], roles[-1][1], w.x1); continue
+                    else:
+                        any_ += bool(_COL_ANY.match(t))
+                        continue
+                    roles.append((r, w.x0, w.x1))
+                if len({r[0] for r in roles}) >= 2 or roles and any_:
+                    if any(r[0] == 'pay' for r in roles):
+                        beside = {r[0] for r in roles}
+                        roles = [('in' if r[0] == 'pay' and 'out' in beside and 'in' not in beside else 'out' if r[0] == 'pay' and 'in' in beside and 'out' not in beside else '' if r[0] == 'pay' else r[0],) + r[1:] for r in roles]
+                    heads.append((pi, li, roles))
+        self.heads = heads
+        role = {}
+        for i, t in self.spot.items():
+            above = [h for h in heads if (h[0], h[1]) < (t.page, t.line)]
+            if not above:
+                continue
+            h = next((h for h in reversed(above) if h[0] == t.page), above[-1])
+            def far(r):
+                return min(abs(t.x1 - r[2]), abs(t.x0 - r[1]), abs((t.x0 + t.x1) / 2 - (r[1] + r[2]) / 2))
+            best = min(h[2], key=far)
+            role[i] = best[0] if far(best) < 60 else ''
+        return role
+
+    def _sections(self):
+        marks = []
+        for pi, ls in enumerate(self.lines):
+            for li, l in enumerate(ls):
+                if self.dates[pi][li] and self.dates[pi][li][0][0] == 0 or any(t.used is not None for t in self.at[pi, li]) or len(l['w']) > 9:
+                    continue
+                if any(h[0] == pi and (h[1] == li or h[1] == li - 1 and len(l['w']) < 3 and l['m'] - ls[li - 1]['m'] < 1.7 * l['h']) for h in self.heads):
+                    continue
+                s = 'in' if _SEC_IN.match(l['t']) else 'out' if _SEC_OUT.match(l['t']) else None
+                if s:
+                    marks.append((pi, li, s))
+                elif re.match(r'^\W*(totals?|transactions?|account\s+activity|activity|closing|ending|new\s+balance|(your\s+)?transaction)', l['t'], re.I):
+                    marks.append((pi, li, ''))
+        out = {}
+        for i, t in self.spot.items():
+            above = [m for m in marks if (m[0], m[1]) < (t.page, t.line)]
+            out[i] = above[-1][2] if above else ''
+        return out
+
+    def _word(self, i):
+        d, card = self.tx[i]['description'] or '', self.card_of(i)
+        if card:
+            return 1 if _PAID.search(d) else 1 if _BACKIN.search(d) and not re.search(_BACK, d, re.I) else -1 if _CARDOUT.search(d) else 0
+        return 1 if _BANKIN.search(d) and not re.search(r'\bfee\b|\bcharge\b|return|revers|bounced|\btax\b|service', d, re.I) else -1 if _BANKOUT.search(d) and not re.search(r'revers|refund|return|credit|\bfrom\b', d, re.I) else 0
+
+    def card_of(self, i):
+        p = self.proof.get(self.tx[i].get('account'), self.proof.get(None))
+        return p['card'] if p and 'card' in p else self.card
+
+    def ways(self):
+        tx = self.tx
+        col, sec = self._columns(), self._sections()
+        answered = self.sm.get('askAbout') == 'signs'
+        for acc, p in self.proof.items():
+            rows = [i for i in (p.get('rows') or [j for j, t in enumerate(tx) if acc is None or t.get('account') == acc]) if tx[i].get('amount')]
+            if not rows:
+                continue
+            card, sure = p['card'], bool(p['ok'])
+            sign = {i: 1 if tx[i]['amount'] > 0 else -1 for i in rows}
+            why = {i: 0 for i in rows}         # +1 shown, -1 contradicted, 0 nothing shown
+            for i in rows:
+                t = self.spot.get(i)
+                if t is None:
+                    continue
+                c, s, m = col.get(i, ''), sec.get(i, ''), t.mark
+                turn = -1 if m == '-' else 1
+                if c in ('in', 'out'):
+                    want = (1 if c == 'in' else -1) * (turn if c == 'in' or not self._all_minus(rows, col, c) else 1)
+                    why[i] = 1 if want == sign[i] else -1
+                elif m in ('CR', 'DR') and not (m == 'DR' and card is None):
+                    why[i] = 1 if (m == 'CR') == (sign[i] > 0) else -1
+                elif s and c != 'balance':
+                    want = 1 if s == 'in' else -1
+                    why[i] = 1 if want == sign[i] else -1 if m != '-' else 0
+            # amounts printed alike (same column, same mark, same section) must go the same way
+            alike = collections.defaultdict(list)
+            for i in rows:
+                if i in self.spot and why[i] == 0:
+                    t = self.spot[i]
+                    alike[col.get(i, ''), t.mark, sec.get(i, '')].append(i)
+            words = {i: self._word(i) for i in rows}
+            single = self._one_way(rows, p, alike)
+            if card and self._credit_side(acc) and not answered and not any(why[i] == 1 for i in rows):
+                self.doubt('way', 'The balances are printed with a minus, and nothing shows whether that is money owed or money in your favor.', [], None, all=True, account=acc)
+            if card and p['way'] == 1 and p['ok'] and not self._credit_side(acc):
+                self.doubt('way', 'The amount owed goes up when we read money coming in. Money in and money out may be the wrong way round.', [], None, all=True, account=acc)
+            if not card and p['way'] == -1 and p['ok']:
+                self.doubt('way', 'The printed balance goes down when we read money coming in. Money in and money out may be the wrong way round.', [], None, all=True, account=acc)
+            left = self._left_balance(rows) if p['each'] or p['ok'] == 'chain' else False
+            pro = [i for i in rows if words[i] == sign[i]]
+            con = [i for i in rows if words[i] == -sign[i]]
+            if not left and (pro or not con) and p['way'] == (-1 if card else 1) and self._settled(rows, p, why, alike, sign, con):
+                continue        # the printed balances leave no other choice of money in and out
+            for i in rows:
+                if why[i] == -1 and i not in p['each']:
+                    self.doubt('way', 'Its column or mark says money %s, and we read it as money %s.' % (('out', 'in') if sign[i] > 0 else ('in', 'out')), [i], tx[i]['page'])
+                elif why[i] == -1 and words[i] != sign[i]:
+                    self.doubt('way', 'Its column or mark says money %s, and we read it as money %s.' % (('out', 'in') if sign[i] > 0 else ('in', 'out')), [i], tx[i]['page'])
+            for key, g in alike.items():
+                kinds = {sign[i] for i in g}
+                if len(kinds) > 1:
+                    if key[1] and any(sign[i] > 0 for i in g):
+                        few = min((1, -1), key=lambda k: sum(1 for i in g if sign[i] == k))
+                        odd = [i for i in g if sign[i] == few]
+                        for i in odd:
+                            if i not in p['each'] and words[i] != sign[i]:
+                                self.doubt('way', 'It is printed like the rows that go the other way.', [i], tx[i]['page'])
+                    else:
+                        for i in g:
+                            if i not in p['each'] and i not in single and words[i] != sign[i]:
+                                self.doubt('way', f'Nothing on the page shows whether this is money in or money out. We read it as money {"in" if sign[i] > 0 else "out"}.', [i], tx[i]['page'])
+            if not card and not p['ok']:        # an account without a proven sum: rows with no sign, no column and no word that says which way
+                mute = [i for g in alike.values() if len({sign[i] for i in g}) == 1 and not any(words[i] == sign[i] for i in g) for i in g if self.spot[i].mark != '-' and words[i] == 0]
+                if mute and len(mute) == len(rows):
+                    self.doubt('way', 'Nothing on the page shows whether its rows are money in or money out.', [], None, all=True, account=acc)
+                else:
+                    for i in mute:
+                        self.doubt('way', f'Nothing on the page shows whether this is money in or money out. We read it as money {"in" if sign[i] > 0 else "out"}.', [i], tx[i]['page'])
+            strong = [i for i in con if why[i] != 1]
+            if card:
+                for i in strong:
+                    self.doubt('way', ('It reads like a payment or a refund' if words[i] > 0 else 'It reads like a charge') + f', and we read it as money {"in" if sign[i] > 0 else "out"}.', [i], tx[i]['page'])
+                shown = {(col.get(i, ''), self.spot[i].mark, sec.get(i, '')) for i in rows if i in self.spot and (words[i] == sign[i] == 1)}
+                for i in rows:
+                    if sign[i] > 0 and words[i] == 0 and why[i] == 0 and i in self.spot:
+                        t = self.spot[i]
+                        key = (col.get(i, ''), t.mark, sec.get(i, ''))
+                        plain = any(sign[j] < 0 and j in self.spot and self.spot[j].mark != t.mark for j in rows)
+                        if left or not (t.mark and (key in shown or plain and sure)) and not (sure and not left and i in p['each'] and pro):
+                            if not (t.mark and answered and not left):
+                                self.doubt('way', 'This is a card, and nothing on the page shows that this row is a refund or a payment. We read it as money in.', [i], tx[i]['page'])
+            else:
+                if strong and (not pro or not sure):
+                    for i in strong:
+                        if not (i in p['each'] and pro):
+                            self.doubt('way', ('It reads like money coming in' if words[i] > 0 else 'It reads like money going out') + f', and we read it as money {"in" if sign[i] > 0 else "out"}.', [i], tx[i]['page'])
+            if left and not any(why[i] == 1 for i in rows) and not pro:
+                self.doubt('way', 'The printed balance may be the credit that is left, not what is owed. Then money in and money out would be the other way round.', [], None, all=True, account=acc)
+
+    def _settled(self, rows, p, why, alike, sign, con):
+        """With the opening and the closing balance printed, a wrong direction needs others that cancel it. Rows printed alike and
+        read alike count as one; every row that something speaks against, or that is printed like rows of the other way, on its own."""
+        if p.get('gap') is None or p['ok'] != 'sum' or any(i not in self.spot for i in rows):
+            return False
+        cents, alone, units = lambda i: round(self.tx[i]['amount'] * 100), set(con) | {i for i in rows if why[i] == -1}, []
+        for g in alike.values():
+            g = [i for i in g if i not in alone]
+            if len({sign[i] for i in g}) > 1:
+                alone.update(g)
+            elif g:
+                units.append(sum(cents(i) for i in g))
+        units += [cents(i) for i in alone if i not in p['each']]
+        sums = set()
+        for v in units:
+            new = {v} | {x + v for x in sums}
+            if 0 in new:
+                return False
+            sums |= new
+            if len(sums) > 60000:
+                return False
+        return True
+
+    def _credit_side(self, acc):
+        """Are this card's balances printed below zero, as an account with the bank would print them?"""
+        a = next((a for a in self.sm.get('accounts') or [] if a.get('account') == acc), self.sm)
+        return min(a.get('openingBalance') or 0, a.get('closingBalance') or 0, *[t.get('balance') or 0 for t in self.tx if acc is None or t.get('account') == acc]) < 0
+
+    def _all_minus(self, rows, col, c):
+        t = [self.spot[i].mark for i in rows if i in self.spot and col.get(i) == c]
+        return bool(t) and sum(1 for m in t if m == '-') * 2 > len(t)
+
+    def _one_way(self, rows, p, alike):
+        """Rows without any mark, between two printed balances: settled when only one choice of in and out fits."""
+        g = [i for v in alike.values() if len({self.tx[i]['amount'] > 0 for i in v}) > 1 for i in v]
+        if not g or p.get('gap') is None or len(g) > 22 or not p['way']:
+            return set()
+        want = round(p['gap'] * p['way'] * 100) - sum(round(self.tx[i]['amount'] * 100) for i in rows if i not in g)
+        n = collections.Counter({0: 1})
+        for i in g:
+            v = round(abs(self.tx[i]['amount']) * 100)
+            m = collections.Counter()
+            for k, c in n.items():
+                m[k + v] += c; m[k - v] += c
+            n = m
+            if len(n) > 60000:
+                return set()
+        return set(g) if n[want] == 1 else set()
+
+    def _left_balance(self, rows):
+        """Is there a sign that the running balance is credit left rather than money owed?"""
+        for _, _, roles in self.heads:
+            if any(r[0] == 'left' for r in roles):
+                return True
+        for ls in self.lines:
+            for l in ls:
+                if re.search(r'\bbalance\b.{0,40}\b(available|remaining|left|unused)\b|\b(credit\s+left|remaining\s+credit)\b', l['t'], re.I):
+                    return True
+        # it starts at the credit limit and falls
+        cap = [v for ls, pi in zip(self.lines, range(len(self.lines))) for li, l in enumerate(ls) if re.search(r'\bcredit\s+(limit|line)\b', l['t'], re.I) for t in self.at[pi, li] for v in t.vals]
+        bal = [abs(self.tx[i]['balance']) for i in rows if self.tx[i].get('balance') is not None]
+        if cap and bal and self.card:
+            down = sum(1 for i in rows if self.tx[i].get('balance') is not None)
+            top = max(cap) / 100
+            if max(bal) > top * 0.5 and max(bal) <= top + E0:
+                return True
+        return False
+
+    # ---- what the statement is, whose, and in what money
+    def kind(self):
+        sm = self.sm
+        if sm.get('cardOrBank') == 'ask':
+            self.doubt('type', 'The statement does not say whether it is a credit card or a bank account.' if sm.get('askAbout') != 'signs' else 'The statement does not show what a minus means.', [])
+            return
+        accts = sm.get('accounts') if isinstance(sm.get('accounts'), list) else None
+        if not accts and self.spot:
+            # another kind of account that starts among the rows: two accounts read as one
+            at = {(t.page, t.line) for t in self.spot.values()}
+            mid = [l['t'] for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if min(at) < (pi, li) < max(at) and (pi, li) not in at and not self.at[pi, li] and len(l['w']) <= 8]
+            card = sm.get('statementType') == 'credit card'
+            other = [t for t in mid if (_ACCOUNT if card else _CARDNAME).search(t)]
+            if other or 'seems to hold' in (sm.get('reconcileNote') or ''):
+                self.doubt('account', 'A credit card and a bank account seem to have been read as one account' + (f': "{other[0][:80]}"' if other else '') + '.', [], None)
+        used, end = {(t.page, t.line) for t in self.spot.values()}, (-1, -1)
+        for a in accts or [sm]:
+            mine = [(t.page, t.line) for i, t in self.spot.items() if not accts or self.tx[i].get('account') == a.get('account')]
+            if not mine:
+                continue
+            start, end = end, max(mine)         # its heading stands between the last row of the account before and its own rows
+            if a.get('cardOrBank') in ('card', 'bank') or not accts and sm.get('cardOrBank'):
+                continue
+            here = [l['t'] for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in used and (not accts or start < (pi, li) < end)]
+            say, bank = [t for t in here if _CARDISH.search(t)], [t for t in here if _BANKISH.search(t)]
+            card, name = a.get('statementType', sm.get('statementType')) == 'credit card', f"Account {a['account']} was" if accts and a.get('account') else 'It was'
+            if not card and say and not bank:
+                self.doubt('type', f'{name} read as a bank account, but it also reads like a credit card: "%s"' % say[0][:80], [], account=a.get('account'))
+            elif card and bank and not say:
+                self.doubt('type', f'{name} read as a credit card, but it also reads like a bank account: "%s"' % bank[0][:80], [], account=a.get('account'))
+
+    def whose(self):
+        sm, tx = self.sm, self.tx
+        accts = sm.get('accounts') if isinstance(sm.get('accounts'), list) else None
+        # rows of one account stand together, in the order the accounts are printed
+        if accts:
+            order = [(self.spot[i].page, self.spot[i].line, tx[i].get('account'), i) for i in self.spot]
+            order.sort()
+            seen, last, odd = [], None, []
+            for pg, li, a, i in order:
+                if a != last:
+                    if a in seen:
+                        odd.append(i)
+                    seen.append(a); last = a
+            first = [a for k, a in enumerate(seen) if a not in seen[:k]]
+            want = [a.get('account') for a in accts if a.get('account') in first]
+            if odd or first != want:
+                self.doubt('account', 'Rows of one account stand among the rows of another.', odd or [i for *_, i in order[:1]])
+        nos = {}
+        for pi, ls in enumerate(self.lines):
+            for li, l in enumerate(ls):
+                if any(t.used is not None for t in self.at[pi, li]) or self.dates[pi][li] and self.dates[pi][li][0][0] == 0:
+                    continue
+                for m in _ACCT.finditer(l['t']) if len(l['w']) <= 14 and not re.search(r'\bto\s+account|\bfrom\s+account|\btransfer', l['t'], re.I) else ():
+                    d = re.sub(r'\D', '', m[1])
+                    if len(d) >= 4:
+                        nos.setdefault(d[-4:], (pi, l['t']))
+                m = re.search(r'\bending(?:\s+in)?\W*(?:[xX*•]+\s*)*(\d{4,5})$', l['t'], re.I) if len(l['w']) <= 9 else None
+                if m:
+                    nos.setdefault(m[1][-4:], (pi, l['t']))
+        if len(nos) > 1 and not accts:
+            self.doubt('account', 'More than one account or card number is printed (ending %s), and all rows were read as one account.' % ' and '.join(sorted(nos)[:4]), [], None)
+        cur = sm.get('currency')
+        used = collections.Counter(t.cur for t in self.spot.values() if t.cur)
+        for i, t in self.spot.items():
+            others = [u for u in self.at[t.page, t.line] if u is not t and u.cur and t.cur and u.cur != t.cur]
+            if t.cur and cur and t.cur != cur and not (t.cur == 'USD' and cur in ('CAD', 'AUD', 'NZD', 'SGD', 'HKD')):
+                self.doubt('account', f'This amount is printed in {t.cur}, and the account is in {cur}.', [i], tx[i]['page'])
+        if len(used) > 1 and not accts:
+            top = used.most_common(1)[0][0]
+            odd = [i for i, t in self.spot.items() if t.cur and t.cur != top]
+            if not any(d['kind'] == 'account' and set(d['rows']) & set(odd) for d in self.doubts):
+                self.doubt('account', 'Some amounts are printed in another currency.', odd)
+
+    # ---- the words
+    def text(self):
+        order = sorted(self.spot, key=lambda i: (self.spot[i].page, self.spot[i].line, self.spot[i].x0))
+        lines = collections.defaultdict(list)       # the lines of a page that hold a row's amount
+        for i in order:
+            lines[self.spot[i].page].append(self.spot[i].line)
+        for i in order:
+            t, r = self.spot[i], self.tx[i]
+            ls, mine = self.lines[t.page], lines[t.page]
+            above = max([k for k in mine if k < t.line], default=-1)
+            below = min([k for k in mine if k > t.line], default=len(ls))
+            zone = ls[max(above + 1, t.line - 6):min(below, t.line + 9)]
+            said = (r['description'] or '') + ' ' + str(r.get('reference') or '')
+            have, glued = set(_norm(said)), ''.join(_norm(said))
+            if not have:
+                self.doubt('text', 'This row has no description.', [i], r['page']); continue
+            near, around = set(_norm(' '.join(l['t'] for l in zone))), ''.join(_norm(' '.join(l['t'] for l in zone)))
+            more = ''
+            if below == len(ls) and t.page + 1 < len(self.lines):       # it can go on at the top of the next page
+                more = ''.join(_norm(' '.join(l['t'] for l in self.lines[t.page + 1][:30])))
+            if t.line - above > 0 and above == -1 and t.page and t.line < 14:
+                more += ''.join(_norm(' '.join(l['t'] for l in self.lines[t.page - 1][-14:])))
+            off = [w for w in have if w not in near and w not in around and w not in more and w not in ('check', 'cheque')]
+            if off:
+                self.doubt('text', 'Its description has words that are not printed there: ' + ', '.join(off[:4]), [i], r['page']); continue
+            # and nothing left out, from the line the row starts on to its amount
+            ds = self.dates[t.page]
+            top = t.line
+            while top - 1 > above and t.line - top < 4 and not (ds[top] and ds[top][0][0] <= 1):
+                top -= 1
+            if not (ds[top] and ds[top][0][0] <= 1):
+                top = t.line
+            miss = []
+            for li in range(top, t.line + 1):
+                ws, nums = ls[li]['w'], [u.n for u in self.at[t.page, li]]
+                before = max([n for n in nums if li == t.line and n < t.n] or [-1])
+                here = [d for d in ds[li] if d[0] > before and (li < t.line or d[0] < t.n)]
+                indate = {k for d in ds[li] for k in range(d[0], d[0] + d[1])}
+                lo = max([d[0] + d[1] - 1 for d in here if d[0] - before <= 4] or [before if li == t.line and any(d[0] > before for d in here) else -1])
+                stop = min([n for n in nums if n > lo] or [len(ws)])
+                miss += [w.t for k, w in enumerate(ws) if lo < k < stop and k not in indate and re.search(r'[^\W\d_]{3}|\d{4}', w.t) and not any(x in glued for x in _norm(w.t))]
+            if miss:
+                self.doubt('text', 'Its description leaves out: ' + ' '.join(miss)[:80], [i], r['page'])
+                continue
+            # the lines right under it, set in the same column
+            edge, h, prev = None, ls[t.line]['h'], ls[t.line]['m']
+            after = [w for k, w in enumerate(ls[t.line]['w']) if not any(d[0] <= k < d[0] + d[1] for d in ds[t.line]) and k < t.n]
+            edge = after[0].x0 if after else None
+            for li in range(t.line + 1, min(below, t.line + 6)):
+                l = ls[li]
+                if edge is None or l['m'] - prev > 2.0 * h or ds[li] and ds[li][0][0] <= 1 or self.at[t.page, li] or abs(l['w'][0].x0 - edge) > 1.5 * h or abs(l['h'] - h) > 0.25 * h:
+                    break
+                prev = l['m']
+                k = order.index(i) + 1
+                then = ''.join(_norm(self.tx[order[k]]['description'] or '')) if k < len(order) else ''
+                gone = [w.t for w in l['w'] if re.search(r'[^\W\d_]{3}|\d{4}', w.t) and not any(x in glued or x in then for x in _norm(w.t))]
+                if gone and not _SUMWORD.search(l['t']) and not _BAL.search(l['t']) and not _SEC_IN.match(l['t']) and not _SEC_OUT.match(l['t']):
+                    self.doubt('text', 'Its description leaves out the line under it: ' + l['t'][:80], [i], r['page'])
+                break
+
+    def compare(self):
+        for pi in sorted(self.ocr):
+            self.doubt('compare', 'This page is a scan. Letters and dates in a scan can be misread without anything showing it.', self.rows_of(pi), pi + 1, scan=True)
+        bare = {a: p['ok'] is False for a, p in self.proof.items() if not p['ok']}
+        for pi in range(len(self.lines)) if bare else ():
+            rows = [i for i in self.rows_of(pi) if None in bare or self.tx[i].get('account') in bare]
+            if rows and pi not in self.ocr:
+                self.doubt('compare', "The rows of this statement don't add up to what it prints, so any of them can be wrong or missing." if any(v and (a is None or any(self.tx[i].get('account') == a for i in rows)) for a, v in bare.items())
+                           else 'Nothing printed on this statement can prove its rows: no balances and no totals to add up to.', rows, pi + 1)
+
+
+def mix(base, picks):
+    """The reading the answers choose. base: a result with summary['readings']; picks: 'card' or 'bank' for each of its
+    cardOrBankParts. The two readings hold the same rows in the same order; every account takes its rows and totals from its own."""
+    said, parts = base['summary']['readings'], base['summary']['cardOrBankParts']
+    if len(set(picks)) == 1:
+        return said[picks[0]]
+    of = lambda acc: said[next((k for p, k in zip(parts, picks) if acc in p['accounts']), picks[0])]
+    names = [a['account'] for a in said['card']['summary']['accounts']]
+    accts = [of(a)['summary']['accounts'][i] for i, a in enumerate(names)]
+    total = lambda k: round(sum(a.get(k) or 0 for a in accts), 2)
+    ok = False if any(a['reconciled'] is False for a in accts) else True if all(a['reconciled'] for a in accts) else None
+    return {'transactions': [of(t.get('account'))['transactions'][i] for i, t in enumerate(said['card']['transactions'])],
+            'summary': {**of(names[0])['summary'], 'accounts': accts, 'reconciled': ok, **{k: total(k) for k in ('totalCredits', 'totalDebits', 'netChange', 'rowsFailingBalanceCheck')},
+                        'signUnsure': ok is None and any(bool(r['summary'].get('signUnsure')) for r in said.values())}}
+
+
+def recount(res, before):
+    """The sums and the check of a reading whose rows were corrected by hand. before: the summary as it was read."""
+    def one(a, was, rows):
+        rows = [t for t in rows if not t.get('pending')]
+        amt, days = [t['amount'] or 0 for t in rows], [t['date'] for t in rows if t.get('date')]
+        old = (was.get('totalCredits'), was.get('totalDebits'))
+        a.update(transactions=len(rows), totalCredits=round(sum(v for v in amt if v > 0), 2), totalDebits=round(-sum(v for v in amt if v < 0), 2), netChange=round(sum(amt), 2),
+                 firstDate=min(days) if days else None, lastDate=max(days) if days else None)
+        a.pop('difference', None)
+        op, cl = a.get('openingBalance'), a.get('closingBalance')
+        turned = a.get('statementType', res['summary'].get('statementType')) == 'credit card' and not (min(op or 0, cl or 0, *[t.get('balance') or 0 for t in rows]) < 0 and op is not None and cl is not None and abs(op + sum(amt) - cl) < 0.01)
+        # the printed balance can also be the credit that is left: then every amount moves it the other way
+        best = None
+        for way in ((-1, 1) if turned else (1, -1)):
+            prev, bad, marks = op, 0, []
+            for t in rows:
+                mark = None
+                if t.get('balance') is not None:
+                    if prev is not None:
+                        ok = abs(prev + way * (t['amount'] or 0) - t['balance']) < 0.006
+                        mark = 'ok' if ok else 'mismatch'; bad += not ok
+                    prev = t['balance']
+                elif prev is not None:
+                    prev = round(prev + way * (t['amount'] or 0), 2)
+                marks.append(mark)
+            off = bad + (op is not None and cl is not None and abs(op + way * sum(amt) - cl) >= 0.01)
+            if best is None or off == 0 < best[0]:
+                best = (off, way, bad, marks)
+        _, way, bad, marks = best
+        for t, m in zip(rows, marks):
+            t['balanceCheck'] = m
+        a['rowsFailingBalanceCheck'] = bad
+        if op is not None and cl is not None:
+            a['difference'] = round(op + way * sum(amt) - cl, 2)
+            a['reconciled'] = abs(a['difference']) < 0.01 and not bad
+        else:       # printed totals can't be read again here: they still hold only while the sums are what they were
+            a['reconciled'] = False if bad else was.get('reconciled') if old == (a['totalCredits'], a['totalDebits']) else None
+            if a.get('printedTotalsCheck') and old != (a['totalCredits'], a['totalDebits']):
+                a['printedTotalsCheck'] = 'mismatch'
+    sm, tx = res['summary'], res['transactions']
+    for t in tx:
+        t['debit'] = round(-t['amount'], 2) if t.get('amount') is not None and t['amount'] < 0 else None
+        t['credit'] = t['amount'] if t.get('amount') is not None and t['amount'] > 0 else None
+    accts = sm.get('accounts')
+    if isinstance(accts, list) and accts:
+        for a, was in zip(accts, before['accounts']):
+            one(a, was, [t for t in tx if t.get('account') == a.get('account')])
+        days = [t['date'] for t in tx if t.get('date')]
+        sm.update({k: round(sum(a.get(k) or 0 for a in accts), 2) for k in ('totalCredits', 'totalDebits', 'netChange', 'rowsFailingBalanceCheck')}, transactions=len(tx), firstDate=min(days) if days else None, lastDate=max(days) if days else None,
+                  reconciled=False if any(a['reconciled'] is False for a in accts) else True if all(a['reconciled'] for a in accts) else None)
+    else:
+        one(sm, before, tx); sm['transactions'] = len(tx)
+    return res
+
+
+def check(pages, res, ocr_pages=(), pictures=()):
+    """pages: the words of each page (anything with x0, y0, x1, y1, t). pictures: (page number from 0, x0, y0, x1, y1) of pictures in a page with text."""
+    k = _Look(pages, res, ocr_pages)
+    if not k.tx:
+        return {'doubts': [], 'facts': []}
+    k.place(); k.add_up(); k.when(); k.missed(); k.ways(); k.kind(); k.whose(); k.text(); k.compare()
+    for pi, x0, y0, x1, y1 in pictures:
+        t = [s for s in k.spot.values() if s.page == pi]
+        top, end = min((s.y for s in t), default=0), max((s.y for s in t), default=1e9)
+        if k._sure():
+            break       # the printed balances leave no room for another row
+        if pi not in k.ocr and y1 > top - 12 and (y0 < end + 40 or not t) and x1 - x0 > 120:
+            k.doubt('compare', 'Part of this page is a picture, which we could not read. Look for rows inside it.', k.rows_of(pi), pi + 1, picture=True)
+    good = [p['ok'] for p in k.proof.values()]
+    if all(good):
+        k.facts.append('Printed totals match' if set(good) == {'totals'} else 'Printed balances match')
+    if len(k.spot) == len(k.tx) and not any(d['kind'] in ('missed', 'row') for d in k.doubts):
+        k.facts.append('Every row on the page is in the file')
+    return {'doubts': k.doubts, 'facts': k.facts}
