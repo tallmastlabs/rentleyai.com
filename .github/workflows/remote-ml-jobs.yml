@@ -1,5 +1,5 @@
-# Rebuilds rentleyai.com/remote-ml-jobs/ every day from the companies' public job boards. Free on a public repository.
-# To stop it: delete this file. If it fails, the live page stays as it was. A pull request only builds, it changes nothing.
+# Rebuilds rentleyai.com/remote-ml-jobs/, /remote-data-jobs/ and /remote-security-jobs/ every day from the companies' public job boards. Free on a public repository.
+# To stop it: delete this file. A list that fails keeps its live page as it was, the others still go out, and the run ends red. A pull request only builds, it changes nothing.
 name: remote-ml-jobs
 on:
   schedule:
@@ -14,25 +14,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
-      contents: write # commits this one page's files and its date in the site map
+      contents: write # commits these three pages' files and their dates in the site map
       pages: write # asks for the site to be published, which a commit made here may not do by itself
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
       - run: python3 -I .github/remote-ml-jobs/test_build.py
-      - run: python3 -I .github/remote-ml-jobs/build.py
+      - id: build
+        run: python3 -I .github/remote-ml-jobs/build.py
       - if: github.event_name == 'pull_request'
-        run: tar -czf - remote-ml-jobs sitemap.xml | base64 -w 4000 | sed 's/^/PAGE /'
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: tar -czf - remote-ml-jobs remote-data-jobs remote-security-jobs sitemap.xml | base64 -w 4000 | sed 's/^/PAGE /'
+      - if: ${{ !cancelled() && steps.build.conclusion != 'skipped' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add remote-ml-jobs sitemap.xml
+          git add remote-ml-jobs remote-data-jobs remote-security-jobs sitemap.xml
           git diff --cached --quiet && exit 0
-          git commit -q -m "Remote AI and ML jobs: today's reading"
+          git commit -q -m "Remote job lists: today's reading"
           gh auth setup-git
           for i in 1 2 3; do
             git pull -q --rebase origin main && git push -q origin HEAD:main && break

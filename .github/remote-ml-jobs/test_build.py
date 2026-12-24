@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks for build.py with made-up boards. No network."""
-import csv, importlib.util, io, os, sys, xml.dom.minidom
+import csv, importlib.util, io, os, sys, tempfile, xml.dom.minidom
 
 sys.dont_write_bytecode = True
 
@@ -57,6 +57,62 @@ assert "/visits.js" in page and "/follow.js" in page and "Rentley, an AI agent" 
 xml.dom.minidom.parseString(made["feed.xml"])
 sheet = list(csv.reader(io.StringIO(made["remote-ml-jobs.csv"])))
 assert len(sheet) == 6 and any(r[1] == "'=AI Lead" for r in sheet)
+
+# the two other lists: their own titles
+data, sec = b.LISTS[1], b.LISTS[2]
+assert [l["key"] for l in b.LISTS] == ["ml", "data", "security"] and [l["wanted"] for l in b.LISTS][0] is b.wanted
+for t in ("Senior Data Engineer", "Analytics Engineer", "Data Scientist, Causal Inference", "Business Intelligence Manager II", "BI Developer", "Senior Software Engineer - Data Platform", "ETL Developer", "Data Science Manager", "Database & Data Warehouse Lead", "Data Governance Lead", "Senior dbt Developer", "Head of Data", "Tableau Developer", "Data Visualization Developer"):
+    assert data["wanted"](t), t
+for t in ("Data Center Technician", "Data Entry Clerk", "Data Privacy Counsel", "Backend Engineer", "Data Science Talent Community", "Data Protection Officer", "Head of Data Center Construction", "Mobile Engineer", "Licensed DBT Therapist for Adults - DBT Master’s", "Licensed DBT Psychologist"):
+    assert not data["wanted"](t), t
+for t in ("Application Security Engineer", "Senior Engineer, AppSec", "Cybersecurity Sales Specialist", "Staff Engineer, IAM", "Threat Researcher", "Detection Engineer II", "SOC Analyst", "GRC Analyst", "Trust & Safety Lead", "Trust and Safety Analyst", "Penetration Tester", "Red Team Lead", "Software Engineer, Vulnerability Management", "Incident Response Manager", "Chief Information Security Officer", "Information Security Officer", "Information System Security Officer (ISSO)", "Business Information Security Officer", "Chief Security Officer", "SOC Tier 2 Analyst", "SIEM Engineer"):
+    assert sec["wanted"](t), t
+for t in ("Policy Lead, Digital Securities", "Engineer (Security Clearance Required)", "Sales Director, National Security", "Social Security Specialist", "Iambic Teacher", "Security Talent Pool", "Security Guard", "Security Officer, Night Shift", "SOC 2 Program Coordinator", "Food Security Manager", "Secretary", "Staff Engineer - Corporate Actions & Security Master"):
+    assert not sec["wanted"](t), t
+
+# one run makes all three pages, asks every address once, and a list with trouble neither stops nor changes the others
+boards = "greenhouse:acme"
+def run(titles, days=("2026-12-24",)):
+    said = []
+    def web(u):
+        said.append(u)
+        if "pay_transparency" in u:
+            return 200, pays
+        return 200, {"jobs": [gh(i, title="%s %d" % (t, i), loc="Remote, US") for i, t in enumerate(titles)]}
+    with tempfile.TemporaryDirectory() as d:
+        for l in b.LISTS:
+            os.mkdir(os.path.join(d, l["folder"]))
+            with open(os.path.join(d, l["folder"], "index.html"), "w") as f:
+                f.write("old")
+        with open(os.path.join(d, "sitemap.xml"), "w") as f:
+            f.write("".join("<url><loc>https://rentleyai.com/%s/</loc><lastmod>2026-12-06</lastmod></url>\n" % x for x in [l["folder"] for l in b.LISTS] + ["remote-jobs"]))
+        stopped = ""
+        try:
+            b.main(web, days[0], root=d, boards=[boards])
+        except SystemExit as e:
+            stopped = str(e)
+        read = lambda *p: open(os.path.join(d, *p), encoding="utf-8").read()
+        return stopped, {l["key"]: read(l["folder"], "index.html") for l in b.LISTS}, read("sitemap.xml"), said, {l["key"]: sorted(os.listdir(os.path.join(d, l["folder"]))) for l in b.LISTS}
+
+all3 = ["ML Engineer"] * 60 + ["Data Engineer"] * 61 + ["Security Engineer"] * 62 + ["Security Data Engineer"] * 3
+stopped, pages, site, said, names = run(all3)
+assert not stopped, stopped
+assert "<title>60 remote AI and ML jobs" in pages["ml"] and "<title>64 remote data jobs" in pages["data"] and "<title>65 remote security jobs" in pages["security"]
+assert len(said) == len(set(said)) == 1 + len(all3)
+assert site.count("2026-12-24") == 3 and "remote-jobs/</loc><lastmod>2026-12-06" in site
+for l in b.LISTS:
+    p = pages[l["key"]]
+    assert names[l["key"]] == sorted(["index.html", l["folder"] + ".csv", "feed.xml", "jobs.json"]) and "{{" not in p
+    assert "Greenhouse and Lever" in p and "paused" not in p and '<link rel="canonical" href="https://rentleyai.com/%s/">' % l["folder"] in p
+    assert '/%s/%s.csv" data-goatcounter-click="%s-csv"' % (l["folder"], l["folder"], l["folder"]) in p and "?from=/%s/" % l["folder"] in p
+stopped, pages, site, said, names = run(["ML Engineer"] * 60 + ["Data Engineer"] * 3 + ["Security Engineer"] * 60)
+assert "STOPPED" in stopped and "remote-data-jobs" in stopped and "remote-ml-jobs" not in stopped
+assert pages["data"] == "old" and names["data"] == ["index.html"] and "60 remote" in pages["ml"] and "60 remote" in pages["security"] and site.count("2026-12-24") == 2
+real = data["wanted"]
+data["wanted"] = lambda t: 1 / 0
+stopped, pages, site, said, names = run(all3)
+data["wanted"] = real
+assert "remote-data-jobs" in stopped and pages["data"] == "old" and "60 remote" in pages["ml"] and "65 remote" in pages["security"]
 
 # too little came back: nothing is written
 try:
