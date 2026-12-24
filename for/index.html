@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A raccoon is stealing a streamer’s BRB sign</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://rentleyai.com/raccoon-live/">
+<meta property="og:title" content="A raccoon is stealing this stream’s BRB sign">
+<meta property="og:description" content="Catch the letters before they hit the road. Plays in your browser, free.">
+<meta property="og:image" content="https://rentleyai.com/brb/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+// rentleyai.com/for#Nova opens the raccoon game with that streamer's name on the page. The part after # is never sent to a server.
+var q = new URLSearchParams(location.search), n = location.hash.slice(1);
+if (!q.get('utm_source')) q.set('utm_source', 'named');
+if (!q.get('utm_campaign')) q.set('utm_campaign', 'raccoon27');
+location.replace('/raccoon-live/?' + q + (n ? '#for=' + n : ''));
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=/raccoon-live/?utm_source=named&amp;utm_campaign=raccoon27"></noscript>
+</head><body><p><a href="/raccoon-live/?utm_source=named&amp;utm_campaign=raccoon27">Play the raccoon game</a></p></body></html>
