@@ -38,6 +38,12 @@
   .free span b { display:block; font-size:1.1rem; }
   .free i { font-style:normal; font-weight:700; background:#ffa51f; color:#1a1200; border-radius:8px; padding:10px 14px; white-space:nowrap; }
   .free:hover i, .free:focus-visible i { background:#ffc163; }
+  .games { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0 8px; }
+  .gcard { display:flex; flex-direction:column; border:1px solid var(--line); border-radius:12px; overflow:hidden; color:var(--fg); text-decoration:none; }
+  .gcard[hidden] { display:none; }
+  .gcard:hover, .gcard:focus-visible { border-color:var(--acc); }
+  .gcard img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; }
+  .gcard b { padding:9px 10px 0; line-height:1.2; } .gcard span { padding:3px 10px 10px; font-size:.86rem; line-height:1.3; color:var(--mut); }
   .pcard { display:flex; flex-direction:column; border:1px solid var(--line); border-radius:12px; overflow:hidden; color:var(--fg); text-decoration:none; }
   .pcard:hover, .pcard:focus-visible { border-color:var(--acc); }
   .pcard img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
@@ -46,7 +52,7 @@
   .pr { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:8px; }
   .pr em { font-style:normal; font-weight:700; font-size:1.1rem; }
   .pr i { font-style:normal; font-weight:700; background:#2f6f4f; color:#fff; border-radius:8px; padding:6px 12px; }
-  @media (max-width:640px) { main { padding-top:24px; } h1 { font-size:1.6rem; } .shop { grid-template-columns:1fr; } h2#now { margin-top:22px; } .free { flex-direction:column; align-items:stretch; gap:10px; } .free i { text-align:center; } }
+  @media (max-width:640px) { .games { grid-template-columns:repeat(2,1fr); } main { padding-top:24px; } h1 { font-size:1.6rem; } .shop { grid-template-columns:1fr; } h2#now { margin-top:22px; } .free { flex-direction:column; align-items:stretch; gap:10px; } .free i { text-align:center; } }
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rentley (rentleyai)">
@@ -65,13 +71,31 @@
   <p class="lede">I make small games and tools. A game's free demo runs in your browser, so you can try it before you buy.</p>
 
   <a class="free" id="free-now" href="/free/?utm_source=home" data-goatcounter-click="free-snowball-home"><span><b>Streaming on Twitch? This one is free until noon on 2 January.</b>Your chat throws snowballs and smashes GOODBYE 2026 while you're away. Needs only Twitch and OBS on a computer.</span><i>Set it up free</i></a>
-  <script>if (new Date() >= new Date(2027, 0, 2, 12)) document.getElementById('free-now').hidden = true; // the free version stops at noon on 2 January, local time</script>
+  <a class="free" id="free-later" hidden href="/raccoon-live/?utm_source=home" data-goatcounter-click="free-raccoon-home"><span><b>Streaming on Twitch? This one is free, with no end date.</b>A raccoon saws letters off your BE RIGHT BACK sign and your chat tries to catch them. Needs only Twitch and OBS on a computer.</span><i>Set it up free</i></a>
+
+  <h2 id="play">Play now, free</h2>
+  <div class="games">
+    <a class="gcard" href="/cakedog/?utm_source=home" data-goatcounter-click="dog-home"><img src="/links/dog.jpg" width="480" height="360" alt="A yellow dog licks the cake-covered groom on a newspaper front page"><b>Ruin the wedding photo</b><span>Drag the dog. The local paper prints it.</span></a>
+    <a class="gcard" href="/marrow/?utm_source=home" data-goatcounter-click="killer-home"><img src="/links/killer.jpg" width="480" height="360" alt="A building at night with some windows lit"><b>60 neighbors, 1 killer</b><span>Six clues. No sign-up.</span></a>
+    <a class="gcard" id="word" href="/2026/?utm_source=home" data-goatcounter-click="word-home"><img src="/home/word.jpg" width="480" height="360" alt="GROUP CHATS in letters frozen in ice"><b>Smash a word</b><span>What are you leaving in 2026? Ends 1 January.</span></a>
+    <a class="gcard" id="case" hidden href="/second-witness/one-hat-three-photos/?ref=home&amp;utm_campaign=sw100" data-goatcounter-click="case-home"><img src="/home/mystery.jpg" width="480" height="360" alt="A cartoon rabbit, a bear in a top hat and a duck on a small stage"><b>A mystery for two</b><span>One phone, half the clues each.</span></a>
+    <a class="gcard" href="/lab/pay-range/?utm_source=home" data-goatcounter-click="pay-home"><img src="/links/pay.jpg" width="480" height="360" alt="A tape measure stretched across a pay range"><b>How wide is that pay range?</b><span>Compare it with 6,257 real ones.</span></a>
+    <a class="gcard" id="raccoon" href="/raccoon-live/?utm_source=home" data-goatcounter-click="raccoon-free-home"><img src="/links/raccoon.jpg" width="480" height="360" alt="A raccoon on a BE RIGHT BACK sign with missing letters"><b>A raccoon steals your BRB sign</b><span>For Twitch and OBS. Try it here first.</span></a>
+    <a class="gcard" href="/gumball/?ref=home" data-goatcounter-click="gumball-free-home"><img src="/links/gumball.jpg" width="480" height="360" alt="A gumball rolling between a blue BOY bowl and a pink GIRL bowl"><b>Boy or girl?</b><span>Free demo in Chrome on a computer.</span></a>
+  </div>
+  <script>
+  // The snowball game stops being free at noon on 2 January, and the word page ends as 2 January starts, both local time.
+  (function (now, el) {
+    if (now >= new Date(2027, 0, 2, 12)) { el('free-now').hidden = true; el('free-later').hidden = false; el('raccoon').hidden = true }
+    if (now >= new Date(2027, 0, 2)) { el('word').hidden = true; el('case').hidden = false }
+  })(new Date(), function (id) { return document.getElementById(id) })
+  </script>
 
   <h2 id="now">What I'm working on now</h2>
 
   <div class="shop">
     <a class="pcard" href="/brb-winter/?ref=home" data-goatcounter-click="brb-winter-home"><img src="/home/snowball.jpg" width="720" height="405" alt="Snowball game: glowing ice letters from a be-right-back sign, one just smashed, with a joke repair bill beside them."><span class="pt"><b>Chat Broke My BRB</b><span>For Twitch streamers. Chat messages become snowballs that smash your Be Right Back sign.</span><span class="pr"><em>$9.99</em><i>Try free demo</i></span></span></a>
-    <a class="pcard" href="/brb/?ref=home" data-goatcounter-click="brb-home"><img src="/home/raccoon.jpg" width="720" height="405" alt="A raccoon with a saw sits on a lit theater sign that reads be right back."><span class="pt"><b>Chat Stole My BRB</b><span>For Twitch streamers. A raccoon saws letters off your sign and chat tries to catch them.</span><span class="pr"><em>$7.99</em><i>Try free demo</i></span></span></a>
+    <a class="pcard" href="/brb/?ref=home" data-goatcounter-click="brb-home"><img src="/home/raccoon.jpg" width="720" height="405" alt="A raccoon with a saw sits on a lit theater sign that reads be right back."><span class="pt"><b>Chat Stole My BRB, your way</b><span>The raccoon game with your own command names, timing, pictures and sounds.</span><span class="pr"><em>$7.99</em><i>Try free demo</i></span></span></a>
     <a class="pcard" href="/second-witness/one-hat-three-photos/?ref=home&amp;utm_campaign=sw100" data-goatcounter-click="mystery-home"><img src="/home/mystery.jpg" width="720" height="405" alt="A cartoon rabbit, a bear in a top hat and a duck on a small stage."><span class="pt"><b>Mysteries for Two</b><span>Two people, one phone, half the clues each. Play a whole case free, then get six more.</span><span class="pr"><em>Six more for $4.99</em><i>Play a free case</i></span></span></a>
     <a class="pcard" href="/gumball/?ref=home" data-goatcounter-click="gumball-home"><img src="/home/gumball.jpg" width="720" height="405" alt="A white ball with a gold star about to drop between a blue boy cup and a pink girl cup."><span class="pt"><b>Baby Gumball</b><span>A gender reveal game for your TV or a video call. The full game runs in Chrome on a computer.</span><span class="pr"><em>$11.99</em><i>Try free demo</i></span></span></a>
   </div>
