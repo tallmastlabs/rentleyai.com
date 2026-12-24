@@ -569,6 +569,17 @@ r = minus([('03/12', 'REFUND SHOE STORE', '-100.00'), ('03/20', 'BOOK SHOP', '60
 r = minus([('03/09', 'BOOK SHOP', '+60.00'), ('03/19', 'GAS STATION', '+31.00')]); ok('nothing but plus signs: asked', asks(r) == ([-60, -31], [60, 31]), r)
 r = minus([('03/04', 'PAYMENT THANK YOU', '80.00')]); ok('a lone payment without a sign: asked', asks(r) == ([-80], [80]), r)
 r = minus([('03/09', 'BOOK SHOP', '60.00'), ('03/19', 'GAS STATION', '31.00')]); ok('purchases without a sign: not asked', not asks(r) and amt(r) == [-60, -31], r)
+SEC = VISA + ['Previous Balance 80.00', 'New Balance 0.00', HD[:3], 'Payments and Credits', row('03/04', 'PAYMENT THANK YOU', '80.00'), 'Purchases', row('03/09', 'BOOK SHOP', '60.00')]
+for back in ('REFUND BOOK SHOP', 'BOOK SHOP'):
+    raw = [page(SEC + [row('03/12', back, '-60.00')])]; r = b.with_readings(lambda k: b.parse_pages(raw, kinds=k))
+    ok('a full refund next to a payment without a sign: ' + back, (asks(r) or r['summary']['reconciled']) and amt(r) == [80, -60, 60], r)
+r = typed("""EXAMPLE VISA CARD
+Credit Limit 5,000.00
+Date        Description         Amount    Balance
+03/04/2026  PAYMENT THANK YOU    80.00     320.00
+03/09/2026  BOOK SHOP            60.00     380.00
+03/12/2026  REFUND SHOE STORE   -15.00     365.00""")
+ok('a payment without a sign on the first row', amt(r) == [80, -60, 15], r)
 r = typed("""EXAMPLE VISA CARD
 Previous Balance 80.00
 New Balance 140.00

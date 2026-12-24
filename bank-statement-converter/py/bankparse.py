@@ -805,8 +805,10 @@ def _minus_is(txs, opening, closing, balances_owed, below):
     if not alike and not minus or any(t['_mark'] not in (None, '+', '-') for t in rows):
         return 'in'
     if None not in (opening, closing) and (balances_owed or 'credit' in minus and 'credit' not in plain and plain.count(None) > minus.count(None)):
-        fits = {way for way, k in (('in', 1), ('out', -1)) for some in (txs, [t for t in txs if not t.get('_held')])
-                if abs(opening + sum(t['_amt'] * (-1 if t['_side'] == 'credit' else 1 if t['_side'] == 'debit' else -k if t['_mark'] == '-' else k) for t in some if t.get('_amt')) - closing) < 0.006}
+        # the second way: a minus is money in, and so is a row without one under a heading such as 'Payments and Credits'
+        owes = lambda t, k: 1 if t['_side'] == 'debit' else -1 if t['_side'] == 'credit' or k == 2 and t['_mark'] is None and t.get('_section') == '+' else (-1 if t['_mark'] == '-' else 1) * (-1 if k == -1 else 1)
+        fits = {way for way, k in (('in', 1), ('in', 2), ('out', -1)) for some in (txs, [t for t in txs if not t.get('_held')])
+                if abs(opening + sum(t['_amt'] * owes(t, k) for t in some if t.get('_amt')) - closing) < 0.006}
         # (what is owed can be printed with a minus and a credit without one: then the rows say the opposite)
         if fits == {'in'} and not balances_owed:
             return 'in'     # an overpaid card ('New Balance -67.00') whose refunds carry a minus
@@ -816,6 +818,9 @@ def _minus_is(txs, opening, closing, balances_owed, below):
         return 'out'
     if not minus:
         return 'out' if rows[0]['_mark'] == '+' and set(plain) == {'credit'} else None
+    listed = [t.get('_section') for t in rows if t['_mark'] is None]
+    if '+' in listed and listed.count('-') > minus.count(None):
+        return 'in'     # payments and purchases stand under headings of their own, both without a minus: it marks a refund
     if None not in minus and (bought or 'credit' in minus and 'credit' not in plain):
         return 'in'
     if 'credit' in minus and 'credit' not in plain and plain.count(None) > minus.count(None) and not below:
@@ -1769,7 +1774,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
         # no balance stands before a card's first row: its sign means what the same sign means on the rows the balances settled
         signed_ = [t for t in txs if t.get('_side') == 'amount' and t.get('_amt') and t.get('_mark') in (None, '+', '-')]
         says_ = {t['_s'] * (1 if t['_mark'] == '-' else -1) for t in signed_ if t.get('_chain')}
-        if len(says_) == 1 and txs[0] in signed_ and any(t['_mark'] == '-' for t in signed_):
+        paid_ = txs and txs[0]['_mark'] is None and (_PAYS_CARD.search(txs[0]['description']) or _PLAIN_PAY.match(txs[0]['description']) or txs[0].get('_section') == '+')
+        if len(says_) == 1 and txs[0] in signed_ and not (paid_ and says_ == {1}) and any(t['_mark'] == '-' for t in signed_):
             txs[0]['_s'] = says_.pop() * (1 if txs[0]['_mark'] == '-' else -1)
             txs[0]['amount'] = txs[0]['_s'] * txs[0]['_amt']; txs[0]['_guess'] = False
     # a bank that keeps money in and money out in columns of their own, under a heading we could not read: where the
@@ -2427,7 +2433,7 @@ def with_readings(parse):
         if a.get('cardOrBank') != 'ask':
             continue
         # monthly statements of one account are one question: each starts with the balance the other ended on
-        same = next((p for p in parts if any(_follows(m, a) or _follows(a, m) for m in p)), None)
+        same = next((p for p in parts if p[0].get('askAbout') == a.get('askAbout') and any(_follows(m, a) or _follows(a, m) for m in p)), None)
         if same:
             same.append(a)
         else:
