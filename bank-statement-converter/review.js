@@ -20,7 +20,7 @@ const rowsOf = (x, d) => d.rows.map((k) => x.r.transactions.find((t) => t.k === 
 const sig = (t) => [t.k, t.date, t.description, t.amount, t.balance].join('~');
 const onPage = (x, page) => x.r.transactions.filter((t) => t.page === page);
 const keyOf = (x, d) => [d.kind, d.account ?? '', d.page ?? '', d.line ?? '', d.at ?? '', d.all ? 'all' : '', d.kind === 'compare' ? onPage(x, d.page).map(sig).join('|') : d.rows.length ? rowsOf(x, d).map(sig).join('|') : d.all ? x.r.transactions.map((t) => t.k + (t.amount > 0 ? '+' : '-')).join('') : d.text].join('#');
-const byRow = (d) => d.rows.length && ['row', 'date', 'way', 'text'].includes(d.kind) || d.kind === 'account' && d.rows.length > 0;
+const byRow = (d) => d.rows.length && ['row', 'date', 'way', 'text', 'held'].includes(d.kind) || d.kind === 'account' && d.rows.length > 0;
 // an answer about one row settles that row alone, also where one point names several
 const yes = (d, t) => [d.kind, d.account ?? '', d.text, sig(t)].join('#');
 const rest = (x, d) => rowsOf(x, d).filter((t) => (d.kind === 'way' ? x.said.get(t.k) !== Math.sign(t.amount) : !x.yes.has(yes(d, t))));
@@ -150,8 +150,8 @@ export function questions(x, n) {
   for (const [t, ds] of per) {
     if (++k > 25) break;
     if (x.edit === t.k) x.boxed = true;
-    const way = ds.some((d) => d.kind === 'way'), other = ds.some((d) => d.kind !== 'way');
-    out.push(`<div class="ask"><p>${label(t)}</p><p>${[...new Set(ds.map((d) => d.text))].map(esc).join(' ')}</p>${x.edit === t.k ? editor(n, t) : `<p>${unread(t) ? '' : way && !other ? btn(n, 'in', t.k, 'Money in') + btn(n, 'out', t.k, 'Money out') : btn(n, 'right', t.k, 'It is right as shown')}${btn(n, 'edit', t.k, 'Correct it', true)}</p>`}${view(x, n, t.page)}</div>`);
+    const kept = ds.some((d) => d.kind === 'held'), way = ds.some((d) => d.kind === 'way'), other = ds.some((d) => d.kind !== 'way');
+    out.push(`<div class="ask"><p>${label(t)}</p><p>${[...new Set(ds.map((d) => d.text))].map(esc).join(' ')}</p>${x.edit === t.k ? editor(n, t) : `<p>${unread(t) ? '' : way && !other ? btn(n, 'in', t.k, 'Money in') + btn(n, 'out', t.k, 'Money out') : kept ? btn(n, 'posted', t.k, 'It was posted: save it') + btn(n, 'right', t.k, 'Still pending: mark it as pending') : btn(n, 'right', t.k, 'It is right as shown')}${btn(n, 'edit', t.k, 'Correct it', true)}</p>`}${view(x, n, t.page)}</div>`);
   }
   if (per.size > 25) out.push(`<p class="mut">${per.size - 25} more rows to look at after these.</p>`);
   return out.join('');
@@ -208,6 +208,7 @@ export function act(x, what, id) {
     if (Math.sign(t.amount) !== s) { t.amount = -t.amount; return done('way'); }
     return true;
   }
+  if (what === 'posted') { delete t.pending; t.note = 'Taken as posted: you said so.'; return done('held'); }
   if (what === 'edit') { x.edit = t.k; return true; }
   if (what === 'cancel') { if (t && t.fresh) tx.splice(at, 1); x.edit = null; return true; }
   if (what === 'delete') { tx.splice(at, 1); x.edit = null; return done('delete'); }
@@ -305,25 +306,49 @@ const units = (x) => {
 };
 // what is printed says that they are two accounts
 const apart = (u, v) => ['accountEnding', 'accountCheck', 'currency'].some((k) => { const p = u.a[k] || (u.file || {})[k], q = v.a[k] || (v.file || {})[k]; return p && q && p !== q; });
+// 'TIMBER INN REF 74812' and 'TIMBER INN ID 74812': the same number of four digits or more, or most of the same words
+const words = (s) => norm(s).split(' ').filter((w) => /^\p{L}{3,}$/u.test(w)), numbers = (s) => (String(s || '').match(/\d{4,}/g) || []);
+function akin(q, t) {
+  if (norm(q.description) === norm(t.description) || q.balance != null && q.balance === t.balance) return true;
+  const n = numbers(`${q.description} ${q.reference || ''}`), m = new Set(numbers(`${t.description} ${t.reference || ''}`));
+  if (n.some((v) => m.has(v))) return true;
+  const a = new Set(words(q.description)), b = new Set(words(t.description)), both = [...a].filter((w) => b.has(w)).length;
+  return both > 0 && both >= 0.6 * Math.min(a.size, b.size);
+}
+// a payment can stand under the day it was made on one statement and the day it was posted on the other
+const days = (t) => [t.date, t.dateAlso, t.dateAlso && turned(t.dateAlso)].filter(Boolean);
+const sameDay = (q, t) => q.date === t.date || !!(q.dateAlso || t.dateAlso) && days(q).some((d) => days(t).some((e) => d.slice(5) === e.slice(5))) && Math.abs(day(q.date) - day(t.date)) < 46;
 /** The files and accounts that share entries, each with the rows to leave out when they are the same ones. `said`: the answers so far. */
 export function twice(files, said = new Map()) {
   const all = files.filter((x) => !x.out && !x.error && x.r.transactions.length).flatMap(units), gone = new Map(), asks = [];
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
     const u = all[i], v = all[j], known = u.a.accountEnding && u.a.accountEnding === v.a.accountEnding;
-    if (apart(u, v)) continue;
     const left = new Map(), pairs = [];
-    for (const t of u.rows) if (t.amount && !gone.has(t.k)) { const at = `${t.date}~${t.amount}`; if (left.has(at)) left.get(at).push(t); else left.set(at, [t]); }
+    for (const t of u.rows) if (t.amount && t.date && !gone.has(t.k)) { if (left.has(t.amount)) left.get(t.amount).push(t); else left.set(t.amount, [t]); }
     for (const t of v.rows) {
-      if (!t.amount || gone.has(t.k)) continue;
-      const fits = left.get(`${t.date}~${t.amount}`) || [], q = fits.find((r) => norm(r.description) === norm(t.description)) || fits[0];
-      if (q) { fits.splice(fits.indexOf(q), 1); pairs.push([q, t]); }
+      if (!t.amount || !t.date || gone.has(t.k)) continue;
+      const fits = (left.get(t.amount) || []).filter((r) => sameDay(r, t)), q = fits.find((r) => norm(r.description) === norm(t.description)) || fits.find((r) => akin(r, t)) || fits[0];
+      if (q) { left.get(t.amount).splice(left.get(t.amount).indexOf(q), 1); pairs.push([q, t]); }
     }
-    const alike = pairs.filter(([q, t]) => norm(q.description) === norm(t.description)).length;
-    // two accounts of one paper can carry the same fee on the same day; a whole list that comes back is a copy
-    if (u.x === v.x ? alike < 2 || alike < Math.min(u.rows.length, v.rows.length) : !(alike || known && pairs.length || pairs.length > 2)) continue;
+    const same = pairs.filter(([q, t]) => norm(q.description) === norm(t.description)).length, alike = pairs.filter(([q, t]) => akin(q, t)).length;
+    // other numbers are printed: only a list that comes back row for row says that one of them was misread or isn't the account's
+    if (apart(u, v) && same < 3) continue;
+    // two accounts of one paper can carry the same fee on the same day; a whole list that comes back is a copy. Two months of one account share an entry when their dates overlap
+    const months = u.x === v.x && (u.file.sectionKind === 'periods' || known);
+    if (u.x === v.x && !months ? same < 2 || same < Math.min(u.rows.length, v.rows.length) : !(alike || known && pairs.length || pairs.length > 2)) continue;
     const id = pairs.flat().map(sig).join('|'), what = said.get(id);
     // of a pending row and the same one posted, the posted one stays
-    if (what === 'once') pairs.forEach(([q, t]) => { const [out, stays, f] = q.pending && !t.pending ? [q, t, v] : [t, q, u]; gone.set(out.k, { file: f.x.name, k: stays.k }); });
+    const drop = (q, t) => { const [out, stays, f] = q.pending && !t.pending ? [q, t, v] : [t, q, u]; gone.set(out.k, { file: f.x.name, k: stays.k }); };
+    if (what === 'once') pairs.forEach(([q, t]) => drop(q, t));
+    if (what === 'each') {
+      // some are the same and some are not: one question for each
+      for (const [q, t] of pairs) {
+        const one = `${id}/${q.k}~${t.k}`, w = said.get(one);
+        if (w === 'once') drop(q, t);
+        asks.push({ id: one, a: u, b: v, pairs: [[q, t]], what: w, alike: akin(q, t) ? 1 : 0 });
+      }
+      continue;
+    }
     asks.push({ id, a: u, b: v, pairs, what, alike });
   }
   return { asks, gone, open: asks.filter((q) => !q.what) };
@@ -335,7 +360,7 @@ export function twiceAsk(q, n) {
   const where = q.a.x === q.b.x ? `twice in ${esc(q.a.x.name)}` : `both in ${place(q.a, q.b)} and in ${place(q.b, q.a)}`;
   if (q.what) return `<p class="told">${k} entr${k > 1 ? 'ies are' : 'y is'} ${where}. ${q.what === 'once' ? 'You said they are copies: they are saved once.' : 'You said they are different: all of them are saved.'} ${q.what === 'once' ? b('both', 'Save all of them', true) : b('once', 'Save them once', true)}</p>`;
   const list = q.pairs.map(([s, t]) => `<tr><td>${esc(s.date)}</td><td>${esc(s.description)}${norm(s.description) === norm(t.description) ? '' : `<br><span class="mut">and: ${esc(t.description)}</span>`}</td><td class="n">${s.amount < 0 ? cash(-s.amount) : ''}</td><td class="n">${s.amount > 0 ? cash(s.amount) : ''}</td></tr>`).join('');
-  return `<div class="ask" role="group" aria-label="The same entries twice?"><p><b>${k === 1 ? 'Is this one entry, or two?' : `Are these ${k} entries the same ones?`}</b> ${k === 1 ? 'It is' : 'They are'} ${where}, with the same date and amount. If ${k === 1 ? 'it is one payment' : 'they are the same payments'}, saving both would book ${k === 1 ? 'it' : 'them'} twice.</p>
+  return `<div class="ask" role="group" aria-label="The same entries twice?"><p><b>${k === 1 ? 'Is this one entry, or two?' : `Are these ${k} entries the same ones?`}</b> ${k === 1 ? 'It is' : 'They are'} ${where}, with the same ${q.pairs.every(([s, t]) => s.date === t.date) ? 'date and amount' : 'amount, and one of their dates is the same'}. If ${k === 1 ? 'it is one payment' : 'they are the same payments'}, saving both would book ${k === 1 ? 'it' : 'them'} twice.</p>
 <div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th></tr>${list}</table></div>
-<p>${b('once', k === 1 ? 'The same one: save it once' : 'The same ones: save them once')}${b('both', k === 1 ? 'Two different ones: save both' : 'Different ones: save all of them')}</p></div>`;
+<p>${b('once', k === 1 ? 'The same one: save it once' : 'The same ones: save them once')}${b('both', k === 1 ? 'Two different ones: save both' : 'Different ones: save all of them')}${k === 1 ? '' : b('each', 'Some are, some are not: ask me one by one', true)}</p></div>`;
 }

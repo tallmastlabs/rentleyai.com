@@ -79,6 +79,9 @@ if openpyxl:
     ok('text that starts with =', ws['B2'].data_type == 's' and ws['B2'].value == '=1+1 "X"', (ws['B2'].data_type, ws['B2'].value))
     ws = openpyxl.load_workbook(io.BytesIO(e.to_xlsx([('both.pdf', two), O])))['Transactions']
     ok('file and account columns', [c.value for c in ws[1]][:3] == ['File', 'Account', 'Date'] and ws['B2'].value == 'Account 1 (ending 5678)')
+    less = ('less.pdf', {'transactions': J[1]['transactions'][1:], 'summary': {**J[1]['summary'], 'transactions': len(J[1]['transactions'])}})
+    ws = openpyxl.load_workbook(io.BytesIO(e.to_xlsx([less])))['Summary']
+    ok('a row left out as a copy: both counts are shown', ws.cell(1, ws.max_column).value == 'rowsSavedHere' and ws.cell(2, ws.max_column).value == len(less[1]['transactions']), [c.value for c in ws[2]])
 # found by the second model's check of 23 December 2026: statements that add up as one account but aren't
 yj = 'Statement Period: 01/01/2026 to 01/31/2026'
 HD = [(40, 'Date'), (110, 'Description'), (-380, 'Amount'), (-540, 'Balance')]

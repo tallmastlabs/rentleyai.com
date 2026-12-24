@@ -317,15 +317,18 @@ def to_xlsx(files):
     s = wb.create_sheet('Summary')
     keys = ['pages', 'ocrPages', 'statementType', 'firstDate', 'lastDate', 'transactions', 'openingBalance', 'totalCredits',
             'totalDebits', 'closingBalance', 'netChange', 'difference', 'reconciled', 'rowsFailingBalanceCheck']
-    s.append(['File'] + keys)
+    # entries that stand in two files are saved once: the statement's own count and what this file holds then differ
+    held = lambda res, acc=None: sum(1 for t in res['transactions'] if acc is None or t.get('account') == acc)
+    fewer = any(held(res) != res['summary'].get('transactions', held(res)) for _, res in files)
+    s.append(['File'] + keys + (['rowsSavedHere'] if fewer else []))
     for c in s[1]:
         c.font = Font(bold=True)
     for name, res in files:
         sm = res['summary']
-        s.append([name] + [sm.get(k) for k in keys])
+        s.append([name] + [sm.get(k) for k in keys] + ([held(res)] if fewer else []))
         if _two(res):
             for a in sm['accounts']:
-                s.append([f"{name}: {_acct_name(res, a['account'])}"] + [a.get(k) for k in keys])
+                s.append([f"{name}: {_acct_name(res, a['account'])}"] + [a.get(k) for k in keys] + ([held(res, a['account'])] if fewer else []))
     for row in s.iter_rows():
         for c in row:
             if c.data_type == 'f':

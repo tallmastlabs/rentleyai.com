@@ -35,6 +35,7 @@ a, b = f('a', C, A), f('b', A, B); case('and two different payments', [a, b], ['
 a, b = f('a', C, A), f('b', A, B); case('no answer: it stays open', [a, b], [None], 1, [])
 a, b = f('a', C, A, **E1), f('b', A, B, **E2); case('two account numbers: two accounts', [a, b], ['once'], 0, [])
 a, b = f('a', C, A, currency='USD'), f('b', A, B, currency='CAD'); case('two currencies', [a, b], ['once'], 0, [])
+a, b = f('a', C, A, B, **E1), f('b', C, A, B, **E2); case('other numbers, but the same list', [a, b], ['once'], 1, ks(b, 0, 1, 2))
 a, b = f('a', C, A, B), f('b', C, A, B); case('the same file chosen twice', [a, b], ['once'], 1, ks(b, 0, 1, 2))
 a, b = f('a', A, A), f('b', A); case('two of them and one', [a, b], ['once'], 1, ks(b, 0))
 a, b = f('a', A), f('b', A, A); case('one of them and two', [a, b], ['once'], 1, ks(b, 0))
@@ -51,6 +52,14 @@ a = f('a', (*A, {'account': 1}), (*C, {'account': 1}), (*A, {'account': 2}), (*B
 b = f('b', A, B, **E2); case('a file with two accounts and one of them again', [a, b], ['once'], 1, ks(b, 0, 1))
 free = [{'account': 1}, {'account': 2}]
 a = f('a', (*A, {'account': 1}), (*C, {'account': 1}), (*A, {'account': 2}), (*C, {'account': 2}), accounts=free); case('one list twice in a file', [a], ['once'], 1, ks(a, 2, 3))
+DAY = ('2026-03-17', 'TIMBER INN REF 74812', -80.0)
+a, b = f('a', ('2026-03-16', 'TIMBER INN', -80.0, {'dateAlso': '2026-03-17'}), **E1), f('b', DAY, **E1); case('the day it was made here, the day it was posted there', [a, b], ['once'], 1, ks(b, 0))
+a, b = f('a', ('2026-03-16', 'TIMBER INN', -80.0, {'dateAlso': '2026-03-17'})), f('b', ('2026-03-18', 'TIMBER INN', -80.0)); case('another day', [a, b], ['once'], 0, [])
+a, b = f('a', DAY, **E1), f('b', ('2026-03-17', 'TIMBER INN ID 74812', -80.0)); case('REF here, ID there', [a, b], ['once'], 1, ks(b, 0))
+a, b = f('a', ('2026-03-17', 'SHOP', -80.0, {'balance': 900.0})), f('b', ('2026-03-17', 'CARD PURCHASE', -80.0, {'balance': 900.0})); case('the same balance beside it', [a, b], ['once'], 1, ks(b, 0))
+month = [{'account': 1, 'accountEnding': '3344'}, {'account': 2, 'accountEnding': '3344'}]
+a = f('a', (*C, {'account': 1}), (*DAY, {'account': 1}), (*DAY, {'account': 2}), ('2026-03-28', 'OWL INN', -9.0, {'account': 2}), accounts=month); case('two months of one account in a file', [a], ['once'], 1, ks(a, 2))
+a, b = f('a', C, A, B), f('b', C, A, B); case('one the same, two not', [a, b], ['each', 'once', 'both', 'both'], 4, ks(b, 0))
 bad = 0
 with tempfile.TemporaryDirectory() as t:
     js, data = os.path.join(t, 'a.mjs'), os.path.join(t, 'd.json')
