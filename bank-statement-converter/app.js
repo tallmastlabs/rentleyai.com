@@ -32,7 +32,7 @@ async function loadPyOnce(say) {
   say('Loading the converter (first time only, about 10 MB, then cached)...');
   if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
   const py = await loadPyodide({ indexURL: PYODIDE });
-  const [a, b] = await Promise.all(['py/bankparse.py?v=20261224a', 'py/export.py?v=20261224a'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
+  const [a, b] = await Promise.all(['py/bankparse.py?v=20261224b', 'py/export.py?v=20261224b'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
   py.FS.mkdirTree('/rentley');
   py.FS.writeFile('/rentley/bankparse.py', a);
   py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
@@ -42,8 +42,11 @@ import bankparse, export
 def run(js):
     d = json.loads(js)
     pages = [[bankparse.Word(w['x0'], w['y0'], w['x1'], w['y1'], w['t']) for w in p] for p in d['pages']]
-    r = bankparse.parse_pages(pages, d['width'], set(d['ocr']))
-    r['summary']['pages'] = len(pages); r['summary']['ocrPages'] = len(d['ocr'])
+    def parse(kinds):
+        r = bankparse.parse_pages(pages, d['width'], set(d['ocr']), kinds)
+        r['summary']['pages'] = len(pages); r['summary']['ocrPages'] = len(d['ocr'])
+        return r
+    r = bankparse.with_readings(parse)
     return json.dumps(r)
 `);
   return py;
@@ -288,11 +291,76 @@ const noted = (r) => r.transactions.filter((t) => t.note).length;
 const offTotals = (s) => s.reconciled === true && s.printedTotalsCheck === 'mismatch';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// Some statements don't say whether they are a credit card's or a bank account's, and their rows add up either way round. The
+// parser then returns both readings, and nothing can be saved until the visitor has said which it is. x.base holds the
+// readings, x.picks the answers (one for each account asked about) and x.r the reading in use.
+const KEEP = ['ocrRetried', 'imagePagesIgnored', 'textLayerReplaced', 'convertedAt', 'sourceBytes', 'sourceSha256'];
+const parts = (x) => (x.base ? x.base.summary.cardOrBankParts : []);
+const asking = (x) => parts(x).some((p, i) => !x.picks[i]);
+// The two readings hold the same rows in the same order; every account takes its rows and totals from the one that was chosen for it.
+function mix(x) {
+  const { card, bank } = x.base.summary.readings, two = { card, bank };
+  if (x.picks.every((k) => k === x.picks[0])) return two[x.picks[0]];
+  const of = (account) => two[x.picks[Math.max(0, parts(x).findIndex((p) => p.accounts.includes(account)))]];
+  const accounts = card.summary.accounts.map((a, i) => of(a.account).summary.accounts[i]);
+  const sum = (key) => Math.round(accounts.reduce((n, a) => n + (a[key] || 0), 0) * 100) / 100;
+  const reconciled = accounts.some((a) => a.reconciled === false) ? false : accounts.every((a) => a.reconciled) ? true : null;
+  return { transactions: card.transactions.map((t, i) => of(t.account).transactions[i]),
+    summary: { ...of(accounts[0].account).summary, accounts, reconciled, totalCredits: sum('totalCredits'), totalDebits: sum('totalDebits'), netChange: sum('netChange'), rowsFailingBalanceCheck: sum('rowsFailingBalanceCheck'),
+      signUnsure: reconciled === null && !!(card.summary.signUnsure || bank.summary.signUnsure) } };
+}
+function settle(x, reading) {
+  if (reading) { x.r = reading; x.base = reading.summary.readings ? reading : null; }
+  if (!x.base) return;
+  if (!x.picks || x.picks.length !== parts(x).length) x.picks = parts(x).map(() => null);
+  if (asking(x)) { x.r = x.base; return; }
+  const from = x.base.summary, pick = mix(x);
+  x.r = { ...pick, summary: { ...pick.summary, ...Object.fromEntries(KEEP.filter((k) => k in from).map((k) => [k, from[k]])) } };
+}
+const KIND = { card: 'credit card', bank: 'bank account' };
+// one row that shows what the answer changes: money out on a card, money in on an account, or the other way round
+function example(x, i) {
+  const { card, bank } = x.base.summary.readings, own = parts(x)[i].accounts;
+  const k = card.transactions.findIndex((c, n) => (!own.length || own.includes(c.account)) && c.amount && bank.transactions[n] && bank.transactions[n].amount === -c.amount);
+  if (k < 0) return '';
+  const t = card.transactions[k], say = (v) => (v < 0 ? 'money out' : 'money in');
+  return ` For example, "${esc(t.description)}" for ${money(Math.abs(t.amount))} is ${say(t.amount)} on a credit card and ${say(-t.amount)} on a bank account.`;
+}
+function question(x, n) {
+  return parts(x).map((p, i) => {
+    const many = parts(x).length > 1, ending = p.accountEnding ? ` ending ${esc(p.accountEnding)}` : '';
+    const which = many ? `account ${p.accounts[0]}${ending && `,${ending},`}` : ending ? `the account${ending}` : 'this statement';
+    const fits = Object.values(x.base.summary.readings).every((r) => (p.accounts.length ? r.summary.accounts.filter((a) => p.accounts.includes(a.account)) : [r.summary]).every((a) => a.reconciled));
+    const btn = (kind, label, alt) => `<button class="btn${alt ? ' alt' : ''}" data-ask="${n},${i},${kind}">${label}</button>`;
+    if (x.picks[i]) return `<p class="told">${many ? `Account ${p.accounts[0]}${ending && ` (${ending.trim()})`}: read` : 'Read'} as a ${KIND[x.picks[i]]}, as you said. ${btn(x.picks[i] === 'card' ? 'bank' : 'card', `Change to ${KIND[x.picks[i] === 'card' ? 'bank' : 'card']}`, true)}</p>`;
+    const open = results.reduce((k, y) => k + parts(y).filter((_, j) => !y.picks[j]).length, 0);
+    const first = results.findIndex(asking) === n && x.picks.indexOf(null) === i;
+    return `<div class="ask" role="group" aria-label="Credit card or bank account?"><p><b>Is ${which} a credit card or a bank account?</b> It doesn't say${fits ? ', and its rows add up either way' : ''}.${example(x, i)}</p>
+<p>${btn('card', 'Credit card')}${btn('bank', 'Bank account')}</p>${first && open > 1 ? `<p>${open === 2 ? 'Both' : `All ${open}`} the same? ${btn('allcard', `${open === 2 ? 'Both' : `All ${open}`} are credit cards`, true)}${btn('allbank', `${open === 2 ? 'Both' : `All ${open}`} are bank accounts`, true)}</p>` : ''}</div>`;
+  }).join('');
+}
+$('#results').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ask]');
+  if (!b) return;
+  const [n, i, kind] = b.dataset.ask.split(','), x = results[n], saved = x.saved;
+  if (kind.startsWith('all')) results.forEach((y) => { if (y.base) { y.picks = y.picks.map((v) => v || kind.slice(3)); settle(y); } });
+  else { x.picks[i] = kind; settle(x); }
+  results.rev = (results.rev || 0) + 1;
+  if (saved) results.again = 'You changed an answer after you saved: download again below.';
+  try { window.goatcounter && window.goatcounter.count({ path: 'bsc-card-or-bank', title: 'answered card or bank', event: true }); } catch (e1) {}
+  render();
+  if (results.report) results.report();
+  // the next open question, or this file's line with the answer, keeps the keyboard's place
+  const next = $('#results .ask button') || $(`#results [data-ask^="${n},${i},"]`);
+  if (next) next.focus();
+});
+
 function render() {
   const box = $('#results');
   const at = [...box.querySelectorAll('.wrap')].map((w) => [w.scrollLeft, w.scrollTop]);
   box.innerHTML = '';
-  for (const { name, r, checking, error } of results) {
+  for (const [n, x] of results.entries()) {
+    const { name, r, checking, error } = x, ask = asking(x);
     if (error) { box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3><p class="bad">Not converted. ${esc(error)}</p></section>`); continue; }
     const s = r.summary;
     const badge = checking ? `<span class="bad">First reading, not checked yet: ${s.reconciled === false ? "the rows don't add up to the printed balances or totals" : 'one of the printed balances could not be read'}. We are reading the scan again and will update this if a reading adds up.</span>`
@@ -303,6 +371,15 @@ function render() {
       : s.signUnsure ? `<span class="bad">${esc(s.reconcileNote)}</span>`
       : s.ocrPages && (s.openingBalance == null) !== (s.closingBalance == null) ? '<span class="bad">Could not read both the opening and closing balance on this scan, so the rows could not be checked. Compare them with the statement before importing.</span>'
       : (s.ocrPages ? '<span class="bad">No balances or totals printed, so the rows from this scan could not be checked. Compare them with the statement before importing.</span>' : '<span class="mut">No opening/closing balance printed, so no total check</span>');
+    if (ask) {
+      // no money in or out yet: that is what the answer decides
+      const plain = r.transactions.map((t) => `<tr><td>${esc(t.date)}</td><td>${esc(t.description)}</td><td class="n">${money(t.amount == null ? null : Math.abs(t.amount))}</td></tr>`).join('');
+      box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3>
+<p>${s.transactions} transactions, ${esc(s.firstDate || '?')} to ${esc(s.lastDate || '?')}, ${s.pages} page(s)${s.ocrPages ? `, ${s.ocrPages} scanned` : ''}. Answer below to fill in money in and money out.</p>
+${question(x, n)}
+<div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Amount</th></tr>${plain}</table></div></section>`);
+      continue;
+    }
     const rows = r.transactions.map((t) => `<tr class="${t.balanceCheck === 'mismatch' ? 'mis' : ''}"><td>${esc(t.date)}</td><td>${esc(t.description)}${t.reference ? ` <span class="mut">#${esc(t.reference)}</span>` : ''}${t.note ? `<br><span class="mut">${esc(t.note)}</span>` : ''}</td><td class="n">${money(t.debit)}</td><td class="n">${money(t.credit)}</td><td class="n">${money(t.balance)}</td></tr>`).join('');
     const k = noted(r);
     const care = (s.dateOrderUnsure ? `<br><span class="bad">This statement doesn't show whether its dates put the day or the month first. We read them ${s.dayFirstDates ? 'day' : 'month'} first: check the dates.</span>` : '')
@@ -311,10 +388,10 @@ function render() {
       + (s.ocrPages && s.reconciled === true ? '<br><span class="mut">Adding up checks the amounts, not the dates, and it can miss pending items that cancel out. Compare the dates with your scan.</span>' : '');
     box.insertAdjacentHTML('beforeend', `<section class="res"><h3>${esc(name)}</h3>
 <p>${s.transactions} transactions, ${esc(s.firstDate || '?')} to ${esc(s.lastDate || '?')}, ${s.pages} page(s)${s.ocrPages ? `, ${s.ocrPages} scanned` : ''}. ${s.openingBalance == null && s.closingBalance == null ? '' : `Opening ${money(s.openingBalance)} · `}in ${money(s.totalCredits)} · out ${money(s.totalDebits)}${s.openingBalance == null && s.closingBalance == null ? '' : ` · closing ${money(s.closingBalance)}`}. ${badge}${s.accounts && s.reconcileNote && /not read/.test(s.reconcileNote) ? ` <span class="mut">${esc(s.reconcileNote.split(". ").slice(1).join(". "))}</span>` : ""}${s.datesToCheck ? ` <span class="bad">${s.datesToCheck} date(s) look out of place next to the rows around them; see the notes.</span>` : ""}${care}</p>
-<div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th><th class="n">Balance</th></tr>${rows}</table></div></section>`);
+${question(x, n)}<div class="wrap"><table><tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th><th class="n">Balance</th></tr>${rows}</table></div></section>`);
   }
   box.querySelectorAll('.wrap').forEach((w, i) => { if (at[i]) [w.scrollLeft, w.scrollTop] = at[i]; });
-  $('#downloads').hidden = !results.some((x) => x.r.transactions.length);
+  $('#downloads').hidden = results.some(asking) || !results.some((x) => x.r.transactions.length);
   offerHelp(false);
 }
 
@@ -345,13 +422,13 @@ async function download(fmt) {
   const mine = results; // choosing new files replaces this list: then an export still waiting to start is dropped
   const p = await loadPy();
   if (fmt === 'xlsx' && !xlReady) { status('Loading the Excel writer (first time only)...'); await loadXl(); }
-  if (mine !== results) return;
+  if (mine !== results || results.some(asking)) return;
   const ok = results.filter((x) => x.r.transactions.length);
   if (!ok.length) return;
   const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';
   const unfinished = () => (mine.left ? ` ${mine.left === 1 ? 'One more file is' : `${mine.left} more files are`} still being read and not in it.` : '')
     + (mine.some((x) => x.checking) ? ' This is the first reading: the scan is still being checked.' : '');
-  const early = unfinished();
+  const early = unfinished(), rev = mine.rev;
   p.globals.set('_files', JSON.stringify(ok.map((x) => [x.name, x.r])));
   const call = {
     xlsx: 'export.to_xlsx([(n, r) for n, r in json.loads(_files)])',
@@ -383,7 +460,7 @@ async function download(fmt) {
     if (out.length > 1) await new Promise((ok) => setTimeout(ok, 400));
   }
   count();
-  if (mine !== results || early !== unfinished()) return; // a newer message is up
+  if (mine !== results || early !== unfinished() || rev !== mine.rev) return; // a newer message is up
   const parts = out.some((x) => /-part\d+\.csv$/.test(x[0]));
   const accts = new Set(out.map((x) => x[0].replace(/-part\d+\.csv$/, ''))).size;
   const label = { quickbooks: 'QuickBooks', xero: 'Xero', ofx: 'OFX' }[fmt];
@@ -420,7 +497,9 @@ async function serverConvert(file, live) {
   if (!d || !Array.isArray(d.transactions)) throw sent(d && typeof d.error === 'string' && d.error ? d.error : `Server error ${r.status}. Check your pages left before you choose the file again`);
   packBalance(live() ? ` (this file: ${typeof d.pagesCharged === 'number' ? d.pagesCharged : 0})` : '');
   try { window.goatcounter && window.goatcounter.count({ path: 'bsc-pack-convert', title: 'pack convert', event: true }); } catch (e) {}
-  return { transactions: d.transactions, summary: { ocrPages: 0, ...d.summary } };
+  const whole = (x) => ({ transactions: x.transactions, summary: { ocrPages: 0, ...x.summary } }), got = whole(d);
+  if (got.summary.readings) for (const k of Object.keys(got.summary.readings)) got.summary.readings[k] = whole(got.summary.readings[k]);
+  return got;
 }
 if (PACK.buy) {
   $('#pack').hidden = false; $('#packBuy').href = PACK.buy;
@@ -508,7 +587,8 @@ async function convertAll(files, open, job) {
       if (!live()) return;
       const stamp = (x) => { Object.assign(x.summary, { convertedAt: new Date().toISOString().slice(0, 19) + 'Z' }, source); return x; };
       results.left--;
-      results.push({ name: f.name, r: stamp(r), again, stamp, checking: !!again });
+      const x = { name: f.name, again, stamp, checking: !!again };
+      settle(x, stamp(r)); results.push(x);
       if (results.saved && r.transactions.length) results.again = MORE;
       render();
       if (r.transactions.length && !server) loadXl().catch(() => {}); // ready before a visitor goes offline
@@ -530,7 +610,7 @@ async function convertAll(files, open, job) {
     // the first reading is on the page with its downloads; keep checking the scan behind it
     const n1 = count();
     if (n1) { ev('bsc-converted'); counted = true; }
-    status(n1 ? `First reading: ${n1} transactions. You can download now, but ${todo.length > 1 ? `${todo.length} scans aren't` : "the scan isn't"} checked yet.${results.again && ` ${results.again}`}` : 'The first reading found no transactions.');
+    (results.report = () => status(n1 ? `First reading: ${n1} transactions. ${results.some(asking) ? 'Answer the question below to save them' : 'You can download now'}, but ${todo.length > 1 ? `${todo.length} scans aren't` : "the scan isn't"} checked yet.${results.again && ` ${results.again}`}` : 'The first reading found no transactions.'))();
     let stopped = false, stop;
     const halt = new Promise((ok) => { stop = () => { stopped = true; ok(); }; });
     const going = () => live() && !stopped;
@@ -544,7 +624,7 @@ async function convertAll(files, open, job) {
         if (better) {
           if (x.saved && x.r.transactions.length) results.again = 'A later reading of your scan adds up and replaced the one you saved: download it again below.';
           else if (results.saved) results.again = MORE;
-          x.r = x.stamp(better);
+          settle(x, x.stamp(better));
         }
         x.checking = false;
         render();
@@ -561,9 +641,9 @@ async function convertAll(files, open, job) {
   if (failed.some((x) => x.file)) ev('bsc-file-not-opened');
   if (n ? !counted : failed.length < results.length || !results.length) ev(n ? 'bsc-converted' : 'bsc-nothing-found');
   if (results.some((x) => x.r.summary.reconciled === false)) ev('bsc-not-reconciled');
-  window.rentleyBankResults = results;
-  if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
   if (offerHelp(true)) ev('bsc-help-shown');
+  if (results.some(asking)) ev('bsc-card-or-bank-asked');
+  results.report = null;
   if (!n && failed.length && failed.every((x) => x.file)) {
     status(failed.length === 1 ? failed[0].error : `None of the ${failed.length} files could be opened. See the reasons below.`);
     return;
@@ -577,14 +657,30 @@ async function convertAll(files, open, job) {
     ev('bsc-load-failed');
     return;
   }
+  results.report = () => { offerHelp(true); report(n, failed); };
+  report(n, failed);
+}
+
+// What the visitor is told when every file is read, and again after each answer about a card or a bank account
+function report(n, failed) {
+  const open = results.reduce((k, x) => k + parts(x).filter((_, i) => !x.picks[i]).length, 0);
+  const see = () => { const a = document.createElement('a'); a.href = '#results'; a.textContent = open ? 'Go to the question' : 'See the rows'; $('#status').append(' ', a, '.'); };
+  const lost = failed.length ? ` ${failed.length === 1 ? 'One file was' : `${failed.length} files were`} not converted: see the reason below.` : '';
+  if (open) {
+    status(`${n} transactions read. ${open === 1 ? 'One question' : `${open} questions`} before you can save: credit card or bank account?${lost}`);
+    see();
+    return;
+  }
+  window.rentleyBankResults = results;
+  if (n && window.rentleyAfterBank) window.rentleyAfterBank(results);
   // the verdict and the rows sit under the download notes, a long way down on a phone, so say it here too
   const got = results.filter((x) => !x.error), sums = got.map((x) => x.r.summary.reconciled);
   const verdict = got.some((x) => offTotals(x.r.summary)) ? (got.length > 1 ? ' At least one file prints totals that differ from its rows: see the red note below.' : " They add up to the printed balances, but the printed totals for money in or out differ. Compare them with your statement.")
     : sums.every((v) => v === true) ? ' They add up to the printed balances or totals.'
     : sums.includes(false) ? (got.length > 1 ? " At least one file doesn't add up to its printed balances or totals." : " They don't add up to the printed balances or totals.")
     : got.length > 1 ? " Some files couldn't be checked against printed balances." : " They couldn't be checked against printed balances.";
-  status(n ? `Done: ${n} transactions.${verdict} ${results.again || 'Pick a format below.'}${failed.length ? ` ${failed.length === 1 ? 'One file was' : `${failed.length} files were`} not converted: see the reason below.` : ''}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
-  if (n) { const see = document.createElement('a'); see.href = '#results'; see.textContent = 'See the rows'; $('#status').append(' ', see, '.'); }
+  status(n ? `Done: ${n} transactions.${verdict} ${results.again || 'Pick a format below.'}${lost}` : 'No transactions found. If this is a bank or card statement, tell us its layout (link below) and we will add it.');
+  if (n) see();
 }
 
 const drop = $('#drop');

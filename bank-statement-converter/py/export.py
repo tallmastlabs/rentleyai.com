@@ -344,6 +344,8 @@ def to_xlsx(files):
         sm = res['summary']
         rec = sm.get('reconciled')
         chk = 'balances match' if rec is True else ('mismatch: see red rows' if rec is False else 'not checked (no balances found)')
+        if sm.get('cardOrBank') in ('card', 'bank'):
+            chk += '; credit card or bank account: as you answered'
         lg.append([name, sm.get('sourceSha256'), sm.get('sourceBytes'), sm.get('pages'), sm.get('transactions'),
                    sm.get('rowsFailingBalanceCheck'), chk, sm.get('convertedAt'), None, None, None])
     lg.append([])
