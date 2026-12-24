@@ -748,7 +748,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return False
     lowers, raises = [t for t in rows if lower(t)], [t for t in rows if not lower(t)]
     moved = lambda t: _TRANSFERS.search(t['description']) and not _PLAIN_PAY.match(t['description'])
-    paid = any(_PAID_CARD.search(t['description']) and not moved(t) and not re.search(r'\brevers|\breturned|\bdebit\s+card', t['description'], re.I) for t in lowers)
+    paid = any(_PAID_CARD.search(t['description']) and not moved(t) and not re.search(r'\brevers|\breturn|\brefund|\bfailed|\bdebit\s+card', t['description'], re.I) for t in lowers)
     refunds = all(re.search(r'\brefund|\breturn|\bcredit\b|\breversal', t['description'], re.I) for t in raises)
     if not paid and any(_PAYS_CARD.search(t['description']) or _PLAIN_PAY.match(t['description']) for t in raises):
         return False        # a payment raises the balance: money of one's own, or a debt printed as a negative balance
@@ -980,6 +980,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     check_summary = False
     daily_bal = False
     tbl_closed = False      # after the closing balance / Totals line, undated lines with amounts are summary text, not rows
+    pend_want = 0
     pending_sec = False     # under a 'Pending transactions' heading
     after_total = False     # after a section's 'Total ...' line, until the next dated row
     for pi, lines in enumerate(page_lines):
@@ -987,6 +988,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
         pending_sec = 'doubt' if pending_sec else False      # a new page
         rows_ = _split_multi(lines, style)
         for li, l in enumerate(rows_):
+            if pending_sec and len(txs) < pend_want:
+                pending_sec = 'doubt'       # the line above looked like a row and wasn't one: '03/09 Opening balance 500.00'
+            pend_want = 0
             hr = _header_roles(l)
             if hr and (check_summary or daily_bal) and not any(c[0] == 'desc' for c in hr):
                 continue        # 'Number  Date  Amount' / 'Date  Amount': the check summary's or daily balance table's own header
@@ -1016,6 +1020,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     text = ' '.join(w.t for w in l)
             if pending_sec and not (_date_parts(l, 0) and any(parse_money(w.t, style) and not _date_parts(l, k) for k, w in enumerate(l) if k >= _date_parts(l, 0)[3])):
                 pending_sec = 'doubt'       # any line that isn't a dated row with its amount ('0', 'New charges', '03/01 - 03/31'): the rows under it may be posted ones
+            elif pending_sec:
+                pend_want = len(txs) + 1
             if FOOTER.match(text.strip()):
                 continue
             if re.match(r'(ending\s+)?daily\s+balance\W*[\d.,]+\W*$', text, re.I):
