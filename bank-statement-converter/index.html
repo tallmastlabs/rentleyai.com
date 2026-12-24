@@ -90,12 +90,14 @@ pre{background:var(--line);padding:12px;border-radius:8px;overflow-x:auto;font-s
 <h2>Why the balance check matters</h2>
 <p>A converter that misses one row, reads 8 as 3, or flips a withdrawal into a deposit gives you a spreadsheet that looks fine and is wrong. Statements carry their own checksum: the running balance. This tool uses it twice:</p>
 <ul><li><b>Row by row:</b> previous balance + this transaction must equal the balance printed on the row (on a card statement, where the balance is money you owe, a purchase raises it). Rows that disagree turn red.</li>
-<li><b>Whole statement:</b> the opening balance and every transaction together must give the closing balance. You see "Reconciled to the penny", how far off it is, or that it could not be checked.</li>
-<li><b>Scans:</b> when OCR misreads a digit and the balance shows the one fix that makes the row add up, it fixes it and says so on the row. When it can't tell which number was misread, it marks the row instead of changing it.</li></ul>
+<li><b>Whole statement:</b> the opening balance and every transaction together must give the closing balance. The page says "Printed balances match", how far off the rows are, or that nothing printed can prove the sum. While the rows don't add up, nothing can be saved: you correct the wrong row on the page and the check runs again.</li>
+<li><b>What the sum can't show:</b> two mistakes can cancel out, and a sum says nothing about dates. So every row is also looked up on the page it came from. When the page can't tell whether money went in or out, which year it was, or whether it is a card or a bank account, it asks you, and saving waits for your answer.</li>
+<li><b>Scans:</b> when OCR misreads a digit and the balance shows the one fix that makes the row add up, it fixes it and says so on the row. When it can't tell which number was misread, it marks the row instead of changing it. A scan, and a statement with no balances or totals, is always shown beside its rows for you to compare before saving.</li></ul>
 
 <h2>What it reads</h2>
 <ul><li>Bank and credit union checking and savings statements, and credit card statements (purchases come out negative, payments positive).</li>
 <li>One amount column with minus signs, parentheses, trailing minus or CR/DR marks; separate Debit/Credit, Withdrawals/Deposits or Paid out/Paid in columns; Deposits and Withdrawals sections; check tables printed two to a line.</li>
+<li>When a statement prints both a transaction date and a posting date, the transaction date is saved.</li>
 <li>Dates like 07/03, 07/03/2026, 3 Jul, Jul 3, 2026-07-03, 03.07.2026; years filled in across a December to January statement.</li>
 <li>US, UK, EU (1.234,56), French (1 234,56), Indian (1,23,456.78), Canadian and Australian number styles; German S/H marks and OD for overdrawn; English, German and French column headers; descriptions that wrap onto two or three lines; dates printed once per day; check numbers and reference columns kept separately.</li>
 <li>Password-protected PDFs (you type the password; it stays in the tab) and scanned or photographed statements (OCR in English).</li></ul>

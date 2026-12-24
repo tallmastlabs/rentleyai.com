@@ -101,6 +101,32 @@ _, r = read(['VISA CREDIT CARD STATEMENT', 'Statement Period: 12/15/2026 to 01/1
 if [t['date'] for t in r['transactions']] != ['2026-12-31', '2027-01-05']:
     fails.append('two dates'); print('WRONG: two dates', [(t['date'], t['description']) for t in r['transactions']])
 
+# ... also when the posting day comes first
+for first, second, want in (('Post date', 'Trans date', '2026-12-31'), ('Received by us', 'Transaction date', '2026-12-31'), ('Value date', 'Date', '2026-12-31'), ('Date', 'Value date', '2027-01-02')):
+    n += 1
+    pages, r = read(['VISA CREDIT CARD STATEMENT', 'Statement Period: 12/15/2026 to 01/14/2027', 'Previous Balance 0.00', [(D, first), (130, second), (230, 'Description'), (A, 'Amount')], [(D, '01/02/2027'), (130, '12/31/2026'), (230, 'SHOE SHOP'), (A, '50.00')], 'New Balance 50.00'])
+    if [t['date'] for t in r['transactions']] != [want] or proof.check(pages, r, (), ())['doubts']:
+        fails.append(first); print('WRONG: two dates,', first, second, [t['date'] for t in r['transactions']])
+
+# a short year belongs to the date, not to the description
+short = ['VISA CREDIT CARD STATEMENT', 'Statement date 24 July 2007', 'Previous Balance 0.00', [(D, 'Date'), (130, 'Details'), (A, 'Amount')], [(D, '18 Jul 07'), (130, 'LATE FEE'), (A, '12.00')], [(D, '24 Jul 07'), (130, 'SHOP'), (A, '10.00')], 'New Balance 22.00']
+pages, r = case('a short year of 2007', short, stop=False)
+if [t['description'] for t in r['transactions']] != ['LATE FEE', 'SHOP']:
+    fails.append('short year'); print('WRONG: short year', [t['description'] for t in r['transactions']])
+def left_in(t):
+    for x in t: x['description'] = '07 ' + x['description']
+case('a short year left in the description', short, left_in, kind='text')
+
+# headings set in the middle of the page and the payment slip under a card's rows are no part of a row
+slip = ['VISA CREDIT CARD STATEMENT', YR, 'Previous Balance 100.00', head((A, 'Amount')), row('03/02/2026', 'SHOE SHOP', (A, '50.00')), row('03/09/2026', 'CAFE', (A, '5.00')),
+        [(X + 60, 'Fees')], row('03/12/2026', 'LATE FEE', (A, '10.00')), [(X + 40, 'INTEREST CHARGED')], row('03/31/2026', 'INTEREST ON PURCHASES', (A, '1.50')),
+        'New Balance 166.50', [(D, 'New Balance'), (200, 'Payment Due Date'), (A, 'Minimum Payment Due')], [(D, '166.50'), (200, '04/25/2026'), (A, '25.00')]]
+n += 1
+_, r = read(slip)
+got = [(t['description'], abs(t['amount'])) for t in r['transactions']]
+if got != [('SHOE SHOP', 50.0), ('CAFE', 5.0), ('LATE FEE', 10.0), ('INTEREST ON PURCHASES', 1.5)]:
+    fails.append('slip'); print('WRONG: headings in the middle, payment slip', got)
+
 # a correction is counted again, and undoing it gives the first sums back
 for name, rows in (('bank', twice), ('two columns', swap)):
     n += 1

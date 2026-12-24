@@ -60,6 +60,9 @@ class _Tok:
     __slots__ = ('page', 'line', 'x0', 'x1', 'y', 'vals', 'neg', 'mark', 'cur', 'used', 'n', 'bare')
 
 
+_DAY2 = re.compile(r'((value|val\.?|valuta|post(ing|ed)?|booking)\s*(date|dt\.?)?|received\s+by\s+us)\s+(date\b(?!\s+(of\s+)?(post|value))|tran(s(action)?)?\.?(\s*date)?\b|txn\s*date|buchungs(tag|datum)|datum)', re.I)      # the column with the row's own date comes second
+
+
 def _lines(words):
     """The words of a page in lines, by the middle of their height."""
     out = []
@@ -304,6 +307,11 @@ class _Look:
                     if d[3]:
                         full.append((pi, li, d, l['t']))
         year_free = False
+        # a table can print another date first ('Value date  Date', 'Posting date  Transaction date')
+        later = False
+        for ls in self.lines:
+            for l in ls:
+                later = later or bool(_DAY2.match(l['t'].strip()) and not re.search(r'\d', l['t']))
         for i, tok in self.spot.items():
             d = _iso(tx[i]['date'])
             if not d:
@@ -313,7 +321,9 @@ class _Look:
             if not hit:
                 bad.append(i); continue
             o, y, num = hit[0]
-            if (o, y) != (seen[0][0], seen[0][1]) and seen[0][0] != o:
+            if later and len(seen) > 1 and not any((d.day, d.month) in c[0] for c in seen[:1]) and (d.day, d.month) in seen[1][0]:
+                pass
+            elif (o, y) != (seen[0][0], seen[0][1]) and seen[0][0] != o or later and len(seen) > 1 and (d.day, d.month) not in seen[1][0]:
                 bad.append(i); continue         # a later date on the line than the first one
             year_free = year_free or all(h[1] is None for h in hit)
             if num and d.day != d.month:
@@ -922,8 +932,13 @@ class _Look:
         lines = collections.defaultdict(list)       # the lines of a page that hold a row's amount
         for i in order:
             lines[self.spot[i].page].append(self.spot[i].line)
+        # '18 Jul 07  LATE FEE' read as 'on 18 Jul: 07 LATE FEE': the same short number before nearly every description
+        first = collections.Counter(m.group(1) for r in self.tx if (m := re.match(r'(\d\d)\s+\S', r['description'] or '')))
+        year, often = (first.most_common(1) or [('', 0)])[0]
         for i in order:
             t, r = self.spot[i], self.tx[i]
+            if often * 2 > len(self.tx) and (r['description'] or '').startswith(year + ' ') and re.search(r'[^\W\d_]{3}\.?\s+%s\b' % year, self.lines[t.page][t.line]['t']):
+                self.doubt('text', 'Its description starts with "%s", which may be part of the date.' % year, [i], r['page']); continue
             ls, mine = self.lines[t.page], lines[t.page]
             above = max([k for k in mine if k < t.line], default=-1)
             below = min([k for k in mine if k > t.line], default=len(ls))

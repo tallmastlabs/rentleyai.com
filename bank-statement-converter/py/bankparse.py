@@ -293,7 +293,8 @@ def _date_parts(tokens, start):
             elif start + 2 < len(tokens) and re.match(r'^\d{2}$', tokens[start + 2].t):   # 03 Jan 26
                 a, b2 = tokens[start + 1], tokens[start + 2]
                 prev_mon = start > 0 and _mon(tokens[start - 1].t.strip(',.'))
-                if b2.x0 - a.x1 < (a.y1 - a.y0) * 0.9 and 20 <= int(b2.t) <= 40 and not prev_mon:
+                if b2.x0 - a.x1 < (a.y1 - a.y0) * 0.9 and 5 <= int(b2.t) <= 40 and not prev_mon \
+                        and (int(b2.t) >= 20 or not (start + 3 < len(tokens) and _mon(tokens[start + 3].t.strip(',.')))):     # '18 Jul 07 Aug' is two dates
                     y = 2000 + int(b2.t); n = 3
             return int(t0), mon, y, n, 'dmon'
     tl = t0.lower().rstrip('.')
@@ -543,6 +544,9 @@ def _drop_callouts(words):
     return out
 
 
+_DUE_BOX = re.compile(r'\bpayment\s+due\b.*\b(past\s+due|minimum|new\s+balance)\b|\b(new\s+balance|minimum)\b.*\bpayment\s+due\b|\bdue\s+date\b.*\bminimum\b', re.I)
+_MID_HEAD = re.compile(r'(fees|interest)(\s+charge[sd]?)?|transactions|payments\s+and\s+(other\s+)?credits|purchases(\s+and\s+(other\s+)?(adjustments|charges|debits))?|(cash\s+advances|balance\s+transfers)', re.I)
+_MADE_SECOND = re.compile(r'\W*(post(ing|ed)?(\s+date)?|booking\s+date|received\s+by\s+us)\s+(date\s+of\s+trans|tran(s(action)?)?\.?(\s*date)?\b|txn)(?!.*\d)', re.I)
 _NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|changes)\b|\bnotice\s+of\s+(changes|amendment)', re.I)
 
 
@@ -1114,6 +1118,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                 if re.search(r'deposit', t_, re.I) and re.search(r'withdrawal', t_, re.I) and _header_roles(l):
                     is_card = False
 
+    # 'Posting date  Transaction date': the day the purchase was made, in the second column, is the row's date
+    desc_at = None
+    made_second = any(_MADE_SECOND.match(' '.join(w.t for w in l)) for pl in page_lines for l in pl if 2 < len(l) < 25)
+
     # '03 Jan 24 HOUR FITNESS': is '24' a year or the shop's name? A year agrees with the statement's other years,
     # or most rows print one. Otherwise move the number off the date so that it reads as text.
     lead = [l for pl in page_lines for l in pl if len(l) > 2 and re.fullmatch(r'\d{1,2}', l[0].t) and _mon(l[1].t.strip(',.'))
@@ -1128,7 +1136,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
         firm = years - (copies - set(other))        # the day a copy was printed says nothing about the rows
         for l in yy:
             v = 2000 + int(l[2].t)
-            agree = not years or v in years or any(abs(v - y) <= 1 for y in years) and (v > min(years) or _mon(l[1].t.strip(',.')) >= 11)
+            agree = not years and v >= 2020 or v in years or any(abs(v - y) <= 1 for y in years) and (v > min(years) or _mon(l[1].t.strip(',.')) >= 11)
             most = len(yy) * 2 >= len(lead) and len(lead) >= 3 and sum(1 for o in yy if abs(int(o[2].t) + 2000 - v) <= 1) * 2 >= len(lead)
             same = len(lead) >= 2 and len(yy) == len(lead) and len({o[2].t for o in yy}) == 1 and all(y < v for y in firm)     # 'Account opened in 2012', 'Reprinted 05 Feb 2026'
             hour = len(l) > 3 and re.match(r'(hours?|hrs?)\b', l[3].t, re.I)
@@ -1318,6 +1326,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                 continue        # 'Daily Balance: 275.00' between rows
             if _CHECK_IMG.match(text):
                 continue  # caption under a check image ('CHECK#:117 $250.00'), not a transaction
+            if li and not re.search(r'[^\W\d_]', text) and any(_DUE_BOX.search(' '.join(w.t for w in r_)) and not _header_roles(r_) for r_ in rows_[max(0, li - 3):li]):
+                continue        # '$395.84  4/27/2023  $8.10  $28.10' under 'New Balance  Payment Due Date  Amount Past Due': the payment slip
             if NOT_TX.search(text) and not (l and _date_parts(l, 0)):
                 continue        # fee/loan summary lines: 'Total Overdraft Fees $0.00 $20.00', 'Credit Limit $5,800.00'
             if _PEND_HEAD.match(text) and not re.search(r'\(\s*0+\s*\)', text):
@@ -1432,6 +1442,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
             dp2 = _date_parts(l, nd) if dp else None     # card: transaction date + posting date
             if dp2:
                 nd += dp2[3]
+                if made_second:
+                    dp = dp2
             money_ws = {id(w) for w, _ in monies}
             desc_words = [w for w in l[nd:] if id(w) not in money_ws]
             ref = ''
@@ -1449,6 +1461,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                         keep.append(w)
                 desc_words, ref = keep, ' '.join(refs)
             desc = ' '.join(w.t for w in desc_words).strip()
+            if dp and desc_words:
+                desc_at = desc_words[0].x0
             if not desc and ref:
                 desc = 'Check ' + ref
             if not l:
@@ -1534,6 +1548,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                         section = None; cur = None; continue      # 'Purchases and Refunds': money both ways
                     if DEBIT_SEC.match(s):
                         section = '-'; cur = None; continue
+                if l and desc_at is not None and abs(l[0].x0 - desc_at) > (l[0].y1 - l[0].y0) * 1.5 and not (cur is not None and cur.get('_pending')) and _MID_HEAD.fullmatch(s):
+                    cur = None; last_cont = None; continue        # 'Fees' or 'INTEREST CHARGED' set in the middle, between two parts of the table
                 if re.fullmatch(r'\d{1,2}', s):
                     continue        # a lone callout number ('8') from an annotated sample, not description text
                 if cur is not None and l and prev_y is not None and ly - prev_y < (l[0].y1 - l[0].y0) * 2.6 \

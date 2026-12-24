@@ -136,7 +136,9 @@ const amount = (s) => { const v = String(s).replace(/[\s$€£,]/g, ''); return 
 export function act(x, what, id) {
   const tx = x.r.transactions, at = tx.findIndex((t) => String(t.k) === id), t = tx[at], hit = [...x.doubts, ...x.extra].find((d) => keyOf(x, d) === (what === 'year' ? id.replace(/\^-?1$/, '') : id));
   const done = (why) => { x.fixed++; x.changed = why; return true; };
-  if (what === 'ok') { x.ok.add(id); return true; }
+  // once somebody has said which date is right, the guess about odd dates no longer stands
+  const settled = () => rowsOf(x, hit).forEach((r) => { if (r.note) r.note = r.note.replace(/Date is far from the rows around it; check it against the statement\.\s*/, '').trim() || null; });
+  if (what === 'ok') { x.ok.add(id); if (hit && hit.kind === 'order') settled(); return true; }
   if (what === 'right') {
     for (const d of x.doubts) if (byRow(d) && rowsOf(x, d).includes(t)) { if (d.kind === 'way') x.said.set(t.k, Math.sign(t.amount)); else x.ok.add(keyOf(x, d)); }
     return true;
@@ -160,7 +162,7 @@ export function act(x, what, id) {
     tx.splice(j, 0, c);
     return true;
   }
-  if (what === 'turn') { rowsOf(x, hit).forEach((r) => { if (r.date && +r.date.slice(8) <= 12) r.date = turned(r.date); }); x.turned = true; x.said.set('order', 1); return done('order'); }
+  if (what === 'turn') { rowsOf(x, hit).forEach((r) => { if (r.date && +r.date.slice(8) <= 12) r.date = turned(r.date); }); settled(); x.turned = true; x.said.set('order', 1); return done('order'); }
   if (what === 'year') { const by = +id.slice(id.lastIndexOf('^') + 1); tx.forEach((r) => { if (r.date) r.date = `${+r.date.slice(0, 4) + by}${r.date.slice(4)}`; }); x.year = true; return done('year'); }
   if (what === 'swap' || what === 'kind') {
     if (what === 'kind') {
