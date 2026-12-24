@@ -233,6 +233,12 @@ x = way('Visa Platinum', [row('03/06', 'ACH PMT', '-50.00'), row('03/07', 'PURCH
 for h in ('New charges', 'Recent', 'Earlier this month', 'Last 30 days', 'March 2026', 'Statement period'):
     r = parse(['Card activity', yj, HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00'), h, row('03/10', 'SHOP', '-19.99'), 'Posted payments', row('03/09', 'PAYMENT', '300.00')])
     ok('rows under a line of their own are not left out: ' + h, not [t for t in r['transactions'] if t['description'] == 'SHOP' and t.get('pending')], r)
+for name in ('Visa Prepaid', 'Your Visa Prepaid Card', 'Visa Reloadable', 'Visa Gift Card', 'Mastercard Travel Money'):
+    r = parse([name, yj, 'Previous Balance 0.00', 'New Balance 100.00', HD[:3], row('03/06', 'RELOAD', '100.00')]); ok('a prepaid card is one\'s own money: ' + name, [t['amount'] for t in r['transactions']] == [100], r)
+r = parse(['Everyday Account ending 5678', 'Visa ending 1234', yj, 'Opening Balance 100.00', 'Closing Balance 75.00', HD[:3], row('03/06', 'VISA PAYMENT THANK YOU', '-20.00'), row('03/07', 'POS DEBIT CAFE', '-5.00')]); ok('POS debits are a bank account\'s', [t['amount'] for t in r['transactions']] == [-20, -5], r)
+for h in ('03/09/2026 - 03/31/2026', 'March 9 - March 31', [(110, 'New charges')], '03/09 New charges'):
+    r = parse(['Card activity', yj, HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00'), h, row('03/10', 'SHOP', '-19.99'), 'Posted payments', row('03/09', 'PAYMENT', '300.00')])
+    ok('a date range or a heading further right: ' + str(h), [t for t in r['transactions'] if 'SHOP' in t['description'] and not t.get('pending')], r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])

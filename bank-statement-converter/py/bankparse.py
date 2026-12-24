@@ -725,7 +725,7 @@ _OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?ca
 _PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay from your checking account' stands on cards too
 
 _PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic|ach)\W+)?(payment|pa?y?mt)\W*$', re.I)
-_WAGES = re.compile(r'direct\s+dep|\binterest\s+(earned|paid|credit(ed)?|income)\b|\bcredit\s+interest\b|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
+_WAGES = re.compile(r'direct\s+dep|\b(re-?load|top-?\s?up|incoming)\b|^\W*(funds?\s+)?(load|added)\b|\binterest\s+(earned|paid|credit(ed)?|income)\b|\bcredit\s+interest\b|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
 
 _CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust', re.I)
 # any line that names an account by a word of its own: 'Your Everyday Account ending 5678', 'Everyday Account Statement'; not 'Your account ending 1234'
@@ -755,7 +755,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if not paid and opening < 0:
         return None if title and closing >= 0 else False
     if any(_OWN_MONEY.search(x) and not _PAY_FROM.search(x) for x in above) or any(_DEBIT_HEAD.match(x) for x in heads) \
-            or any((_WAGES if title else _BANK_IN).search(t['description']) for t in raises) or any(_BANK_OUT.search(re.sub(r'credit\s+card\s+(?=payment|pmt)', '', t['description'], flags=re.I)) for t in lowers):
+            or any((_WAGES if title else _BANK_IN).search(t['description']) for t in raises) or any(re.search(r'\bpos\s+debit\b', t['description'], re.I) for t in lowers) or any(_BANK_OUT.search(re.sub(r'credit\s+card\s+(?=payment|pmt)', '', t['description'], flags=re.I)) for t in lowers):
         return False
     plain = ' '.join(heads)
     prev = bool(re.search(r'\bprevious\s+balance', plain, re.I))
@@ -766,7 +766,8 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
         return None if title and prev and len(raises) > len(lowers) else False
     # a card's name as the very first line, no number behind it: the statement is the card's own
-    own = bool(above) and bool(_CARD_NAME.search(above[0])) and not re.search(r'\d|\b(ending|debit)\b', above[0], re.I)
+    own = bool(above) and bool(_CARD_NAME.search(above[0])) and not re.search(r'\d|\b(ending|debit|pre-?paid|gift|travel|currency|re-?load\w*|cash|money|pay(roll)?|wallet|balance|account|banking)\b', above[0], re.I) \
+        and not any(re.search(r'\b(pre-?paid|re-?load\w*|top-?\s?up|gift\s+card)\b', x, re.I) for x in above)
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
         # 'VISA Card ending 1234' under a bank's own heading may be the debit card of a bank account: then don't guess, and don't say it adds up
         return True if prev and own else None
@@ -1030,8 +1031,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                         _list_ended(txs)        # 'Credits $300.00' may just as well be a total under the last row
                     if _PEND_NONE.match(text):
                         continue        # any other heading may also say which way its rows go: 'Deposits and additions'
-                elif not _date_parts(l, 0) and l and not any(c[0] == 'desc' and abs(c[1] - l[0].x0) < 12 for c in cols or []):
-                    pending_sec = 'doubt'       # some other line, 'New charges': the rows under it may be posted ones
+                elif l and not (_date_parts(l, 0) and re.search(r'[.,]\d\d\b(?![./]\d)', text)):
+                    pending_sec = 'doubt'       # any line that isn't a dated row with its amount ('New charges', '03/01 - 03/31'): the rows under it may be posted ones
             if CHECK_SUMMARY.search(text):
                 check_summary = True; cur = None; continue
             if _DAILY_BAL.match(text) or _ITEMS_PAID.match(text):
