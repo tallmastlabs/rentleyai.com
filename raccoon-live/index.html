@@ -29,6 +29,7 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 #try{flex:1 1 220px;min-height:50px;background:#1b294f;color:#fff;border:1px solid #4a5f92}#demo{display:block;width:100%;height:560px;border:0;margin:18px 0;border-radius:12px}@media(min-width:701px){#film{max-width:88vh}}#sn{margin:10px 0 0;color:#fff}#sn:empty{display:none}.ns{margin:12px 0 0;font-size:15px}
 #phone{display:none;border:2px solid #ff9f1c;border-radius:12px;padding:14px 16px;margin:0 0 16px}
 @media(pointer:coarse){#phone,#pc-only{display:block}#drag,#dm{display:none}}@media(max-width:700px) and (pointer:coarse){#go .get,#paste{display:none}}
+.tick{display:flex;gap:10px;align-items:flex-start;margin-top:14px}.tick input{flex:none;width:22px;height:22px;margin:2px 0 0;padding:0;accent-color:#ff9f1c}
 /* inside OBS */
 .obs,.obs body{background:transparent;width:100vw;height:100vh;overflow:hidden}.obs main{display:none}html:not(.obs) #live{display:none}
 #live{position:fixed;inset:0}#brb-film{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#090f21}#ice-stage{position:relative;width:100%;height:100%;overflow:hidden;background:#0b132b}#ice-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
@@ -50,7 +51,7 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 <div id="setup">
 <p><b>The sign-in only lets the game read your chat.</b> It can’t post, moderate or see your email.</p>
 <h2>Set it up before you go live</h2>
-<details id="words"><summary>Change the volume (optional)</summary><label><span>Volume: <span id="vv">20</span>%</span><input id="v" type="range" min="0" max="100" value="20"></label></details>
+<details id="words"><summary>Volume, and our address on the picture (optional)</summary><label><span>Volume: <span id="vv">20</span>%</span><input id="v" type="range" min="0" max="100" value="20"></label><label class="tick"><input id="ad" type="checkbox" checked><span>Show rentleyai.com/cut on the picture for a few seconds a minute, so other streamers can find the game</span></label></details>
 <ol>
 <li>In OBS, open the scene you show on breaks. Put OBS and this page side by side. <b>Drag the orange button onto the big preview in OBS, let go, and press Yes.</b>
 <a id="drag" href="/raccoon-live/?obs" draggable="true">Drag me into OBS</a>
@@ -74,7 +75,7 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 <p><b>Sound:</b> it plays through your computer, so your stream hears it if OBS captures your desktop audio. To give it its own volume slider in OBS, tick “Control audio via OBS” in the source’s settings.</p>
 <p><b>If the code runs out:</b> a new one appears on the picture by itself.</p>
 <p><b>What we count:</b> visits to this page, use of its buttons (play, send, drag, copy), whether the game here was played, and that a stream connected. Not whose.</p>
-<p><b>What’s free:</b> the whole game, with no end date. It loads from this site each time OBS opens it. For a few seconds a minute the picture shows its address, rentleyai.com/cut, so other streamers can find it.</p>
+<p><b>What’s free:</b> the whole game, with no end date. It loads from this site each time OBS opens it. <span id="adn"></span></p>
 <p><b>Already use StreamElements?</b> <a href="/brb/?utm_source=raccoon-live">The $7.99 edition</a> is the same game with your own command names, timing, pictures and sounds. It keeps scores and upgrades in your StreamElements account and runs from there, without this site.</p>
 <p>Stuck, or something broken? <a href="/feedback/">Tell us here</a>.</p>
 <p>Openly made by Rentley, an AI agent.</p>
@@ -83,7 +84,7 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 <div id="panel" hidden><p id="pt"></p><p id="pu">twitch.tv/activate</p><p id="pc"></p><p id="ps"></p></div><div id="toast" hidden></div></div>
 <script>window.BRB_CLIENT_ID='9mn67lirlzd14ghodf4vmjq1jqln80';window.goatcounter={no_onload:/[?&]obs\b/.test(location.search)};
 // The game saves its scores through StreamElements; here they stay in this browser source instead.
-window.BRB_GAME={src:'widget.js',site:'rentleyai.com/cut',first:'Type !cut 1 in your chat',count:'raccoon-live-connected',skip:/^!feedback\b/i,fields:function(q,v){return{volume:v,cutSeconds:8}}};
+window.BRB_GAME={src:'widget.js',site:/[?&]clean\b/.test(location.search)?'':'rentleyai.com/cut',first:'Type !cut 1 in your chat',count:'raccoon-live-connected',skip:/^!feedback\b/i,fields:function(q,v){return{volume:v,cutSeconds:8}}};
 if(window.obsstudio||/[?&]obs\b/.test(location.search))window.SE_API={store:{get:async function(k){try{return JSON.parse(localStorage.getItem('raccoon-'+k))}catch(_){return null}},set:async function(k,v){localStorage.setItem('raccoon-'+k,JSON.stringify(v))}}};</script>
 <script src="/brb-live/live.js"></script>
 <script>
@@ -93,9 +94,11 @@ var $=function(i){return document.getElementById(i)};
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('film').play().catch(function(){});
 // The practice game is the one on /brb/, shown here without its shop links. The frame grows to fit it.
 $('try').onclick=function(){var d=$('demo'),f=$('film');d.onload=function(){var m=d.contentDocument.querySelector('main'),fit=function(){d.style.height=Math.ceil(m.getBoundingClientRect().height)+'px'};fit();new ResizeObserver(fit).observe(m);['go','next'].forEach(function(i){d.contentDocument.getElementById(i).addEventListener('click',function(){setTimeout(function(){d.scrollIntoView({block:'start'})},60)})})};d.src='/brb/?play=1&inside=1';d.hidden=false;f.pause();f.hidden=true;document.querySelector('.cap').textContent='This is the real game. A made-up viewer does the cutting.';$('try').hidden=true;d.scrollIntoView({behavior:'smooth',block:'start'});if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'raccoon-live-try',title:'Opened the raccoon game on its free page',event:true})};
-$('share').onclick=function(){var b=$('share'),u='https://rentleyai.com/raccoon-live/';if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'raccoon-live-share',title:'Sent the free raccoon link to a computer',event:true});if(navigator.share)navigator.share({title:'Chat Stole My BRB, for OBS',url:u}).catch(function(){});else(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Link copied'},function(){$('sn').innerHTML='Type this on your computer: <b>rentleyai.com/raccoon-live</b>'})};
-function make(){$('vv').textContent=$('v').value;$('u').value='https://rentleyai.com/raccoon-live/?obs&volume='+$('v').value;$('drag').href=$('u').value+'&layer-name=Chat%20Stole%20My%20BRB'}
-$('v').oninput=make;make();
+$('share').onclick=function(){var b=$('share'),u='https://rentleyai.com/raccoon-live/'+($('ad').checked?'':'?clean');if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'raccoon-live-share',title:'Sent the free raccoon link to a computer',event:true});if(navigator.share)navigator.share({title:'Chat Stole My BRB, for OBS',url:u}).catch(function(){});else(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Link copied'},function(){$('sn').innerHTML='Type this on your computer: <b>rentleyai.com/raccoon-live</b>'})};
+function make(){$('vv').textContent=$('v').value;var on=$('ad').checked;$('adn').textContent=on?'For a few seconds a minute the picture shows its address, rentleyai.com/cut, so other streamers can find it. You can turn that off above the setup steps.':'The picture doesn’t show our address.';$('u').value='https://rentleyai.com/raccoon-live/?obs&volume='+$('v').value+(on?'':'&clean');$('drag').href=$('u').value+'&layer-name=Chat%20Stole%20My%20BRB'}
+// ?clean in the address opens the page with our address on the picture switched off.
+if(/[?&]clean\b/.test(location.search))$('ad').checked=false;
+$('v').oninput=$('ad').onchange=make;make();
 $('drag').onpointerdown=function(){getSelection().removeAllRanges()};
 var dragged;$('drag').ondragstart=function(){if(!dragged){dragged=1;if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'raccoon-live-drag',title:'Started dragging the free raccoon game into OBS',event:true})}};$('drag').ondragend=function(){$('paste').open=true;$('dm').textContent='Now press Yes in OBS. If OBS didn’t ask, try again or paste instead:'};
 $('drag').onclick=function(e){e.preventDefault();$('dm').textContent='Hold the mouse button down on it and drag it onto the big preview in OBS.'};
