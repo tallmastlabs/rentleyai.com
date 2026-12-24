@@ -2544,9 +2544,18 @@ def other_dates(res, parse):
     pairs = [(res, two)] + [(res['summary']['readings'][k], two['summary']['readings'][k]) for k in res['summary'].get('readings') or {} if k in (two['summary'].get('readings') or {})]
     for a, b in pairs:
         ta, tb = a['transactions'], b['transactions']
-        if [(t['description'], abs(t['amount'] or 0), t['page']) for t in ta] == [(t['description'], abs(t['amount'] or 0), t['page']) for t in tb]:
+        key = lambda t: (t['description'], abs(t['amount'] or 0), t['page'], t.get('balance'))
+        if [key(t) for t in ta] == [key(t) for t in tb]:
             for t, u in zip(ta, tb):
                 t['dateOther'] = u['date']
+        else:       # 04/01 above 05/12 is a newest-first list one way and not the other, so its rows and sums differ too: the answer takes that reading whole
+            b['summary'].pop('readings', None)
+            left = list(tb)
+            for t in ta:
+                u = next((u for u in left if key(u) == key(t)), None)
+                if u:
+                    t['dateOther'] = u['date']; left.remove(u)
+            a['summary']['otherWay'] = {'transactions': tb, 'summary': b['summary']}
     return res
 
 

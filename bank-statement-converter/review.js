@@ -13,7 +13,7 @@ export function start(x) {
   x.r.transactions.forEach((t) => { t.k = ++uid; });
   x.before = structuredClone(x.r.summary);
   x.ok = new Set(); x.said = new Map(); x.fixed = 0; x.edit = null; x.extra = []; x.doubts = null; x.facts = [];
-  delete x.kind; delete x.turned; delete x.year; delete x.turnedAll; delete x.changed;
+  delete x.kind; delete x.turned; delete x.year; delete x.money; delete x.turnedAll; delete x.changed;
 }
 
 const rowsOf = (x, d) => d.rows.map((k) => x.r.transactions.find((t) => t.k === k)).filter(Boolean);
@@ -77,7 +77,7 @@ export function questions(x, n) {
   for (const d of todo.filter((q) => !byRow(q))) {
     const k = keyOf(x, d), t = rowsOf(x, d)[0];
     if (d.kind === 'order') {
-      const a = d.read ? rowsOf(x, d).find((r) => r.date && other(r) && other(r) !== r.date) : null;
+      const a = d.read && !(x.r.summary.otherWay && x.fixed > (x.year ? 1 : 0)) ? rowsOf(x, d).find((r) => r.date && other(r) && other(r) !== r.date) : null;
       if (a) box(d, `<b>Which date is right for "${esc(a.description)}"?</b> ${esc(d.text)} Your answer sets all ${d.rows.length} dates.`, btn(n, 'ok', k, nice(a.date)), btn(n, 'turn', k, nice(other(a))));
       else box(d, `<b>${esc(d.text)}</b> Correct the rows in the table below, or say that they are right.`, btn(n, 'ok', k, 'The dates are right'));
     } else if (d.kind === 'year') {
@@ -93,7 +93,10 @@ export function questions(x, n) {
       const own = x.r.transactions.filter((r) => r.amount && (d.account == null || r.account === d.account)), r = own[0];
       box(d, `<b>Is "${esc(r && r.description)}" for ${cash(Math.abs(r ? r.amount : 0))} money in or money out?</b> ${esc(d.text)} Your answer sets all ${own.length} rows.`, btn(n, r && r.amount > 0 ? 'ok' : 'swap', k, 'Money in'), btn(n, r && r.amount > 0 ? 'swap' : 'ok', k, 'Money out'));
     } else if (d.kind === 'missed') box(d, `<b>Is this line of page ${d.page} a transaction?</b> "${esc(d.line)}"`, btn(n, 'missing', k, 'Yes, add it'), btn(n, 'ok', k, "No, it isn't one"));
-    else if (d.kind === 'account') box(d, `<b>Do all these rows belong to one account?</b> ${esc(d.text)} If they don't, split the PDF and convert each account on its own.`, btn(n, 'ok', k, 'Yes, one account'));
+    else if (d.kind === 'money') {
+      const first = [d.read, ...d.named], all = [...first, ...['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'NZD', 'INR', 'CHF', 'SGD', 'HKD', 'ZAR'].filter((c) => !first.includes(c))];
+      box(d, `<b>Which currency is ${d.account ? `account ${esc(d.account)}` : 'this account'} in?</b> ${esc(d.text)} It is written into the OFX file.`, ...all.map((c, i) => btn(n, 'money', `${k}^${c}`, c, i >= first.length)));
+    } else if (d.kind === 'account') box(d, `<b>Do all these rows belong to one account?</b> ${esc(d.text)} If they don't, split the PDF and convert each account on its own.`, btn(n, 'ok', k, 'Yes, one account'));
     else if (d.kind !== 'compare' && d.kind !== 'sum') box(d, `<b>${esc(d.text)}</b>`, btn(n, 'ok', k, 'It is right'));
   }
   // rows one by one, with everything that speaks against each
@@ -143,7 +146,7 @@ const amount = (s) => { const v = String(s).replace(/[\s$€£,]/g, ''); return 
 
 /** Returns true when the reading changed or a question was answered. */
 export function act(x, what, id) {
-  const tx = x.r.transactions, at = tx.findIndex((t) => String(t.k) === id), t = tx[at], hit = [...x.doubts, ...x.extra].find((d) => keyOf(x, d) === (what === 'year' ? id.replace(/\^\d+$/, '') : id));
+  const tx = x.r.transactions, at = tx.findIndex((t) => String(t.k) === id), t = tx[at], hit = [...x.doubts, ...x.extra].find((d) => keyOf(x, d) === (what === 'year' || what === 'money' ? id.replace(/\^\w+$/, '') : id));
   const done = (why) => { x.fixed++; x.changed = why; return true; };
   // once somebody has said which date is right, the guess about odd dates no longer stands
   const settled = () => rowsOf(x, hit).forEach((r) => { if (r.note) r.note = r.note.replace(/Date is far from the rows around it; check it against the statement\.\s*/, '').trim() || null; });
@@ -171,7 +174,21 @@ export function act(x, what, id) {
     tx.splice(j, 0, c);
     return true;
   }
-  if (what === 'turn') { rowsOf(x, hit).forEach((r) => { if (r.date && !r.dayByHand) { const o = other(r); r.dateOther = r.date; r.date = o; } }); settled(); x.turned = [...(x.turned || []), hit.account ?? 0]; x.said.set('order', 1); return done('order'); }
+  if (what === 'turn') {
+    const w = x.r.summary.otherWay;
+    if (w && x.fixed === (x.year ? 1 : 0)) { // read the other way its rows or their order differ, so that whole reading is taken
+      const was = x.r.summary; x.r = structuredClone(w); for (const k of ['pages', 'ocrPages', 'convertedAt', 'sourceBytes', 'sourceSha256']) if (k in was) x.r.summary[k] = was[k];
+      x.r.transactions.forEach((r) => { r.k = ++uid; }); x.before = structuredClone(x.r.summary);
+      x.turned = [...new Set([0, ...x.r.transactions.map((r) => r.account ?? 0)])]; x.ok = new Set(); x.said = new Map([['order', 1]]); x.extra = []; x.fixed = 0; delete x.year; delete x.changed;
+      return true;
+    } rowsOf(x, hit).forEach((r) => { if (r.date && !r.dayByHand) { const o = other(r); r.dateOther = r.date; r.date = o; } }); settled(); x.turned = [...(x.turned || []), hit.account ?? 0]; x.said.set('order', 1); return done('order'); }
+  if (what === 'money') {
+    const code = id.slice(id.lastIndexOf('^') + 1), a = hit.account != null && (x.r.summary.accounts || []).find((q) => q.account === hit.account);
+    // accounts without a currency of their own took the file's: they keep it, written out
+    if (a) { x.r.summary.accounts.forEach((q) => { if (!q.currency && !x.r.summary.accounts.some((o) => o.currency) && x.r.summary.currency) q.currency = x.r.summary.currency; }); a.currency = code; } else x.r.summary.currency = code;
+    x.money = [...(x.money || []), hit.account ?? 0];
+    return done('money');
+  }
   if (what === 'year') { const y = +id.slice(id.lastIndexOf('^') + 1), own = rowsOf(x, hit); for (const f of ['date', 'dateOther']) { const by = y - yearOf(own, f); own.forEach((r) => { if (r[f] && !r.dayByHand) r[f] = inYear(r[f], by); }); } x.year = true; return done('year'); }
   if (what === 'swap' || what === 'kind') {
     if (what === 'kind') {
@@ -210,7 +227,7 @@ export function take(x, look) {
   const tx = x.r.transactions, name = (i) => (tx[i] ? tx[i].k : null);
   x.facts = look.facts;
   // answers that hold for the whole file must not be asked again in other words
-  x.doubts = look.doubts.filter((d) => !(d.kind === 'order' && d.read && (x.turned || []).includes(d.account ?? 0)) && !(d.kind === 'year' && x.year) && !(d.kind === 'type' && (x.kind || []).includes(d.account ?? 0))
+  x.doubts = look.doubts.filter((d) => !(d.kind === 'order' && d.read && (x.turned || []).includes(d.account ?? 0)) && !(d.kind === 'year' && x.year) && !(d.kind === 'money' && (x.money || []).includes(d.account ?? 0)) && !(d.kind === 'type' && (x.kind || []).includes(d.account ?? 0))
     && !(d.kind === 'way' && d.all && (x.turnedAll || []).includes(d.account ?? 0)))
     .map((d) => ({ ...d, rows: d.rows.map(name), ...('after' in d ? { after: name(d.after) } : {}) }));
 }

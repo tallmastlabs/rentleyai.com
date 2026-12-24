@@ -4,7 +4,7 @@ import json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '..', 'py')]
 import bankparse as b, proof
-from second_look import read, row, two, short, C, D
+from second_look import read, row, two, short, head, C, D, A as A_
 
 NODE = """
 import { readFileSync } from 'node:fs';
@@ -45,6 +45,8 @@ def case(name, rows, answers, days):
         if how not in got['labels']:
             print('no such answer:', how, got['labels'])
     left = [d['kind'] for d in proof.check(pages, r)['doubts'] if d['kind'] not in ('order', 'year')]
+    if days is None:       # the rows may be listed either way round: each has its own date
+        days = [{'MAYBANKER': '2025-01-04', 'HILLFOG': '2024-12-05'}.get(t['description']) for t in r['transactions']]
     if [t['date'] for t in r['transactions']] != days or left:
         fails.append(name); print('WRONG:', name, [t['date'] for t in r['transactions']], left)
 
@@ -53,10 +55,19 @@ ny = lambda a, z: short() + [row(a, 'HILLFOG', (C, '-20.00')), row(z, 'MAYBANKER
 case('December and January, 2023', ny('12/28', '01/05'), ['2023'], ['2023-12-28', '2024-01-05'])
 case('the same with the day first', ny('05/12', '04/01'), ['December 5, 2025'], ['2025-12-05', '2026-01-04'])
 case('29 February', ny('Feb 27', 'Feb 29'), ['2020'], ['2020-02-27', '2020-02-29'])
+newest = ['Closing balance 950.00', 'Everyday Checking', head((A_, 'Amount'), (C, 'Balance')), row('04/01', 'MAYBANKER', (A_, '-30.00'), (C, '950.00')), row('05/12', 'HILLFOG', (A_, '-20.00'), (C, '980.00')), 'Opening balance 1000.00']
+case('newest first, the day first, no year', newest, ['January 4, 2026', '2024'], None)
+case('the same, the year answered first', newest, ['2024', 'January 4, 2024', '2024'], None)
 A = lambda d1, d2: two('1111', '1000.00', 'Date', d1, d2, 'HILLFOG', 'MAYBANKER', '950.00')
 B = lambda d1, d2: two('2222', '250.00', 'Date', d1, d2, 'SHOPSHOP', 'RED ROSES', '200.00')
 case('one account day first, the other month first', [A('05/03/2026', '06/03/2026'), B('03/05/2026', '03/06/2026')], ['March 5, 2026'], ['2026-03-05', '2026-03-06', '2026-03-05', '2026-03-06'])
 case('a new year in the period', ['Everyday Checking', 'Statement period 05/12/2025 - 04/01/2026', *short()[1:], row('05/12', 'HILLFOG', (C, '-20.00')), row('04/01', 'MAYBANKER', (C, '-30.00')), 'Closing balance 950.00'], [], ['2025-12-05', '2026-01-04'])
+for how in ('CAD', 'USD'):
+    n += 1
+    pages, r = read(['Statement currency: USD', *short(), row('03/02/2026', 'HILLFOG', (C, '-20.00')), 'Settlement account: CAD', row('03/05/2026', 'MAYBANKER', (C, '-30.00')), 'Closing balance 950.00'])
+    got = answer(pages, r, how); again = [d for d in proof.check(pages, got['r'])['doubts'] if d['kind'] == 'account']
+    if got['r']['summary'].get('currency') != how or again:
+        fails.append('currency ' + how); print('WRONG: currency', how, got['labels'], got['r']['summary'].get('currency'), again)
 print(f'{n - len(fails)} of {n} answers right')
 if __name__ == '__main__':
     sys.exit(bool(fails))

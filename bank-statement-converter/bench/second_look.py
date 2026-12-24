@@ -197,6 +197,9 @@ for name in ('Pending Authorizations', 'Holds and authorizations', 'Transactions
     found(name, ['Everyday Checking Account', 'Currency: USD', 'Opening Balance 500.00', am, row('03/16/2026', 'RIVER CAFE', (C, '-25.00')), 'Closing Balance 475.00', name, am, row('03/17/2026', 'MAPLE INN', (C, '-80.00')), row('03/17/2026', 'MAPLE INN REVERSAL', (C, '80.00'))], [-25.0])
 hidden = ['Checking Account Statement', 'Opening Balance 1,000.00', am, row('03/15/2026', 'PINE CAFE', (C, '-20.00')), ' ', ' ', row('03/18/2026', 'PAPER SHOP', (C, '-15.00')), 'Closing Balance 965.00']
 found('rows in a picture', hidden, [-20.0, -15.0], asks='compare', pictures=[(0, 36, 114, 560, 140)])
+for where, at, y in (('above the first row', 3, 100), ('under the last row', 5, 128)):
+    kept = hidden[:4] + hidden[6:]
+    found('rows in a picture ' + where, kept[:at] + [' ', ' '] + kept[at:], [-20.0, -15.0], asks='compare', pictures=[(0, 36, y, 560, y + 26)])
 found('a logo beside the rows', hidden[:4] + hidden[6:], [-20.0, -15.0], pictures=[(0, 36, 40, 180, 70)])
 found('a printed total says more', hidden[:1] + ['Total Withdrawals 62.00', 'Total Deposits 27.00'] + hidden[1:4] + hidden[6:], [-20.0, -15.0], asks='compare')
 found('printed totals agree', hidden[:1] + ['Total Withdrawals 35.00', 'Total Deposits 0.00'] + hidden[1:4] + hidden[6:], [-20.0, -15.0])

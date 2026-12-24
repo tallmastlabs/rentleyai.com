@@ -11,6 +11,7 @@ A doubt: {'kind', 'text', 'rows': [row numbers from 0], 'page': page number from
   date     a date that isn't the printed one, 'order' day or month first, 'year' no year printed
   way      money in or out isn't shown, or something contradicts it     type  card or bank account
   text     a description that differs       account  more accounts or currencies than the reading has
+  money    which currency the account is in
 """
 import re, datetime as dt, collections
 
@@ -1047,13 +1048,18 @@ class _Look:
                         if m and self.at[pi, li] and not any(map(same, self.at[pi, li])) and (closed or p1 == p2 or 'forward' not in m[0].lower()) and not any(d['kind'] == 'account' and d.get('account') == acc for d in self.doubts):
                             self.doubt('account', f'"{l["t"][:80]}" is printed among the rows, so another account or another statement may begin there.', [], None, account=acc)
         cur = sm.get('currency')
-        rowat = {(t.page, t.line) for t in self.spot.values()}
+        rowat = {(t.page, t.line): i for i, t in self.spot.items()}
+        named = {}
         for pi, ls in enumerate(self.lines):
             for li, l in enumerate(ls):
                 m = re.search(r'\b(?:account|acct|statement|chequing|checking|savings|card|currency)\b.*?\b(USD|EUR|GBP|INR|CAD|AUD|NZD|CHF|SGD|ZAR|HKD)\b', l['t'], re.I)
-                if m and (pi, li) not in rowat and not self.dates[pi][li] and len(l['w']) <= 9 and m[1].upper() != (cur or 'USD') and not re.search(r'\b(original|foreign|purchase|transaction|merchant|local|exchange|rate|convert\w*)\b', l['t'], re.I) and (pi, li) < max(rowat, default=(0, 0)) and not accts:
-                    if not any(d['kind'] == 'account' and 'currency' in d['text'] for d in self.doubts):
-                        self.doubt('account', f'"{l["t"][:80]}" names another currency than the {cur or "US dollars"} we read.', [], None)
+                if m and (pi, li) not in rowat and not self.dates[pi][li] and len(l['w']) <= 9 and not re.search(r'\b(original|foreign|purchase|transaction|merchant|local|exchange|rate|convert\w*)\b', l['t'], re.I) and (pi, li) < max(rowat, default=(0, 0)):
+                    acc = tx[rowat[min(k for k in rowat if k > (pi, li))]].get('account') if accts else None       # the account whose rows follow
+                    of = next((a for a in accts or () if a.get('account') == acc), {}).get('currency') or (None if any(a.get('currency') for a in accts or ()) else cur)
+                    if m[1].upper() != (of or 'USD'):
+                        named.setdefault(acc, []).append((m[1].upper(), l['t'][:80], of, pi + 1))
+        for acc, got in named.items():
+            self.doubt('money', f'"{got[0][1]}" names another currency than the {got[0][2] or "US dollars"} we read.', [], got[0][3], read=got[0][2] or 'USD', named=sorted({c for c, *_ in got}), account=acc)
         used = collections.Counter(t.cur for t in self.spot.values() if t.cur)
         for i, t in self.spot.items():
             others = [u for u in self.at[t.page, t.line] if u is not t and u.cur and t.cur and u.cur != t.cur]
@@ -1133,7 +1139,7 @@ class _Look:
 
     def gap_in(self, pi, x0, y0, x1, y1, top, end):
         """Is there room for a row in this picture: a strip without any text, as wide as a row, between the first and the last row?"""
-        lo, hi = max(y0, top - 14), min(y1, end + 24)
+        lo, hi = max(y0, top), min(y1, end)
         ys = sorted(l['m'] for l in self.lines[pi] if lo <= l['m'] <= hi and l['w'][0].x0 < x1 and l['w'][-1].x1 > x0)
         steps = [b - a for a, b in zip([lo] + ys, ys + [hi])]
         return x1 - x0 > 200 and hi - lo > 7 and max(steps) > (7 if not ys else 16)
@@ -1226,14 +1232,21 @@ def check(pages, res, ocr_pages=(), pictures=()):
     if not k.tx:
         return {'doubts': [], 'facts': []}
     k.place(); k.add_up(); k.when(); k.missed(); k.ways(); k.kind(); k.posted(); k.printed_totals(); k.whose(); k.text(); k.compare()
+    heads = {(h[0], h[1]) for h in k.heads}
     for pi, x0, y0, x1, y1 in pictures:
         t = [s for s in k.spot.values() if s.page == pi]
         top, end = min((s.y for s in t), default=0), max((s.y for s in t), default=1e9)
-        if k._sure() and not k.gap_in(pi, x0, y0, x1, y1, top, end):
+        # rows can stand anywhere between the heading of the table and the closing balance, also above the first row we could read and under the last
+        if t:
+            marks = [(l['m'], (pi, li) in heads or bool(_OPENS.search(l['t']))) for li, l in enumerate(k.lines[pi]) if (pi, li) in heads or re.search(r'\b(balance|total)\b|\bforward\b', l['t'], re.I)]
+            first, last = max((m + 5 for m, h in marks if h and m < top - 3), default=top - 14), min((m - 5 for m, _ in marks if m > end + 3), default=end + 24)
+        else:
+            first, last = 0, 1e9
+        if k._sure() and not k.gap_in(pi, x0, y0, x1, y1, first, last):
             continue    # the balances add up, and the picture leaves no room for rows between the rows: two that cancel each other could hide there
         here = next((d for d in k.doubts if d['kind'] == 'compare' and d['page'] == pi + 1), None)
         # a page that is compared anyway: say so of any picture below its headings; otherwise only of one next to the rows
-        if pi not in k.ocr and y1 > top - 12 and (here or y0 < end + 40 or not t) and x1 - x0 > 120 and not (here and here.get('picture')):
+        if pi not in k.ocr and y1 > min(top - 12, first) and (here or y0 < max(end + 40, last) or not t) and x1 - x0 > 120 and not (here and here.get('picture')):
             if here:
                 here['text'] += ' Part of this page is a picture, which we could not read: look inside it for rows, because none of those are in the table.'; here['picture'] = True
             else:
