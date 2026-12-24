@@ -118,7 +118,8 @@ class Word:
     __slots__ = ('x0', 'y0', 'x1', 'y1', 't')
 
     def __init__(self, x0, y0, x1, y1, t):
-        self.x0, self.y0, self.x1, self.y1, self.t = x0, y0, x1, y1, t
+        self.x0, self.y0, self.x1, self.y1 = x0, y0, x1, y1
+        self.t = re.sub(r"(?<=\d)['’](?=\d{3}(?!\d))", ',', t) if ("'" in t or '’' in t) and re.fullmatch(r"\W*(\d{1,3}(['’]\d{3})+)([.,]\d\d)?\W*(CR|DR)?", t) else t        # Swiss: 1'234.50
 
 
 def skew_slope(words):
@@ -308,6 +309,10 @@ def _date_parts(tokens, start):
     return None
 
 
+_OUTWORD, _INWORD = r'(?:debits?|withdrawals?|money\s+out|paid\s+out|charges?|purchases?|dr)', r'(?:credits?|deposits?|money\s+in|paid\s+in|cr)'
+_BOTHWAYS = re.compile(r'^\(?(?:%s\s*(?:/|\bor\b|\band\b|&|\()\s*%s|%s\s*(?:/|\bor\b|\band\b|&|\()\s*%s)\)?(\s+(amt\.?|amounts?))?:?$' % (_OUTWORD, _INWORD, _INWORD, _OUTWORD), re.I)
+
+
 def _header_roles(line, left=None):
     """If this line is a column header, return [(role, x0, x1)] for its columns. `left`: a 'Credit' that stands here (x0, x1) is
     the second half of 'Available Credit'."""
@@ -329,6 +334,8 @@ def _header_roles(line, left=None):
             if n > 1 and any(seg[k + 1].x0 - seg[k].x1 > (seg[k].y1 - seg[k].y0) * 1.5 for k in range(n - 1)):
                 continue
             ph = ' '.join(w.t for w in seg).strip(':').rstrip('-')
+            if _BOTHWAYS.match(ph):
+                best = ('amount', seg[0].x0, seg[-1].x1, n); break      # 'Credit / Debit': one column, and the mark says which
             ph = re.sub(r'\s*\((\$|€|£|usd|eur|gbp|cad|aud|inr|rs\.?|₹)\)\s*$', '', ph, flags=re.I)
             ph = re.sub(r'\s+(\$|€|£|₹)$', '', ph)     # 'Paid Out £' (Unity Trust)
             full = ph
@@ -367,6 +374,21 @@ def _header_roles(line, left=None):
     if ('date' in kinds or 'desc' in kinds) and money and len(roles) >= max(2, len(phrases) - 2):
         return roles
     return None
+
+
+def _own_money(line, hr, pages):
+    """'USD Amount' beside 'EUR Amount': only the column in the account's own currency holds what was booked."""
+    if sum(1 for c in hr if c[0] == 'amount') < 2:
+        return hr
+    said = {}
+    for k, c in enumerate(hr):
+        if c[0] == 'amount':
+            near = ' '.join(w.t for w in line if w.x1 > c[1] - 12 and w.x0 < c[2] + 12)
+            said[k] = {x for x in re.findall(r'\b[A-Z]{3}\b', near) if x in _CUR_CODES or x in _CUR_MORE} | {v for x, v in _CUR_SYMS.items() if x in near}
+    own = _currency(pages)
+    if own and sum(1 for v in said.values() if v == {own}) == 1 and all(v for v in said.values()):
+        return [c if said.get(k, {own}) == {own} else ('foreign',) + c[1:] for k, c in enumerate(hr)]
+    return hr
 
 
 def _header_at(lines, li):
@@ -578,7 +600,7 @@ def _label_rest(desc):
 def _role_of(w, cols_):
     if not cols_:
         return None
-    mc = [c for c in cols_ if c[0] in ('debit', 'credit', 'amount', 'balance')]
+    mc = [c for c in cols_ if c[0] in ('debit', 'credit', 'amount', 'balance', 'foreign')]
     if not mc:
         return None
     best, bd = None, 1e9
@@ -676,7 +698,7 @@ def _month_head(page_lines):
     for l in (l for pl in page_lines for l in pl if len(l) <= 7):
         for a, b in zip(l, l[1:]):
             m, y = _mon(a.t.strip(',.')), re.fullmatch(r'(20\d\d)[,.]?', b.t)
-            if m and y and not re.search(r'print|copy|copies|opened|since|expir|matur|offer|effective|rev\b|\d[.,]\d\d\b', ' '.join(w.t for w in l), re.I):
+            if m and y and not re.search(r'print|copy|copies|opened|since|expir|matur|offer|effective|\bnext\b|\bprior\b|\bprevious\b|\blast\b|\bdue\b|\bfrom\b|rev\b|\d[.,]\d\d\b', ' '.join(w.t for w in l), re.I):
                 ends.append(dt.date(int(y[1]) + m // 12, m % 12 + 1, 1) - dt.timedelta(days=1))
     return max(ends) if ends else None
 
@@ -924,7 +946,7 @@ def _money_owed(txs, opening, lines):
     return None if not no and _says_card(lines) else False
 
 
-_MONEY_IN = re.compile(r'^(direct\s+dep|((mobile|cash|atm|check|cheque|opening|initial|online|remote)\s+)*deposit\b|payroll|salary|wages|refund\b|interest\s+(paid|earned|credit)|credit\s+interest|incoming\b|transfer\s+from\b)', re.I)
+_MONEY_IN = re.compile(r'^(direct\s+dep|((mobile|cash|branch|counter|atm|check|cheque|opening|initial|online|remote)\s+)*deposit\b|payroll|salary|wages|refund\b|interest\s+(paid|earned|credit)|credit\s+interest|incoming\b|transfer\s+from\b)', re.I)
 
 
 _CARD_NAME = re.compile(r'\b(visa|master\s?card|american\s+express|amex|discover\s+(card|it)|diners\s+club)\b', re.I)
@@ -1187,7 +1209,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     # pass 1: header columns, candidate dates (for day-first detection and year anchors)
     header = None
     headers = {}
-    num_dates, full_dates, off_dates, stmt_dates, text_dates = [], [], [], [], []
+    num_dates, full_dates, off_dates, stmt_dates, text_dates, open_dates = [], [], [], [], [], []
     for pi, lines in enumerate(page_lines):
         for li, l in enumerate(lines):
             hr = _header_at(lines, li)
@@ -1208,6 +1230,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                         text_dates.append(dp)
                     if dp[2] and dp[2] > 1900 or (dp[2] is not None and dp[4] != 'num'):
                         full_dates.append(dp)
+                        if OPEN_BAL.search(' '.join(w.t for w in l)) or re.search(r'\bbalance\s+forward\b', ' '.join(w.t for w in l), re.I):
+                            open_dates.append(dp)
                         if off:
                             off_dates.append(dp)
     order_unsure = False
@@ -1289,6 +1313,13 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                     pass
     else:
         end_anchor = max(anchors) if anchors else (ctx[0] if ctx else None)
+        if end_anchor and not period:
+            # 'January 2026 Statement', and the only date in full is that of the opening balance, 12/31/2025
+            head, from_ = _month_head(page_lines), [a for a in map(as_date, open_dates) if a]
+            if head and end_anchor < head <= end_anchor + dt.timedelta(days=70):
+                end_anchor = head
+            elif from_ and max(from_) == end_anchor:
+                end_anchor += dt.timedelta(days=90)
         if not end_anchor:
             end_anchor = _month_head(page_lines) or _last_day([mk(d)[:2] for d in num_dates + text_dates])
 
@@ -1343,7 +1374,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                 continue        # 'Number  Date  Amount' / 'Date  Amount': the check summary's or daily balance table's own header
             if hr:
                 check_summary = False; daily_bal = False; tbl_closed = False; after_total = False
-                cols = hr
+                cols = _own_money(l, hr, pages)
                 dx = [c for c in cols if c[0] == 'desc']
                 desc_x = dx[0][1] if dx else desc_x
                 if pending_sec:
@@ -1679,6 +1710,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
 
     # pass 3: assign amounts to columns and decide signs
     role_of = _role_of
+    for t in txs:
+        if any(c[0] == 'foreign' for c in t['_cols'] or ()):
+            t['_monies'] = [m for m in t['_monies'] if role_of(m[0], t['_cols']) != 'foreign'] or t['_monies']
     has_bal_col = any(c[0] == 'balance' for p in headers.values() for c in p[1])
     split = []
     for t in txs:
@@ -2286,7 +2320,7 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kin
             head, nxt = _head_above(pages, p0, y0), {id(w) for w in _head_above(pages, p1, y1)}
             own = [head] + [[w for w in p if id(w) not in nxt] for p in sp]
             own = [p for p in own if p]
-            r['summary'].update(label=_open_label(own), title=_title(own), accountEnding=_account_no(own), accountCheck=_account_no(own, True), currency=_currency(own))
+            r['summary'].update(label=_open_label(own), title=_title(own), accountName=_account_name(own), accountEnding=_account_no(own), accountCheck=_account_no(own, True), currency=_currency(own))
             secs.append(r)
         elif any(sp):
             unread += 1
@@ -2297,6 +2331,8 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kin
     if same_rows or not ok_split:
         # split it only when the sections name different accounts or currencies and no row changes
         apart = any(len({r['summary'].get(k) for r in secs} - {None}) > 1 for k in _WHOSE)
+        named = [r['summary'].get('accountName') for r in secs]
+        apart = apart or any(_names_differ(a, b) for a in named for b in named)
         # a card's 'Previous Balance' and an account's 'Opening Balance' in one file: they are two, even when one starts on the balance the other ends on
         apart = apart or (kinds or any(r['summary'].get('cardOrBank') == 'ask' for r in secs) or len({r['summary']['statementType'] for r in secs}) > 1) and all(r['transactions'] for r in secs) and max(len({r['summary'][k] for r in secs} - {None}) for k in ('label', 'title')) > 1
         # (each may print its own date format: 'DD/MM/YYYY' above one table and 'MM/DD/YYYY' above the other)
@@ -2318,7 +2354,7 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kin
             txs.append({**t, 'account': k})
         accts.append({'account': k, **{key: r['summary'].get(key) for key in (
             'transactions', 'openingBalance', 'closingBalance', 'totalCredits', 'totalDebits', 'netChange', 'reconciled',
-            'rowsFailingBalanceCheck', 'difference', 'firstDate', 'lastDate', 'statementType', 'currency', 'accountEnding', 'accountCheck', 'cardOrBank', 'askAbout', 'section', 'label', 'title') if key in r['summary']}})
+            'rowsFailingBalanceCheck', 'difference', 'firstDate', 'lastDate', 'statementType', 'currency', 'accountEnding', 'accountCheck', 'accountName', 'cardOrBank', 'askAbout', 'section', 'label', 'title') if key in r['summary']}})
     sm = dict(secs[0]['summary'])
     dates = [t['date'] for t in txs if t['date']]
     # sections one after another in time are monthly statements bundled in one PDF; overlapping ones are accounts
@@ -2329,7 +2365,7 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kin
     of = {m.group().lower() for a in accts for m in re.finditer(r'\b(che(cking|quing)|savings|current|money\s+market|deposit)\b', a.get('title') or '', re.I)}      # 'everyday checking' above one, 'reserve savings' above the other
     chain = all(a.get('closingBalance') is not None and b.get('openingBalance') is not None and abs(a['closingBalance'] - b['openingBalance']) < 0.006 for a, b in zip(byday, byday[1:]))
     kind = 'periods' if len(rng) == len(accts) and chain and all(r1[0] > r0[1] for r0, r1 in zip(srt, srt[1:])) \
-        and not any(len({a.get(k) for a in accts} - {None}) > 1 for k in _WHOSE) and len(of) < 2 else 'accounts'
+        and not any(len({a.get(k) for a in accts} - {None}) > 1 for k in _WHOSE) and len(of) < 2 and not any(_names_differ(a.get('accountName'), b.get('accountName')) for a in accts for b in accts) else 'accounts'
     sm.update({'transactions': len(txs), 'openingBalance': None, 'closingBalance': None,
                'totalCredits': round(sum(a['totalCredits'] for a in accts), 2), 'totalDebits': round(sum(a['totalDebits'] for a in accts), 2),
                'netChange': round(sum(a['netChange'] for a in accts), 2),
@@ -2354,7 +2390,7 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kin
         sm['reconcileNote'] = _MERGED
     if 'ask' in asks:
         sm['reconcileNote'] = 'At least one part of this statement does not say ' + ('what a minus means on the card' if all(a.get('askAbout') for a in accts if a.get('cardOrBank') == 'ask') else 'whether it is a credit card or a bank account') + ', so its money in and money out may be swapped.'
-    sm.pop('accountEnding', None); sm.pop('accountCheck', None); sm.pop('currency', None); sm.pop('difference', None); sm.pop('printedTotalsCheck', None)
+    sm.pop('accountEnding', None); sm.pop('accountCheck', None); sm.pop('accountName', None); sm.pop('currency', None); sm.pop('difference', None); sm.pop('printedTotalsCheck', None)
     return {'transactions': txs, 'summary': sm}
 
 
@@ -2410,6 +2446,10 @@ def _currency(pages):
                 continue        # 'Currency: EUR' under a purchase in Paris
             named = re.search(r'\b(account|acct|statement|chequing|checking|savings|card)\b.*?\b(' + '|'.join(_CUR_CODES) + r')\b\W*$', ' '.join(w.t for w in l), re.I)
             line = ' '.join(w.t for w in l)
+            all_ = re.match(r'\W*(?:(?:all|the)\s+)?(?:amounts?|balances?|figures?|values?|transactions?)\b(?:\s+[a-z]+){0,5}?\s+in\s+([A-Z]{3})\b(?=\W*$|\W+(?i:unless|except)\b)', line, re.I)
+            if all_ and all_[1].isupper() and (all_[1] in _CUR_CODES or all_[1] in _CUR_MORE) and not re.search(r'\b(original|foreign|local)\b', line, re.I):
+                own[all_[1]] += 1       # 'All amounts shown in GBP unless otherwise stated'
+                continue
             lead = re.match(r'\W*(' + '|'.join(_CUR_CODES) + '|AED|CNY|DKK|JPY|MXN|MYR|NOK|PHP|PLN|QAR|SAR|SEK|THB' + r')\s+(?:[^\W\d_]+\s+){0,2}(?i:account|acct|statement|chequing|checking|savings)\b(?!.*\b(?i:payment|transfer|fee|charge|purchase)\b)', line)
             paren = re.search(r'\b(?:account|acct|statement|chequing|checking|savings|card)\b[^()]*\(([A-Z]{3})\)', line, re.I)
             said = lead[1] if lead else paren[1] if paren and (paren[1] in _CUR_CODES or paren[1] in _CUR_MORE) else None
@@ -2467,13 +2507,18 @@ _ACCT_LABEL = re.compile(r'^(account|acct\.?|a/c|card|konto(nummer)?|kontonr\.?|
 _ACCT_FILL = re.compile(r'^(number|numbers?:|no\.?:?|nr\.?:?|#|:|ending|ends|in|with|checking|savings|current|business|personal|primary|iban|is)[:#]?$', re.I)
 
 
+_NOT_OWN_NO = re.compile(r'\b(linked|associated|connected|overdraft\s+(protection|transfer)|transfers?|(to|from)\s+account|external|beneficiary|payee|debit\s+cards?|atm\s+card)\b', re.I)
+
+
 def _account_no(pages, check=False):
-    """Last four digits of the account number the statement prints first, or None.
+    """Last four digits of the account number the statement prints first, or None. An account's number goes before a card's.
     check: instead, a checksum of the whole number when all of it is printed, to tell two accounts with the same ending apart."""
+    found = []
     for ws in pages[:2]:
         for l in lines_of(ws):
             if len(l) > 2 and _date_parts(l, 0) and any(re.search(r'\d[.,]\d\d\b', w.t) for w in l[1:]):
                 break       # the rows start here: 'CARD 0123' below is part of a purchase
+            other = bool(_NOT_OWN_NO.search(' '.join(w.t for w in l)))
             for i, w in enumerate(l):
                 if not _ACCT_LABEL.match(w.t):
                     continue
@@ -2485,10 +2530,38 @@ def _account_no(pages, check=False):
                     got += re.sub(r'[^\dXx*•]', '', re.sub(r'^[A-Z]{2}', '', l[k].t)); k += 1
                 m = re.search(r'\d{4}$', got)
                 if m and got != m.group() and int(m.group()) or m and int(m.group()) and not YEAR.match(got):
-                    if check:
-                        return '%08x' % zlib.crc32(got.encode()) if got.isdigit() and len(got) > 5 else None
-                    return m.group()
+                    found.append((2 if other else 1 if re.match('card', w.t, re.I) else 0, len(found), got))
+    if not found:
+        return None
+    got = min(found)[2]
+    if check:
+        return '%08x' % zlib.crc32(got.encode()) if got.isdigit() and len(got) > 5 else None
+    return got[-4:]
+
+
+_TYPES = re.compile(r'\b(che(?:cking|quing)|savings|current|money\s+market|certificate|club|deposit)\b', re.I)
+
+
+def _account_name(pages):
+    """'checking 70' for 'Everyday Checking - Share 70': what tells the shares of one member apart, who has one number for all of them."""
+    for p in pages[:2]:
+        for l in lines_of(p):
+            text = ' '.join(w.t for w in l)
+            if _is_row(l) or OPEN_BAL.search(text) and re.search(r'\d[.,]\d\d\b', text):
+                return None
+            no = re.search(r'\b(?:share|suffix|sub-?account)\W*(?:id\W*|no\.?\W*|#\W*)?(\d{1,4})\b', text, re.I)
+            kind = _TYPES.search(text)
+            if len(l) <= 9 and (no or kind) and not _NOT_OWN_NO.search(text) and not re.search(r'\d[.,]\d\d\b', text) and not _header_roles(l):
+                return ' '.join([kind[1].lower() if kind else ''] + ([str(int(no[1]))] if no else [])).strip()
     return None
+
+
+def _names_differ(a, b):
+    """Two such names of two accounts. A number is only compared with a number and a word with a word."""
+    if not a or not b:
+        return False
+    (na, wa), (nb, wb) = (((re.search(r'\d+', x) or [None])[0], re.sub(r'\W*\d+', '', x)) for x in (a, b))
+    return bool(na and nb and na != nb or wa and wb and wa != wb)
 
 
 _AMTHEAD = re.compile(r'^(withdrawals?|deposits?|debits?|credits?|amounts?|cheques?)\W*$', re.I)
@@ -2597,6 +2670,9 @@ def _parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
     cur = _currency(pages)
     if cur:
         res['summary']['currency'] = cur
+    name = _account_name(pages)
+    if name and res['summary'].get('sectionKind') != 'accounts':
+        res['summary']['accountName'] = name
     no = _account_no(pages)
     if no and res['summary'].get('sectionKind') != 'accounts':
         res['summary']['accountEnding'] = no

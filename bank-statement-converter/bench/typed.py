@@ -1,4 +1,4 @@
-"""Statements typed line by line on a plain page (Courier 10, six points a character), as ChatGPT wrote them for its second review.
+"""Statements typed line by line on a plain page (Courier 10, six points a character), as ChatGPT wrote them for its second and third reviews.
 Each must either come out right with nothing asked, or stop. Usage: python3 typed.py [-v]. Exit code 1 when one fails."""
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -204,15 +204,208 @@ CASES['a refund that stands twice in one table'] = v('doublefees', ('Total Withd
 for k, top in enumerate(('Savings Account - EUR', 'Statement of account in CHF', 'All amounts in CAD', 'Amounts are shown in Canadian dollars', 'Currency of account: Swiss francs', 'Account currency : SEK', 'CURRENCY PLN', 'Currency: Bitcoin', 'JPY Savings Account')):
     CASES['money: ' + top] = v('aed', ('Currency: AED', top))
 
+# the third review
+CASES['plus under Credit / Debit'] = '''
+Everyday Checking Account
+Currency: USD
+Date          Description                   Credit / Debit      Balance
+03/16/2026    PAYROLL DEPOSIT                      +125.00     1,125.00
+03/17/2026    ATM WITHDRAWAL                        -80.00     1,045.00
+03/18/2026    CARD PURCHASE                         -20.00     1,025.00
+'''
+CASES['CR and DR under Credit / Debit'] = v('plus under Credit / Debit', (' +125.00', '125.00CR'), ('  -80.00', ' 80.00DR'), ('  -20.00', ' 20.00DR'))
+CASES['CR and DR under Debit/Credit'] = v('CR and DR under Credit / Debit', ('Credit / Debit', '  Debit/Credit'))
+CASES['plus under Withdrawals / Deposits'] = v('plus under Credit / Debit', ('     Credit / Debit', 'Withdrawals/Deposits'), ('PAYROLL DEPOSIT', 'ACME 0099      '))
+CASES['first row without a sign'] = '''
+Everyday Checking Account
+Currency: USD
+Date          Description                         Amount      Balance
+03/16/2026    BRANCH DEPOSIT                       125.00     1,125.00
+03/17/2026    ATM WITHDRAWAL                       80.00     1,045.00
+03/18/2026    CARD PURCHASE                        20.00     1,025.00
+'''
+CASES['first row without a sign or a word'] = v('first row without a sign', ('BRANCH DEPOSIT', 'ACME 0099     '))
+CASES['dollars beside euros'] = '''
+Credit Card Statement
+Currency: USD
+Previous Balance 500.00
+Date          Description                         USD Amount             EUR Amount
+03/16/2026    MIRABEL HOTEL                           108.00                 100.00
+03/17/2026    MIRABEL HOTEL REFUND                   -108.00                -100.00
+03/18/2026    LOCAL GROCER                             22.00
+New Balance 522.00
+'''
+CASES['euros beside dollars'] = v('dollars beside euros', ('USD Amount             EUR Amount', 'EUR Amount             USD Amount'), ('Currency: USD', 'Currency: EUR'))
+CASES['euros beside dollars, no currency'] = v('euros beside dollars', ('Currency: EUR\n', ''))
+CASES['two amounts without names'] = v('dollars beside euros', ('USD Amount             EUR Amount', '    Amount                 Amount'))
+CASES['pending in the available balance'] = '''
+Everyday Checking Account
+Currency: USD
+Opening Balance 1,000.00
+Date          Description                         Amount       Available Balance
+03/16/2026    ATM WITHDRAWAL                      -25.00                  975.00
+03/17/2026    LAGOON INN (PENDING)                -80.00                  895.00
+Ledger Balance 975.00
+'''
+CASES['more in the available balance'] = v('pending in the available balance', (' (PENDING)', '          '))
+CASES['upcoming'] = '''
+Everyday Checking Account
+Opening Balance 1,000.00
+Date          Description                         Amount
+03/16/2026    RIVER CAFE                          -25.00
+Upcoming transactions
+Date          Description                         Amount
+03/19/2026    RECURRING SAVINGS                   -80.00
+03/19/2026    AUTO DEPOSIT                         80.00
+Closing Balance 975.00
+'''
+for k in ('Scheduled payments and deposits', 'Future activity', 'What comes next', 'Planned transfers'):
+    CASES['upcoming: ' + k] = v('upcoming', ('Upcoming transactions', k))
+CASES['upcoming, no second heading'] = v('upcoming', ('Upcoming transactions\nDate          Description                         Amount\n', 'Upcoming transactions\n'))
+CASES['january'] = '''
+Everyday Checking Account 1111
+January 2026 Statement
+Opening Balance as of 12/31/2025 1000.00
+Date                            Description                 Amount
+01/14                           ALDER CAFE                 -20.00
+01/15                           OWL INN                    -30.00
+Closing Balance 950.00
+'''
+CASES['january, no heading'] = v('january', ('January 2026 Statement\n', ''))
+CASES['january, printed in words'] = v('january', ('12/31/2025', 'December 31, 2025'), ('01/14  ', 'Jan 14 '), ('01/15  ', 'Jan 15 '))
+CASES['january, balance forward'] = v('january', ('Opening Balance as of 12/31/2025 1000.00', 'Balance forward 12/31/2025        1000.00'))
+CASES['january, closed on the 31st'] = v('january, no heading', ('Closing Balance 950.00', 'Closing Balance as of 01/31/2026 950.00'))
+CASES['january, statement of the year before'] = v('january', ('January 2026 Statement', 'Prior statement date 12/31/2025'))
+CASES['two date formats'] = ['''
+Everyday Checking Account 1111
+Opening Balance 1000.00
+Date (MM/DD/YYYY)               Description                 Amount
+03/14/2026                      ALDER CAFE                 -20.00
+03/16/2026                      OWL INN                    -30.00
+Closing Balance 950.00
+''', '''
+Everyday Checking Account 2222
+Statement period 1 March 2026 - 31 March 2026
+Opening Balance 1000.00
+Date                            Description                 Amount
+01/03/2026                      FIR BOOKS                  -20.00
+02/03/2026                      PLUM HOTEL                 -30.00
+Closing Balance 950.00
+''']
+CASES['pounds unless stated'] = '''
+Current Account
+All amounts shown in GBP unless otherwise stated
+Opening Balance 1,000.00
+Date          Description                         Amount
+16/03/2026    WILLOW RIDGE USD 12.00               -9.20
+18/03/2026    GOLDEN INN USD 100.00               -76.00
+Closing Balance 914.80
+'''
+CASES['only the purchases name a currency'] = v('pounds unless stated', ('All amounts shown in GBP unless otherwise stated\n', ''))
+CASES['the bank says pounds in other words'] = v('pounds unless stated', ('All amounts shown in GBP unless otherwise stated', 'Figures below are pounds, GBP, except where noted'))
+CASES['linked card'] = '''
+Everyday Checking Account
+Linked debit card **** 4567
+Account number 77112233
+Currency: USD
+Opening Balance 750.00
+Date          Description                        Amount
+03/16/2026    RIVER CAFE                         -20.00
+03/17/2026    BARN GROCER                        -36.00
+Closing Balance 694.00
+'''
+CASES['linked account'] = v('linked card', ('Linked debit card **** 4567', 'Overdraft protection from account 99884567'))
+CASES['card above'] = v('linked card', ('Linked debit card **** 4567', 'Card number **** **** **** 4567'))
+SHARES = '''
+Everyday Checking - Share 70
+Member Account 1234567
+Currency: USD
+Opening Balance 100.00
+Date          Description                        Amount      Balance
+03/16/2026    RIVER CAFE                         -20.00        80.00
+03/17/2026    TRANSFER IN                         20.00       100.00
+Closing Balance 100.00
+'''
+OTHER = '''
+Reserve Savings - Share 01
+Member Account 1234567
+Currency: USD
+Opening Balance 100.00
+Date          Description                        Amount      Balance
+03/24/2026    DEPOSIT                            730.00       830.00
+03/31/2026    INTEREST PAID                        0.50       830.50
+Closing Balance 830.50
+'''
+CASES['shares with balances'] = SHARES + OTHER.strip('\n') + '\n'
+CASES['shares on two pages'] = [SHARES, OTHER]
+CASES['shares, only their numbers differ'] = (SHARES + OTHER.strip('\n')).replace('Everyday Checking - ', '').replace('Reserve Savings - ', '')
+CASES['empty0'] = '''
+Everyday Checking - Share 70
+Member Account 1234567
+Currency: USD
+Opening Balance 750.00
+Date          Description                        Amount
+03/16/2026    RIVER CAFE                         -20.00
+03/17/2026    CLOSE SHARE                       -730.00
+Closing Balance 0.00
+'''
+CASES['empty1'] = '''
+Reserve Savings - Share 01
+Member Account 1234567
+Currency: USD
+Opening Balance 0.00
+Date          Description                        Amount
+03/30/2026    DEPOSIT                            730.00
+03/31/2026    INTEREST PAID                        0.50
+Closing Balance 730.50
+'''
+CASES['three waiting'] = '''
+Everyday Checking Account
+Currency: USD
+Opening Balance 500.00
+Date          Description                               Amount
+03/16/2026    RIVER CAFE                                -10.00
+03/17/2026    TEMPORARY HOLD RELEASE (POSTED)            25.00
+03/18/2026    HOTEL FERN (PENDING)                      -80.00
+03/19/2026    HOTEL FERN REVERSAL (PENDING)              80.00
+Closing Balance 515.00
+'''
+CASES['newest beside a month in words'] = ['''
+Everyday Checking Account 1111
+Closing Balance 950.00
+Date                            Description                 Amount     Balance
+02/04/2026                      OWL INN                    -30.00      950.00
+08/03/2026                      ALDER CAFE                 -20.00      980.00
+Opening Balance 1000.00
+''', '''
+Everyday Checking Account 2222
+March 2026 Statement
+Opening Balance 300.00
+Date                            Description                 Amount
+03/05/2026                      FIR BOOKS                  -20.00
+03/06/2026                      PLUM HOTEL                 -30.00
+Closing Balance 250.00
+''']
+
 # name: the amounts it must hold and nothing asked, or the kind of question it must ask
 M = {'savings': None}
 WANT = {'doublefees': 'row', 'recap, no totals': 'row', 'recap, no heading of its own': 'sum', 'recap first': 'row', 'pending-inline': 'row', 'pending, no totals': 'row', 'pending, in front': 'row', 'pending, a status after it': 'row',
         'whole-dollars': 'missed', 'whole dollars, $': 'missed', 'whole dollars, no sign': 'missed', 'whole dollars, minus behind': 'missed', 'one decimal': 'missed', 'picfirst': 'compare',
         'wraplost': ['2026-03-16 POS PURCHASE 03/14/2026 AT FIR BOOKS -85.0', '2026-03-18 POS PURCHASE 03/17/2026 AT ORIEL MARKET -22.0'],
         'postcard': ['2025-12-29 FERN SHOP -20.0', '2026-01-14 APPLE HOTEL -30.0', '2026-01-16 MARBLE CAFE -40.0'], 'march': 'order',
-        'a refund that stands twice in one table': [], 'eurx': 'EUR', 'aed': 'AED', 'cad': 'CAD', 'newest': 'order', 'avail': 'way', 'twoshares': 'USD', 'shares that follow on by chance': 'account', 'member0': 'USD', 'member1': 'USD',
+        'a refund that stands twice in one table': [], 'eurx': 'EUR', 'aed': 'AED', 'cad': 'CAD', 'newest': 'order', 'avail': 'way', 'twoshares': 'USD', 'shares that follow on by chance': 'USD', 'member0': 'USD', 'member1': 'USD',
         'money: Savings Account - EUR': 'EUR', 'money: Statement of account in CHF': 'CHF', 'money: All amounts in CAD': 'CAD', 'money: Amounts are shown in Canadian dollars': 'CAD', 'money: Currency of account: Swiss francs': 'CHF',
         'money: Account currency : SEK': 'SEK', 'money: CURRENCY PLN': 'PLN', 'money: Currency: Bitcoin': 'money', 'money: JPY Savings Account': 'JPY'}
+SIGNED = ['2026-03-16 PAYROLL DEPOSIT 125.0', '2026-03-17 ATM WITHDRAWAL -80.0', '2026-03-18 CARD PURCHASE -20.0']
+JAN = ['2026-01-14 ALDER CAFE -20.0', '2026-01-15 OWL INN -30.0']
+CAFE = ['2026-03-16 RIVER CAFE -20.0', '2026-03-17 BARN GROCER -36.0']
+USD = ['2026-03-16 MIRABEL HOTEL -108.0', '2026-03-17 MIRABEL HOTEL REFUND 108.0', '2026-03-18 LOCAL GROCER -22.0']
+WANT |= {'plus under Credit / Debit': SIGNED, 'CR and DR under Credit / Debit': SIGNED, 'CR and DR under Debit/Credit': SIGNED, 'plus under Withdrawals / Deposits': ['2026-03-16 ACME 0099 125.0', *SIGNED[1:]],
+         'first row without a sign': ['2026-03-16 BRANCH DEPOSIT 125.0', *SIGNED[1:]], 'first row without a sign or a word': 'way', 'dollars beside euros': USD, 'euros beside dollars': USD, 'euros beside dollars, no currency': 'row', 'two amounts without names': 'row',
+         'pending in the available balance': 'row', 'more in the available balance': 'sum', 'upcoming': 'row', 'upcoming, no second heading': 'row', **{k: 'row' for k in CASES if k.startswith('upcoming: ')},
+         **{k: JAN for k in CASES if k.startswith('january')}, 'january, balance forward': 'compare', 'two date formats': 'order', 'pounds unless stated': 'GBP', 'only the purchases name a currency': 'money', 'the bank says pounds in other words': 'money',
+         'linked card': CAFE, 'linked account': CAFE, 'card above': CAFE, 'shares with balances': 'USD', 'shares on two pages': 'USD', 'shares, only their numbers differ': 'type', 'empty0': 'USD', 'empty1': 'USD', 'three waiting': 'row', 'newest beside a month in words': 'order'}
+ENDS = {'linked card': '2233', 'linked account': '2233', 'card above': '2233'}
 
 
 def show(name):
@@ -238,11 +431,12 @@ if __name__ == '__main__':
             good = not kinds and (s.get('currency') or {a.get('currency') for a in s.get('accounts') or [{}]}) in (want, {want}) or kinds == ['money'] and want in [d for x in doubts for d in x['named']]
         else:
             good = want in kinds
-        ok(name, good, kinds, s.get('currency'), rows)
+        good = good and s.get('accountEnding') == ENDS.get(name, s.get('accountEnding')) and (not name.startswith('shares ') and not name.startswith('shares,') or kinds or len(s.get('accounts') or []) == 2 and s['sectionKind'] == 'accounts')
+        ok(name, good, kinds, s.get('currency'), s.get('accountEnding'), rows)
     tag = lambda t, x: re.findall('<%s>([^\n<]*)' % t, x.decode('cp1252'))
-    for name, files in (('two shares in one file', ['twoshares']), ('two files with one member number', ['member0', 'member1'])):
+    for name, files in (('two shares in one file', ['twoshares']), ('two files with one member number', ['member0', 'member1']), ('two files, one empty, the other new', ['empty0', 'empty1'])):
         out = [x for _, x in export.import_files([(f + '.pdf', show(f)[1]) for f in files], 'ofx')]
-        ok(name + ': two accounts in OFX', [tag('TRNAMT', x) for x in out] == [['-20.00', '-36.00'], ['240.00', '2.50']] and len({tag('ACCTID', x)[0] for x in out}) == 2, [(tag('TRNAMT', x), tag('BALAMT', x), tag('ACCTID', x)) for x in out])
+        ok(name + ': two accounts in OFX', [tag('TRNAMT', x) for x in out] == ([['-20.00', '-730.00'], ['730.00', '0.50']] if files[0] == 'empty0' else [['-20.00', '-36.00'], ['240.00', '2.50']]) and len({tag('ACCTID', x)[0] for x in out}) == 2, [(tag('TRNAMT', x), tag('BALAMT', x), tag('ACCTID', x)) for x in out])
         csv = export.to_csv([(f + '.pdf', show(f)[1]) for f in files]).decode('utf-8-sig').split('\n')[0]
         ok(name + ': told apart in the CSV', 'Account' in csv or 'File' in csv, csv)
     _, r, _ = show('avail')

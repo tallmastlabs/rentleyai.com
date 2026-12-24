@@ -12,7 +12,7 @@ export function start(x) {
   delete x.r.summary.readings;
   x.r.transactions.forEach((t) => { t.k = ++uid; });
   x.before = structuredClone(x.r.summary);
-  x.ok = new Set(); x.said = new Map(); x.fixed = 0; x.edit = null; x.extra = []; x.doubts = null; x.facts = [];
+  x.ok = new Set(); x.said = new Map(); x.yes = new Set(); x.fixed = 0; x.edit = null; x.extra = []; x.doubts = null; x.facts = [];
   delete x.kind; delete x.turned; delete x.year; delete x.money; delete x.turnedAll; delete x.changed;
 }
 
@@ -21,7 +21,27 @@ const sig = (t) => [t.k, t.date, t.description, t.amount, t.balance].join('~');
 const onPage = (x, page) => x.r.transactions.filter((t) => t.page === page);
 const keyOf = (x, d) => [d.kind, d.account ?? '', d.page ?? '', d.line ?? '', d.at ?? '', d.all ? 'all' : '', d.kind === 'compare' ? onPage(x, d.page).map(sig).join('|') : d.rows.length ? rowsOf(x, d).map(sig).join('|') : d.all ? x.r.transactions.map((t) => t.k + (t.amount > 0 ? '+' : '-')).join('') : d.text].join('#');
 const byRow = (d) => d.rows.length && ['row', 'date', 'way', 'text'].includes(d.kind) || d.kind === 'account' && d.rows.length > 0;
+// an answer about one row settles that row alone, also where one point names several
+const yes = (d, t) => [d.kind, d.account ?? '', d.text, sig(t)].join('#');
+const rest = (x, d) => rowsOf(x, d).filter((t) => (d.kind === 'way' ? x.said.get(t.k) !== Math.sign(t.amount) : !x.yes.has(yes(d, t))));
 const unread = (t) => t.amount == null || !t.date;
+
+// The two readings of a file hold the same rows in the same order; every account takes its rows and totals from the one that was chosen for it.
+export function mix(base, picks) {
+  const { card, bank } = base.summary.readings, two = { card, bank }, parts = base.summary.cardOrBankParts;
+  if (picks.every((k) => k === picks[0])) return two[picks[0]];
+  const of = (account) => two[picks[Math.max(0, parts.findIndex((p) => p.accounts.includes(account)))]];
+  const accounts = card.summary.accounts.map((a, i) => of(a.account).summary.accounts[i]);
+  const sum = (key) => Math.round(accounts.reduce((n, a) => n + (a[key] || 0), 0) * 100) / 100;
+  const reconciled = accounts.some((a) => a.reconciled === false) ? false : accounts.every((a) => a.reconciled) ? true : null;
+  const summary = { ...of(accounts[0].account).summary, accounts, reconciled, totalCredits: sum('totalCredits'), totalDebits: sum('totalDebits'), netChange: sum('netChange'), rowsFailingBalanceCheck: sum('rowsFailingBalanceCheck'),
+    signUnsure: reconciled === null && !!(card.summary.signUnsure || bank.summary.signUnsure) };
+  // the dates read the other way round: also from the reading each account was given, or its amounts would go the wrong way
+  const turn = accounts.map((a) => { const w = of(a.account).summary.otherWay, own = w && (w.summary.accounts || []).find((q) => q.account === a.account); return own && { own, rows: w.transactions.filter((t) => t.account === a.account) }; });
+  if (turn.every(Boolean)) summary.otherWay = { transactions: turn.flatMap((w) => w.rows), summary: { ...of(accounts[0].account).summary.otherWay.summary, accounts: turn.map((w) => w.own) } };
+  else delete summary.otherWay;
+  return { transactions: card.transactions.map((t, i) => of(t.account).transactions[i]), summary };
+}
 
 /** The points still open. A page the visitor compared with its picture settles the points about its rows. */
 export function open(x) {
@@ -33,9 +53,8 @@ export function open(x) {
     if (d.kind === 'sum') return !pages.length && !x.ok.has(keyOf(x, d));
     const rows = rowsOf(x, d);
     if (rows.some(unread)) return true;
-    if (x.ok.has(keyOf(x, d))) return false;
-    if (d.kind === 'way' && rows.length && rows.every((t) => x.said.get(t.k) === Math.sign(t.amount))) return false;
-    return !((byRow(d) && d.kind !== 'way' || d.kind === 'missed') && seen.has(d.page));       // asked with the page's picture, which can't show which way money went
+    if (byRow(d) ? !rest(x, d).length : x.ok.has(keyOf(x, d))) return false;
+    return !((byRow(d) && !['way', 'account'].includes(d.kind) && !d.ask || d.kind === 'missed') && seen.has(d.page));       // asked with the page's picture, which can't show which way money went, or whether a row was booked
   });
   // first which way the whole statement goes: that answer often settles its single rows
   const whole = list.filter((d) => d.kind === 'way' && d.all);
@@ -47,7 +66,19 @@ const turned = (iso) => `${iso.slice(0, 4)}-${iso.slice(8)}-${iso.slice(5, 7)}`;
 // the date a row has when the other order of day and month is right: py/bankparse.py read the statement both ways, because the year can change too
 const other = (t) => (t.dateOther !== undefined ? t.dateOther : +t.date.slice(8) <= 12 ? turned(t.date) : t.date);
 const inYear = (iso, by) => { if (!iso) return iso; const s = `${+iso.slice(0, 4) + by}${iso.slice(4)}`, d = new Date(`${s}T12:00:00Z`); return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === s ? s : null; }; // 29 February isn't in every year
-const yearOf = (rows, f) => { const r = rows.find((t) => t[f]); return r ? +r[f].slice(0, 4) : null; };
+// rows without a printed year: the first one gets the year that was answered, and each of the others the one that puts it nearest to the row before it
+const day = (iso) => +new Date(`${iso}T12:00:00Z`) / 864e5;
+function roll(own, y) {
+  for (const f of ['date', 'dateOther']) {
+    let last = null;
+    for (const r of own) {
+      if (!r[f]) continue;
+      const at = last ? +last.slice(0, 4) : y, all = (last ? [at, at - 1, at + 1] : [y]).map((v) => inYear(r[f], v - +r[f].slice(0, 4))).filter(Boolean);
+      r[f] = all.length ? (last ? all.reduce((a, b) => (Math.abs(day(b) - day(last)) < Math.abs(day(a) - day(last)) ? b : a)) : all[0]) : null;
+      if (r[f]) last = r[f];
+    }
+  }
+}
 const label = (t) => `<b>${esc(t.date || 'no date')}</b> ${esc(t.description || 'no description')} <b>${t.amount != null ? `${cash(Math.abs(t.amount))} ${t.amount > 0 ? 'money in' : 'money out'}` : 'no amount'}</b>`;
 
 function editor(n, t) {
@@ -88,7 +119,7 @@ export function questions(x, n) {
   for (const d of todo.filter((q) => !byRow(q))) {
     const k = keyOf(x, d), t = rowsOf(x, d)[0];
     if (d.kind === 'order') {
-      const a = d.read && !(x.r.summary.otherWay && x.fixed > (x.year ? 1 : 0)) ? rowsOf(x, d).find((r) => r.date && other(r) && other(r) !== r.date) : null;
+      const a = d.read && !(x.r.summary.otherWay && x.fixed > (x.year ? x.year.length : 0)) ? rowsOf(x, d).find((r) => r.date && other(r) && other(r) !== r.date) : null;
       if (a) box(d, `<b>Which date is right for "${esc(a.description)}"?</b> ${esc(d.text)} Your answer sets all ${d.rows.length} dates.`, btn(n, 'ok', k, nice(a.date)), btn(n, 'turn', k, nice(other(a))));
       else box(d, `<b>${esc(d.text)}</b> Correct the rows in the table below, or say that they are right.`, btn(n, 'ok', k, 'The dates are right'));
     } else if (d.kind === 'year') {
@@ -112,7 +143,7 @@ export function questions(x, n) {
   }
   // rows one by one, with everything that speaks against each
   const per = new Map();
-  for (const d of todo.filter(byRow)) for (const t of rowsOf(x, d)) per.set(t, [...(per.get(t) || []), d]);
+  for (const d of todo.filter(byRow)) for (const t of rowsOf(x, d).filter((r) => unread(r) || rest(x, d).includes(r))) per.set(t, [...(per.get(t) || []), d]);
   let k = 0;
   for (const [t, ds] of per) {
     if (++k > 25) break;
@@ -145,7 +176,7 @@ ${d ? `${lines.length ? `<p class="bad">Lines of this page that are in no row:</
 /** What is known about the rows, in words that claim no more than that. */
 export function facts(x) {
   if (!x.ok) return [];
-  const say = [...(x.facts || [])], own = [...x.ok].filter((k) => !k.startsWith('compare#')).length + x.said.size;
+  const say = [...(x.facts || [])], own = [...x.ok].filter((k) => !k.startsWith('compare#')).length + new Set([...x.said.keys(), ...x.r.transactions.filter((t) => [...x.yes].some((k) => k.endsWith(`#${sig(t)}`))).map((t) => t.k)]).size;
   const seen = (x.doubts || []).filter((d) => d.kind === 'compare' && x.ok.has(keyOf(x, d))).length;
   if (seen) say.push(`${seen} page${seen > 1 ? 's' : ''} compared by you`);
   if (own) say.push(`${own} point${own > 1 ? 's' : ''} confirmed by you`);
@@ -161,9 +192,12 @@ export function act(x, what, id) {
   const done = (why) => { x.fixed++; x.changed = why; return true; };
   // once somebody has said which date is right, the guess about odd dates no longer stands
   const settled = () => rowsOf(x, hit).forEach((r) => { if (r.note) r.note = r.note.replace(/Date is far from the rows around it; check it against the statement\.\s*/, '').trim() || null; });
-  if (what === 'ok') { x.ok.add(id); if (hit && hit.kind === 'order') settled(); return true; }
+  if (what === 'ok') {
+    // the year of the first row is right: the others must follow from it too
+    if (hit && hit.kind === 'year') { const own = rowsOf(x, hit).filter((r) => !r.dayByHand), was = own.map((r) => r.date).join(); roll(own, hit.year); if (own.map((r) => r.date).join() !== was) { x.year = [...(x.year || []), hit.account ?? 0]; return done('year'); } }
+    x.ok.add(id); if (hit && hit.kind === 'order') settled(); return true; }
   if (what === 'right') {
-    for (const d of x.doubts) if (byRow(d) && rowsOf(x, d).includes(t)) { if (d.kind === 'way') x.said.set(t.k, Math.sign(t.amount)); else x.ok.add(keyOf(x, d)); }
+    for (const d of x.doubts) if (byRow(d) && rowsOf(x, d).includes(t)) { if (d.kind === 'way') x.said.set(t.k, Math.sign(t.amount)); else x.yes.add(yes(d, t)); }
     return true;
   }
   if (what === 'in' || what === 'out') {
@@ -186,13 +220,25 @@ export function act(x, what, id) {
     return true;
   }
   if (what === 'turn') {
-    const w = x.r.summary.otherWay;
-    if (w && x.fixed === (x.year ? 1 : 0)) { // read the other way its rows or their order differ, so that whole reading is taken
+    const w = x.r.summary.otherWay, acc = hit.account;
+    if (acc != null) {
+      // one account of several: its rows as they are when read the other way, and no other account changes
+      const mine = (r) => r.account === acc, now = tx.filter(mine), then = w ? w.transactions.filter(mine) : [], of = (sm) => (sm.accounts || []).find((a) => a.account === acc);
+      const same = (a) => a.map((r) => `${r.description}~${r.amount}~${r.page}`).sort().join('|');
+      const own = w && of(w.summary), here = of(x.r.summary);
+      if (own && here && same(now) === same(then) && !(x.year || []).some((a) => a === acc || a === 0) && !(x.kind || []).includes(acc) && !(x.turnedAll || []).includes(acc) && !now.some((r) => r.byHand || r.fresh || x.said.has(r.k))) {
+        const rows = structuredClone(then); rows.forEach((r) => { r.k = ++uid; });
+        const from = tx.findIndex(mine); x.r.transactions = [...tx.filter((r, i) => !mine(r) && i < from), ...rows, ...tx.filter((r, i) => !mine(r) && i > from)];
+        const a = structuredClone(own); x.r.summary.accounts = x.r.summary.accounts.map((q) => (q === here ? a : q));
+        if (x.before.accounts) x.before.accounts = x.before.accounts.map((q) => (q.account === acc ? structuredClone(own) : q));
+        x.turned = [...(x.turned || []), acc]; return done('order');
+      }
+    } else if (w && x.fixed === (x.year ? x.year.length : 0)) { // read the other way its rows or their order differ, so that whole reading is taken
       const was = x.r.summary; x.r = structuredClone(w); for (const k of ['pages', 'ocrPages', 'convertedAt', 'sourceBytes', 'sourceSha256']) if (k in was) x.r.summary[k] = was[k];
       x.r.transactions.forEach((r) => { r.k = ++uid; }); x.before = structuredClone(x.r.summary);
-      x.turned = [...new Set([0, ...x.r.transactions.map((r) => r.account ?? 0)])]; x.ok = new Set(); x.said = new Map([['order', 1]]); x.extra = []; x.fixed = 0; delete x.year; delete x.changed;
+      x.turned = [...new Set([0, ...x.r.transactions.map((r) => r.account ?? 0)])]; x.ok = new Set(); x.yes = new Set(); x.said = new Map([['order', 1]]); x.extra = []; x.fixed = 0; delete x.year; delete x.changed;
       return true;
-    } rowsOf(x, hit).forEach((r) => { if (r.date && !r.dayByHand) { const o = other(r); r.dateOther = r.date; r.date = o; } }); settled(); x.turned = [...(x.turned || []), hit.account ?? 0]; x.said.set('order', 1); return done('order'); }
+    } rowsOf(x, hit).forEach((r) => { if (r.date && !r.dayByHand) { const o = other(r); r.dateOther = r.date; r.date = o; } }); settled(); x.turned = [...(x.turned || []), hit.account ?? 0]; if (x.year) x.year = x.year.filter((a) => a !== (hit.account ?? 0)); x.said.set('order', 1); return done('order'); }
   if (what === 'money') {
     const code = id.slice(id.lastIndexOf('^') + 1), a = hit.account != null && (x.r.summary.accounts || []).find((q) => q.account === hit.account);
     // accounts without a currency of their own took the file's: they keep it, written out
@@ -200,7 +246,10 @@ export function act(x, what, id) {
     x.money = [...(x.money || []), hit.account ?? 0]; x.extra = x.extra.filter((d) => d !== hit);
     return done('money');
   }
-  if (what === 'year') { const y = +id.slice(id.lastIndexOf('^') + 1), own = rowsOf(x, hit); for (const f of ['date', 'dateOther']) { const by = y - yearOf(own, f); own.forEach((r) => { if (r[f] && !r.dayByHand) r[f] = inYear(r[f], by); }); } x.year = true; return done('year'); }
+  if (what === 'year') {
+    const y = +id.slice(id.lastIndexOf('^') + 1), own = rowsOf(x, hit).filter((r) => !r.dayByHand);
+    roll(own, y); x.year = [...(x.year || []), hit.account ?? 0]; return done('year');
+  }
   if (what === 'swap' || what === 'kind') {
     if (what === 'kind') {
       const a = (x.r.summary.accounts || []).find((q) => q.account === hit.account) || x.r.summary;
@@ -238,7 +287,7 @@ export function take(x, look) {
   const tx = x.r.transactions, name = (i) => (tx[i] ? tx[i].k : null);
   x.facts = look.facts;
   // answers that hold for the whole file must not be asked again in other words
-  x.doubts = look.doubts.filter((d) => !(d.kind === 'order' && d.read && (x.turned || []).includes(d.account ?? 0)) && !(d.kind === 'year' && x.year) && !(d.kind === 'money' && (x.money || []).includes(d.account ?? 0)) && !(d.kind === 'type' && (x.kind || []).includes(d.account ?? 0))
+  x.doubts = look.doubts.filter((d) => !(d.kind === 'order' && d.read && (x.turned || []).includes(d.account ?? 0)) && !(d.kind === 'year' && (x.year || []).includes(d.account ?? 0)) && !(d.kind === 'money' && (x.money || []).includes(d.account ?? 0)) && !(d.kind === 'type' && (x.kind || []).includes(d.account ?? 0))
     && !(d.kind === 'way' && d.all && (x.turnedAll || []).includes(d.account ?? 0)))
     .map((d) => ({ ...d, rows: d.rows.map(name), ...('after' in d ? { after: name(d.after) } : {}) }));
 }

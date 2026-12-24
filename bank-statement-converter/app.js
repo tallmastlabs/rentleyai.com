@@ -331,18 +331,6 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const KEEP = ['ocrRetried', 'imagePagesIgnored', 'textLayerReplaced', 'convertedAt', 'sourceBytes', 'sourceSha256'];
 const parts = (x) => (x.base ? x.base.summary.cardOrBankParts : []);
 const asking = (x) => parts(x).some((p, i) => !x.picks[i]);
-// The two readings hold the same rows in the same order; every account takes its rows and totals from the one that was chosen for it.
-function mix(x) {
-  const { card, bank } = x.base.summary.readings, two = { card, bank };
-  if (x.picks.every((k) => k === x.picks[0])) return two[x.picks[0]];
-  const of = (account) => two[x.picks[Math.max(0, parts(x).findIndex((p) => p.accounts.includes(account)))]];
-  const accounts = card.summary.accounts.map((a, i) => of(a.account).summary.accounts[i]);
-  const sum = (key) => Math.round(accounts.reduce((n, a) => n + (a[key] || 0), 0) * 100) / 100;
-  const reconciled = accounts.some((a) => a.reconciled === false) ? false : accounts.every((a) => a.reconciled) ? true : null;
-  return { transactions: card.transactions.map((t, i) => of(t.account).transactions[i]),
-    summary: { ...of(accounts[0].account).summary, accounts, reconciled, totalCredits: sum('totalCredits'), totalDebits: sum('totalDebits'), netChange: sum('netChange'), rowsFailingBalanceCheck: sum('rowsFailingBalanceCheck'),
-      signUnsure: reconciled === null && !!(card.summary.signUnsure || bank.summary.signUnsure) } };
-}
 function settle(x, reading) {
   if (reading) { x.r = reading; x.base = reading.summary.readings ? reading : null; }
   if (x.base) answer(x);
@@ -352,7 +340,7 @@ function settle(x, reading) {
 function answer(x) {
   if (!x.picks || x.picks.length !== parts(x).length) x.picks = parts(x).map(() => null);
   if (asking(x)) { x.r = x.base; return; }
-  const from = x.base.summary, pick = mix(x);
+  const from = x.base.summary, pick = review.mix(x.base, x.picks);
   x.r = { ...pick, summary: { ...pick.summary, ...Object.fromEntries(KEEP.filter((k) => k in from).map((k) => [k, from[k]])) } };
 }
 const KIND = { card: 'credit card', bank: 'bank account' };
