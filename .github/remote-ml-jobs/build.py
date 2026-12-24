@@ -224,7 +224,7 @@ def main(get=fetch, today=None):
     print("most jobs:", collections.Counter(r["company"] for r in jobs).most_common(15))
     if read < 0.8 * len(boards) or len(jobs) < max(50, was / 2):
         sys.exit("STOPPED: too little came back, the live page stays as it is")
-    with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
+    with open(os.path.join(HERE, "page.txt"), encoding="utf-8") as f:
         made = files(jobs, read, today, f.read())
     made["jobs.json"] = json.dumps({"date": today, "boards_read": read, "jobs": [{k: v for k, v in r.items() if (k, v) != ("seen", today)} for r in jobs]}, ensure_ascii=False, indent=0) + "\n"
     for name, body in made.items():

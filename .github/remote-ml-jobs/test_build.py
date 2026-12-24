@@ -48,7 +48,7 @@ gone = b.collect([G, L], before, down(404), "2026-12-25")
 assert len(gone[0]) == 1 and gone[2] == [G]
 assert b.collect([G], {}, lambda u: (200, {"jobs": [5]}), "2026-12-25")[0] == []
 
-with open(os.path.join(b.HERE, "page.html"), encoding="utf-8") as f:
+with open(os.path.join(b.HERE, "page.txt"), encoding="utf-8") as f:
     made = b.files(out, read, "2026-12-24", f.read())
 page = made["index.html"]
 assert "{{" not in page and "<script>alert" not in page and "&lt;script&gt;" in page and "a=1&amp;b=2" in page and page.count("<tr>") == 6

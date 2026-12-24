@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Rebuilt every day. Change the words in .github/remote-ml-jobs/page.html, or they are gone tomorrow. -->
+<!-- Rebuilt every day. Change the words in .github/remote-ml-jobs/page.txt, or they are gone tomorrow. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{N}} remote AI and ML jobs, straight from company career sites ({{DATE}})</title>
 <meta name="description" content="{{N}} remote AI and ML jobs open at {{C}} companies on {{DAY}}, taken straight from their own career sites and checked every day. {{W}} posted in the last 7 days. Free CSV.">
