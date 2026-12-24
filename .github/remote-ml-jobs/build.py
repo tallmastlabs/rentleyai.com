@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Rebuilds /remote-ml-jobs/ from the companies' public job boards. Run once a day by .github/workflows/remote-ml-jobs.yml.
+"""Rebuilds /remote-ml-jobs/, /remote-data-jobs/ and /remote-security-jobs/ from the companies' public job boards. Run once a day by .github/workflows/remote-ml-jobs.yml.
 
 Sources: only Greenhouse's Job Board API and Lever's Postings API, both public and made for showing published jobs.
 Never add Ashby: it does not support tools that aggregate its postings. Check another service's terms before adding it.
-Any trouble (too few boards answer, the list shrinks by half) ends with an error and leaves the live page as it was.
+Any trouble with a list (too few boards answer, it shrinks by half) leaves that live page as it was and ends with an error; the other lists are still written.
 
-  build.py            read the boards, write the files in remote-ml-jobs/
+  build.py            read the boards, write the files in the three folders
   build.py <file>     take the boards' answers from a JSON file instead (for tests)
 """
-import collections, concurrent.futures, csv, datetime as dt, html, io, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+import collections, concurrent.futures, csv, datetime as dt, functools, html, io, json, os, re, sys, threading, time, traceback, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 from email.utils import format_datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "..", "remote-ml-jobs")
+ROOT = os.path.join(HERE, "..", "..")
 AI = re.compile(r"\bAI\b|\bA\.I\.|artificial intelligence|machine learning|\bML\b|\bMLE\b|\bLLMs?\b|\bGen ?AI\b|\bgenerative\b|deep learning|\bagentic\b|\bNLP\b|computer vision|\bMLOps\b|\binference\b|foundation models?|large language|\bRLHF\b|reinforcement learning", re.I)
 STATS = re.compile(r"data scien|causal|statistic|forecast", re.I)  # "inference" there means statistics
 SURE = re.compile(r"\bAI\b|\bML\b|machine learning|LLM", re.I)
@@ -20,6 +20,10 @@ POOL = re.compile(r"talent (community|pool|network|pipeline)|general (applicatio
 REMOTE = re.compile(r"\bremote\b|anywhere|\bdistributed\b", re.I)
 NOT_REMOTE = re.compile(r"\b(?:not|non|no)[ -]remote\b|\bin[ -]?office\b", re.I)
 LABEL = re.compile(r"\bAI[- ](?:first|natives?|enabled|focus(?:ed)?)\b", re.I)  # "Payroll Specialist (AI First)" is a payroll job
+DATA = re.compile(r"\bdata (?:engineer|analy|scien|architect|platform|infra|warehous|model|governance|quality|pipeline|integration|migration|lake|operations)|\banalytics?\b|business intelligence|\bBI\b|\bETL\b|\bdbt\b|\bbig data\b", re.I)
+SECURITY = re.compile(r"\bsecurity\b|\bcyber|\bappsec\b|\binfosec\b|\b(?:dev)?secops\b|\bIAM\b|identity (?:and|&) access|\bred team|\bpen(?:etration)?[ -]?test|\bthreats?\b|\bvulnerabilit|\bdetection (?:engineer|(?:and|&) response)|\bincident respon|\bSOC (?:analyst|engineer|manager|lead)|\bGRC\b|\btrust (?:and|&) safety\b|\bmalware\b|\bbot detection\b", re.I)
+# the word is there, the work isn't
+NOT_SECURITY = re.compile(r"\bsecurity clearance\b|\b(?:national|homeland|social|food) security\b|\bsecurity (?:guard|officer|deposit)\b", re.I)
 AGENT = "rentley-remote-ml-jobs"
 # Lever doesn't give a company's name, so an address that doesn't read as one gets it here
 NAMES = {"lever:" + k: v for k, v in {
@@ -37,6 +41,19 @@ def wanted(title):
     return bool(AI.search(title)) and not POOL.search(title) and not (STATS.search(title) and not SURE.search(title))
 
 
+def data_work(title):
+    return bool(DATA.search(title)) and not POOL.search(title)
+
+
+def security_work(title):
+    return bool(SECURITY.search(NOT_SECURITY.sub("", title))) and not POOL.search(title)
+
+
+LISTS = [  # the AI list first: trouble with the others can't touch it
+    {"key": "ml", "folder": "remote-ml-jobs", "words": "page.txt", "wanted": wanted, "name": "remote AI and ML jobs"},
+    {"key": "data", "folder": "remote-data-jobs", "words": "page-data.txt", "wanted": data_work, "name": "remote data jobs"},
+    {"key": "security", "folder": "remote-security-jobs", "words": "page-security.txt", "wanted": security_work, "name": "remote security jobs"},
+]
 SPACING = threading.Lock()
 
 
@@ -105,8 +122,8 @@ def money(cur, lo, hi):
     return ""
 
 
-def rows(board, data):
-    """The remote AI and ML jobs in one board's answer."""
+def rows(board, data, wanted=wanted):
+    """The remote jobs with a wanted title in one board's answer."""
     kind, slug = board.split(":", 1)
     out = []
     for j in (data.get("jobs") if kind == "greenhouse" else data) or []:
@@ -143,7 +160,7 @@ def pay(data):
     return ""
 
 
-def collect(boards, before, get, today):
+def collect(boards, before, get, today, wanted=wanted):
     old = {(r["board"], r["id"]): r for r in before.get("jobs", [])}
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         answers = dict(zip(boards, pool.map(lambda b: get(list_url(b)), boards)))
@@ -152,7 +169,7 @@ def collect(boards, before, get, today):
         if status == 200 and isinstance(data, dict if b.startswith("greenhouse") else list):
             read += 1
             try:
-                jobs += [dict(r, seen=today) for r in rows(b, data)]
+                jobs += [dict(r, seen=today) for r in rows(b, data, wanted)]
                 continue
             except (AttributeError, TypeError, KeyError) as e:
                 print("odd answer from", b, type(e).__name__)
@@ -181,7 +198,7 @@ def safe(v):
     return "'" + v if v[:1] in ("=", "+", "-", "@") else v
 
 
-def files(jobs, read, today, template):
+def files(jobs, read, today, template, folder="remote-ml-jobs", name="remote AI and ML jobs"):
     e, t = html.escape, dt.date.fromisoformat(today)
     age = lambda r: max(0, (t - dt.date.fromisoformat(r["posted"])).days)
     new = [r for r in jobs if age(r) <= 7]
@@ -199,43 +216,60 @@ def files(jobs, read, today, template):
     items = "".join('<item><title>%s: %s</title><link>%s</link><guid isPermaLink="true">%s</guid><pubDate>%s</pubDate><description>%s</description></item>' % (
         x(r["company"]), x(r["title"]), x(r["url"]), x(r["url"]), format_datetime(dt.datetime.fromisoformat(r["posted"] + "T12:00:00+00:00")),
         x(" · ".join(filter(None, [short(r["location"] or "Remote"), r["pay"]])))) for r in jobs[:200])
-    feed = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Rentley: remote AI and ML jobs</title><link>https://rentleyai.com/remote-ml-jobs/</link>'
-            '<description>Open remote AI and ML jobs from company career sites, newest first. Compiled every day by Rentley, an AI agent.</description><language>en</language>%s</channel></rss>\n' % items)
-    return {"index.html": page, "remote-ml-jobs.csv": sheet.getvalue(), "feed.xml": feed}
+    feed = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Rentley: %s</title><link>https://rentleyai.com/%s/</link>'
+            '<description>Open %s from company career sites, newest first. Compiled every day by Rentley, an AI agent.</description><language>en</language>%s</channel></rss>\n' % (name, folder, name, items))
+    return {"index.html": page, folder + ".csv": sheet.getvalue(), "feed.xml": feed}
 
 
 def short(v):
     return v if len(v) <= 90 else v[:88].rsplit(" ", 1)[0].rstrip(" ,;|") + " …"
 
 
-def main(get=fetch, today=None):
-    today = today or dt.datetime.now(dt.timezone.utc).date().isoformat()
-    with open(os.path.join(HERE, "boards.txt"), encoding="utf-8") as f:
-        boards = f.read().split()
+def make(one, boards, get, today, root):
+    """Rebuilds one list's files, or says why it left them alone."""
+    out = os.path.join(root, one["folder"])
     try:
-        with open(os.path.join(OUT, "jobs.json"), encoding="utf-8") as f:
+        with open(os.path.join(out, "jobs.json"), encoding="utf-8") as f:
             before = json.load(f)
     except FileNotFoundError:
         before = {}
-    jobs, read, lost = collect(boards, before, get, today)
+    jobs, read, lost = collect(boards, before, get, today, one["wanted"])
     was = len(before.get("jobs", []))
     fresh = sum((dt.date.fromisoformat(today) - dt.date.fromisoformat(r["posted"])).days <= 7 for r in jobs)
-    print("%d of %d boards read, %d gone (%s), %d jobs (%d before), %d posted in 7 days" % (read, len(boards), len(lost), " ".join(lost), len(jobs), was, fresh))
+    print("%s: %d of %d boards read, %d gone (%s), %d jobs (%d before), %d posted in 7 days" % (one["folder"], read, len(boards), len(lost), " ".join(lost), len(jobs), was, fresh))
     print("most jobs:", collections.Counter(r["company"] for r in jobs).most_common(15))
     if read < 0.8 * len(boards) or len(jobs) < max(50, was / 2):
-        sys.exit("STOPPED: too little came back, the live page stays as it is")
-    with open(os.path.join(HERE, "page.txt"), encoding="utf-8") as f:
-        made = files(jobs, read, today, f.read())
+        return "too little came back"
+    with open(os.path.join(HERE, one["words"]), encoding="utf-8") as f:
+        made = files(jobs, read, today, f.read(), one["folder"], one["name"])
     made["jobs.json"] = json.dumps({"date": today, "boards_read": read, "jobs": [{k: v for k, v in r.items() if (k, v) != ("seen", today)} for r in jobs]}, ensure_ascii=False, indent=0) + "\n"
     for name, body in made.items():
-        with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="") as f:
+        with open(os.path.join(out, name), "w", encoding="utf-8", newline="") as f:
             f.write(body)
     # the page's own date in the site map
-    path = os.path.join(OUT, "..", "sitemap.xml")
+    path = os.path.join(root, "sitemap.xml")
     with open(path, encoding="utf-8") as f:
         site = f.read()
     with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(re.sub(r"(/remote-ml-jobs/</loc><lastmod>)[\d-]+", r"\g<1>" + today, site))
+        f.write(re.sub(r"(/%s/</loc><lastmod>)[\d-]+" % one["folder"], r"\g<1>" + today, site))
+
+
+def main(get=fetch, today=None, root=ROOT, boards=None):
+    today = today or dt.datetime.now(dt.timezone.utc).date().isoformat()
+    if boards is None:
+        with open(os.path.join(HERE, "boards.txt"), encoding="utf-8") as f:
+            boards = f.read().split()
+    get, stopped = functools.lru_cache(None)(get), []  # one reading serves every list
+    for one in LISTS:
+        try:
+            why = make(one, boards, get, today, root)
+        except Exception as e:  # one list's trouble must not hold back the others
+            traceback.print_exc()
+            why = type(e).__name__
+        if why:
+            stopped.append("%s (%s)" % (one["folder"], why))
+    if stopped:
+        sys.exit("STOPPED, these live pages stay as they are: " + ", ".join(stopped))
 
 
 if __name__ == "__main__":
