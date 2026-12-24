@@ -1,11 +1,11 @@
 company,ranges_counted,median_width_top_divided_by_bottom
-All 34 companies,6267,1.33
+All 34 companies,6257,1.33
 Instacart,57,1.06
 Robinhood,118,1.17
 Coinbase,156,1.18
 Airbnb,88,1.22
 Waymo,222,1.23
-Brex,213,1.25
+Brex,203,1.25
 Discord,31,1.25
 Lyft,63,1.25
 Scale AI,112,1.25
