@@ -551,4 +551,39 @@ Date         Description      Debit         Credit        Balance       Availabl
 03/15/2026   PAYROLL                                300.00        380.00        380.00
 Closing Balance 380.00""")
 ok('available at the end of the day only', amt(r) == [-20, 300], r)
+# what a minus means on a card: settled by a payment or by the balances, otherwise a question
+VISA = ['EXAMPLE VISA CREDIT CARD', 'Statement period 03/01/2026 - 03/31/2026', 'Payment Due Date 04/25/2026 Minimum Payment $25.00']
+def minus(rows, bals=(), top=VISA):
+    raw = [page(top + [f'{w} Balance {v}' for w, v in zip(('Previous', 'New'), bals)] + [HD[:3]] + [row(d, t, a) for d, t, a in rows])]
+    return b.with_readings(lambda k: b.parse_pages(raw, kinds=k))
+def asks(r): q = r['summary'].get('readings'); return q and [p.get('signs') for p in r['summary']['cardOrBankParts']] == [True] and (amt(q['card']), amt(q['bank']))
+BUY, GAS, BACK = ('03/09', 'BOOK SHOP', '-60.00'), ('03/19', 'GAS STATION', '-31.00'), ('03/12', 'REFUND SHOE STORE', '24.00')
+r = minus([BUY, GAS]); ok('only rows with a minus: asked', asks(r) == ([60, 31], [-60, -31]) and r['summary']['reconciled'] is None, r)
+r = minus([BUY, BACK, GAS]); ok('a refund without a minus: asked', asks(r) == ([60, -24, 31], [-60, 24, -31]), r)
+r = minus([BUY, BACK, GAS], ('0.00', '67.00')); ok('the balances settle it', not asks(r) and amt(r) == [-60, 24, -31] and r['summary']['reconciled'], r)
+r = minus([BUY, GAS], ('0.00', '-91.00')); ok('money owed printed with a minus: asked', asks(r) and r['summary']['readings']['bank']['summary']['reconciled'] and r['summary']['reconciled'] is None, r)
+r = minus([('03/04', 'PAYMENT - THANK YOU', '80.00'), BUY]); ok('a payment settles it', not asks(r) and amt(r) == [80, -60], r)
+r = minus([('03/05', 'PHONE BILL PAYMENT', '45.00'), ('03/12', 'REFUND SHOE STORE', '-24.00'), ('03/20', 'BOOK SHOP', '60.00')]); ok('payment in the name of a shop', not asks(r) and amt(r) == [-45, 24, -60], r)
+r = minus([('03/05', 'MOBILE PYMT 8841', '-45.00'), ('03/20', 'BOOK SHOP', '60.00')]); ok('a payment in other words', not asks(r) and amt(r) == [45, -60], r)
+r = minus([('03/12', 'REFUND SHOE STORE', '-100.00'), ('03/20', 'BOOK SHOP', '60.00')], ('0.00', '-40.00')); ok('an overpaid card', not asks(r) and amt(r) == [100, -60] and r['summary']['reconciled'], r)
+r = minus([('03/09', 'BOOK SHOP', '+60.00'), ('03/19', 'GAS STATION', '+31.00')]); ok('nothing but plus signs: asked', asks(r) == ([-60, -31], [60, 31]), r)
+r = minus([('03/04', 'PAYMENT THANK YOU', '80.00')]); ok('a lone payment without a sign: asked', asks(r) == ([-80], [80]), r)
+r = minus([('03/09', 'BOOK SHOP', '60.00'), ('03/19', 'GAS STATION', '31.00')]); ok('purchases without a sign: not asked', not asks(r) and amt(r) == [-60, -31], r)
+SEC = VISA + ['Previous Balance 80.00', 'New Balance 0.00', HD[:3], 'Payments and Credits', row('03/04', 'PAYMENT THANK YOU', '80.00'), 'Purchases', row('03/09', 'BOOK SHOP', '60.00')]
+for back in ('REFUND BOOK SHOP', 'BOOK SHOP'):
+    raw = [page(SEC + [row('03/12', back, '-60.00')])]; r = b.with_readings(lambda k: b.parse_pages(raw, kinds=k))
+    ok('a full refund next to a payment without a sign: ' + back, (asks(r) or r['summary']['reconciled']) and amt(r) == [80, -60, 60], r)
+r = typed("""EXAMPLE VISA CREDIT CARD
+Payment Due Date 04/25/2026 Minimum Payment $25.00
+Date        Description         Amount    Balance
+03/04/2026  PAYMENT THANK YOU    80.00     320.00
+03/09/2026  BOOK SHOP            60.00     380.00
+03/12/2026  REFUND SHOE STORE   -15.00     365.00""")
+ok('a payment without a sign on the first row', amt(r) == [80, -60, 15], r)
+r = typed("""EXAMPLE VISA CARD
+Previous Balance 80.00
+New Balance 140.00
+Date        Description         Amount    Balance    Available Cred
+03/09/2026  BOOK SHOP            60.00     140.00             940.0""")
+ok('available credit cut off at the edge of the page', [t['description'] for t in r['transactions']] == ['BOOK SHOP'] and amt(r) == [-60], r)
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)

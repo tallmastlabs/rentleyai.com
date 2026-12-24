@@ -32,7 +32,7 @@ async function loadPyOnce(say) {
   say('Loading the converter (first time only, about 10 MB, then cached)...');
   if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
   const py = await loadPyodide({ indexURL: PYODIDE });
-  const [a, b] = await Promise.all(['py/bankparse.py?v=20261224d', 'py/export.py?v=20261224d'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
+  const [a, b] = await Promise.all(['py/bankparse.py?v=20261224e', 'py/export.py?v=20261224e'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
   py.FS.mkdirTree('/rentley');
   py.FS.writeFile('/rentley/bankparse.py', a);
   py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
@@ -318,13 +318,26 @@ function settle(x, reading) {
   x.r = { ...pick, summary: { ...pick.summary, ...Object.fromEntries(KEEP.filter((k) => k in from).map((k) => [k, from[k]])) } };
 }
 const KIND = { card: 'credit card', bank: 'bank account' };
+// On a card whose minus signs are unclear the same two readings answer another question: 'card' takes a minus as a payment or a refund, 'bank' as a purchase
+const MINUS = { card: 'payments or refunds', bank: 'purchases' };
 // one row that shows what the answer changes: money out on a card, money in on an account, or the other way round
 function example(x, i) {
   const { card, bank } = x.base.summary.readings, own = parts(x)[i].accounts;
   const k = card.transactions.findIndex((c, n) => (!own.length || own.includes(c.account)) && c.amount && bank.transactions[n] && bank.transactions[n].amount === -c.amount);
   if (k < 0) return '';
+  if (parts(x)[i].signs) return { row: card.transactions[k], minus: card.transactions[k].amount > 0 };
   const t = card.transactions[k], say = (v) => (v < 0 ? 'money out' : 'money in');
   return ` For example, "${esc(t.description)}" for ${money(Math.abs(t.amount))} is ${say(t.amount)} on a credit card and ${say(-t.amount)} on a bank account.`;
+}
+// "Is BOOK SHOP for 60.00 a purchase or a refund?": it is a card's statement, but nothing on it shows what its minus signs mean
+function minusQuestion(x, n, p, i, btn, whose, fits) {
+  if (x.picks[i]) { const other = x.picks[i] === 'card' ? 'bank' : 'card'; return `<p class="told">${whose}mounts with a minus read as ${MINUS[x.picks[i]]}, as you said. ${btn(other, `Change to ${MINUS[other]}`, true)}</p>`; }
+  const { row, minus } = example(x, i) || {};
+  const what = row ? `Is "${esc(row.description)}" for ${money(Math.abs(row.amount))} a purchase, or a payment or refund?` : 'Are the amounts with a minus purchases, or payments and refunds?';
+  // a row without a minus is the other way round
+  const [buy, back] = minus === false ? ['card', 'bank'] : ['bank', 'card'];
+  return `<div class="ask" role="group" aria-label="Purchase, or payment or refund?"><p><b>${what}</b> ${p.accounts.length && parts(x).length > 1 ? `Account ${p.accounts[0]} is a credit card, but it` : 'This credit card statement'} doesn't show what a minus means${fits ? ', and its rows add up either way' : ''}. Your answer sets money in and money out for all its rows.</p>
+<p>${btn(buy, 'Purchase')}${btn(back, 'Payment or refund')}</p></div>`;
 }
 function question(x, n) {
   return parts(x).map((p, i) => {
@@ -332,9 +345,10 @@ function question(x, n) {
     const which = many ? `account ${p.accounts[0]}${ending && `,${ending},`}` : ending ? `the account${ending}` : 'this statement';
     const fits = Object.values(x.base.summary.readings).every((r) => (p.accounts.length ? r.summary.accounts.filter((a) => p.accounts.includes(a.account)) : [r.summary]).every((a) => a.reconciled));
     const btn = (kind, label, alt) => `<button class="btn${alt ? ' alt' : ''}" data-ask="${n},${i},${kind}">${label}</button>`;
+    if (p.signs) return minusQuestion(x, n, p, i, btn, many ? `Account ${p.accounts[0]}${ending && ` (${ending.trim()})`}: a` : 'A', fits);
     if (x.picks[i]) return `<p class="told">${many ? `Account ${p.accounts[0]}${ending && ` (${ending.trim()})`}: read` : 'Read'} as a ${KIND[x.picks[i]]}, as you said. ${btn(x.picks[i] === 'card' ? 'bank' : 'card', `Change to ${KIND[x.picks[i] === 'card' ? 'bank' : 'card']}`, true)}</p>`;
-    const open = results.reduce((k, y) => k + parts(y).filter((_, j) => !y.picks[j]).length, 0);
-    const first = results.findIndex(asking) === n && x.picks.indexOf(null) === i;
+    const open = results.reduce((k, y) => k + parts(y).filter((q, j) => !q.signs && !y.picks[j]).length, 0);
+    const first = results.findIndex((y) => parts(y).some((q, j) => !q.signs && !y.picks[j])) === n && parts(x).findIndex((q, j) => !q.signs && !x.picks[j]) === i;
     return `<div class="ask" role="group" aria-label="Credit card or bank account?"><p><b>Is ${which} a credit card or a bank account?</b> It doesn't say${fits ? ', and its rows add up either way' : ''}.${example(x, i)}</p>
 <p>${btn('card', 'Credit card')}${btn('bank', 'Bank account')}</p>${first && open > 1 ? `<p>${open === 2 ? 'Both' : `All ${open}`} the same? ${btn('allcard', `${open === 2 ? 'Both' : `All ${open}`} are credit cards`, true)}${btn('allbank', `${open === 2 ? 'Both' : `All ${open}`} are bank accounts`, true)}</p>` : ''}</div>`;
   }).join('');
@@ -343,7 +357,7 @@ $('#results').addEventListener('click', (e) => {
   const b = e.target.closest('[data-ask]');
   if (!b) return;
   const [n, i, kind] = b.dataset.ask.split(','), x = results[n], saved = x.saved;
-  if (kind.startsWith('all')) results.forEach((y) => { if (y.base) { y.picks = y.picks.map((v) => v || kind.slice(3)); settle(y); } });
+  if (kind.startsWith('all')) results.forEach((y) => { if (y.base) { y.picks = y.picks.map((v, j) => v || (parts(y)[j].signs ? null : kind.slice(3))); settle(y); } });
   else { x.picks[i] = kind; settle(x); }
   results.rev = (results.rev || 0) + 1;
   if (saved) results.again = 'You changed an answer after you saved: download again below.';
@@ -667,7 +681,7 @@ function report(n, failed) {
   const see = () => { const a = document.createElement('a'); a.href = '#results'; a.textContent = open ? 'Go to the question' : 'See the rows'; $('#status').append(' ', a, '.'); };
   const lost = failed.length ? ` ${failed.length === 1 ? 'One file was' : `${failed.length} files were`} not converted: see the reason below.` : '';
   if (open) {
-    status(`${n} transactions read. ${open === 1 ? 'One question' : `${open} questions`} before you can save: credit card or bank account?${lost}`);
+    status(`${n} transactions read. ${open === 1 ? 'One question' : `${open} questions`} before you can save${results.some((x) => parts(x).some((p, i) => p.signs && !x.picks[i])) ? '.' : ': credit card or bank account?'}${lost}`);
     see();
     return;
   }
