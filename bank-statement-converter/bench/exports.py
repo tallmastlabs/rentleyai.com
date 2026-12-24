@@ -168,7 +168,7 @@ for t in ('EXAMPLE BANK VISA', 'EXAMPLE MASTERCARD', 'EXAMPLE AMERICAN EXPRESS',
     x = way(t, paid); ok('card without a due date: ' + t, x == card, x)
 x = way('EXAMPLE BANK VISA', paid, words=('Opening Balance', 'Closing Balance')); ok('card with opening and closing balance', x == card, x)
 x = way('EXAMPLE BANK VISA', [row('03/06', 'PAYMENT RECEIVED', '100.00 CR')] + buys); ok('card payment marked CR', x == card, x)
-x = way('EXAMPLE BANK VISA', buys, '0.00'); ok('card without a payment', x == ('credit card', True, card[2][1:]), x)
+x = way('EXAMPLE BANK VISA', buys, '0.00'); ok('card without a payment', x[1] is None, x)
 x = way('EXAMPLE BANK', buys, '0.00'); ok('nothing says whether it is a card: no claim', x[1] is None, x)
 b1 = [row('03/06', 'RENT', '-100.00')] + [row('03/13', 'PAYROLL ACME', '187.46')]
 for t in ('EXAMPLE BANK', 'EXAMPLE CHECKING', 'EXAMPLE BANK VISA DEBIT CARD ACCOUNT'):
@@ -179,7 +179,7 @@ x = way('EXAMPLE BANK', [row('03/06', 'PAYMENT RECEIVED FROM J DOE', '187.46'), 
 x = way('ACME CARDS LTD', [row('03/06', 'RENT', '-100.00'), row('03/13', 'CUSTOMER PAYMENT', '187.46')]); ok('a customer called Cards', x == ('bank', True, [-100, 187.46]), x)
 x = way('VISA DEBIT CARD Card Number: 1234', [row('03/06', 'CAFE', '-20.00'), row('03/13', 'TRANSFER', '100.00')], cl='180.00'); ok('a debit card', x == ('bank', True, [-20, 100]), x)
 x = way('Everyday Checking', ['Card Purchases', row('03/06', 'CAFE', '-5.00'), row('03/13', 'VISA PAYMENT THANK YOU', '-15.00')], cl='80.00'); ok('checking that pays a card', x == ('bank', True, [-5, -15]), x)
-x = way('PLATINUM VISA', ['Cash Withdrawals 0.00', row('03/06', 'CAFE', '30.00'), row('03/13', 'SHOP', '50.00')], cl='180.00'); ok('a card with a line for cash withdrawals', x == ('credit card', True, [-30, -50]), x)
+x = way('PLATINUM VISA', ['Cash Withdrawals 0.00', row('03/06', 'CAFE', '30.00'), row('03/13', 'SHOP', '50.00')], cl='180.00'); ok('a card with a line for cash withdrawals', x[1:] == (None, [30, 50]), x)
 x = way('EXAMPLE VISA', [row('03/06', 'CREDIT CARD PAYMENT THANK YOU', '-100.00')] + buys); ok('credit card payment on the card itself', x == card, x)
 r = parse(['Checking', yj, 'Opening Balance 100.00', HD[:3], 'Pending transactions', 'No pending transactions', 'Posted transactions (2)', row('03/01', 'CAFE', '-5.00'), row('03/09', 'PAYROLL', '200.00'), 'Closing Balance 295.00'])
 ok('no pending transactions: every row goes in', b'CAFE' in e.import_files([('p.pdf', r)], 'ofx')[0][1] and not any(t.get('note') for t in r['transactions']), r['transactions'])
@@ -187,9 +187,9 @@ r = parse(['EXAMPLE VISA', yj, 'Previous Balance 500.00', 'New Balance 600.00', 
 x = e.import_files([('p.pdf', r)], 'ofx'); ok('a pending charge the new balance counts', tag('BALAMT', x[0][1]) == ['-600.00'] and tag('TRNAMT', x[0][1]) == ['100.00', '-200.00'], (tag('BALAMT', x[0][1]), r['transactions']))
 x = way('Your Checking Account', ['Purchases 0.00', row('03/06', 'CREDIT CARD PAYMENT THANK YOU', '-60.00')], cl='40.00'); ok('your checking account pays a card', x == ('bank', True, [-60]), x)
 x = way('VISA CHECK CARD STATEMENT', [row('03/06', 'MERCHANT REFUND', '60.00')], cl='160.00'); ok('a check card is a debit card', x == ('bank', True, [60]), x)
-x = way('Visa Platinum', [row('03/06', 'PAYMENT', '-50.00'), row('03/13', 'HOTEL DEPOSIT', '25.00')], cl='75.00'); ok('a hotel deposit on a card', x == ('credit card', True, [50, -25]), x)
+x = way('Visa Platinum', [row('03/06', 'PAYMENT', '-50.00'), row('03/13', 'HOTEL DEPOSIT', '25.00')], cl='75.00'); ok('a hotel deposit on a card', x[1:] == (None, [-50, 25]), x)
 r = parse(['Visa Platinum', yj, 'Previous Balance 100.00', HD, row('03/06', 'PAYMENT', '-50.00', '50.00'), row('03/13', 'CAFE', '25.00', '75.00')])
-ok('a card with a running balance and no closing line', [t['amount'] for t in r['transactions']] == [50, -25], r)
+ok('a card with a running balance and no closing line', r['summary']['reconciled'] is None, r)
 r = parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOLD', '-75.00'), 'Processed Transactions', row('03/09', 'DEPOSIT', '100.00'), row('03/10', 'ATM WITHDRAWAL', '-100.00'), 'Closing Balance 500.00'])
 ok('posted rows that cancel out', [bool(t.get('pending')) for t in r['transactions']] == [True, False, False] and r['summary']['reconciled'], r)
 x = way('Chequing Account', [row('03/06', 'VISA PAYMENT THANK YOU', '-60.00')], cl='40.00'); ok('a chequing account pays a card', x == ('bank', True, [-60]), x)
@@ -206,7 +206,7 @@ ok('sections after a pending list keep their direction', [(t['amount'], bool(t.g
 d1 = [row('03/06', 'ONLINE PAYMENT', '-20.00'), row('03/07', 'TRANSFER FROM J DOE', '100.00')]
 d3 = [row('03/06', 'ZELLE PAYMENT TO J DOE', '-20.00'), row('03/07', 'ZELLE PAYMENT FROM B DOE', '60.00'), row('03/07', 'ZELLE PAYMENT FROM A DOE', '40.00')]
 d4 = [row('03/06', 'ZELLE PAYMENT TO A SMITH THANK YOU', '-20.00'), row('03/07', 'TRANSFER FROM J DOE', '100.00')]
-x = way('Visa Platinum', [row('03/06', 'ACH PAYMENT', '-50.00'), row('03/07', 'CAFE', '25.00')], cl='75.00'); ok('an ACH payment on a card', x == ('credit card', True, [50, -25]), x)
+x = way('Visa Platinum', [row('03/06', 'ACH PAYMENT', '-50.00'), row('03/07', 'CAFE', '25.00')], cl='75.00'); ok('an ACH payment on a card', x[1:] == (None, [-50, 25]), x)
 for d in (d1, d3, d4):
     r = parse(['Everyday Account', 'VISA Card ending 1234', yj, 'Previous Balance 100.00', 'New Balance 180.00', HD[:3]] + d); ok('payments and transfers on an account with a card', [t['amount'] for t in r['transactions']][:2] == [-20, float(d[1][2][1])] and r['summary']['reconciled'], r)
 hist = [HD[:3], row('03/01', 'CAFE', '-5.00'), row('03/02', 'PAYROLL', '60.00')]
@@ -219,7 +219,7 @@ for name in ('Everyday Account ending 5678', 'Everyday Account number: 12-3456 5
   for paid in ('INTEREST EARNED', 'INTEREST CREDIT', 'CREDIT INTEREST', 'INTEREST'):
     r = parse([name, 'VISA Card ending 1234', yj, 'Previous Balance 100.00', 'New Balance 80.00', HD[:3], row('03/06', 'ACH PAYMENT', '-20.50'), row('03/07', paid, '0.50')]); ok('an account with a card and interest: ' + name, [t['amount'] for t in r['transactions']] == [-20.5, .5], r)
 x = way('Visa Platinum', [row('03/06', 'ACH PAYMENT THANK YOU', '-50.00'), row('03/07', 'CAFE', '25.00')], cl='75.00'); ok('an ACH payment with thank you on a card', x == ('credit card', True, [50, -25]), x)
-x = way('Visa Platinum', [row('03/06', 'ACH PMT', '-50.00'), row('03/07', 'CAFE', '25.00')], cl='75.00'); ok('ACH PMT on a card', x == ('credit card', True, [50, -25]), x)
+x = way('Visa Platinum', [row('03/06', 'ACH PMT', '-50.00'), row('03/07', 'CAFE', '25.00')], cl='75.00'); ok('ACH PMT on a card', x[1:] == (None, [-50, 25]), x)
 x = way('Your Visa account ending 1234', [row('03/06', 'PAYMENT THANK YOU', '-50.00'), row('03/07', 'CAFE', '25.00')], cl='75.00'); ok('a card called an account', x == ('credit card', True, [50, -25]), x)
 for first in ('Premier Plus', 'My Account', 'Account ending 5678'):
     for card in ('VISA Card ending 1234', 'Card: VISA 1234'):
@@ -229,7 +229,7 @@ for first in ('Statement of Account', 'Business Select'):
     for card in ('VISA Card ending 1234', 'Purchases $0.00'):
         for bal in (0, 1):
             r = parse([first, 'Account Number 5678', card, yj, 'Previous Balance 100.00', 'New Balance 160.00', HD if bal else HD[:3], row('03/06', 'INCOMING WIRE', '20.00', '120.00' if bal else None), row('03/07', 'INCOMING WIRE', '40.00', '160.00' if bal else None)]); ok('only money in, on an account with a card', card[0] == 'P' and not bal or [t['amount'] for t in r['transactions']] == [20, 40], r)
-x = way('Visa Platinum', [row('03/06', 'ACH PMT', '-50.00'), row('03/07', 'PURCHASE INTEREST', '25.00')], cl='75.00'); ok('interest on purchases', x == ('credit card', True, [50, -25]), x)
+x = way('Visa Platinum', [row('03/06', 'ACH PMT', '-50.00'), row('03/07', 'PURCHASE INTEREST', '25.00')], cl='75.00'); ok('interest on purchases', x[1:] == (None, [-50, 25]), x)
 for h in ('New charges', 'Recent', 'Earlier this month', 'Last 30 days', 'March 2026', 'Statement period'):
     r = parse(['Card activity', yj, HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00'), h, row('03/10', 'SHOP', '-19.99'), 'Posted payments', row('03/09', 'PAYMENT', '300.00')])
     ok('rows under a line of their own are not left out: ' + h, not [t for t in r['transactions'] if t['description'] == 'SHOP' and t.get('pending')], r)
@@ -247,6 +247,12 @@ rest = [row('03/10', 'SHOP', '-19.99'), 'Posted payments', row('03/09', 'PAYMENT
 for pages in ([hold + [pd] + rest], [hold, [pd] + rest], [hold, [HD[:3]] + rest], [hold, rest]):
     r = b.parse_pages([page(x) for x in pages]); ok('a table on the same or the next page: no posted row is lost', [t for t in r['transactions'] if 'SHOP' in t['description'] and not t.get('pending')], r)
 r = parse(['Card activity', yj, 'Posted transactions', HD[:3], row('03/08', 'PENDING AUTHORIZATION REVERSAL', '200.00'), row('03/09', 'GROCERY', '-20.00')]); ok('a posted row whose text starts with pending', not any(t.get('pending') for t in r['transactions']), r)
+r = parse(['Visa', 'Cash Card', yj, 'Previous Balance 0.00', 'New Balance 100.00', HD[:3], row('03/06', 'INITIAL LOAD', '100.00')]); ok('a cash card', [t['amount'] for t in r['transactions']] == [100], r)
+for hd in ([(40, 'Date Posted'), (150, 'Description'), (-380, 'Amount')], HD[:3]):
+    for z in ('0', '$0.00', 'None', 'No items'):
+        for pages in ([['Card activity', yj, 'Pending transactions', z, hd] + rest], [['Card activity', yj, 'Pending transactions', z], [hd] + rest]):
+            r = b.parse_pages([page(x) for x in pages]); ok('an empty pending section: ' + z, [t for t in r['transactions'] if 'SHOP' in t['description'] and not t.get('pending')], r)
+r = parse(hold + ['Posted transactions', row('03/09', 'PAYMENT', '300.00')]); ok('a plain pending list is left out', [bool(t.get('pending')) for t in r['transactions']] == [True, False], r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])

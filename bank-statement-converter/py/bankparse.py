@@ -765,12 +765,8 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return False
     if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
         return None if title and prev and len(raises) > len(lowers) else False
-    # a card's name as the very first line, no number behind it: the statement is the card's own
-    own = bool(above) and bool(_CARD_NAME.search(above[0])) and not re.search(r'\d|\b(ending|debit|pre-?paid|gift|travel|currency|re-?load\w*|cash|money|pay(roll)?|wallet|balance|account|banking)\b', above[0], re.I) \
-        and not any(re.search(r'\b(pre-?paid|(re-?)?load\w*|top-?\s?up|gift|travel|currency|money|wallet|debit|spending)\b', x, re.I) for x in above)
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
-        # 'VISA Card ending 1234' under a bank's own heading may be the debit card of a bank account: then don't guess, and don't say it adds up
-        return True if prev and own else None
+        return None         # without 'thank you' it may as well be a payment made from an account that has a card: don't guess, don't say it adds up
     pays = any(_BANK_OUT.search(t['description']) or _PAID_CARD.search(t['description']) and _CARD_NAME.search(t['description']) for t in lowers)      # 'Credit card payment - thank you' stands on both ends of it
     named = any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) or any(re.match(r'\W*purchases?\b', x, re.I) for x in heads)
     maybe = any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above)      # 'ACME CARDS LTD' is a customer
@@ -782,8 +778,8 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return True if paid and title and both else None if named or both else False
     if _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', plain, flags=re.I)):
         return True if paid and named and both else None if paid and (named or both) or named and both and more else False
-    if paid and (named or both) or own and both and more:
-        return True
+    if paid and (named or both):
+        return None if any(_ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) for x in above) else True
     if named and both and more:
         return None if any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) else False
     return None if paid or not has_bal_col and (named or both and (maybe or more)) else False
@@ -984,7 +980,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     after_total = False     # after a section's 'Total ...' line, until the next dated row
     for pi, lines in enumerate(page_lines):
         prev_y = None; last_cont = None
-        pending_sec = 'doubt' if pending_sec and any(t.get('_held') for t in txs) else pending_sec      # a new page
+        pending_sec = 'doubt' if pending_sec else False      # a new page
         rows_ = _split_multi(lines, style)
         for li, l in enumerate(rows_):
             hr = _header_roles(l)
@@ -998,7 +994,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 if pending_sec:
                     # the pending table's own header, or the next table's: 'Posted Date  Description  Amount'
                     h = ' '.join(w.t for w in l).lower()
-                    if re.search(r'\bpost(ed|ing)?\s+(date|on)\b', h) or txs and txs[-1].get('_held') and txs[-1]['page'] == pi + 1:      # a new table on the same page
+                    if re.search(r'\bposted\b|\bpost(ing)?\s+date\b', h) or txs and txs[-1].get('_held') and txs[-1]['page'] == pi + 1:      # a new table on the same page
                         pending_sec = False; _list_ended(txs); cur = None
                     elif any(t.get('_held') for t in txs):
                         pending_sec = 'doubt'       # a table on the next page: the pending one goes on, or the posted one starts
@@ -1014,6 +1010,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     # notes printed right of the table are not part of the row
                     l = [w for w in l if w.x0 <= right_edge + 45]
                     text = ' '.join(w.t for w in l)
+            if pending_sec and not (_date_parts(l, 0) and re.search(r'[.,]\d\d\b(?![./]\d)', text)):
+                pending_sec = 'doubt'       # any line that isn't a dated row with its amount ('0', 'New charges', '03/01 - 03/31'): the rows under it may be posted ones
             if FOOTER.match(text.strip()):
                 continue
             if re.match(r'(ending\s+)?daily\s+balance\W*[\d.,]+\W*$', text, re.I):
@@ -1034,8 +1032,6 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                         _list_ended(txs)        # 'Credits $300.00' may just as well be a total under the last row
                     if _PEND_NONE.match(text):
                         continue        # any other heading may also say which way its rows go: 'Deposits and additions'
-                elif l and not (_date_parts(l, 0) and re.search(r'[.,]\d\d\b(?![./]\d)', text)):
-                    pending_sec = 'doubt'       # any line that isn't a dated row with its amount ('New charges', '03/01 - 03/31'): the rows under it may be posted ones
             if CHECK_SUMMARY.search(text):
                 check_summary = True; cur = None; continue
             if _DAILY_BAL.match(text) or _ITEMS_PAID.match(text):
