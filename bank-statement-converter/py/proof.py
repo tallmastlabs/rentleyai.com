@@ -461,12 +461,14 @@ class _Look:
 
     def _years_apart(self, full):
         """An account whose rows have no year, beside one that prints them: the other one's rows don't show its year unless they stand close."""
-        if not isinstance(self.sm.get('accounts'), list) or any(d['kind'] == 'year' for d in self.doubts):
+        if not isinstance(self.sm.get('accounts'), list):
             return
         lines = {(t.page, t.line) for t in self.spot.values()}
         for a in self.sm['accounts']:
             acc = a.get('account')
             mine = [i for i, t in self.spot.items() if self.tx[i].get('account') == acc and _iso(self.tx[i].get('date')) and self._when(t)]
+            if any(d['kind'] == 'year' and (d.get('account') in (None, acc) or set(mine) & set(d['rows'])) for d in self.doubts):
+                continue        # asked already; a question about another account's year says nothing about this one
             if not mine or any(y is not None for i in mine for _, y, _, _ in self._when(self.spot[i])):
                 continue
             inside = self._region(acc)
