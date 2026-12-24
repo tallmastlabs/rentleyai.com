@@ -148,9 +148,11 @@ r, x = out('t', visa('03/01/2026 to 03/31/2026', '100.00', [[(40, '03/05'), (110
 ok('a purchase that wraps onto PREPAID CARD', tag('TRNAMT', x[0][1]) == ['-15.00', '60.00'] and b'CREDITCARD' in x[0][1], tag('TRNAMT', x[0][1]))
 r, x = out('t', [yj, 'Opening Balance 500.00', HD[:3], row('01/03', 'WITHDRAWAL', '-100.00'), [(110, 'Credit Card Payment')], row('01/06', 'DEPOSIT', '100.00'), 'Closing Balance 500.00'])
 ok('Credit Card Payment under a row', tag('BALAMT', x[0][1]) == ['500.00'] and b'CREDITCARD' not in x[0][1], tag('BALAMT', x[0][1]))
-def zero(per, m): return parse(['Account Number 000000567890', 'Statement Period: ' + per, 'Beginning Balance 0.00', HD, row(m + '/03', 'DEPOSIT', '50.00', '50.00'), row(m + '/09', 'RENT', '-50.00', '0.00'), 'Ending Balance 0.00'])
+def zero(per, m, name='Everyday Checking'): return parse([name, 'Account Number 000000567890', 'Statement Period: ' + per, 'Beginning Balance 0.00', HD, row(m + '/03', 'DEPOSIT', '50.00', '50.00'), row(m + '/09', 'RENT', '-50.00', '0.00'), 'Ending Balance 0.00'])
 zs = [('mar.pdf', zero('03/01/2026 to 03/31/2026', '03')), ('apr.pdf', zero('04/01/2026 to 04/30/2026', '04'))]
 ok('months that close and open at zero', len(e.import_files(zs, 'ofx')) == 1, [n for n, _ in e.import_files(zs, 'ofx')])
+zs = [('mar.pdf', zero('03/01/2026 to 03/31/2026', '03')), ('apr.pdf', zero('04/01/2026 to 04/30/2026', '04', 'Reserve Savings'))]
+ok('one member number, two accounts at zero', len(e.import_files(zs, 'ofx')) == 2, [n for n, _ in e.import_files(zs, 'ofx')])
 r, x = out('t', [yj, 'Opening Balance £100.00', HD, row('01/03', 'PARIS CAFE', '-5.00', '95.00'), [(110, 'Currency: EUR')], row('01/06', 'SHOP', '-15.00', '80.00'), 'Closing Balance £80.00'])
 r2, x2 = out('t', ['Account Currency: GBP', yj, 'Opening Balance 100.00', HD, row('01/03', 'PARIS CAFE', '-5.00', '95.00'), [(110, 'Currency: EUR')], row('01/06', 'SHOP', '-15.00', '80.00'), 'Closing Balance 80.00'])
 ok('Currency: EUR under a purchase', tag('CURDEF', x[0][1]) == tag('CURDEF', x2[0][1]) == ['GBP'], (tag('CURDEF', x[0][1]), tag('CURDEF', x2[0][1])))

@@ -42,6 +42,14 @@ def _day(d):
     return dt.date.fromisoformat(d) if d else None
 
 
+def _names_differ(a, b):
+    """'checking 70' and 'savings 1', as py/bankparse.py names two accounts of one member. A number is only compared with a number and a word with a word."""
+    if not a or not b:
+        return False
+    (na, wa), (nb, wb) = (((re.search(r'\d+', x) or [None])[0], re.sub(r'\W*\d+', '', x)) for x in (a, b))
+    return bool(na and nb and na != nb or wa and wb and wa != wb)
+
+
 def by_account(files):
     """One entry per account: [{'file', 'names', 'txs', 'summary', 'card', 'part'}]. Accounts in one PDF stay apart.
     Files are joined only when they are months of the same account: one file's closing balance is the next one's opening balance. When that can't be seen, they stay apart."""
@@ -72,6 +80,8 @@ def by_account(files):
                 continue
             if a.get('accountCheck') and b.get('accountCheck') and a['accountCheck'] != b['accountCheck']:
                 continue        # the same last four digits, but another number
+            if _names_differ(a.get('accountName'), b.get('accountName')):
+                continue        # 'Everyday Checking - Share 70' and 'Reserve Savings - Share 01' of one member
             if not (a.get('lastDate') and b.get('firstDate')):
                 continue
             gap = (_day(b['firstDate']) - _day(a['lastDate'])).days
@@ -79,7 +89,7 @@ def by_account(files):
             chain = a.get('closingBalance') is not None and b.get('openingBalance') is not None and abs(a['closingBalance'] - b['openingBalance']) < 0.006 and -3 <= gap <= 62
             # members of a credit union can have one number for several accounts, so the number alone proves nothing: the balances must follow on.
             # Two accounts can both stand at zero: that alone proves nothing either
-            if (chain and (abs(a['closingBalance']) > 0.005 or na and na == nb) and not (na and nb and na != nb)):
+            if (chain and (abs(a['closingBalance']) > 0.005 or na and na == nb and a.get('accountName') and a['accountName'] == b.get('accountName')) and not (na and nb and na != nb)):
                 best = g
                 if chain:
                     break
@@ -87,7 +97,7 @@ def by_account(files):
             a = best['summary']
             best['names'] += [n for n in u['names'] if n not in best['names']]; best['txs'] += u['txs']
             best['summary'] = {**a, 'lastDate': max(a['lastDate'], b.get('lastDate') or ''), 'closingBalance': b.get('closingBalance'),
-                               'accountEnding': a.get('accountEnding') or b.get('accountEnding'), 'accountCheck': a.get('accountCheck') or b.get('accountCheck')}
+                               'accountEnding': a.get('accountEnding') or b.get('accountEnding'), 'accountCheck': a.get('accountCheck') or b.get('accountCheck'), 'accountName': a.get('accountName') or b.get('accountName')}
         else:
             out.append(u)
     order = {n: i for i, (n, _) in enumerate(files)}
