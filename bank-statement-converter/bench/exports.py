@@ -266,12 +266,21 @@ r = parse(['Statement of Account', yj, 'Previous Balance 100.00', 'New Balance 7
 auto = [row('03/04', 'AUTOPAY PAYMENT', '-80.00'), row('03/09', 'BOOK SHOP', '60.00'), row('03/31', 'LATE FEE', '29.00')]
 def total(name, words, rows, op, cl): return parse([name, yj, 'Account ending 2222', 'Previous Balance ' + op] + words + ['New Balance ' + cl, HD[:3]] + rows)
 for name in ('EXAMPLE REWARDS CARD', 'EXAMPLE', 'EXAMPLE VISA CARD'):
-    for words in (['Purchases +$60.00'], ['Payments and Credits -$80.00', 'Purchases $60.00', 'Fees $29.00'], ['Payments -$80.00', 'Purchases and Fees $89.00', 'Purchases 60.00']):
+    r = total(name, ['Purchases +$60.00'], auto, '80.00', '89.00'); ok('only the purchases total: no claim', not r['summary']['reconciled'], r)
+    for words in (['Payments and Credits -$80.00', 'Purchases $60.00', 'Fees $29.00'], ['Payments -$80.00', 'Purchases 60.00', 'Fees 29.00', 'Interest 0.00']):
         r = total(name, words, auto, '80.00', '89.00'); ok('a printed total for purchases proves a card: ' + name, [t['amount'] for t in r['transactions']] == [80, -60, -29] and r['summary']['reconciled'], r)
 for words, rows, cl in ((['Purchases $60.00'], [row('03/04', 'CAFE', '-60.00'), row('03/09', 'J DOE', '40.00')], '80.00'), (['Purchases $60.00'], [row('03/04', 'CAFE', '-60.00'), row('03/09', 'J DOE', '60.00'), row('03/10', 'BILL', '-5.00')], '95.00'),
                         (['Purchases $60.00'], [row('03/04', 'CAFE', '-25.00'), row('03/05', 'SHOP', '-35.00'), row('03/06', 'RENT', '-10.00'), row('03/09', 'J DOE', '60.00')], '90.00')):
     r = total('EXAMPLE BUSINESS', words, rows, '100.00', cl); ok('purchases that lower the balance are not a card\'s', r['summary']['reconciled'] is not True or [t['amount'] < 0 for t in r['transactions']] == [x[2][1][0] == '-' for x in rows], r)
 r = parse(['EXAMPLE VISA CARD', yj, HD[:3], row('03/04', 'PAYMENT RECEIVED THANK YOU', '-300.00'), row('03/09', 'BOOK SHOP', '45.10')]); ok('a card without balances asks for a look', 'purchases' in (r['summary'].get('reconcileNote') or '') and r['summary']['reconciled'] is None, r)
+for words, rows, cl in ((['Purchases +24.99'], [row('03/04', 'REFUND SHOP', '24.99'), row('03/09', 'CAFE', '-5.00')], '119.99'), (['Payments -5.00', 'Purchases +24.99'], [row('03/04', 'REFUND SHOP', '24.99'), row('03/09', 'CAFE', '-5.00')], '119.99'),
+                        (['Purchases 100.00'], [row('03/04', 'J DOE', '100.00 CR'), row('03/09', 'CAFE', '2.00 DR'), row('03/10', 'SHOP', '98.00 DR')], '100.00')):
+    r = total('EXAMPLE BUSINESS', words, rows, '100.00', cl); ok('a refund, and marked amounts, are not turned', r['summary']['reconciled'] is not True or [t['amount'] > 0 for t in r['transactions']] == [True] + [False] * (len(rows) - 1), r)
+r = total('EXAMPLE REWARDS CARD', ['Purchases 60.00', 'Fees 29.00'], [row('03/04', 'AUTOPAY', '-60.00')] + auto[1:], '80.00', '109.00'); ok('AUTOPAY, and a payment as large as the purchases', not (r['summary']['reconciled'] and r['transactions'][0]['amount'] < 0), r)
+for name, words, rows, cl, want in (('EXAMPLE BUSINESS', [(40, 'Purchases'), (-300, '+24.99')], [row('03/04', 'REFUND SHOP', '24.99'), row('03/09', 'CAFE', '-5.00')], '119.99', [24.99, -5]),
+                                    ('Travel Money Card', [(40, 'Purchases'), (-300, '+24.99')], [row('03/04', 'J DOE', '24.99'), row('03/09', 'CAFE', '-5.00')], '119.99', [24.99, -5]),
+                                    ('EXAMPLE BUSINESS', [(40, 'Purchases'), (-300, '100.00')], [row('03/04', 'J DOE', '100.00 CR'), row('03/09', 'CAFE', '2.00 DR'), row('03/10', 'SHOP', '98.00 DR')], '100.00', [100, -2, -98])):
+    r = parse([name, yj, 'Previous Balance 100.00', 'New Balance ' + cl, HD[:3]] + rows + [words]); ok('the total printed below the rows: ' + name, [t['amount'] for t in r['transactions']][:len(want)] == want, r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])

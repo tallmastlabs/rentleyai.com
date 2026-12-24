@@ -724,7 +724,7 @@ _PAID_CARD = re.compile(r'payment.*thank\s*you|thank\s*you.*payment|payment\s+re
 _OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?card)\s+debit|(check|cheque|atm)\s*card|savings|che(cking|quing|que\s+account)|current\s+account)\b', re.I)
 _PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay from your checking account' stands on cards too
 
-_PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic|ach)\W+)?(payment|pa?y?mt)\W*$', re.I)
+_PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic|ach)\W+)?(payment|pa?y?mt)\W*$|^\W*auto\W?pay\W*$', re.I)
 _WAGES = re.compile(r'direct\s+dep|\b(re-?load|top-?\s?up|incoming|money\s+(added|in|received)|(funds?|cash)\s+(added|loaded|received)|(card|travel|wallet)\s+load(ed)?)\b|^\W*(funds?\s+)?(load|added)\b|\binterest\s+(earned|paid|credit(ed)?|income)\b|\bcredit\s+interest\b|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
 
 _CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust', re.I)
@@ -732,6 +732,19 @@ _CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\b
 _ACCOUNT_LINE = re.compile(r"\b(?!(cards?|credit|your|this|my|the|an?|new|statement|of|for|to|and|on|in|with|by|per|from|or|member|cardmember|cardholder|customer|loyalty|rewards?|closing|open|online|charge)\b)[a-z][a-z'&-]+\s+(account|acct|a/c)\b", re.I)
 _INTEREST_IN = re.compile(r'^(?!.*\b(charg|purchas|cash|advance|fee|balance|transfer)).*\binterest\b', re.I)
 _TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b|\b(payment|sent|received)\s+(to|from)\b|\b(zelle|venmo|e-?transfer|ach(?!\s+(payment|pmt))|bill\s*pay)\b', re.I)
+
+
+def _summary_adds_purchases(opening, closing, heads):
+    """'Previous Balance 80, Payments -80, Purchases +60, Fees +29, New Balance 89': the printed summary itself adds the
+    purchases to the balance and takes the payments off, which no bank account does."""
+    got = {}
+    for x in heads:
+        m = re.match(r'\W*(?:total\s+)?(?:new\s+)?(payments?|purchases|fees|interest|cash\s+advances|balance\s+transfers|other\s+credits)\b\D*(\d[\d,]*\.\d\d)\W*$', x, re.I)
+        if m:
+            got.setdefault(re.sub(r's$', '', m.group(1).lower()), round(float(m.group(2).replace(',', '')) * 100))
+    if not got.get('payment') or not got.get('purchase'):
+        return False
+    return abs(round(opening * 100) + sum(-v if k in ('payment', 'other credit') else v for k, v in got.items()) - round(closing * 100)) < 1
 
 
 def _purchases_raise(lowers, raises, heads):
@@ -785,8 +798,9 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if not paid and (any(moved(t) for t in rows) or any(_ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) for x in above)
                      or any(_INTEREST_IN.search(t['description']) for t in rows)):
         return False
-    if _purchases_raise(lowers, raises, heads):
-        return True
+    if not refunds and all(t.get('_mark') != 'DR' for t in rows) and _purchases_raise(lowers, raises, heads):
+        own = any(re.search(r'\b(pre-?paid|travel|money|currency|gift|re-?load\w*|cash)\b', x, re.I) for x in above)
+        return True if not own and _summary_adds_purchases(opening, closing, heads) else None
     if not paid and any(not _CARD_CREDIT.search(t['description']) and not _PLAIN_PAY.match(t['description']) and not _PAYS_CARD.search(t['description']) for t in lowers):
         return None if title and prev and len(raises) > len(lowers) else False
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
