@@ -145,11 +145,12 @@ function show(name, text, sample) {
   const p = parseCsv(text);
   if (p.openLine) { msg.textContent = `A quote mark opened on line ${p.openLine} never closes, so the rest of the file can't be read safely. Fix that line and drop the file again.`; return; }
   if (!p.rows.length) { msg.textContent = 'I found no rows under a heading line in that file.'; return; }
+  if (p.head.length > 16384) { msg.textContent = 'That file has more columns than one Excel sheet can hold (16,384).'; return; }
   if (p.rows.length > 1048575) { msg.textContent = 'That file has more rows than one Excel sheet can hold (1,048,576).'; return; }
   const k = check(p); cur = { name, p, k };
   const t = k.n.zero + k.n.long + k.n.sci;
   const parts = [k.n.zero && some(k.n.zero, 'value that starts with a zero', 'values that start with a zero'), k.n.long && some(k.n.long, 'number of 16 digits or more', 'numbers of 16 digits or more'), k.n.sci && some(k.n.sci, 'code that looks like 1E5', 'codes that look like 1E5')].filter(Boolean);
-  $('#say').textContent = t ? `${sample ? 'In this example, ' : ''}${t === 1 ? '1 value' : `${t.toLocaleString('en-US')} values`} would have changed. All kept.` : 'Nothing in this file was at risk. It opens fine either way.';
+  $('#say').textContent = t ? `${sample ? 'In this example, ' : ''}${t === 1 ? '1 value' : `${t.toLocaleString('en-US')} values`} would have changed. All kept.` : 'No lost zeros, 16-digit numbers or 1E5 codes to rescue here. Values like 3-4 or MARCH1, which Excel can turn into dates, are kept as typed too.';
   $('#why').textContent = parts.join(', ');
   const tb = $('#tab'); tb.textContent = '';
   const tr = document.createElement('tr'); p.head.forEach((h) => { const e = document.createElement('th'); e.textContent = h; tr.append(e); }); tb.append(tr);
