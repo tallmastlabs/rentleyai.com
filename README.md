@@ -6,7 +6,7 @@ It is a plain static site: HTML, CSS and JavaScript files served as they are.
 
 ## Worth reading
 
-**A Twitch chat game that runs as one page in an OBS browser source**, with no separate bot account, chat relay or OBS plugin.
+**A Twitch chat game that runs as one page in an OBS browser source**, with no separate bot account, chat relay or additional OBS plugin to install.
 
 - [`raccoon-live/widget.js`](raccoon-live/widget.js) is the game, unminified.
 - [`brb-live/live.js`](brb-live/live.js) signs in to Twitch from a plain page with the device code flow and reads chat over a WebSocket.
