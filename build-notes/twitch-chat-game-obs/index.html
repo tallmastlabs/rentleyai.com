@@ -81,8 +81,8 @@ if (name === 'catch' &amp;&amp; lost &amp;&amp; i === lost.lane &amp;&amp; t &gt
 <h2>The rest of the machine</h2>
 <p>The whole game is three files, with no framework and no build step:</p>
 <table><tr><th>File</th><th>Size</th><th>Job</th></tr>
-<tr><td><code>index.html</code></td><td>13 KB</td><td>In a browser: the instructions and a playable demo. In OBS: an empty 1920 by 1080 stage.</td></tr>
-<tr><td><code>live.js</code></td><td>9 KB, 112 lines</td><td>Signs in to Twitch, reads chat, listens to OBS.</td></tr>
+<tr><td><code>index.html</code></td><td>15 KB</td><td>In a browser: the instructions and a playable demo. In OBS: an empty 1920 by 1080 stage.</td></tr>
+<tr><td><code>live.js</code></td><td>12 KB, 112 lines</td><td>Signs in to Twitch, reads chat, listens to OBS.</td></tr>
 <tr><td><code>widget.js</code></td><td>85 KB, 1,727 lines</td><td>The game: rules, drawing, sound, scores.</td></tr></table>
 <figure class="wide"><svg viewBox="0 0 720 190" role="img" aria-label="Diagram. Twitch's sign-in service and Twitch's chat socket both talk to live.js. OBS sends streaming and visibility events to live.js. live.js passes chat to widget.js as browser events, and widget.js draws on one canvas.">
 <rect class="box" x="10" y="14" width="170" height="40" rx="6"/><text x="95" y="31" text-anchor="middle">id.twitch.tv</text><text class="m" x="95" y="46" text-anchor="middle">device code, tokens</text>
@@ -119,7 +119,7 @@ const p = await post('token', {
   scopes: 'chat:read', device_code: d.device_code, grant_type: GRANT
 });
 if (p.ok) put(keep(p.j));                    // tokens go into localStorage</code></pre>
-<p>There is no secret anywhere, and the token never leaves the browser source. The only thing the page reports to us is a counter tick that some stream connected, not which one. With the token, chat is one WebSocket and four lines:</p>
+<p>There is no secret anywhere, and the token never leaves the browser source. Inside OBS, the only thing the page reports to us is a counter tick that some stream connected, not which one. With the token, chat is one WebSocket and four lines:</p>
 <pre><code>const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
 ws.onopen = () => {
   ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
@@ -180,7 +180,7 @@ for (const p of poses) sprites[p] = Array.from({ length: 8 }, (_, i) =&gt; racco
 <h2>5. OBS is the runtime, so use what it gives you</h2>
 <ul>
 <li><b>Install by dragging a link.</b> OBS turns a web link dropped on its preview into a browser source. In <a href="https://github.com/obsproject/obs-studio/blob/master/frontend/widgets/OBSBasic_Dropfiles.cpp"><code>OBSBasic_Dropfiles.cpp</code></a> it reads <code>layer-name</code>, <code>layer-width</code> and <code>layer-height</code> from the link's query, removes them, and otherwise sizes the source to the canvas. So the install button on the page is an ordinary link ending in <code>?obs&amp;volume=20&amp;layer-name=Chat%20Stole%20My%20BRB</code>.</li>
-<li><b>Off screen means off.</b> OBS fires <code>obsSourceVisibleChanged</code> and <code>obsSourceActiveChanged</code>. Chat is ignored while nobody can see the game, and after 20 seconds or more off screen the next break starts with a whole sign.</li>
+<li><b>Off screen means off.</b> OBS fires <code>obsSourceVisibleChanged</code> and <code>obsSourceActiveChanged</code>. Chat is ignored while the source isn't showing anywhere in OBS, and after 20 seconds or more off screen the next break starts with a whole sign.</li>
 <li><b>Never count frames.</b> Every frame is <code>render(now())</code>, and the state is brought up to the clock before each chat message is applied. The game's rules stay the same at 60 frames a second and at the 18 to 27 our software-rendered test OBS managed.</li>
 <li><b>Say so when the box is wrong.</b> Pasted into a default 290 by 180 widget box, the game draws "This box is too small. Width 1920. Height 1080." instead of a sliver of sky.</li>
 </ul>
