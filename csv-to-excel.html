@@ -27,6 +27,7 @@ h3{font-size:1rem;margin:20px 0 6px}.cta{border:1px solid var(--acc);border-radi
 <pre style="overflow-x:auto;font-size:.85rem;background:#0001;padding:10px;border-radius:8px">SKU,Order ID,Part,Size,Gene,ZIP,Price,Phone
 00123,1234567890123456789,1E5,3-4,MARCH1,02139,19.90,+1 555 0100</pre>
 <h2>The quick way: free, in your browser</h2>
+<p>One file and nothing else to do? <a href="/zeros/">Drop it here</a> and save it as Excel.</p>
 <p>Drop the CSV on the <a href="/csv-merge-dedupe/" data-goatcounter-click="xlsx-guide-free-tool">free converter</a> (or paste it), press Merge and click <b>Excel (.xlsx)</b>. Or <a href="/csv-merge-dedupe/?sample=excelsafe" data-goatcounter-click="xlsx-guide-try-sample">open it with this file</a>. The .xlsx it wrote, read back with Python's openpyxl:</p>
 <pre style="overflow-x:auto;font-size:.85rem;background:#0001;padding:10px;border-radius:8px">(&#x27;00123&#x27;, &#x27;1234567890123456789&#x27;, &#x27;1E5&#x27;, &#x27;3-4&#x27;, &#x27;MARCH1&#x27;, &#x27;02139&#x27;, 19.9, &#x27;+1 555 0100&#x27;)</pre>
 <p>Values that Excel would change are stored as text cells, so they stay exactly as written. Plain numbers like the price stay numbers you can sum. Excel shows them without trailing zeros (19.9) unless you format the column. The header row is bold and frozen. It works on several files at once too, merging them and removing duplicates first. Nothing is uploaded.</p>
