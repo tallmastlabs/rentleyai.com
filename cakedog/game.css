@@ -40,6 +40,7 @@ body[data-st=title] #hud,body[data-st=photo] #hud{opacity:0}
 /* put a friend in the photo */
 #more{display:flex;gap:4px 18px;align-items:center;justify-content:center}#more button{white-space:nowrap;padding:4px 2px}
 #who{flex:none;min-height:44px;font-size:17px;border:0;box-shadow:none;background:none;color:#ffd23f;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:389px){#more{gap:0 8px}#who,#again{font-size:15px}}@media (max-width:339px){#who,#again{font-size:14px}} /* both buttons inside the edge on narrow phones */
 body[data-st=photo] #by{display:none}#card{padding-bottom:calc(62px + env(safe-area-inset-bottom))}#shot{max-height:calc(100dvh - 332px)}
 @media (orientation:landscape) and (max-height:560px){#card{display:grid;grid-template-columns:auto minmax(0,44vw);grid-template-rows:1fr repeat(5,auto) 1fr;justify-content:center;justify-items:center;gap:8px 24px;padding:8px 14px}#shot{grid-column:1;grid-row:1/-1;max-height:calc(100dvh - 20px);align-self:center}#card>:not(#shot){grid-column:2}#verdict{grid-row:2}#facts{grid-row:3}#goals{grid-row:4}#card .row{grid-row:5}#more{grid-row:6}#other{min-height:36px}#friend{padding-top:10px;gap:7px}#friend .row button{min-height:46px}#nm{height:46px}#nmsg{min-height:0}}
 @media (orientation:landscape) and (max-height:359px){#other{display:none}} /* no room: it would sit on Put a friend in this photo */
