@@ -33,6 +33,8 @@ h2{font-size:clamp(28px,8vw,38px);line-height:1.05;overflow-wrap:anywhere}#card 
 footer{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px max(4px,env(safe-area-inset-bottom));font-size:14px;color:#5a1c4d;pointer-events:none}footer a{color:inherit}footer a,footer button{pointer-events:auto}
 #mute{min-height:44px;border:0;background:none;color:inherit;font-weight:700;padding:0 4px}
 :focus-visible{outline:3px solid #ffb02e;outline-offset:2px}
-@media(max-height:520px){#top{padding-top:8px}h1{font-size:26px;max-width:none}#own{display:flex;gap:10px;max-width:760px;align-items:center;margin-top:8px}.in{flex:1 0 300px}#chips{margin:0;flex-wrap:nowrap}#hint{font-size:22px}}
+#card.wait{pointer-events:none}
+@media(max-height:520px) and (min-width:560px){#top{padding-top:8px}h1{font-size:26px;max-width:none}#own{display:flex;gap:10px;max-width:760px;align-items:center;margin-top:8px}.in{flex:1 0 300px}#chips{margin:0;flex-wrap:nowrap}#hint{font-size:22px}}
 @media(max-width:350px){#chips button:nth-child(n+4){display:none}}
 @media(prefers-reduced-motion:reduce){#hint,#card{animation:none}}
+@media(max-height:520px) and (max-width:559px){h1{font-size:24px;max-width:none}#sub{font-size:15px;margin-top:4px}#own{margin-top:8px}#chips{display:none}#hint{font-size:22px}}
