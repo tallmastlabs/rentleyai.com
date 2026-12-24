@@ -66,6 +66,17 @@ export function row(x, n, t, notes = '', plain = false) {
 }
 export const HEAD = '<tr><th>Date</th><th>Description</th><th class="n">Money out</th><th class="n">Money in</th><th class="n">Balance</th><th></th></tr>';
 
+const COMMON = ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'NZD', 'INR', 'CHF', 'SGD', 'HKD', 'ZAR'];
+const RARE = 'AED ARS BDT BGN BHD BRL CLP CNY COP CRC CZK DKK DOP EGP FJD GEL GHS HUF IDR ILS ISK JMD JOD JPY KES KRW KWD KZT LBP LKR MAD MOP MUR MXN MYR NGN NOK NPR OMR PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SEK THB TND TRY TTD TWD TZS UAH UGX UYU VND XAF XCD XOF XPF ZMW'.split(' ');
+
+/** An OFX file has to name a currency. Asks for each account whose currency the statement doesn't show. Returns true when it asked. */
+export function askMoney(x) {
+  const s = x.r.summary, some = (s.accounts || []).some((a) => a.currency), several = s.sectionKind === 'accounts' && (s.accounts || []).length > 1;
+  const need = several ? s.accounts.filter((a) => !a.currency && (some || !s.currency) && x.r.transactions.some((t) => t.account === a.account)).map((a) => a.account) : s.currency ? [] : [undefined];
+  for (const account of need) if (!x.extra.some((d) => d.kind === 'money' && d.account === account)) x.extra.push({ kind: 'money', account, rows: [], page: null, read: null, named: [], text: "The statement doesn't say it." });
+  return need.length > 0;
+}
+
 /** The questions of a file, above its table. */
 export function questions(x, n) {
   const todo = open(x), out = [];
@@ -94,8 +105,8 @@ export function questions(x, n) {
       box(d, `<b>Is "${esc(r && r.description)}" for ${cash(Math.abs(r ? r.amount : 0))} money in or money out?</b> ${esc(d.text)} Your answer sets all ${own.length} rows.`, btn(n, r && r.amount > 0 ? 'ok' : 'swap', k, 'Money in'), btn(n, r && r.amount > 0 ? 'swap' : 'ok', k, 'Money out'));
     } else if (d.kind === 'missed') box(d, `<b>Is this line of page ${d.page} a transaction?</b> "${esc(d.line)}"`, btn(n, 'missing', k, 'Yes, add it'), btn(n, 'ok', k, "No, it isn't one"));
     else if (d.kind === 'money') {
-      const first = [d.read, ...d.named], all = [...first, ...['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'NZD', 'INR', 'CHF', 'SGD', 'HKD', 'ZAR'].filter((c) => !first.includes(c))];
-      box(d, `<b>Which currency is ${d.account ? `account ${esc(d.account)}` : 'this account'} in?</b> ${esc(d.text)} It is written into the OFX file.`, ...all.map((c, i) => btn(n, 'money', `${k}^${c}`, c, i >= first.length)));
+      const first = [d.read, ...d.named].filter(Boolean), all = [...first, ...COMMON.filter((c) => !first.includes(c))], rest = RARE.filter((c) => !all.includes(c));
+      box(d, `<b>Which currency is ${d.account ? `account ${esc(d.account)}` : 'this account'} in?</b> ${esc(d.text)} It is written into the OFX file.`, ...all.map((c, i) => btn(n, 'money', `${k}^${c}`, c, i >= first.length)), `<details><summary>Another currency</summary><p>${rest.map((c) => btn(n, 'money', `${k}^${c}`, c, true)).join('')}</p></details>`);
     } else if (d.kind === 'account') box(d, `<b>Do all these rows belong to one account?</b> ${esc(d.text)} If they don't, split the PDF and convert each account on its own.`, btn(n, 'ok', k, 'Yes, one account'));
     else if (d.kind !== 'compare' && d.kind !== 'sum') box(d, `<b>${esc(d.text)}</b>`, btn(n, 'ok', k, 'It is right'));
   }
@@ -186,7 +197,7 @@ export function act(x, what, id) {
     const code = id.slice(id.lastIndexOf('^') + 1), a = hit.account != null && (x.r.summary.accounts || []).find((q) => q.account === hit.account);
     // accounts without a currency of their own took the file's: they keep it, written out
     if (a) { x.r.summary.accounts.forEach((q) => { if (!q.currency && !x.r.summary.accounts.some((o) => o.currency) && x.r.summary.currency) q.currency = x.r.summary.currency; }); a.currency = code; } else x.r.summary.currency = code;
-    x.money = [...(x.money || []), hit.account ?? 0];
+    x.money = [...(x.money || []), hit.account ?? 0]; x.extra = x.extra.filter((d) => d !== hit);
     return done('money');
   }
   if (what === 'year') { const y = +id.slice(id.lastIndexOf('^') + 1), own = rowsOf(x, hit); for (const f of ['date', 'dateOther']) { const by = y - yearOf(own, f); own.forEach((r) => { if (r[f] && !r.dayByHand) r[f] = inYear(r[f], by); }); } x.year = true; return done('year'); }

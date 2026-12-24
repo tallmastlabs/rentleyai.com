@@ -539,6 +539,10 @@ async function download(fmt) {
   // once more on the rows exactly as they are about to be saved
   results.forEach((x) => { if (!x.error && !x.out && !asking(x) && !x.checking && x.r.transactions.length && x.edit == null) look(x); });
   if (results.some(held)) { render(); return; }
+  if (fmt === 'ofx' && results.filter((x) => !x.out && !x.error && x.r.transactions.length).map(review.askMoney).some(Boolean)) {
+    render(); status('An OFX file has to say which currency it is in, and the statement does not show it. Answer the question above the rows, then save again.');
+    return;
+  }
   const ok = results.filter((x) => !x.out && x.r.transactions.length);
   if (!ok.length) return;
   const base = ok.length === 1 ? ok[0].name.replace(/\.[^.]+$/, '') : 'statements';

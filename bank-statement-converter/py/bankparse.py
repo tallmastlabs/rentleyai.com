@@ -546,7 +546,7 @@ def _drop_callouts(words):
 
 _DUE_BOX = re.compile(r'\bpayment\s+due\b.*\b(past\s+due|minimum|new\s+balance)\b|\b(new\s+balance|minimum)\b.*\bpayment\s+due\b|\bdue\s+date\b.*\bminimum\b', re.I)
 _MID_HEAD = re.compile(r'(fees|interest)(\s+charge[sd]?)?|transactions|payments\s+and\s+(other\s+)?credits|purchases(\s+and\s+(other\s+)?(adjustments|charges|debits))?|(cash\s+advances|balance\s+transfers)', re.I)
-_MADE_SECOND = re.compile(r'\W*(post(ing|ed)?(\s+date)?|(date|day)\s+(posted|processed|entered|booked|settled|cleared|of\s+posting)|(booking|process(ing|ed)?|settle(ment|d)?|entry|clearing)\s+date|received\s+by\s+us)\s+(purchase\s+date|date\s+of\s+purchase|date\s+of\s+trans|tran(s(action)?)?\.?(\s*date)?\b|txn)(?!.*\d)', re.I)
+_MADE_SECOND = re.compile(r'\W*(post(ing|ed)?(\s+(date|dt\.?))?|(date|day)\s+(posted|processed|entered|booked|settled|cleared|of\s+posting)|(booking|process(ing|ed)?|settle(ment|d)?|entry|clearing)\s+(date|dt\.?)|received\s+by\s+us)\s+((purchase|sale)\s+(date|dt)\b|date\s+of\s+purchase|date\s+of\s+trans|tran(s(action)?)?\.?(\s*date)?\b|txn)(?!.*\d)', re.I)
 _NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|changes)\b|\bnotice\s+of\s+(changes|amendment)', re.I)
 
 
@@ -1487,7 +1487,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                     continue
                 if dp and not monies and len(l) > dp[3] + 1 and re.match(r'(to|through|thru|until|-|–|—)$', l[dp[3]].t, re.I) and _date_parts(l, dp[3] + 1):
                     cur = None; continue        # '01 Feb 2025 to 28 Feb 2025': the period, not a row
-                if dp and dp[4] in ('mond', 'dmon') and dp[2] is None and date_col is not None and desc_x is not None and txs \
+                if dp and (dp[4] in ('mond', 'dmon') and dp[2] is None or not monies) and date_col is not None and desc_x is not None and txs \
                         and date_col + 25 < desc_x and l[0].x0 >= desc_x - 3 and any(c[0] == 'desc' for c in cols):
                     dp = None       # starts in the description column, under a date printed once per day
             nd = dp[3] if dp else 0
@@ -2324,8 +2324,12 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kin
     # sections one after another in time are monthly statements bundled in one PDF; overlapping ones are accounts
     rng = [(a['firstDate'], a['lastDate']) for a in accts if a['firstDate'] and a['lastDate']]
     srt = sorted(rng)
-    kind = 'periods' if len(rng) == len(accts) and all(r1[0] > r0[1] for r0, r1 in zip(srt, srt[1:])) \
-        and not any(len({a.get(k) for a in accts} - {None}) > 1 for k in _WHOSE) else 'accounts'
+    # (two shares of a credit union can follow on in time as well: months of one account start on the balance the month before ended on)
+    byday = sorted((a for a in accts if a['firstDate'] and a['lastDate']), key=lambda a: a['firstDate'])
+    of = {m.group().lower() for a in accts for m in re.finditer(r'\b(che(cking|quing)|savings|current|money\s+market|deposit)\b', a.get('title') or '', re.I)}      # 'everyday checking' above one, 'reserve savings' above the other
+    chain = all(a.get('closingBalance') is not None and b.get('openingBalance') is not None and abs(a['closingBalance'] - b['openingBalance']) < 0.006 for a, b in zip(byday, byday[1:]))
+    kind = 'periods' if len(rng) == len(accts) and chain and all(r1[0] > r0[1] for r0, r1 in zip(srt, srt[1:])) \
+        and not any(len({a.get(k) for a in accts} - {None}) > 1 for k in _WHOSE) and len(of) < 2 else 'accounts'
     sm.update({'transactions': len(txs), 'openingBalance': None, 'closingBalance': None,
                'totalCredits': round(sum(a['totalCredits'] for a in accts), 2), 'totalDebits': round(sum(a['totalDebits'] for a in accts), 2),
                'netChange': round(sum(a['netChange'] for a in accts), 2),
@@ -2376,6 +2380,7 @@ def _flag_odd_dates(txs):
 
 
 _CUR_CODES = ('USD', 'GBP', 'EUR', 'INR', 'CAD', 'AUD', 'NZD', 'CHF', 'ZAR', 'SGD', 'HKD', 'IEP')
+_CUR_MORE = set('AED ARS BDT BGN BHD BRL CLP CNY COP CRC CZK DKK DOP EGP FJD GEL GHS HRK HUF IDR ILS ISK JMD JOD JPY KES KRW KWD KZT LBP LKR MAD MOP MUR MXN MYR NGN NOK NPR OMR PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SEK THB TND TRY TTD TWD TZS UAH UGX UYU VND XAF XCD XOF XPF ZMW'.split())      # only where the account names them
 _CUR_SYMS = {'£': 'GBP', '€': 'EUR', '₹': 'INR'}
 
 
@@ -2404,6 +2409,13 @@ def _currency(pages):
             if kind == 'more':
                 continue        # 'Currency: EUR' under a purchase in Paris
             named = re.search(r'\b(account|acct|statement|chequing|checking|savings|card)\b.*?\b(' + '|'.join(_CUR_CODES) + r')\b\W*$', ' '.join(w.t for w in l), re.I)
+            line = ' '.join(w.t for w in l)
+            lead = re.match(r'\W*(' + '|'.join(_CUR_CODES) + '|AED|CNY|DKK|JPY|MXN|MYR|NOK|PHP|PLN|QAR|SAR|SEK|THB' + r')\s+(?:[^\W\d_]+\s+){0,2}(?i:account|acct|statement|chequing|checking|savings)\b(?!.*\b(?i:payment|transfer|fee|charge|purchase)\b)', line)
+            paren = re.search(r'\b(?:account|acct|statement|chequing|checking|savings|card)\b[^()]*\(([A-Z]{3})\)', line, re.I)
+            said = lead[1] if lead else paren[1] if paren and (paren[1] in _CUR_CODES or paren[1] in _CUR_MORE) else None
+            if said and kind == 'head' and len(l) <= 9 and not _date_parts(l, 0) and not re.search(r'\d[.,]\d\d\b', line):
+                own[said] += 1          # 'EUR Current Account', 'Checking Account (CAD) ending 1234'
+                continue
             if named and len(l) <= 8 and not _date_parts(l, 0) and not re.search(r'\d[.,]\d\d\b', ' '.join(w.t for w in l)):
                 own[named[2].upper()] += 1      # 'Everyday Checking Account (CAD)'
                 continue
@@ -2417,7 +2429,8 @@ def _currency(pages):
                     c = set(re.findall(r'\b(?:' + '|'.join(_CUR_CODES) + r')\b', t)) or {_CUR_SYMS[x] for x in re.findall('[£€₹]', t)}
                     own.update(c)
                     dollar = dollar or not c and '$' in t
-                m = re.search(r'(?:^|\b(?:account|statement|base|home|your|the)\s+|[^\w\s]\s*|\d\s+)currency\s*(?:is|:|-)?\s*(' + '|'.join(_CUR_CODES) + r')\b', t, re.I)
+                m = re.search(r'(?:^|\b(?:account|statement|base|home|your|the)\s+|[^\w\s]\s*|\d\s+)currency\s*(?:is|:|-)?\s*(' + '|'.join(_CUR_CODES) + r')\b', t, re.I) \
+                    or re.search(r'(?:^|\b(?:[Aa]ccount|ACCOUNT|[Ss]tatement|STATEMENT|[Bb]ase|BASE)\s+)(?:[Cc]urrency|CURRENCY)\s*[:\-]?\s*(' + '|'.join(_CUR_MORE) + r')\b', t)
                 if m and not _date_parts(l, 0):
                     own[m.group(1).upper()] += 1
     if len(own) == 1:

@@ -68,6 +68,23 @@ for how in ('CAD', 'USD'):
     got = answer(pages, r, how); again = [d for d in proof.check(pages, got['r'])['doubts'] if d['kind'] == 'account']
     if got['r']['summary'].get('currency') != how or again:
         fails.append('currency ' + how); print('WRONG: currency', how, got['labels'], got['r']['summary'].get('currency'), again)
+import typed
+def typed_case(name, how, rows, currency=None):
+    global n
+    n += 1
+    pages, r, _ = typed.show(name)
+    for h in how:
+        got = answer(pages, r, h); r = got['r']
+        if h not in got['labels']:
+            print('no such answer:', h, got['labels'])
+    out = [(t['date'], t['description'], t['amount']) for t in r['transactions']]
+    if out != rows or currency and r['summary'].get('currency') != currency:
+        fails.append(name); print('WRONG:', name, out, r['summary'].get('currency'))
+
+
+typed_case('newest', ['January 11, 2026', '2026'], [('2026-01-11', 'ALDER CAFE', -20.0), ('2025-12-12', 'OWL INN', -30.0)])
+typed_case('march', ['March 5, 2026'], [('2026-03-14', 'ALDER CAFE', -20.0), ('2026-03-16', 'OWL INN', -30.0), ('2026-03-05', 'FIR BOOKS', -20.0), ('2026-03-06', 'CHERRY BOOKS', -30.0)])
+typed_case('money: Currency: Bitcoin', ['MXN'], [('2026-03-16', 'RIVER CAFE', -20.0), ('2026-03-17', 'BARN GROCER', -36.0)], 'MXN')
 print(f'{n - len(fails)} of {n} answers right')
 if __name__ == '__main__':
     sys.exit(bool(fails))
