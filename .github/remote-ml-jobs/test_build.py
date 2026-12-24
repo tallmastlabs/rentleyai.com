@@ -18,7 +18,8 @@ def gh(i, title="ML Engineer", loc="Remote, US", place=None, posted="2026-12-20T
     return {"id": i, "title": title, "company_name": "Acme &amp; Sons", "location": {"name": loc}, "metadata": [{"name": "Workplace type", "value": place}] if place else None, "first_published": posted, "absolute_url": url}
 jobs = [gh(1), gh(1, title="ML Engineer "), gh(2, title='<script>alert(1)</script> AI'), gh(3, loc="Paris"), gh(4, loc="Paris", place="Remote", title="=AI Lead"),
         gh(5, title="AI PM", url="javascript:alert(1)"), gh(6, title="AI Ops", posted=None), gh(7, title="AI Dev", loc="Not remote, Berlin"), gh(8, title="AI Old", posted="2026-01-02T00:00:00Z"),
-        gh(9, title="AI Host", url="https://a@b.example/")]
+        gh(9, title="AI Host", url="https://a@b.example/"), gh(10, title="AI Tab", url="\thttps://x.example/2"), gh(11, title="AI Break", url="https://x.example/\n3"),
+        gh(12, title="AI Office", loc="Remote", place="Not remote")]
 lever = [{"id": "z", "text": "LLM Engineer", "categories": {"location": "Oslo"}, "workplaceType": "remote", "createdAt": 1766500000000 + 365 * 86400000, "hostedUrl": "https://jobs.lever.co/some-co/z",
           "salaryRange": {"currency": "USD", "min": 100000, "max": 150000, "interval": "per-year-salary"}}]
 pays = {"pay_input_ranges": [{"title": "Hourly", "min_cents": 9000000, "max_cents": 9900000, "currency_type": "USD"}, {"title": "Base", "min_cents": 20000000, "max_cents": 25000000, "currency_type": "USD"}]}

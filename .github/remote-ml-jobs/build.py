@@ -82,7 +82,7 @@ def list_url(board):
 
 
 def pay_url(board, job):
-    return "%s/%s?pay_transparency=true" % (list_url(board), job["id"])
+    return "%s/%s?pay_transparency=true" % (list_url(board), urllib.parse.quote(job["id"], safe=""))
 
 
 def day(v):
@@ -120,9 +120,11 @@ def rows(board, data):
             r = {"id": str(j.get("id")), "company": NAMES.get(board) or slug.replace("-", " ").title(), "title": text(j.get("text")), "location": text(" | ".join(c.get("allLocations") or [c.get("location") or ""])),
                  "posted": day(j.get("createdAt")), "url": j.get("hostedUrl"), "pay": money(s.get("currency"), s.get("min"), s.get("max")) if "year" in str(s.get("interval")).lower() else ""}
         u = urllib.parse.urlsplit(str(r["url"] or ""))
+        if re.search(r"[\s\x00-\x1f\x7f]", str(r["url"])):  # urlsplit would quietly drop a tab or a line break
+            continue
         if not (r["posted"] and u.scheme == "https" and u.hostname and "@" not in u.netloc and wanted(r["title"])):
             continue
-        if REMOTE.search(place) or REMOTE.search(r["location"]) and not NOT_REMOTE.search(place + " " + r["location"]):
+        if (REMOTE.search(place) or REMOTE.search(r["location"])) and not NOT_REMOTE.search(place + " " + r["location"]):
             if not REMOTE.search(r["location"]):
                 r["location"] = (r["location"] + " (marked remote)").strip()
             r["board"] = board
