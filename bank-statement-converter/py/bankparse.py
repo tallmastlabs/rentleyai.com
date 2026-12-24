@@ -748,7 +748,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return False
     lowers, raises = [t for t in rows if lower(t)], [t for t in rows if not lower(t)]
     moved = lambda t: _TRANSFERS.search(t['description']) and not _PLAIN_PAY.match(t['description'])
-    paid = any(_PAID_CARD.search(t['description']) and not moved(t) for t in lowers)
+    paid = any(_PAID_CARD.search(t['description']) and not moved(t) and not re.search(r'\brevers|\breturned|\bdebit\s+card', t['description'], re.I) for t in lowers)
     refunds = all(re.search(r'\brefund|\breturn|\bcredit\b|\breversal', t['description'], re.I) for t in raises)
     if not paid and any(_PAYS_CARD.search(t['description']) or _PLAIN_PAY.match(t['description']) for t in raises):
         return False        # a payment raises the balance: money of one's own, or a debt printed as a negative balance
@@ -767,11 +767,15 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return None if title and prev and len(raises) > len(lowers) else False
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
         return None         # without 'thank you' it may as well be a payment made from an account that has a card: don't guess, don't say it adds up
+    if paid and any(re.search(r'\bdebit\s+card\b|\bpos\s+debit\b', t['description'], re.I) for t in rows):
+        return False
     pays = any(_BANK_OUT.search(t['description']) or _PAID_CARD.search(t['description']) and _CARD_NAME.search(t['description']) for t in lowers)      # 'Credit card payment - thank you' stands on both ends of it
     named = any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) or any(re.match(r'\W*purchases?\b', x, re.I) for x in heads)
     maybe = any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above)      # 'ACME CARDS LTD' is a customer
     both = prev and bool(re.search(r'\bnew\s+balance', plain, re.I))
     more = len(raises) > len(lowers)
+    if paid and any(_ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) for x in above):
+        return None
     if refunds and not paid:
         return False
     if pays:
@@ -779,7 +783,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     if _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', plain, flags=re.I)):
         return True if paid and named and both else None if paid and (named or both) or named and both and more else False
     if paid and (named or both):
-        return None if any(_ACCOUNT_LINE.search(x) and not _CARD_NAME.search(x) for x in above) else True
+        return True
     if named and both and more:
         return None if any(_CARD_NAME.search(x) and not _NOT_CARD.search(x) for x in above) else False
     return None if paid or not has_bal_col and (named or both and (maybe or more)) else False
@@ -1010,7 +1014,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                     # notes printed right of the table are not part of the row
                     l = [w for w in l if w.x0 <= right_edge + 45]
                     text = ' '.join(w.t for w in l)
-            if pending_sec and not (_date_parts(l, 0) and re.search(r'[.,]\d\d\b(?![./]\d)', text)):
+            if pending_sec and not (_date_parts(l, 0) and any(parse_money(w.t, style) and not _date_parts(l, k) for k, w in enumerate(l) if k >= _date_parts(l, 0)[3])):
                 pending_sec = 'doubt'       # any line that isn't a dated row with its amount ('0', 'New charges', '03/01 - 03/31'): the rows under it may be posted ones
             if FOOTER.match(text.strip()):
                 continue

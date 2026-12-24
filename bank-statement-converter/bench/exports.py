@@ -253,6 +253,12 @@ for hd in ([(40, 'Date Posted'), (150, 'Description'), (-380, 'Amount')], HD[:3]
         for pages in ([['Card activity', yj, 'Pending transactions', z, hd] + rest], [['Card activity', yj, 'Pending transactions', z], [hd] + rest]):
             r = b.parse_pages([page(x) for x in pages]); ok('an empty pending section: ' + z, [t for t in r['transactions'] if 'SHOP' in t['description'] and not t.get('pending')], r)
 r = parse(hold + ['Posted transactions', row('03/09', 'PAYMENT', '300.00')]); ok('a plain pending list is left out', [bool(t.get('pending')) for t in r['transactions']] == [True, False], r)
+for line in ('Neue Umsätze', '01.03.26 - 31.03.26', 'New charges 09.03.26', '09.03.26 New charges'):
+    r = parse(['Card activity', yj, HD[:3], 'Pending transactions', row('08.03.26', 'HOTEL HOLD', '-75,00'), line, row('10.03.26', 'SHOP', '-19,99'), 'Posted payments', row('09.03.26', 'PAYMENT', '300,00')])
+    ok('dates with dots: ' + line, [t for t in r['transactions'] if 'SHOP' in t['description'] and not t.get('pending')], r)
+for name, pay in (('Everyday Account ending 5678', 'VISA PAYMENT THANK YOU'), ('Statement of Account', 'PAYMENT RECEIVED REVERSAL')):
+    for buy in ('DEBIT CARD PURCHASE CAFE', 'CAFE'):
+        r = parse([name, yj, 'Previous Balance 100.00', 'New Balance 75.00', HD[:3], row('03/06', pay, '-20.00'), row('03/07', buy, '-5.00')]); ok('a payment out of an account: ' + pay + buy, [t['amount'] for t in r['transactions']] == [-20, -5], r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])
