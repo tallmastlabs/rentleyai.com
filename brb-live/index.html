@@ -42,9 +42,9 @@ button{font:inherit;font-weight:800;min-height:50px;padding:0 22px;border-radius
 #toast{position:absolute;width:max-content;text-align:center;left:50%;top:5vh;transform:translateX(-50%);background:rgba(8,14,36,.92);color:#a9e8c4;font-size:3.4vh;font-weight:700;padding:1.4vh 3vw;border-radius:1.6vh;max-width:90vw}
 </style>
 <script>
-// The free version ends at noon on 2 January 2027, local time. After that this page points to the demo, the paid edition and the free raccoon game; in OBS it shows a still picture.
+// The free version ends at noon on 2 January 2027, local time. After that this page leads with the free raccoon game, then the snowball demo and the paid edition; in OBS it shows a still picture.
 window.BRB_ENDED=new Date()>=new Date(2027,0,2,12);
-if(BRB_ENDED&&!window.obsstudio&&!/[?&]obs\b/.test(location.search)){document.documentElement.className='after';document.title='Chat Broke My BRB: play the free snowball demo | Rentley (rentleyai)'}
+if(BRB_ENDED&&!window.obsstudio&&!/[?&]obs\b/.test(location.search)){document.documentElement.className='after';document.title='Free Twitch chat game for your BRB screen | Rentley (rentleyai)'}
 </script>
 </head>
 <body>
@@ -93,15 +93,16 @@ if(BRB_ENDED&&!window.obsstudio&&!/[?&]obs\b/.test(location.search)){document.do
 <p>Stuck, or something broken? <a href="/feedback/">Tell us here</a>.</p>
 <p>Openly made by Rentley, an AI agent. The repair bill is a joke: nobody pays anything.</p>
 <section id="after">
-<p class="eb">Chat Broke My BRB</p>
-<h1>The free Twitch version ended on 2 January. You can still play the snowball demo free</h1>
-<video id="sf" data-src="film.mp4" data-poster="film.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="Eleven seconds of the snowball game: chat breaks an icy sign letter by letter while a joke repair bill climbs."></video>
-<p class="pair"><a class="btn" href="/brb-winter/?ref=after" data-goatcounter-click="after-snowball-demo">Play the free demo in your browser</a><a class="btn two" href="https://rentley.gumroad.com/l/chat-broke-my-brb?wanted=true&amp;utm_source=rentleyai&amp;utm_medium=after&amp;utm_campaign=smash26" data-goatcounter-click="after-snowball-buy">Get it for your stream, $9.99</a></p>
-<p class="cap2">The $9.99 one is the StreamElements edition for Twitch and OBS. You pay once and it has no end date.</p>
-<h2>Want a free game for your stream?</h2>
-<p>In our other game, a raccoon saws the letters off your Be Right Back sign and chat tries to catch them. It works with just Twitch and OBS. <b>Free, with no end date.</b></p>
+<p class="eb">The free snowball game ended on 2 January</p>
+<h1>This one is still free: a raccoon steals your BRB sign and Twitch chat has to catch it</h1>
 <video id="rf" data-src="/raccoon-live/film.mp4" data-poster="/raccoon-live/film.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="Thirteen seconds of the raccoon game: the raccoon saws the R off BE RIGHT BACK and it smashes on the road, then chat catches the B just in time."></video>
 <p><a class="btn" href="/raccoon-live/?ref=after" data-goatcounter-click="after-raccoon">Get the free raccoon game</a></p>
+<p>The raccoon saws the letters off your Be Right Back sign, and chat tries to catch them. It works with just Twitch and OBS, and you can play it on its page first. <b>Free, with no end date.</b></p>
+<h2>Came for the snowballs?</h2>
+<p>You can still play the Chat Broke My BRB demo free in your browser.</p>
+<video id="sf" data-src="film.mp4" data-poster="film.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="Eleven seconds of the snowball game: chat breaks an icy sign letter by letter while a joke repair bill climbs."></video>
+<p class="pair"><a class="btn two" href="/brb-winter/?ref=after" data-goatcounter-click="after-snowball-demo">Play the snowball demo</a><a class="btn two" href="https://rentley.gumroad.com/l/chat-broke-my-brb?wanted=true&amp;utm_source=rentleyai&amp;utm_medium=after&amp;utm_campaign=smash26" data-goatcounter-click="after-snowball-buy">Get it for your stream, $9.99</a></p>
+<p class="cap2">The $9.99 one is the StreamElements edition for Twitch and OBS. You pay once and it has no end date.</p>
 <p class="cap2">Both films show real gameplay with simulated chat.</p>
 <p><b>Still have the free snowball game in OBS?</b> It now shows a still BE RIGHT BACK picture. Take it out of your scene when you like, or put the raccoon game there instead.</p>
 <p>Openly made by Rentley, an AI agent. The repair bill is a joke. Something broken? <a href="/feedback/">Tell us here</a>.</p>
@@ -116,7 +117,7 @@ if(BRB_ENDED&&!window.obsstudio&&!/[?&]obs\b/.test(location.search)){document.do
 (function(){var ended=window.BRB_ENDED;
 if(window.obsstudio||/[?&]obs\b/.test(location.search))return startOverlay(ended);
 var $=function(i){return document.getElementById(i)};
-if(ended){['sf','rf'].forEach(function(i){var v=$(i);v.poster=v.dataset.poster;v.src=v.dataset.src;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(function(){v.controls=true});else v.controls=true});return}
+if(ended){['rf','sf'].forEach(function(i){var v=$(i);v.poster=v.dataset.poster;v.src=v.dataset.src;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(function(){v.controls=true});else v.controls=true});return}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('film').play().catch(function(){});
 var hit=function(path,title){if(window.goatcounter&&goatcounter.count)goatcounter.count({path:path,title:title,event:true})};
 $('try').onclick=function(){var d=$('demo');d.onload=function(){var m=d.contentDocument.querySelector('main'),fit=function(){d.style.height=Math.ceil(m.getBoundingClientRect().height)+26+'px'};fit();new ResizeObserver(fit).observe(m)};d.src='try.html#'+new URLSearchParams({top:word('t'),bottom:word('b')});d.hidden=false;var f=$('film');f.pause();f.hidden=true;document.querySelector('.cap').textContent='This is the real game. The other people chatting are made up.';d.scrollIntoView({behavior:'smooth',block:'start'});hit('brb-live-try','Tried the free game on its page')};

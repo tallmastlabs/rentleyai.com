@@ -1,30 +1,30 @@
 company,ranges_counted,median_width_top_divided_by_bottom
-All 34 companies,6347,1.33
+All 34 companies,6257,1.33
 Instacart,57,1.06
 Robinhood,118,1.17
 Coinbase,156,1.18
 Airbnb,88,1.22
 Waymo,222,1.23
-Brex,213,1.25
+Brex,203,1.25
 Discord,31,1.25
-Lyft,66,1.25
+Lyft,63,1.25
 Scale AI,112,1.25
 Mercury,67,1.25
 Anthropic,520,1.26
 Together AI,48,1.27
+Affirm,94,1.31
 Datadog,217,1.33
 Anduril,2218,1.33
-Affirm,155,1.33
 Dropbox,34,1.35
 Zoox,208,1.36
-Cloudflare,186,1.37
+Cloudflare,183,1.37
 Databricks,392,1.38
 Vercel,66,1.38
 Chime,76,1.38
 Reddit,140,1.40
 Palantir,191,1.48
 Duolingo,41,1.50
-Samsara,173,1.51
+Samsara,161,1.51
 Elastic,100,1.58
 GitLab,110,1.69
 Figma,76,1.75
