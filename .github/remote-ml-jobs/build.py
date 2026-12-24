@@ -8,7 +8,7 @@ Any trouble (too few boards answer, the list shrinks by half) ends with an error
   build.py            read the boards, write the files in remote-ml-jobs/
   build.py <file>     take the boards' answers from a JSON file instead (for tests)
 """
-import collections, concurrent.futures, csv, datetime as dt, html, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import collections, concurrent.futures, csv, datetime as dt, html, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 from email.utils import format_datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,11 +19,21 @@ SURE = re.compile(r"\bAI\b|\bML\b|machine learning|LLM", re.I)
 POOL = re.compile(r"talent (community|pool|network|pipeline)|general (application|interest|submission)|future (opportunit|opening|role)|expression of interest|join our talent|don.t see|\btest (job|post)", re.I)
 REMOTE = re.compile(r"\bremote\b|anywhere|\bdistributed\b", re.I)
 NOT_REMOTE = re.compile(r"\b(?:not|non|no)[ -]remote\b|\bin[ -]?office\b", re.I)
-NAMES = {"lever:palantir": "Palantir", "lever:spotify": "Spotify", "lever:zoox": "Zoox"}
+LABEL = re.compile(r"\bAI[- ](?:first|natives?|enabled|focus(?:ed)?)\b", re.I)  # "Payroll Specialist (AI First)" is a payroll job
+AGENT = "rentley-remote-ml-jobs"
+# Lever doesn't give a company's name, so an address that doesn't read as one gets it here
+NAMES = {"lever:" + k: v for k, v in {
+    "alltrails": "AllTrails", "angellist": "AngelList", "blablacar": "BlaBlaCar", "bosonai": "Boson AI", "canvasmedical": "Canvas Medical", "cfsenergy": "Commonwealth Fusion Systems",
+    "charmindustrial": "Charm Industrial", "chirprobotics": "Chirp Robotics", "chownow": "ChowNow", "cred": "CRED", "diamondfoundry": "Diamond Foundry", "epwealth": "EP Wealth",
+    "field-ai": "Field AI", "floqast": "FloQast", "goodleap": "GoodLeap", "includedhealth": "Included Health", "jamcity": "Jam City", "jumpcloud": "JumpCloud", "logrocket": "LogRocket",
+    "lyrahealth": "Lyra Health", "matchgroup": "Match Group", "momsmeals": "Mom's Meals", "moonpay": "MoonPay", "morningbrew": "Morning Brew", "ninjavan": "Ninja Van",
+    "offchainlabs": "Offchain Labs", "parallelwireless": "Parallel Wireless", "quantummetric": "Quantum Metric", "questanalytics": "Quest Analytics", "shopback-2": "ShopBack",
+    "stackhawk": "StackHawk", "tri": "Toyota Research Institute", "upscale-ai": "Upscale AI", "zerotier": "ZeroTier", "zushealth": "Zus Health"}.items()}
 KEEP_DAYS = 3
 
 
 def wanted(title):
+    title = LABEL.sub("", title)
     return bool(AI.search(title)) and not POOL.search(title) and not (STATS.search(title) and not SURE.search(title))
 
 
@@ -31,7 +41,7 @@ def fetch(url):
     """(status, JSON). 0 when it can't be read after three tries."""
     for i in range(3):
         try:
-            q = urllib.request.Request(url, headers={"User-Agent": "rentley-remote-ml-jobs/1.0 (+https://rentleyai.com/remote-ml-jobs/)", "Accept": "application/json"})
+            q = urllib.request.Request(url, headers={"User-Agent": AGENT + "/1.0 (+https://rentleyai.com/remote-ml-jobs/)", "Accept": "application/json"})
             with urllib.request.urlopen(q, timeout=30) as r:
                 return 200, json.loads(r.read(60_000_000))
         except urllib.error.HTTPError as e:
@@ -42,6 +52,21 @@ def fetch(url):
         except (OSError, ValueError):
             time.sleep(2 ** (i + 1))
     return 0, None
+
+
+def allowed(url):
+    """Whether the host's robots.txt lets us read this address. No such file means yes; one that can't be read means no."""
+    try:
+        q = urllib.request.Request(urllib.parse.urljoin(url, "/robots.txt"), headers={"User-Agent": AGENT + "/1.0"})
+        with urllib.request.urlopen(q, timeout=30) as r:
+            lines = r.read(500_000).decode("utf-8", "replace").splitlines()
+    except urllib.error.HTTPError as e:
+        print("robots.txt", url, e.code)
+        return e.code in (404, 410)
+    robots = urllib.robotparser.RobotFileParser()
+    robots.parse(lines)
+    print("robots.txt", url, robots.can_fetch(AGENT, url), lines[:6])
+    return robots.can_fetch(AGENT, url)
 
 
 def list_url(board):
@@ -81,7 +106,7 @@ def rows(board, data):
     for j in (data.get("jobs") if kind == "greenhouse" else data) or []:
         if kind == "greenhouse":
             place = " ".join(str(m.get("value") or "") for m in j.get("metadata") or [] if re.search(r"location type|workplace", str(m.get("name")), re.I))
-            r = {"id": str(j.get("id")), "company": text(j.get("company_name")) or slug, "title": text(j.get("title")), "location": text((j.get("location") or {}).get("name")),
+            r = {"id": str(j.get("id")), "company": re.sub(r"(?: External Website| Job Board|,? Inc\.?| LLC)$", "", text(j.get("company_name"))) or slug, "title": text(j.get("title")), "location": text((j.get("location") or {}).get("name")),
                  "posted": day(j.get("first_published")), "url": j.get("absolute_url"), "pay": None}
         else:
             c, s = j.get("categories") or {}, j.get("salaryRange") or {}
@@ -92,6 +117,8 @@ def rows(board, data):
         if not (r["posted"] and u.scheme == "https" and u.hostname and "@" not in u.netloc and wanted(r["title"])):
             continue
         if REMOTE.search(place) or REMOTE.search(r["location"]) and not NOT_REMOTE.search(place + " " + r["location"]):
+            if not REMOTE.search(r["location"]):
+                r["location"] = (r["location"] + " (marked remote)").strip()
             r["board"] = board
             out.append(r)
     return out
@@ -125,7 +152,7 @@ def collect(boards, before, get, today):
             lost.append(b)
             continue
         limit = (dt.date.fromisoformat(today) - dt.timedelta(days=KEEP_DAYS)).isoformat()
-        jobs += [r for k, r in old.items() if k[0] == b and r["seen"] >= limit]
+        jobs += [dict(r, seen=r.get("seen", before["date"])) for k, r in old.items() if k[0] == b and r.get("seen", before["date"]) >= limit]
     ask = [r for r in jobs if r["pay"] is None]
     for r in ask:
         r["pay"] = (old.get((r["board"], r["id"])) or {}).get("pay")
@@ -157,9 +184,9 @@ def files(jobs, read, today, template):
     page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: fill[m[1]], template)
     sheet = io.StringIO()
     w = csv.writer(sheet)
-    w.writerow(["company", "title", "location", "posted", "age_days", "salary_per_year", "url"])
+    w.writerow(["company", "title", "location", "posted", "salary_per_year", "url"])
     for r in jobs:
-        w.writerow([safe(r["company"]), safe(r["title"]), safe(r["location"]), r["posted"], age(r), r["pay"] or "", r["url"]])
+        w.writerow([safe(r["company"]), safe(r["title"]), safe(r["location"]), r["posted"], r["pay"] or "", r["url"]])
     x = lambda v: e(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", v))
     items = "".join('<item><title>%s: %s</title><link>%s</link><guid isPermaLink="true">%s</guid><pubDate>%s</pubDate><description>%s</description></item>' % (
         x(r["company"]), x(r["title"]), x(r["url"]), x(r["url"]), format_datetime(dt.datetime.fromisoformat(r["posted"] + "T12:00:00+00:00")),
@@ -191,7 +218,7 @@ def main(get=fetch, today=None):
         sys.exit("STOPPED: too little came back, the live page stays as it is")
     with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
         made = files(jobs, read, today, f.read())
-    made["jobs.json"] = json.dumps({"date": today, "boards_read": read, "jobs": jobs}, ensure_ascii=False, indent=0) + "\n"
+    made["jobs.json"] = json.dumps({"date": today, "boards_read": read, "jobs": [{k: v for k, v in r.items() if (k, v) != ("seen", today)} for r in jobs]}, ensure_ascii=False, indent=0) + "\n"
     for name, body in made.items():
         with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="") as f:
             f.write(body)
@@ -208,5 +235,7 @@ if __name__ == "__main__":
         with open(sys.argv[1], encoding="utf-8") as f:
             saved = json.load(f)
         main(lambda u: tuple(saved.get(u, (0, None))))
-    else:
+    elif all(map(allowed, (list_url("greenhouse:stripe"), list_url("lever:spotify")))):
         main()
+    else:
+        sys.exit("STOPPED: a job service's robots.txt no longer allows this")

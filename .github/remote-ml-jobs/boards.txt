@@ -659,7 +659,6 @@ lever:jumpcloud
 lever:kavak
 lever:kepler
 lever:lessen
-lever:linkedin
 lever:loadsmart
 lever:logrocket
 lever:logz

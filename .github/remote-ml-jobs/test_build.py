@@ -8,7 +8,7 @@ spec.loader.exec_module(b)
 
 for t in ("Senior ML Engineer", "AI Solutions Architect", "Research Scientist, NLP", "Staff Engineer, Inference", "Agentic Workflows PM", "Data Scientist, AI"):
     assert b.wanted(t), t
-for t in ("Data Scientist, Causal Inference", "Customer Support Agent", "Insurance Agent", "AI Talent Community", "Email Marketing Manager", "HTML Developer", "General Application - AI"):
+for t in ("Data Scientist, Causal Inference", "Customer Support Agent", "Insurance Agent", "AI Talent Community", "Email Marketing Manager", "HTML Developer", "General Application - AI", "Payroll Specialist (AI First)"):
     assert not b.wanted(t), t
 
 G, L = "greenhouse:acme", "lever:some-co"
@@ -31,10 +31,11 @@ out, read, lost = b.collect([G, L], {}, get, "2026-12-24")
 assert read == 2 and not lost and len(out) == 5, [r["title"] for r in out]
 assert {r["company"] for r in out} == {"Acme & Sons", "Some Co"}
 assert [r["pay"] for r in out if r["board"] == L] == ["USD 100,000–150,000"] and all(r["pay"] == "USD 200,000–250,000" for r in out if r["board"] == G)
+assert [r["location"] for r in out if r["board"] == L] == ["Oslo (marked remote)"] and [r["location"] for r in out if r["title"] == "=AI Lead"] == ["Paris (marked remote)"]
 assert out == sorted(out, key=lambda r: r["posted"], reverse=True)
 
 # the next day: salaries already known aren't asked for again; a board that fails keeps its jobs 3 days, a board that is gone doesn't
-before, asked[:] = {"jobs": out}, []
+before, asked[:] = {"date": "2026-12-24", "jobs": [{k: v for k, v in r.items() if k != "seen"} for r in out]}, []
 b.collect([G, L], before, get, "2026-12-25")
 assert not [u for u in asked if "pay_transparency" in u]
 down = lambda code: lambda u: (code, None) if "greenhouse" in u else (200, lever)
