@@ -150,7 +150,7 @@ function show(name, text, sample) {
   const k = check(p); cur = { name, p, k };
   const t = k.n.zero + k.n.long + k.n.sci;
   const parts = [k.n.zero && some(k.n.zero, 'value that starts with a zero', 'values that start with a zero'), k.n.long && some(k.n.long, 'number of 16 digits or more', 'numbers of 16 digits or more'), k.n.sci && some(k.n.sci, 'code that looks like 1E5', 'codes that look like 1E5')].filter(Boolean);
-  $('#say').textContent = t ? `${sample ? 'In this example, ' : ''}${t === 1 ? '1 value' : `${t.toLocaleString('en-US')} values`} would have changed. All kept.` : 'No lost zeros, 16-digit numbers or 1E5 codes to rescue here. Values like 3-4 or MARCH1, which Excel can turn into dates, are kept as typed too.';
+  $('#say').textContent = t ? `${sample ? 'In this example, ' : ''}${t === 1 ? '1 value' : `${t.toLocaleString('en-US')} values`} could have changed. All kept.` : 'No lost zeros, 16-digit numbers or 1E5 codes to rescue here. Values like 3-4 or MARCH1, which Excel can turn into dates, are kept as typed too.';
   $('#why').textContent = parts.join(', ');
   const tb = $('#tab'); tb.textContent = '';
   const tr = document.createElement('tr'); p.head.forEach((h) => { const e = document.createElement('th'); e.textContent = h; tr.append(e); }); tb.append(tr);
@@ -161,7 +161,7 @@ function show(name, text, sample) {
     p.head.forEach((h) => { const d = document.createElement('td'); const k1 = risk(r[h]); d.textContent = r[h]; if (k1) { d.className = 'kept'; const s = document.createElement('s'); s.textContent = afterExcel(r[h]); d.append(s); } e.append(d); });
     tb.append(e);
   }
-  $('#more').textContent = `${some(p.rows.length, 'row', 'rows')} in the file${p.rows.length > rows.length ? `, ${rows.length} shown` : ''}. Crossed out: what Excel would have made of it.`;
+  $('#more').textContent = `${some(p.rows.length, 'row', 'rows')} in the file${p.rows.length > rows.length ? `, ${rows.length} shown` : ''}. Crossed out: what Excel makes of it if it converts.`;
   $('#save').textContent = sample ? 'Save the example as Excel' : 'Save as Excel';
   out.hidden = false; ev(sample ? 'zeros-example' : 'zeros-file');
 }
