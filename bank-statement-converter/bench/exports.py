@@ -371,4 +371,35 @@ r = both(['Checking ending 7306', 'Opening Balance 1000.00', HD[:3], row('03/01/
 ok("the next account's heading does not name the one above it", amt(r)[:2] == [-20, 300] and ends(r) in ([], [('5642', [2])]), r)
 r = both(['Checking', 'Opening Balance 1000.00', HD[:3], row('03/01/2026', 'DELI', '-20.00'), row('03/09/2026', 'PAYROLL', '300.00'), 'Closing Balance 1280.00'], ['Credit Card', 'March 1 - March 31, 2026', 'Previous Balance 100.00', HD[:3], row('03/03/2026', 'BOOK SHOP', '50.00'), 'New Balance 150.00'])
 ok('nor when a period stands under it on the next page', amt(r)[:2] == [-20, 300], r)
+# ChatGPT's second look: each was read wrong, or lost a row, without a question
+T = lambda d, who, a, bal=None: [(40, d), (110, who), (-380, a)] + ([(-460, bal)] if bal else [])
+either = lambda r, want: r['summary'].get('cardOrBank') == 'ask' and want in [amt(q) for q in r['summary']['readings'].values()] or amt(r) == want and r['summary']['reconciled']
+def parts(r, want):
+    """Can the answers give these rows, one answer for each question?"""
+    qs, rd = r['summary'].get('cardOrBankParts', []), r['summary'].get('readings')
+    if amt(r) == want: return True
+    asked = {a for q in qs for a in q['accounts']}
+    return bool(rd) and all(any(rd[k]['transactions'][i]['amount'] == w for k in rd) if t.get('account') in asked else t['amount'] == w for i, (t, w) in enumerate(zip(r['transactions'], want))) and len(r['transactions']) == len(want)
+r = both(['Checking Account ending 1111', 'Opening Balance 500.00', D4, T('12/10/2026', 'BIRCH PHARMACY', '-16.45', '483.55'), [(110, 'DEBIT CARD PURCHASE')], [(110, 'HARBOR BOOKS'), (-380, '-23.55'), (-460, '460.00')],
+          'Savings Account ending 2222', 'Opening Balance 600.00', D4, T('12/12/2026', 'DEPOSIT', '10.00', '610.00'), T('12/14/2026', 'ATM', '-20.00', '590.00')])
+ok('text under a row is not the next heading', amt(r) == [-16.45, -23.55, 10, -20], r)
+r = both(['Savings Account ending 1111', 'Beginning Balance 500.00', HD[:3], T('03/15', 'INTEREST EARNED', '1.00'), 'Ending Balance 501.00', 'Checking Account ending 2222', 'Overdraft Credit Limit 250.00', 'Opening Balance 100.00', HD[:3],
+          T('03/19', 'PAYROLL', '1200.00'), T('03/20', 'CITY MARKET', '-25.00'), 'Closing Balance 1275.00'])
+ok('an overdraft limit does not make a card', amt(r) == [1, 1200, -25] and r['summary']['reconciled'], r)
+r = both(['Visa Platinum Card', 'Account ending 1010', 'Suffix 06', 'Previous Balance 75.00', 'Purchases', HD[:3], T('03/14', 'STATION CAFE', '25.00'), 'New Balance 100.00'],
+         ['Account ending 1010', 'Regular Share 01', 'Opening Balance 100.00', HD[:3], T('03/14', 'INTEREST', '1.25'), 'Closing Balance 101.25'], ['Checking Account ending 9911', 'Opening Balance 500.00', HD[:3], T('03/14', 'RENT', '-90.00'), 'Closing Balance 410.00'])
+ok('meeting balances do not make two accounts one question', parts(r, [-25, 1.25, -90]) and all(len(q['accounts']) == 1 for q in r['summary'].get('cardOrBankParts', [])), r)
+r = both(['VISA CARD ending 1111', 'March 1 - March 31, 2026', 'Previous Balance 100.00', 'Purchases', HD[:3], T('03/15', 'CITY MARKET', '50.00'), T('03/16', 'DELI', '20.00'), 'New Balance 170.00'],
+         ['Online Banking Activity', 'March 1 - March 31, 2026', 'Opening Balance 170.00', HD[:3], T('03/19', 'ACME CORP', '500.00'), T('03/20', 'PAYMENT', '-100.00'), 'Closing Balance 570.00'])
+ok('nor when only one has a number', parts(r, [-50, -20, 500, -100]) and all(len(q['accounts']) == 1 for q in r['summary'].get('cardOrBankParts', [])), r)
+r = both(['Credit Card Statement', 'Previous Balance 240.50', 'New Balance 309.85', HD[:3], T('12/02', 'BIRCH PHARMACY', '16.45'), T('12/12', 'STATEMENT BALANCE ACH PAYMENT', '-240.50'), T('12/13', 'STATEMENT BALANCE ACH RETURNED', '240.50'), T('12/20', 'HARBOR BOOKS', '52.90')])
+ok('a returned payment of the statement balance is a row', amt(r) == [-16.45, 240.5, -240.5, -52.9], r)
+r = both(['Credit Card Statement', 'Previous Balance 625.00', 'New Balance 41.95', HD[:3], T('04/07', 'NORTH END BOOKS', '12.95'), T('04/12', 'STATEMENT BALANCE - PAYMENT', '-625.00'), T('04/21', 'TOWN PIZZA', '29.00')])
+ok('STATEMENT BALANCE - PAYMENT is a row', amt(r) == [-12.95, 625, -29], r)
+r = both(['Pine Street Store Card', 'Revolving Account ending 6922', 'Previous Statement Balance 0.00', 'Statement Balance 153.49', HD[:3], T('04/16', 'PURCHASE HOMEWARES', '67.99'), T('04/18', 'PURCHASE GARDEN CENTRE', '85.50')])
+ok('a store card is not a bank account', either(r, [-67.99, -85.5]), r)
+r = both(['Online Banking', 'Account ending 1822', 'Previous Balance 500.00', 'Purchases', D4, T('04/15/2026', 'CARD PURCHASE REV MARKET', '+38.20', '538.20'), T('04/16/2026', 'CARD PURCHASE VOID FUEL', '+64.00', '602.20'), 'New Balance 602.20'])
+ok('reversed purchases are credits', either(r, [38.2, 64]), r)
+r = both(['Online Banking', 'Account ending 7450', 'Opening Balance 100.00', 'Credits', HD[:3], T('04/05', 'ACME INC', '+50.00'), 'Card purchases', T('04/13', 'HIGHLAND FUEL', '25.00'), T('04/14', 'HIGHLAND FUEL REVERSAL', '25.00CR'), 'Closing Balance 150.00'])
+ok('a printed plus stays money in', either(r, [50, -25, 25]), r)
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)
