@@ -198,6 +198,8 @@ for name in ('Pending Authorizations', 'Holds and authorizations', 'Transactions
 hidden = ['Checking Account Statement', 'Opening Balance 1,000.00', am, row('03/15/2026', 'PINE CAFE', (C, '-20.00')), ' ', ' ', row('03/18/2026', 'PAPER SHOP', (C, '-15.00')), 'Closing Balance 965.00']
 found('rows in a picture', hidden, [-20.0, -15.0], asks='compare', pictures=[(0, 36, 114, 560, 140)])
 found('a logo beside the rows', hidden[:4] + hidden[6:], [-20.0, -15.0], pictures=[(0, 36, 40, 180, 70)])
+found('a printed total says more', hidden[:1] + ['Total Withdrawals 62.00', 'Total Deposits 27.00'] + hidden[1:4] + hidden[6:], [-20.0, -15.0], asks='compare')
+found('printed totals agree', hidden[:1] + ['Total Withdrawals 35.00', 'Total Deposits 0.00'] + hidden[1:4] + hidden[6:], [-20.0, -15.0])
 found('dollars of another country', ['Everyday Checking Account (CAD)', 'Opening Balance $1,000.00', am, row('03/16/2026', 'RIVER CAFE USD 12.00', (C, '-16.20')), row('03/18/2026', 'MAPLE INN USD 100.00', (C, '-135.00')), 'Closing Balance $848.80'], [-16.2, -135.0], currency='CAD')
 for first in ('Date Posted', 'Posting Date', 'Date Processed', 'Settlement Date', 'Entered'):
     two = [(D, first), (130, 'Transaction Date'), (240, 'Description'), (C, 'Amount')]

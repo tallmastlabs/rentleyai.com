@@ -53,6 +53,9 @@ _LEFT = re.compile(r'\b(available|avail|remaining|left|unused)\b', re.I)
 _PERIOD = re.compile(r'\b(period|statement|from|between|through|thru|to|ending|closing|activity|beginning|opening|date|as\s+of|zeitraum|du|vom)\b|[-–]', re.I)
 _COPY = re.compile(r'\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownloaded\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b', re.I)
 _OPENS = re.compile(r'\b(opening|previous|beginning|starting|prior|last)\s+(statement\s+)?balance\b|\b(brought|balance)\s+forward\b', re.I)
+_TOTAL_IN = re.compile(r'^\W*(total\s+(of\s+)?)?(all\s+|other\s+)?(deposits|credits|money\s+in|paid\s+in|additions|receipts|payments\s*(and|&|,)\s*(other\s+)?credits|deposits\s*(and|&|/)\s*(other\s+)?(credits|additions))\W*(?=[-+(]?\W?\d|$)', re.I)
+_TOTAL_OUT = re.compile(r'^\W*(total\s+(of\s+)?)?(all\s+|other\s+|new\s+)?(withdrawals|debits|money\s+out|paid\s+out|purchases|charges|subtractions|withdrawals\s*(and|&|/)\s*(other\s+)?(debits|subtractions))\W*(?=[-+(]?\W?\d|$)', re.I)
+_NOTTOTAL = re.compile(r'\b(ytd|year|limit|available|average|pending|hold|last|previous|prior|number|count|daily|apr|rate|balance)\b|%', re.I)
 _WAITS = re.compile(r'^\W*(\w+\W+){0,3}(pending|authori[sz]ations?|authori[sz]ed|holds?|unposted|not\s+(yet\s+)?posted|processing|memo[- ]?posted)\b', re.I)
 _ACCT = re.compile(r'\b(?:account|acct|a/c|konto|compte)\b\W*(?:number|no\.?|#|ending(?:\s+in)?|num|nummer)\W*((?:[xX*•]+[\s-]*)*\d[\dxX*•\s-]{2,24}\d)', re.I)
 
@@ -954,6 +957,22 @@ class _Look:
                     if not any((_CARDISH if card else _BANKISH).search(t) for t in top):
                         self.doubt('type', f'{name} read as a {"credit card" if card else "bank account"}, but nothing printed shows that. If it is the other kind, money in and money out change places.', [], account=a.get('account'))
 
+    def printed_totals(self):
+        """'Total Purchases 105.00' over rows that come to less: something is missing, or went the other way. Balances alone can't show that."""
+        if isinstance(self.sm.get('accounts'), list) or not all(p.get('ok') for p in self.proof.values()):
+            return
+        have = {k: round(sum(max(0, s * (t['amount'] or 0)) for t in self.tx) * 100) for k, s in (('in', 1), ('out', -1))}      # pending rows count: some banks add them
+        rowat = {(t.page, t.line) for t in self.spot.values()}
+        for pi, ls in enumerate(self.lines):
+            for li, l in enumerate(ls):
+                if (pi, li) in rowat or not self.at[pi, li] or self.dates[pi][li] or len(l['w']) > 9 or _NOTTOTAL.search(l['t']):
+                    continue
+                way = 'in' if _TOTAL_IN.match(l['t']) else 'out' if _TOTAL_OUT.match(l['t']) else None
+                v = min(map(abs, self.at[pi, li][0].vals)) if way and len(self.at[pi, li]) == 1 else 0
+                if v > have[way] + 0.5 if way else False:
+                    self.doubt('compare', f'"{l["t"][:80]}" is printed, and our rows of money {way} come to {have[way] / 100:,.2f}. A row may be missing, or go the other way.', list(range(len(self.tx))), self.tx[0]['page'])
+                    return
+
     def posted(self):
         """Rows under a heading for payments that are not posted yet, saved as if they were."""
         at = {(t.page, t.line) for t in self.spot.values()}
@@ -1206,7 +1225,7 @@ def check(pages, res, ocr_pages=(), pictures=()):
     k = _Look(pages, res, ocr_pages)
     if not k.tx:
         return {'doubts': [], 'facts': []}
-    k.place(); k.add_up(); k.when(); k.missed(); k.ways(); k.kind(); k.posted(); k.whose(); k.text(); k.compare()
+    k.place(); k.add_up(); k.when(); k.missed(); k.ways(); k.kind(); k.posted(); k.printed_totals(); k.whose(); k.text(); k.compare()
     for pi, x0, y0, x1, y1 in pictures:
         t = [s for s in k.spot.values() if s.page == pi]
         top, end = min((s.y for s in t), default=0), max((s.y for s in t), default=1e9)
