@@ -239,6 +239,14 @@ r = parse(['Everyday Account ending 5678', 'Visa ending 1234', yj, 'Opening Bala
 for h in ('03/09/2026 - 03/31/2026', 'March 9 - March 31', [(110, 'New charges')], '03/09 New charges'):
     r = parse(['Card activity', yj, HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00'), h, row('03/10', 'SHOP', '-19.99'), 'Posted payments', row('03/09', 'PAYMENT', '300.00')])
     ok('a date range or a heading further right: ' + str(h), [t for t in r['transactions'] if 'SHOP' in t['description'] and not t.get('pending')], r)
+for two, t in (('Travel Money Card', 'MONEY ADDED'), ('Travel Card', 'CARD LOAD'), ('Currency Card', 'FUNDS ADDED'), ('Spending Card', 'SAVINGS JAR')):
+    r = parse(['Visa', two, yj, 'Previous Balance 0.00', 'New Balance 100.00', HD[:3], row('03/06', t, '100.00')]); ok('a travel card named over two lines: ' + two, [t['amount'] for t in r['transactions']] == [100], r)
+pd = [(40, 'Date'), (110, 'Description'), (240, 'Posted Date'), (-380, 'Amount')]
+hold = ['Card activity', yj, 'Pending transactions', HD[:3], row('03/08', 'HOTEL HOLD', '-75.00')]
+rest = [row('03/10', 'SHOP', '-19.99'), 'Posted payments', row('03/09', 'PAYMENT', '300.00')]
+for pages in ([hold + [pd] + rest], [hold, [pd] + rest], [hold, [HD[:3]] + rest], [hold, rest]):
+    r = b.parse_pages([page(x) for x in pages]); ok('a table on the same or the next page: no posted row is lost', [t for t in r['transactions'] if 'SHOP' in t['description'] and not t.get('pending')], r)
+r = parse(['Card activity', yj, 'Posted transactions', HD[:3], row('03/08', 'PENDING AUTHORIZATION REVERSAL', '200.00'), row('03/09', 'GROCERY', '-20.00')]); ok('a posted row whose text starts with pending', not any(t.get('pending') for t in r['transactions']), r)
 def after(h): return parse(['Checking', yj, 'Opening Balance 500.00', HD[:3], 'Pending transactions', row('03/08', 'HOTEL HOLD', '-75.00')] + h + ['Closing Balance 780.01'])
 want = [(-75, True), (300, False), (-19.99, False)]
 r = after(['DEPOSITS AND ADDITIONS $300.00', row('03/09', 'PAYROLL', '300.00'), 'ATM & DEBIT CARD WITHDRAWALS $19.99', row('03/10', 'SHOP', '19.99')])

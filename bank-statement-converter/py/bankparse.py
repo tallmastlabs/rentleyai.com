@@ -725,7 +725,7 @@ _OWN_MONEY = re.compile(r'\b(debit\s+(card|master\s?card|visa)|(visa|master\s?ca
 _PAY_FROM = re.compile(r'\b(from|pay|autopay|transfer)\b', re.I)       # 'Pay from your checking account' stands on cards too
 
 _PLAIN_PAY = re.compile(r'^\W*((online|mobile|auto\w*|web|electronic|ach)\W+)?(payment|pa?y?mt)\W*$', re.I)
-_WAGES = re.compile(r'direct\s+dep|\b(re-?load|top-?\s?up|incoming)\b|^\W*(funds?\s+)?(load|added)\b|\binterest\s+(earned|paid|credit(ed)?|income)\b|\bcredit\s+interest\b|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
+_WAGES = re.compile(r'direct\s+dep|\b(re-?load|top-?\s?up|incoming|money\s+(added|in|received)|(funds?|cash)\s+(added|loaded|received)|(card|travel|wallet)\s+load(ed)?)\b|^\W*(funds?\s+)?(load|added)\b|\binterest\s+(earned|paid|credit(ed)?|income)\b|\bcredit\s+interest\b|payroll|salary|\bwages\b|^\W*((mobile|cash|atm|check|cheque)\s+)?deposit\b', re.I)
 
 _CARD_CREDIT = re.compile(r'\brefund|\breturn|\bcredit\b|\brevers|cash\s*back|\brebate|\badjust', re.I)
 # any line that names an account by a word of its own: 'Your Everyday Account ending 5678', 'Everyday Account Statement'; not 'Your account ending 1234'
@@ -767,7 +767,7 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
         return None if title and prev and len(raises) > len(lowers) else False
     # a card's name as the very first line, no number behind it: the statement is the card's own
     own = bool(above) and bool(_CARD_NAME.search(above[0])) and not re.search(r'\d|\b(ending|debit|pre-?paid|gift|travel|currency|re-?load\w*|cash|money|pay(roll)?|wallet|balance|account|banking)\b', above[0], re.I) \
-        and not any(re.search(r'\b(pre-?paid|re-?load\w*|top-?\s?up|gift\s+card)\b', x, re.I) for x in above)
+        and not any(re.search(r'\b(pre-?paid|(re-?)?load\w*|top-?\s?up|gift|travel|currency|money|wallet|debit|spending)\b', x, re.I) for x in above)
     if title and not paid and any(_PLAIN_PAY.match(t['description']) for t in lowers):
         # 'VISA Card ending 1234' under a bank's own heading may be the debit card of a bank account: then don't guess, and don't say it adds up
         return True if prev and own else None
@@ -984,6 +984,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
     after_total = False     # after a section's 'Total ...' line, until the next dated row
     for pi, lines in enumerate(page_lines):
         prev_y = None; last_cont = None
+        pending_sec = 'doubt' if pending_sec and any(t.get('_held') for t in txs) else pending_sec      # a new page
         rows_ = _split_multi(lines, style)
         for li, l in enumerate(rows_):
             hr = _header_roles(l)
@@ -997,8 +998,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
                 if pending_sec:
                     # the pending table's own header, or the next table's: 'Posted Date  Description  Amount'
                     h = ' '.join(w.t for w in l).lower()
-                    if re.match(r'\W*post(ed|ing)?\s+date', h) or txs and txs[-1].get('_held') and txs[-1]['page'] == pi + 1:      # a new table on the same page
+                    if re.search(r'\bpost(ed|ing)?\s+(date|on)\b', h) or txs and txs[-1].get('_held') and txs[-1]['page'] == pi + 1:      # a new table on the same page
                         pending_sec = False; _list_ended(txs); cur = None
+                    elif any(t.get('_held') for t in txs):
+                        pending_sec = 'doubt'       # a table on the next page: the pending one goes on, or the posted one starts
                 continue
             if cols and cols[0][0] == 'ref' and not check_summary and len(l) > 2 and _CHECK_NO.match(l[0].t) and _date_parts(l, 1):
                 n = _date_parts(l, 1)[3]
@@ -1275,7 +1278,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None):
             if bad_date:
                 cur['note'] = 'The printed date could not be read; the date of the row above is used. Check it against the statement.'
             if (pending_sec or re.match(r'pending\b', desc, re.I)) and not any(_role_of(w, cols) == 'balance' for w, _ in monies):
-                cur['note'] = _PEND_NOTE; cur['_held'] = True; cur['_open'] = pending_sec
+                cur['note'] = _PEND_NOTE; cur['_held'] = True; cur['_open'] = pending_sec or 'doubt'       # its own text alone, 'PENDING AUTHORIZATION REVERSAL', proves nothing
             if dec_fix:
                 cur['note'] = 'Decimal point missing on the scan; read as cents (please glance at it).'
             txs.append(cur); prev_y = ly
