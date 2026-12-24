@@ -476,7 +476,7 @@ def _drop_callouts(words):
     A 1-2 digit token that shares its baseline with no other word nearby is such a callout."""
     out = []
     for w in words:
-        if re.fullmatch(r'\d{1,2}\.?', w.t):
+        if re.fullmatch(r'(?!0)\d{1,2}\.?', w.t):       # a lone 0 says 'none' under a heading
             h = (w.y1 - w.y0) or 8
             if not any(o is not w and abs(o.y0 - w.y0) < h * 0.2 and abs(o.y1 - w.y1) < h * 0.3 and min(abs(o.x0 - w.x1), abs(w.x0 - o.x1)) < 200
                        for o in words):
