@@ -367,4 +367,8 @@ r = both(['Visa Card ending 1111'] + visa, *(acct('Account ending ' + n, w, a) f
 ok('four accounts: four questions, two readings', ends(r) == [('1111', [1]), ('2222', [2]), ('3333', [3]), ('4444', [4])] and set(r['summary']['readings']) == {'card', 'bank'}, r['summary'])
 r = both(['Visa Platinum Card', 'Account ending 1010', 'Suffix 06'] + visa, ['Account ending 1010', 'Regular Share 01', 'Opening Balance 500.00', HD[:3], row('03/14/2026', 'INTEREST', '1.25'), 'Closing Balance 501.25'])
 ok('two accounts with the same ending are not one question', len(ends(r)) != 1 or ends(r)[0][1] == [1], r['summary'])
+r = both(['Checking ending 7306', 'Opening Balance 1000.00', HD[:3], row('03/01/2026', 'DELI', '-20.00'), row('03/09/2026', 'PAYROLL', '300.00'), 'Closing Balance 1280.00', 'Credit Card ending 5642', 'Previous Balance 100.00', HD[:3], row('03/03/2026', 'BOOK SHOP', '50.00'), 'New Balance 150.00'])
+ok("the next account's heading does not name the one above it", amt(r)[:2] == [-20, 300] and ends(r) in ([], [('5642', [2])]), r)
+r = both(['Checking', 'Opening Balance 1000.00', HD[:3], row('03/01/2026', 'DELI', '-20.00'), row('03/09/2026', 'PAYROLL', '300.00'), 'Closing Balance 1280.00'], ['Credit Card', 'March 1 - March 31, 2026', 'Previous Balance 100.00', HD[:3], row('03/03/2026', 'BOOK SHOP', '50.00'), 'New Balance 150.00'])
+ok('nor when a period stands under it on the next page', amt(r)[:2] == [-20, 300], r)
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)

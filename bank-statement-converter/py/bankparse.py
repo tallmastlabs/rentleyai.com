@@ -858,7 +858,7 @@ def _proves_bank(rows, heads, above):
     if any(_DEBIT_HEAD.match(x) or _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', x, flags=re.I)) and not _PAY_FROM.search(x) and len(re.findall(r'[A-Za-z]{2,}', x)) <= 6 for x in heads):
         return True
     lowers, raises = [t for t in rows if t.get('_mark') in ('-', 'CR')], [t for t in rows if t.get('_mark') not in ('-', 'CR')]
-    paid = lambda t: _PLAIN_PAY.match(t['description']) or _PAYS_CARD.search(t['description']) or re.search(r'\bpa?y?mt\b|\bpayment', t['description'], re.I)
+    paid = lambda t: _PLAIN_PAY.match(t['description']) or _PAYS_CARD.search(t['description']) or re.search(r'\bpa?y?mt\b|\bpayment|\bauto\W?pay\b', t['description'], re.I)
     if any(_WAGES.search(t['description']) or _ROW_IN.search(t['description']) or _PAYS_CARD.search(t['description']) or _PLAIN_PAY.match(t['description']) for t in raises):
         return True
     if any(_ROW_OUT.search(t['description']) and not _CARD_CREDIT.search(t['description']) for t in lowers):
@@ -1782,13 +1782,27 @@ def _period_starts(pages):
     return out if len(out) >= 2 else []
 
 
+def _is_row(l):
+    """A line that starts with a date and holds an amount. 'March 1 - March 31, 2026' belongs to a heading."""
+    return bool(_date_parts(l, 0)) and any(re.search(r'\d[.,]\d\d\b', w.t) for w in l)
+
+
 def _head_above(pages, p, y):
     """The words between the last dated row and (page p, height y): the heading of the account that starts there."""
     head = []
     for l in lines_of([w for w in pages[p] if w.y0 + 0.01 < y]) if p < len(pages) else []:
-        # ('March 1 - March 31, 2026' stands in a heading: a row has an amount)
-        head = [] if _date_parts(l, 0) and any(re.search(r'\d[.,]\d\d\b', w.t) for w in l) or CLOSE_BAL.search(' '.join(w.t for w in l)) else head + l
+        head = [] if _is_row(l) or CLOSE_BAL.search(' '.join(w.t for w in l)) else head + l
     return head
+
+
+_ACCOUNT_TITLE = re.compile(r'\b(account|acct|card|visa|master\s?card|amex|american\s+express|checking|chequing|savings|share|money\s+market)\b', re.I)
+
+
+def _title_above(pages, p, y):
+    """The ids of the words of that heading, from the line that names the account: they belong to the account that starts there."""
+    ls = lines_of(_head_above(pages, p, y))
+    first = next((i for i, l in enumerate(ls) if _ACCOUNT_TITLE.search(' '.join(w.t for w in l)) and not any(re.search(r'\d[.,]\d\d\b', w.t) for w in l)), len(ls))
+    return {id(w) for l in ls[first:] for w in l}
 
 
 def _account_sections(pages, by_number=False):
@@ -1803,7 +1817,7 @@ def _account_sections(pages, by_number=False):
                 # a new statement's header (title, period, 'credit card' heading) sits above its opening balance:
                 # when nothing above it on the page is a dated row, the section starts at the top of the page
                 if not any(st[0] == pi for st in starts) and not any(
-                        ll and min(w.y0 for w in ll) < y and _date_parts(ll, 0) for ll in lines_of(p)):
+                        ll and min(w.y0 for w in ll) < y and _is_row(ll) for ll in lines_of(p)):
                     y = -1e9
                 starts.append((pi, y))
     period = set(_period_starts(pages))
@@ -1870,9 +1884,9 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kin
     secs = []
     unread = 0
     for no, ((p0, y0), (p1, y1)) in enumerate(zip(bounds, bounds[1:]), 1):
-        sp = []
+        sp, mine, theirs = [], _title_above(pages, p0, y0), _title_above(pages, p1, y1)
         for pi, p in enumerate(pages):
-            sp.append([w for w in p if (pi, w.y0 + 0.01) >= (p0, y0) and (pi, w.y0 + 0.01) < (p1, y1)])
+            sp.append([w for w in p if id(w) in mine or id(w) not in theirs and (p0, y0) <= (pi, w.y0 + 0.01) < (p1, y1)])
         said = _answer(kinds, no)
         r = _parse_core(sp, page_width, ocr_pages, ctx, hm, said)
         if r['summary'].get('cardOrBank') == 'ask' and re.fullmatch(r'\W*(\w+\s+){0,3}(checking|savings|current\s+account|chequing)(\s+(account|summary|details?|activity|transactions))*\W*', ' '.join(w.t for w in (lines_of(_head_above(pages, p0, y0)) or [[]])[-1]), re.I):
