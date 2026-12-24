@@ -42,7 +42,7 @@ const PAGE = `<body><canvas id="brb-film" width="1920" height="1080"></canvas><s
     if (url.endsWith('/widget.js')) return route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(file, 'utf8') });
     return route.abort();                   // no other request leaves the page
   });
-  await page.goto('http://localhost/sim.html');
+  await page.goto('https://rentleyai.com/sim.html');  // answered by the route above, never fetched
   await page.waitForTimeout(400);
 
   const results = await page.evaluate(async ([BEHIND, CUT, BREAKS]) => {
