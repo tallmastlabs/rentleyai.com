@@ -124,6 +124,8 @@ firms, read, since = b.newest(list(web), lambda u: (200, {"jobs": web["greenhous
 assert read == 3 and since == "2026-12-17"
 assert [(c["company"], c["posted"], c["new"], c["open"], len(c["jobs"])) for c in firms] == [("Big", "2026-12-24", 5, 5, 1), ("Acme", "2026-12-23", 3, 4, 3)], firms
 assert b.newest(["greenhouse:a", "greenhouse:b"], lambda u: (0, None) if "/a/" in u else (200, {"jobs": [5]}), "2026-12-24")[:2] == ([], 0)
+for a, c in (("Job Board Spin - Candidatos EXTERNOS", "Spin"), ("ATOMS Careers page", "ATOMS"), ("At-Bay #2", "At-Bay"), ("Stone - Linkedin", "Stone"), ("Careers at Tide", "Tide"), ("G-P", "G-P")):
+    assert b.LABELS.sub("", a) == c, a
 stopped, pages, site, said, names = run(all3)
 p = pages["hiring"]
 assert names["hiring"] == ["companies.json", "hiring-now.csv", "index.html"] and "{{" not in p and "<title>Who's hiring right now: 1 companies" in p

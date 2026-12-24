@@ -35,6 +35,8 @@ NAMES = {"lever:" + k: v for k, v in {
     "offchainlabs": "Offchain Labs", "parallelwireless": "Parallel Wireless", "quantummetric": "Quantum Metric", "questanalytics": "Quest Analytics", "shopback-2": "ShopBack",
     "stackhawk": "StackHawk", "tri": "Toyota Research Institute", "upscale-ai": "Upscale AI", "zerotier": "ZeroTier"}.items()}
 KEEP_DAYS = 3
+# what some boards add to the company's name
+LABELS = re.compile(r"^(?:Job Board|Careers at|Employment Opportunities at) | - (?:English|Linked ?In|Corporate|Campus Recruiting|Candidatos Externos)$| #\d+$| Careers(?: page)?$", re.I)
 
 
 def wanted(title):
@@ -277,6 +279,7 @@ def newest(boards, get, today):
             continue
         read += 1
         for r in found:
+            r["company"] = LABELS.sub("", r["company"]) or r["company"]
             if r["posted"] <= today:
                 firms.setdefault(r["company"].lower(), {})[r["id"]] = r  # a firm with two boards is one firm
     out = []
