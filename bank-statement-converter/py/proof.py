@@ -74,6 +74,8 @@ class _Tok:
 
 _DAY2 = re.compile(r'((value|val\.?|valuta|post(ing|ed)?|booking|process(ing|ed)?|settle(ment|d)?|entry|clearing)\s*(date|dt\.?)?|(date|day)\s+(posted|processed|entered|booked|settled|cleared|of\s+posting)|received\s+by\s+us)\s+(purchase\s+(date|dt)\b|sale\s+(date|dt)\b|date\b(?!\s+(of\s+)?(post|value))|tran(s(action)?)?\.?(\s*date)?\b|txn\s*date|buchungs(tag|datum)|datum)', re.I)      # the column with the row's own date comes second
 
+_LIKE_DATE = re.compile(r"\W*(\d{1,2}(st|nd|rd|th|er|\.)?\s|\d{1,4}\s?[./'’-]\s?(\d{1,2}|[a-z]{3,9})\b|\d{1,2}\s?(%s)[a-z]*\b|([a-z]{2,9}[.,]?\s+)?(%s)[a-z]*[.,]?\s*\d{1,4})" % (('|'.join(sorted(_MONTHS, key=len, reverse=True)),) * 2), re.I)
+
 
 def _lines(words):
     """The words of a page in lines, by the middle of their height."""
@@ -318,6 +320,7 @@ class _Look:
                     if d[3]:
                         full.append((pi, li, d, l['t']))
         year_free, two, pairs = False, 0, 0
+        signs = collections.defaultdict(lambda: collections.defaultdict(list))      # 03/04/2026 or 03.04.2026
         # a table can print another date first ('Value date  Date', 'Posting date  Transaction date')
         later = False
         for ls in self.lines:
@@ -343,6 +346,7 @@ class _Look:
             if num and d.day != d.month:
                 raw = o[0]          # (first number, second number) when both orders are possible, else the only one
                 if len(o) == 2:
+                    signs[tx[i].get('account')][_D1.match(self.lines[tok.page][tok.line]['w'][ds[0][0]].t.strip(',;:()'))[2] if ds and _D1.match(self.lines[tok.page][tok.line]['w'][ds[0][0]].t.strip(',;:()')) else ''].append(i)
                     way, said = 'day' if raw == (d.day, d.month) else 'month', self._format(tok)
                     if said and said != way:
                         odd.append(i)
@@ -350,6 +354,39 @@ class _Look:
                         acc = tx[i].get('account')
                         both.setdefault(acc, []).append(i)
                         orders.setdefault(acc, collections.Counter())[way] += 1
+        # a date in a style that wasn't read ('Mar 8th', '8', '*03/08/2026') left its row on the date of the row above
+        col = collections.defaultdict(list)
+        for i, tok in self.spot.items():
+            ds = self.dates[tok.page][tok.line]
+            if ds and ds[0][0] == 0:
+                col[tok.page].append(self.lines[tok.page][tok.line]['w'][0].x0)
+        for i, tok in self.spot.items():
+            ws, ds = self.lines[tok.page][tok.line]['w'], self.dates[tok.page][tok.line]
+            if col[tok.page] and not (ds and ds[0][0] <= 1) and min(abs(ws[0].x0 - x) for x in col[tok.page]) < 12 and _LIKE_DATE.match(' '.join(w.t for w in ws[:min(4, tok.n)]) + ' '):
+                self.doubt('date', 'The date printed beside this row could not be read: "%s"' % ' '.join(w.t for w in ws[:3])[:30], [i], tx[i]['page'])
+        # an empty date means 'the same day' only where the statement never prints the same day twice in a row
+        order, last, again, bare = sorted(self.spot, key=lambda i: (self.spot[i].page, self.spot[i].line, self.spot[i].x0)), None, 0, []
+        for i in order:
+            tok, own = self.spot[i], False
+            for li in range(tok.line, max(-1, tok.line - 5), -1):
+                if li < tok.line and self.at[tok.page, li]:
+                    break
+                if self.dates[tok.page][li] and self.dates[tok.page][li][0][0] <= 1:
+                    own = True; break
+            if not own and last is not None and tx[i].get('date') == tx[last].get('date') and self.spot[last].page == tok.page:
+                ls = self.lines[tok.page]
+                steps = [ls[k + 1]['m'] - ls[k]['m'] for k in range(self.spot[last].line, tok.line)]
+                usual = sorted(ls[k + 1]['m'] - ls[k]['m'] for k in range(min(t.line for t in self.spot.values() if t.page == tok.page), tok.line)) or [0]
+                bare.append((i, bool(steps) and max(steps) > max(18, 1.7 * usual[len(usual) // 2])))
+            elif own and last is not None and tx[i].get('date') == tx[last].get('date'):
+                again += 1
+            last = i
+        for i in [i for i, far in bare if far or again > len(bare)]:
+            self.doubt('date', 'No date is printed beside this row. We used the date of the row above it.', [i], tx[i]['page'])
+        for by in signs.values():
+            by.pop('', None)
+            for rows in sorted(by.values(), key=len)[:-1]:
+                self.doubt('date', 'Its date is written in another style than the others, so the day and the month may stand the other way round.', rows, None if len({tx[i]['page'] for i in rows}) > 1 else tx[rows[0]]['page'])
         for i in bad:
             self.doubt('date', "This row's date isn't the one printed beside it.", [i], tx[i]['page'])
         for i in odd:
@@ -364,8 +401,8 @@ class _Look:
             elif not self._order_shown(next(iter(orders[acc])), full, acc if len(both) > 1 or isinstance(self.sm.get('accounts'), list) else None):
                 self.doubt('order', "Nothing on this statement shows whether its dates put the day or the month first.", rows, None, read=next(iter(orders[acc])), account=acc)
         rows = [(_iso(t['date']), i) for i, t in enumerate(tx) if _iso(t.get('date')) and t['page'] - 1 not in self.ocr]
-        if rows and year_free:
-            self._years(rows, full)
+        if rows:
+            self._years(rows, full, year_free)
 
     def _format(self, tok):
         """'Date (DD/MM/YYYY)' above the row: 'day' or 'month', else None."""
@@ -433,7 +470,7 @@ class _Look:
                         return True
         return False
 
-    def _years(self, rows, full):
+    def _years(self, rows, full, free):
         ends, spans = [], []
         on = [self.tx[i]['page'] - 1 for _, i in rows]
         full = [x for x in full if min(on) - 1 <= x[0] <= max(on) + 1]      # not the dates of other papers bound in the same file
@@ -447,7 +484,7 @@ class _Look:
                     pass
         yrs = set() if ends else {int(y) for ls in self.lines for l in ls if not _COPY.search(l['t']) and re.search(r'\b(statement|period|month|year|%s)\b' % '|'.join(m for m in _MONTHS if len(m) > 2), l['t'], re.I)
                                  for y in re.findall(r'(?<![\d.,/-])(20\d\d)(?![\d.,/-]\d)', l['t'])}
-        if not ends and not yrs:
+        if free and not ends and not yrs:
             y = rows[0][0].year
             self.doubt('year', f'No year is printed on this statement. We used {y}.', [i for _, i in rows], None, year=y, last=max(d.year for d, _ in rows))
             return
@@ -471,7 +508,7 @@ class _Look:
         for d, i in rows:
             if spans and not any(a - dt.timedelta(75) <= d <= b + dt.timedelta(20) for a, b in spans):
                 self.doubt('date', "This row's date lies outside the period the statement prints.", [i], self.tx[i]['page'])
-            elif heads and not any(-35 <= (e - d).days <= 130 for e in heads) or ends and not any(-46 <= (e - d).days <= 366 for e in ends) or yrs and not ({d.year, d.year + 1} & yrs):
+            elif free and heads and not any(-35 <= (e - d).days <= 130 for e in heads) or free and ends and not any(-46 <= (e - d).days <= 366 for e in ends) or free and yrs and not ({d.year, d.year + 1} & yrs):
                 self.doubt('date', "This row's year doesn't fit the dates the statement prints.", [i], self.tx[i]['page'])
 
     # ---- lines that are in no row
@@ -508,7 +545,12 @@ class _Look:
                     else:
                         continue        # a second number on a row's own line: an exchange rate, a limit, a foreign amount
                 inside = first is not None and (first <= li <= last or last < li <= last + 3 and all(self.lines[pi][k]['m'] - self.lines[pi][k - 1]['m'] < 30 for k in range(last + 1, li + 1)))
-                aligned = any(abs(t.x1 - u.x1) < 2.5 for t in free for u in here)
+                ends = [x for t in free for x in [t.x1] + [w.x1 for w in l['w'][t.n + 1:t.n + 2] if w.x0 - t.x1 < 1.5 * l['h']]]        # with the mark behind it: '80.00 CR'
+                aligned = any(abs(x - u.x1) < 2.5 for x in ends for u in here)
+                if first is not None and li < first and aligned and not inside:
+                    # the lines right above the first row, up to the heading or the opening balance
+                    up = range(li, first)
+                    inside = all(ls[k + 1]['m'] - ls[k]['m'] < 30 for k in up) and not any(_BAL.search(ls[k]['t']) or not re.search(r'\d', ls[k]['t']) and re.search(r'\b(date|amount|description|details|balance)\b', ls[k]['t'], re.I) for k in up)
                 words = [w for w in _norm(l['t']) if not w.isdigit()]
                 if dated and not words and self._balances_above(pi, li):
                     continue        # a daily balance table repeats the balances of the rows
@@ -538,12 +580,13 @@ class _Look:
         """'-80' or '$1,200' at the end of a line, where the other rows have an amount with cents."""
         ws, out = self.lines[pi][li]['w'], []
         dated = bool(self.dates[pi][li]) and self.dates[pi][li][0][0] <= 1
+        inside = bool(here) and li <= max(u.line for u in here) + 3       # aligned with the amounts, see below
         used = {k for d in self.dates[pi][li] for k in range(d[0], d[0] + d[1])}
         for k, w in enumerate(ws):
-            m = re.fullmatch(r'([-–−+($€£]*)((?:\d{1,3}(?:,\d{3})+|\d{1,6})(?:\.\d?)?|\.\d\d?)([-–−+)]*|CR|DR)', w.t)
+            m = re.fullmatch(r'([-–−+($€£]*)((?:\d{1,3}(?:,\d{3})+|\d{1,6})(?:\.\d?|\.\d{3})?|\.\d\d?)([-–−+)*]*|CR|DR)', w.t)
             if not m or not k or k in used or not (m[1] or m[3] or any(abs(w.x1 - u.x1) < 2.5 for u in here)):
                 continue
-            if k + 1 < len(ws) and re.search(r'[^\W\d_]{2}', ' '.join(x.t for x in ws[k + 1:])) or not dated and not (m[1] or m[3]):
+            if k + 1 < len(ws) and re.search(r'[^\W\d_]{2}', ' '.join(x.t for x in ws[k + 1:])) or not dated and not (m[1] or m[3] or inside):
                 continue
             t = _Tok()
             t.page, t.line, t.x0, t.x1, t.y, t.used, t.n = pi, li, w.x0, w.x1, self.lines[pi][li]['m'], None, k
@@ -1080,6 +1123,12 @@ class _Look:
                     odd |= {i for *_, i in g}
                 else:
                     above += keys
+            # the last rows of a page printed again at the top of the next one
+            ks = [key(i) for *_, i in rows]
+            for n in range(2, len(ks) // 2 + 1):
+                for j in range(n, len(ks) - n + 1):
+                    if rows[j][0] > rows[j - 1][0] and ks[j] == ks[j - n] and ks[j:j + n] == ks[j - n:j] and len(set(ks[j:j + n])) > 1 and sum(cents.get(i, 0) for *_, i in rows[j:j + n]) == 0:
+                        odd |= {i for *_, i in rows[j:j + n]}
             for pi, li, i in rows:
                 if i not in odd and self.under_recap(pi, li):
                     odd.add(i)
