@@ -1,0 +1,23 @@
+# Saves what the public job boards show over Christmas Day 2026 into this run's log, for one page. Publishes nothing.
+# Delete this file after 26 December.
+name: christmas-jobs
+on:
+  schedule:
+    - cron: "45 4,8,12,16,20 25 12 *" # the first one is just before midnight in New York
+    - cron: "45 0,4,7 26 12 *"
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/christmas-jobs/**", ".github/workflows/christmas-jobs.yml"]
+permissions: {}
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: python3 -I .github/christmas-jobs/test_snapshot.py
+      - run: python3 -I .github/christmas-jobs/snapshot.py
