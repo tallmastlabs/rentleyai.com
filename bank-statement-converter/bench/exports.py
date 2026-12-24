@@ -463,4 +463,40 @@ r = both(['Everyday Checking', 'Opening Balance 100.00', [(40, 'Date'), (110, 'D
 ok('an account with an overdraft column', amt(r) == [-60, 10] and r['summary']['reconciled'], r)
 r = both(['Credit Card Statement', [(40, 'Date'), (110, 'Description'), (-540, 'Available')], [(40, 'Date'), (110, 'Description'), (-330, 'Charges'), (-430, 'Payments'), (-540, 'Credit')], [(40, '03/04/2026'), (110, 'PAYMENT RECEIVED'), (-430, '80.00'), (-540, '1,000.00')], [(40, '03/09/2026'), (110, 'BOOK SHOP'), (-330, '60.00'), (-540, '940.00')]])
 ok('payments beside charges and available credit', amt(r) == [80, -60], r)
+# columns set close together or not lined up with their headings
+def typed(text): return parse([[(40 + m.start() * 5, m.group()) for m in re.finditer(r'\S+', l)] or ' ' for l in text.strip('\n').split('\n')])
+r = typed("""Everyday Checking
+Opening Balance 1000.00
+Date        Description         Amount  Available Balance
+03/15/2026  PAYROLL             500.00            1500.00
+03/16/2026  RENT               -250.00            1250.00
+Closing Balance 1250.00""")
+ok('Available Balance close to Amount', amt(r) == [500, -250] and r['summary']['reconciled'], r)
+r = typed("""Everyday Checking
+Opening Balance 1000.00
+Date        Description         Amount     Balance Available
+03/15/2026  ACME LTD            500.00               1500.00
+03/16/2026  RENT                250.00               1250.00""")
+ok('Balance Available settles the signs', amt(r) == [500, -250] and r['summary']['reconciled'], r)
+for gap in range(8):
+    r = typed(f"""Credit Card Statement
+Previous Balance 200.00
+Date         Description      Amount         Available
+03/15/2026   CORNER CAFE       {' ' * gap}         25.00         775.00
+New Balance 225.00""")
+    ok(f'headings on the left, numbers on the right {gap}', amt(r) == [-25], r)
+r = typed("""Credit Card Statement
+Date         Description                        Amount
+03/15/2026   ACH PAYMENT REF 1548               -80.00
+03/18/2026   PAYMENT RECEIVED REVERSAL           80.00
+Total Credits                                    80.00
+Total Debits                                     80.00""")
+ok('a payment taken back is no proof', amt(r) == [80, -80], r)
+r = typed("""Credit Card Statement
+Previous Balance 100.00
+Date         Description          Amount   Available Credit
+03/15/2026   CORNER CAFE           30.00             900.00
+03/16/2026   BOOK SHOP             50.00             870.00
+New Balance 180.00""")
+ok('the dates say which row came first', amt(r) == [-30, -50] and r['summary']['reconciled'], r)
 print('export tests:', 'all right' if not bad else f'{len(bad)} failed'); sys.exit(1 if bad else 0)
