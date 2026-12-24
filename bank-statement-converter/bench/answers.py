@@ -1,0 +1,62 @@
+"""Answers given on the page: a true answer must lead to the right dates, and to no further question. It runs the page's own review.js in
+Node. All statements are invented. Usage: python3 answers.py. Exit code 1 when one fails."""
+import json, os, subprocess, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'py')]
+import bankparse as b, proof
+from second_look import read, row, two, short, C, D
+
+NODE = """
+import { readFileSync } from 'node:fs';
+const review = await import(process.argv[2]);
+const { r, doubts, facts, how } = JSON.parse(readFileSync(process.argv[3], 'utf8'));
+const x = { r, src: {}, doubts: null };
+review.start ? review.start(x) : 0;
+review.take(x, { doubts, facts });
+const html = review.questions(x, 0), said = [...html.matchAll(/data-rev="0,(\\w+),([^"]*)">([^<]*)</g)].map((m) => ({ what: m[1], id: m[2].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'"), label: m[3] }));
+const b = said.find((q) => q.label === how);
+if (!b) { console.log(JSON.stringify({ r, labels: said.map((q) => q.label), html })); process.exit(0); }
+review.act(x, b.what, b.id);
+const look = JSON.parse(process.argv[4] || 'null');
+console.log(JSON.stringify({ r: x.r, labels: said.map((q) => q.label), html, turned: x.turned || null }));
+"""
+
+
+def answer(pages, r, how):
+    d = proof.check(pages, r)
+    with tempfile.TemporaryDirectory() as t:
+        js, data = os.path.join(t, 'a.mjs'), os.path.join(t, 'd.json')
+        open(js, 'w').write(NODE); json.dump({'r': r, 'doubts': d['doubts'], 'facts': d['facts'], 'how': how}, open(data, 'w'))
+        got = subprocess.run(['node', js, 'file://' + os.path.abspath(os.path.join(HERE, '..', 'review.js')), data], capture_output=True, text=True)
+    if got.returncode:
+        print(got.stderr); sys.exit(1)
+    return json.loads(got.stdout)
+
+
+fails, n = [], 0
+
+
+def case(name, rows, answers, days):
+    global n
+    n += 1
+    pages, r = read(rows)
+    for how in answers:
+        got = answer(pages, r, how); r = got['r']
+        if how not in got['labels']:
+            print('no such answer:', how, got['labels'])
+    left = [d['kind'] for d in proof.check(pages, r)['doubts'] if d['kind'] not in ('order', 'year')]
+    if [t['date'] for t in r['transactions']] != days or left:
+        fails.append(name); print('WRONG:', name, [t['date'] for t in r['transactions']], left)
+
+
+ny = lambda a, z: short() + [row(a, 'HILLFOG', (C, '-20.00')), row(z, 'MAYBANKER', (C, '-30.00')), 'Closing balance 950.00']
+case('December and January, 2023', ny('12/28', '01/05'), ['2023'], ['2023-12-28', '2024-01-05'])
+case('the same with the day first', ny('05/12', '04/01'), ['December 5, 2025'], ['2025-12-05', '2026-01-04'])
+case('29 February', ny('Feb 27', 'Feb 29'), ['2020'], ['2020-02-27', '2020-02-29'])
+A = lambda d1, d2: two('1111', '1000.00', 'Date', d1, d2, 'HILLFOG', 'MAYBANKER', '950.00')
+B = lambda d1, d2: two('2222', '250.00', 'Date', d1, d2, 'SHOPSHOP', 'RED ROSES', '200.00')
+case('one account day first, the other month first', [A('05/03/2026', '06/03/2026'), B('03/05/2026', '03/06/2026')], ['March 5, 2026'], ['2026-03-05', '2026-03-06', '2026-03-05', '2026-03-06'])
+case('a new year in the period', ['Everyday Checking', 'Statement period 05/12/2025 - 04/01/2026', *short()[1:], row('05/12', 'HILLFOG', (C, '-20.00')), row('04/01', 'MAYBANKER', (C, '-30.00')), 'Closing balance 950.00'], [], ['2025-12-05', '2026-01-04'])
+print(f'{n - len(fails)} of {n} answers right')
+if __name__ == '__main__':
+    sys.exit(bool(fails))

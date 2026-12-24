@@ -53,7 +53,7 @@ TOT_CR = re.compile(r'\b(deposits|credits|additions|money in|paid in)\b', re.I)
 TOT_DB = re.compile(r'\b(withdrawals|debits|subtractions|purchases|money out|paid out)\b', re.I)
 TOT_DB_ALL = re.compile(r'\b(withdrawals|debits|subtractions|purchases|money out|paid out|checks|cheques|fees|service charges)\b', re.I)
 CREDIT_SEC = re.compile(r'^(deposits?|credits?(?!\s+(card|limit|line|union))|additions|other credits|payments and( other)? credits|money in|paid in|electronic deposits|deposits and( other)? (additions|credits))\b', re.I)
-DEBIT_SEC = re.compile(r'^(withdrawals?|debits?|subtractions|checks?( paid)?|cheques|fees|service (charges|fees)|purchases?( and (adjustments|other charges))?|card (purchases|transactions)|interest charged|fees charged|cash advances?|balance transfers?|atm|electronic (withdrawals|payments)|other (debits|withdrawals)|money out|paid out|withdrawals and( other)? (subtractions|debits))\b', re.I)
+DEBIT_SEC = re.compile(r'^(new (charges|purchases)|withdrawals?|debits?|subtractions|checks?( paid)?|cheques|fees|service (charges|fees)|purchases?( and (adjustments|other charges))?|card (purchases|transactions)|interest charged|fees charged|cash advances?|balance transfers?|atm|electronic (withdrawals|payments)|other (debits|withdrawals)|money out|paid out|withdrawals and( other)? (subtractions|debits))\b', re.I)
 H_DEBIT = re.compile(r'^(débits?|soll|belastung|lastschrift|cargos?|addebiti|uscite|debet|debits?|withdrawals?|paid\s*out|money\s*out|payments?|charges?|dr|out|withdrawal\s*amount|debit\s*amount|subtractions)$', re.I)
 H_CREDIT = re.compile(r'^(crédits?|haben|gutschrift|abonos?|accrediti|entrate|credits?|deposits?|paid\s*in|money\s*in|receipts?|cr|in|deposit\s*amount|credit\s*amount|additions)$', re.I)
 H_AMOUNT = re.compile(r'^(betrag|umsatz|montant|importe|importo|bedrag|amount|amounts|\$\s*amount|transaction\s*amount|value|amount\s*\(\S+\))$', re.I)
@@ -106,7 +106,7 @@ def _names_shop(desc):
 
 _PEND_NOTE = 'Listed as pending: not posted to the account yet. Leave it out if it appears again on the next statement.'
 _PEND_IN = 'Listed as pending, but the closing balance printed on the statement already counts it.'
-_PEND_HEAD = re.compile(r'^\s*pending\s*(transactions?|activity|items?|purchases?|charges?)?\s*(\(\s*\d+\s*\))?\s*:?\s*$', re.I)
+_PEND_HEAD = re.compile(r'^\s*(?:transactions?\s+(?:not\s+(?:yet\s+)?posted|pending)\s*:?\s*$|(?:(?:your|other|current|memo[- ]?posted|pending|outstanding|temporary)\s+)*(?:pending|authori[sz]ed|unposted|not\s+(?:yet\s+)?posted|processing|memo[- ]?posted|(?=holds?\b|authori[sz]ation))\s*((?:card\s+|debit\s+card\s+)?(?:transactions?|activity|items?|purchases?|charges?|authori[sz]ations?|holds?|debits?|credits?|payments?|deposits?|withdrawals?)(?:\s*(?:and|&|/)\s*(?:holds?|authori[sz]ations?|credits?|deposits?|charges?))?)?\s*(\(\s*\d+\s*\))?\s*:?\s*$)', re.I)
 _POST_HEAD = re.compile(r"^(?=(\W*[^\W\d_][\w'&/-]*){1,6}\W*(\(?\d+\)?\W*)?$)(?!.*\b(pending|processing|authori[sz]\w+|not\s+(yet\s+)?posted|unposted)\b)"
                         r".*\b(posted|completed|cleared|booked|settled|processed|(transactions?|activity|items?|purchases?|payments?|deposits?|withdrawals?|credits?|debits?)(\s+(history|details?))?\W*(\(?\d+\)?\W*)?$)", re.I)
 _HEAD_DATES = re.compile(r'\b\d{1,4}([./-]\d{1,4}){1,2}\b|\b(jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?\b|\b\d{1,4}(st|nd|rd|th)?\b|\b(from|to|through|thru|until|since|between|and|as\s+of|for|on)\b|[–,:-]', re.I)
@@ -546,7 +546,7 @@ def _drop_callouts(words):
 
 _DUE_BOX = re.compile(r'\bpayment\s+due\b.*\b(past\s+due|minimum|new\s+balance)\b|\b(new\s+balance|minimum)\b.*\bpayment\s+due\b|\bdue\s+date\b.*\bminimum\b', re.I)
 _MID_HEAD = re.compile(r'(fees|interest)(\s+charge[sd]?)?|transactions|payments\s+and\s+(other\s+)?credits|purchases(\s+and\s+(other\s+)?(adjustments|charges|debits))?|(cash\s+advances|balance\s+transfers)', re.I)
-_MADE_SECOND = re.compile(r'\W*(post(ing|ed)?(\s+date)?|booking\s+date|received\s+by\s+us)\s+(date\s+of\s+trans|tran(s(action)?)?\.?(\s*date)?\b|txn)(?!.*\d)', re.I)
+_MADE_SECOND = re.compile(r'\W*(post(ing|ed)?(\s+date)?|(date|day)\s+(posted|processed|entered|booked|settled|cleared|of\s+posting)|(booking|process(ing|ed)?|settle(ment|d)?|entry|clearing)\s+date|received\s+by\s+us)\s+(purchase\s+date|date\s+of\s+purchase|date\s+of\s+trans|tran(s(action)?)?\.?(\s*date)?\b|txn)(?!.*\d)', re.I)
 _NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|changes)\b|\bnotice\s+of\s+(changes|amendment)', re.I)
 
 
@@ -664,6 +664,46 @@ def _statement_dates(l):
             return a[1], b[1]
     if found[0][1][2] is not None and re.search(r'\b(statement|closing|billing|period)\b', head, re.I) and not re.search(r'\bfrom\b|\bstart|\bbegin', head, re.I):
         return None, found[0][1]
+    return None
+
+
+_DATE_FORMAT = re.compile(r'\b(dd?\s?[/.\-]\s?mm?|mm?\s?[/.\-]\s?dd?)(?=\s?[/.\-]\s?y|\b)', re.I)
+
+
+def _month_head(page_lines):
+    """'January 2026 Statement': the last day of the latest month that a heading names, when no full date is printed."""
+    ends = []
+    for l in (l for pl in page_lines for l in pl if len(l) <= 7):
+        for a, b in zip(l, l[1:]):
+            m, y = _mon(a.t.strip(',.')), re.fullmatch(r'(20\d\d)[,.]?', b.t)
+            if m and y and not re.search(r'print|copy|copies|opened|since|expir|matur|offer|effective|rev\b|\d[.,]\d\d\b', ' '.join(w.t for w in l), re.I):
+                ends.append(dt.date(int(y[1]) + m // 12, m % 12 + 1, 1) - dt.timedelta(days=1))
+    return max(ends) if ends else None
+
+
+def _last_day(days):
+    """The last date of a statement that prints no year: (day, month) pairs -> date, or None when this year will do for all of them.
+    Its rows are taken to run up to the longest stretch of months without any, so 5 December to 4 January crosses a New Year."""
+    days = {(d, m) for d, m in days if 1 <= m <= 12 and 1 <= d <= 31}
+    months = sorted({m for _, m in days})
+    if not months:
+        return None
+    gaps = [((months[(k + 1) % len(months)] - m - 1) % 12 + 1, k == len(months) - 1, m) for k, m in enumerate(months)]
+    gap, plain, end = max(gaps)
+    today, leap = dt.date.today(), (29, 2) in days
+    if (plain or gap < 4) and not leap:
+        return None
+    if gap < 4:
+        end = months[-1]
+    for y in range(today.year, today.year - 9, -1):
+        try:
+            last = dt.date(y, end, max(d for d, m in days if m == end))
+            if leap:
+                dt.date(y if 2 <= end else y - 1, 2, 29)
+        except ValueError:
+            continue
+        if last <= today:
+            return last
     return None
 
 
@@ -1160,6 +1200,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
             for k in range(len(l)):
                 dp = _date_parts(l, k)
                 if dp:
+                    if off and dp[4] == 'num' and dp[2] is None:
+                        continue        # 'Card expiry 08/28' is a month and a year
                     if dp[4] == 'num':
                         num_dates.append(dp)
                     elif k == 0:
@@ -1169,6 +1211,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                         if off:
                             off_dates.append(dp)
     order_unsure = False
+    said = [m[0][0] in 'dD' for pl in page_lines for l in pl for m in _DATE_FORMAT.finditer(' '.join(w.t for w in l))]       # 'Date (DD/MM/YYYY)'
     first = sum(1 for d in num_dates if d[0] > 12)
     second = sum(1 for d in num_dates if d[1] > 12)
     if first > second:
@@ -1201,6 +1244,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                     dayfirst = late[1] < late[0]
             except ValueError:
                 pass
+    if said and len(set(said)) == 1 and first == second:
+        dayfirst = said[0]
+    order_open = first == second and not said and any(d[0] != d[1] for d in num_dates)
+    if _FORCED[0] is not None and order_open:
+        dayfirst = _FORCED[0]
 
     def mk(dp):
         d, m, y = dp[0], dp[1], dp[2]
@@ -1241,6 +1289,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                     pass
     else:
         end_anchor = max(anchors) if anchors else (ctx[0] if ctx else None)
+        if not end_anchor:
+            end_anchor = _month_head(page_lines) or _last_day([mk(d)[:2] for d in num_dates + text_dates])
 
     def resolve(dp):
         d, m, y = mk(dp)
@@ -1435,6 +1485,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                 dp = _date_parts(l, 0)
                 if l[0].x0 == -1 and not dp:
                     continue
+                if dp and not monies and len(l) > dp[3] + 1 and re.match(r'(to|through|thru|until|-|–|—)$', l[dp[3]].t, re.I) and _date_parts(l, dp[3] + 1):
+                    cur = None; continue        # '01 Feb 2025 to 28 Feb 2025': the period, not a row
                 if dp and dp[4] in ('mond', 'dmon') and dp[2] is None and date_col is not None and desc_x is not None and txs \
                         and date_col + 25 < desc_x and l[0].x0 >= desc_x - 3 and any(c[0] == 'desc' for c in cols):
                     dp = None       # starts in the description column, under a date printed once per day
@@ -1706,6 +1758,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
         # a card's own signs: most print a payment with a minus, some a purchase. Never guess which without a row or a balance that shows it
         signed = [v for v, m in ((opening, marks.get('open')), (closing, marks.get('close'))) if v is not None and (v < 0 or m in ('-', 'CR', 'DR'))]
         way = _minus_is(txs, opening, closing, None not in (opening, closing) and not signed, bool(signed))
+        # 'New Charges': 84.73 and -84.73 under one heading, a payment without a sign under another: the minus is a return
+        under = [t for t in txs if t.get('_amt') and t['_side'] == 'amount']
+        if None not in (opening, closing) and all(t.get('_section') for t in under) and {None, '-'} <= {t['_mark'] for t in under if t['_section'] == '-'} and all(t['_mark'] is None for t in under if t['_section'] == '+') \
+                and len(under) == sum(1 for t in txs if t.get('_amt')) and abs(opening + sum(t['_amt'] * (-1 if t['_section'] == '+' or t['_mark'] == '-' else 1) for t in under) - closing) < 0.006:
+            way = 'in'
         turn_ask = way is None
         if turn_ask:
             n_ = [t['_mark'] == '-' for t in txs if t.get('_amt') and t['_side'] == 'amount']
@@ -1765,7 +1822,10 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     # online "print friendly" statements (Lloyds and others) list the newest transaction first: put them in date order
     newest_first = False
     ds_ = [t['date'] for t in txs if t.get('date')]
-    if opening is None and len(ds_) >= 3 and ds_[0] > ds_[-1] and all(a >= b for a, b in zip(ds_, ds_[1:])):
+    # (with an opening balance printed too, the last row must be the one that starts from it and the first one end on the closing balance)
+    ends_ = [t.get('balance') for t in txs[:1] + txs[-1:]]
+    from_last = None not in ends_ and None not in (opening, closing) and len(txs) > 1 and abs(ends_[0] - closing) < 0.006 and abs(abs(ends_[1] - opening) - (txs[-1].get('_amt') or 0)) < 0.006
+    if (opening is None or from_last) and len(ds_) >= (2 if from_last else 3) and ds_[0] > ds_[-1] and all(a >= b for a, b in zip(ds_, ds_[1:])):
         txs.reverse()
         newest_first = True
     # running balance: the bank's own arithmetic decides the sign when it is printed
@@ -1910,7 +1970,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     if any(t.get('_held') for t in txs) and opening is not None and closing is not None:
         # does the printed closing balance count the pending rows? Then they belong to it; if not, it adds up without them
         flip = -1 if is_card and not has_bal_col and not below else 1
-        if abs(opening + flip * total - closing) < 0.01:
+        if not held and all(t.get('_held') or t is txs[0] or not txs[i - 1].get('_held') for i, t in enumerate(txs)) and all(t.get('_open') is True for t in txs if t.get('_held')):
+            pass        # a hold and its release under 'Pending authorizations', below all posted rows: they were not posted
+        elif abs(opening + flip * total - closing) < 0.01:
             for t in txs:
                 if t.pop('_held', None) and t.get('note') == _PEND_NOTE and held:
                     t['note'] = _PEND_IN
@@ -1965,7 +2027,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                'totalDebits': round(sum(t['debit'] or 0 for t in out if not t.get('pending')), 2),
                'netChange': total if not any(t.get('pending') for t in out) else round(sum(t['amount'] or 0 for t in out if not t.get('pending')), 2), 'reconciled': reconciled, 'rowsFailingBalanceCheck': mism,
                'firstDate': min(dates).isoformat() if dates else None, 'lastDate': max(dates).isoformat() if dates else None,
-               'statementType': 'credit card' if is_card else 'bank', 'numberFormat': style, 'dayFirstDates': dayfirst}
+               'statementType': 'credit card' if is_card else 'bank', 'numberFormat': style, 'dayFirstDates': dayfirst, **({'dateOrderOpen': True} if order_open else {})}
     if order_unsure and any(d[0] != d[1] for d in num_dates):
         summary['dateOrderUnsure'] = True
     if (first_guess or unsure or swap) and reconciled is None:
@@ -2237,8 +2299,9 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kin
         apart = any(len({r['summary'].get(k) for r in secs} - {None}) > 1 for k in _WHOSE)
         # a card's 'Previous Balance' and an account's 'Opening Balance' in one file: they are two, even when one starts on the balance the other ends on
         apart = apart or (kinds or any(r['summary'].get('cardOrBank') == 'ask' for r in secs) or len({r['summary']['statementType'] for r in secs}) > 1) and all(r['transactions'] for r in secs) and max(len({r['summary'][k] for r in secs} - {None}) for k in ('label', 'title')) > 1
-        rows = [(t['date'], abs(t['amount'] or 0)) for t in res['transactions']]
-        if not apart or rows != [(t['date'], abs(t['amount'] or 0)) for r in secs for t in r['transactions']]:
+        # (each may print its own date format: 'DD/MM/YYYY' above one table and 'MM/DD/YYYY' above the other)
+        rows = [(t['description'], abs(t['amount'] or 0)) for t in res['transactions']]
+        if not apart or rows != [(t['description'], abs(t['amount'] or 0)) for r in secs for t in r['transactions']]:
             return None
         k = 0
         for r in secs:
@@ -2340,6 +2403,10 @@ def _currency(pages):
         for l, kind in _under_rows(lines_of(ws)):
             if kind == 'more':
                 continue        # 'Currency: EUR' under a purchase in Paris
+            named = re.search(r'\b(account|acct|statement|chequing|checking|savings|card)\b.*?\b(' + '|'.join(_CUR_CODES) + r')\b\W*$', ' '.join(w.t for w in l), re.I)
+            if named and len(l) <= 8 and not _date_parts(l, 0) and not re.search(r'\d[.,]\d\d\b', ' '.join(w.t for w in l)):
+                own[named[2].upper()] += 1      # 'Everyday Checking Account (CAD)'
+                continue
             hr = _header_roles(l)
             if hr and not any(re.search(r'\d', w.t) for w in l):
                 t = ' '.join(w.t for w in l)
@@ -2411,7 +2478,79 @@ def _account_no(pages, check=False):
     return None
 
 
-def parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
+_AMTHEAD = re.compile(r'^(withdrawals?|deposits?|debits?|credits?|amounts?|cheques?)\W*$', re.I)
+_DAYWORD = re.compile(r'^([A-Za-z]{3,9}\.?\s?\d{1,2}|\d{1,2}\s?[A-Za-z]{3,9}|\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?|\d{1,2}|[A-Za-z]{3,9}\.?)$')
+
+
+def _date_first(pages):
+    """TD Canada prints the date after the amounts (Description, Withdrawals, Deposits, Date, Balance). Its words are moved in front
+    of the row, where every other statement has them."""
+    out, col = [], None
+    for p in pages:
+        lines = []
+        for w in sorted(p, key=lambda w: (w.y0 + w.y1) / 2):
+            m = (w.y0 + w.y1) / 2
+            if lines and abs(lines[-1][0] - m) < 0.4 * max(4.0, w.y1 - w.y0):
+                lines[-1][1].append(w)
+            else:
+                lines.append((m, [w]))
+        moved, left = {}, min((w.x0 for w in p), default=0) - 70
+        for _, ws in lines:
+            ws.sort(key=lambda w: w.x0)
+            d = [i for i, w in enumerate(ws) if re.fullmatch(r'dates?\W*', w.t, re.I)]
+            heads = [i for i, w in enumerate(ws) if _AMTHEAD.match(w.t)]
+            if heads and len(ws) <= 12 and re.match(r'(description|details|transactions?|particulars)\W*$', ws[0].t, re.I):
+                i = d[0] if len(d) == 1 and len(heads) >= 2 and d[0] > max(heads) else None
+                col = None if i is None else (ws[i - 1].x1, ws[i + 1].x0 if i + 1 < len(ws) else ws[i].x1 + 60, (ws[i].x0 + ws[i].x1) / 2)
+                if col:
+                    moved[id(ws[i])] = left - ws[i].x0
+                continue
+            if not col:
+                continue
+            own = [w for w in ws if w.x0 > col[0] - 25 and w.x1 < col[1] + 12 and abs((w.x0 + w.x1) / 2 - col[2]) < 35 and _DAYWORD.match(w.t)]
+            if own and re.search(r'\d', ''.join(w.t for w in own)) and re.search(r'[A-Za-z]|[/-]', ''.join(w.t for w in own)):
+                for w in own:
+                    moved[id(w)] = left - own[0].x0
+        q = []
+        for w in p:
+            if id(w) not in moved:
+                q.append(w)
+                continue
+            a, by = re.fullmatch(r'([A-Za-z]{3,9})\.?(\d{1,2})', w.t), moved[id(w)]
+            for x, t in ((w.x0 + by, a[1]), (w.x0 + by + 26, a[2])) if a else ((w.x0 + by, w.t),):     # "MAR05" is read as MAR 05
+                q.append(Word(x, w.y0, x + (22 if a else w.x1 - w.x0), w.y1, t))
+        out.append(q)
+    return out
+
+
+_FORCED = [None]        # True or False: read dates in numbers with the day first or the month first, whatever the statement looks like
+
+
+def parse_pages(pages, page_width=612, ocr_pages=(), kinds=None, day_first=None):
+    _FORCED[0] = day_first
+    try:
+        return _parse_pages(pages, page_width, ocr_pages, kinds)
+    finally:
+        _FORCED[0] = None
+
+
+def other_dates(res, parse):
+    """When nothing settles whether 05/12 is 5 December or 12 May, every row also gets the date it has when read the other way
+    (t['dateOther']). The whole statement is read again for it, because the year of a row can change too. parse(kinds, day_first) -> result."""
+    if not res['summary'].get('dateOrderOpen'):
+        return res
+    way = not res['summary']['dayFirstDates']
+    two = with_readings(lambda kinds: parse(kinds, way))
+    pairs = [(res, two)] + [(res['summary']['readings'][k], two['summary']['readings'][k]) for k in res['summary'].get('readings') or {} if k in (two['summary'].get('readings') or {})]
+    for a, b in pairs:
+        ta, tb = a['transactions'], b['transactions']
+        if [(t['description'], abs(t['amount'] or 0), t['page']) for t in ta] == [(t['description'], abs(t['amount'] or 0), t['page']) for t in tb]:
+            for t, u in zip(ta, tb):
+                t['dateOther'] = u['date']
+    return res
+
+
+def _parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
     """pages: list of lists of Word. Returns dict(transactions=[...], summary={...}).
     When a statement doesn't show whether it is a card's or a bank account's, summary['cardOrBank'] is 'ask'. The answer goes
     in kinds: 'card' or 'bank' for all of it, or {section: 'card' | 'bank'}, section 0 being the whole statement. When it is a card's
@@ -2431,7 +2570,7 @@ def parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
             p = [w for w in p if w.y1 - w.y0 >= 1.0]
             p = [Word(w.x0, w.y0, w.x1, w.y1, w.t[:-1]) if len(w.t) > 1 and w.t.endswith('.') and w.t[-2].isalnum() else w for w in p]
         out_pages.append(p)
-    pages = out_pages
+    pages = _date_first(out_pages)
     res = _parse_accounts(pages, page_width, ocr_pages, kinds)
     cur = _currency(pages)
     if cur:

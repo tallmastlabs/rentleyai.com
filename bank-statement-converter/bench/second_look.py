@@ -28,7 +28,8 @@ fails, n = [], 0
 
 def read(rows):
     pages = [page(p) for p in (rows if isinstance(rows[0], list) and isinstance(rows[0][0], (str, list)) else [rows])]
-    r = b.with_readings(lambda k: b.parse_pages(pages, 612.0, set(), k))
+    parse = lambda k, order=None: b.parse_pages(pages, 612.0, set(), k, order)
+    r = b.other_dates(b.with_readings(parse), parse)
     return pages, r
 
 
@@ -164,6 +165,58 @@ n += 1
 if not any(d['kind'] == 'way' and 0 in d['rows'] for d in proof.check(pages, r)['doubts']):
     fails.append('same mark'); print('WRONG: the same mark was read both ways')
 
+# TD Canada prints the date after the amounts, glued together
+W_, D_, B_ = -330, -410, -560
+td = lambda x, out, in_, day, bal='': [(40, x)] + [(c, v) for c, v in ((W_, out), (D_, in_), (430, day), (B_, bal)) if v]
+heads_ = td('Description', 'Withdrawals', 'Deposits', 'Date', 'Balance')
+pages, r = read([['TD CANADA TRUST', 'Statement From - To', 'FEB 27/26 - MAR 31/26', 'EVERY DAY CHEQUING ACCOUNT', heads_, td('STARTING BALANCE', '', '', 'FEB27', '1,500.00'), td('PAYROLL ACME', '', '2,200.00', 'MAR05'),
+                  td('SEND E-TFR', '300.00', '', 'MAR05', '3,400.00'), td('GROCERY MART', '38.75', '', 'MAR06', '3,361.25')], [heads_, td('ATM W/D 0001', '100.00', '', 'MAR 09', '3,261.25'), td('MONTHLY FEE', '16.95', '', 'MAR31', '3,244.30')]])
+n += 1
+got, d = [(t['date'][5:], t['amount']) for t in r['transactions']], proof.check(pages, r)['doubts']
+if got != [('03-05', 2200.0), ('03-05', -300.0), ('03-06', -38.75), ('03-09', -100.0), ('03-31', -16.95)] or d:
+    fails.append('date last'); print('WRONG: date after the amounts', got, d)
+
+# ChatGPT's review of 24 December 2026: ten statements that slipped through. days: what the rows must be dated
+def found(name, rows, amounts, days=None, asks=None, pictures=(), currency=None, posted=None):
+    global n
+    n += 1
+    pages, r = read(rows)
+    doubts = proof.check(pages, r, (), pictures)['doubts']
+    tx = [t for t in r['transactions'] if not t.get('pending')]
+    good = [t['amount'] for t in tx] == amounts and (not days or [t['date'] for t in tx] == days) and (not currency or r['summary'].get('currency') == currency)
+    if not good and not doubts or bool(asks) != bool(doubts) or asks and asks not in [d['kind'] for d in doubts] or asks is None and not good:
+        fails.append(name); print('WRONG:', name, [(t['date'], t['description'], t['amount'], t.get('dateOther')) for t in tx], r['summary'].get('currency'), [(d['kind'], d['text'][:90]) for d in doubts])
+    return r
+
+
+am = head((C, 'Amount'))
+avail = lambda *top: ['Credit Card Statement', 'Currency: USD', 'Credit Limit 1500.00', *top, head((A, 'Amount'), (C, 'Available Balance')), row('03/16/2026', 'RIVER CAFE', (A, '-25.00'), (C, '975.00')), row('03/17/2026', 'MAPLE INN', (A, '-80.00'), (C, '895.00')), 'Available Credit 895.00']
+found('available credit under a summary', avail('Total Purchases 105.00', 'Payments and Credits 0.00', 'Opening Available Credit 1000.00'), [-25.0, -80.0], asks='way')
+found('a full return', ['Credit Card Statement', 'Previous Balance 100.00', am, 'Payments and Credits', row('03/15/2026', 'PAYMENT RECEIVED', (C, '100.00')), 'New Charges and Adjustments', row('03/17/2026', 'LINDEN CLOTH', (C, '84.73')), row('03/18/2026', 'LINDEN CLOTH RETURN', (C, '-84.73')), 'New Balance 0.00'], [100.0, -84.73, 84.73])
+for name in ('Pending Authorizations', 'Holds and authorizations', 'Transactions not yet posted', 'Pending card holds'):
+    found(name, ['Everyday Checking Account', 'Currency: USD', 'Opening Balance 500.00', am, row('03/16/2026', 'RIVER CAFE', (C, '-25.00')), 'Closing Balance 475.00', name, am, row('03/17/2026', 'MAPLE INN', (C, '-80.00')), row('03/17/2026', 'MAPLE INN REVERSAL', (C, '80.00'))], [-25.0])
+hidden = ['Checking Account Statement', 'Opening Balance 1,000.00', am, row('03/15/2026', 'PINE CAFE', (C, '-20.00')), ' ', ' ', row('03/18/2026', 'PAPER SHOP', (C, '-15.00')), 'Closing Balance 965.00']
+found('rows in a picture', hidden, [-20.0, -15.0], asks='compare', pictures=[(0, 36, 114, 560, 140)])
+found('a logo beside the rows', hidden[:4] + hidden[6:], [-20.0, -15.0], pictures=[(0, 36, 40, 180, 70)])
+found('dollars of another country', ['Everyday Checking Account (CAD)', 'Opening Balance $1,000.00', am, row('03/16/2026', 'RIVER CAFE USD 12.00', (C, '-16.20')), row('03/18/2026', 'MAPLE INN USD 100.00', (C, '-135.00')), 'Closing Balance $848.80'], [-16.2, -135.0], currency='CAD')
+for first in ('Date Posted', 'Posting Date', 'Date Processed', 'Settlement Date', 'Entered'):
+    two = [(D, first), (130, 'Transaction Date'), (240, 'Description'), (C, 'Amount')]
+    found(first, ['Credit Card Statement', 'Previous Balance 1,000.00', two, [(D, '01/02/2026'), (130, '12/31/2025'), (240, 'PINE CAFE'), (C, '20.00')], [(D, '01/17/2026'), (130, '01/16/2026'), (240, 'PAPER SHOP'), (C, '15.00')], 'New Balance 1,035.00'],
+          [-20.0, -15.0], None if first == 'Entered' else ['2025-12-31', '2026-01-16'], asks='order' if first == 'Entered' else None)
+uk = lambda h, *more: ['Current Account Statement', 'Statement period 1 March 2026 to 31 March 2026', 'Opening Balance 1,000.00', [(D, h), (190, 'Description'), (C, 'Amount')], row('04/03/2026', '', )[:1] + [(190, 'PINE CAFE'), (C, '-20.00')], row('05/03/2026', '')[:1] + [(190, 'PAPER SHOP'), (C, '-15.00')], 'Closing Balance 965.00', *more]
+found('card expiry', uk('Date (DD/MM/YYYY)', 'Card expiry 08/28'), [-20.0, -15.0], ['2026-03-04', '2026-03-05'])
+short = lambda *top: ['Everyday Checking', *top, 'Opening balance 1000.00', am]
+found('December on a January statement', short('January 2026 Statement', 'Statement period: 12/15 - 01/15') + [row('12/28', 'HILLFOG', (C, '-20.00')), row('12/30', 'MAYBANKER', (C, '-30.00')), 'Closing balance 950.00'], [-20.0, -30.0], ['2025-12-28', '2025-12-30'])
+ny = [row('12/28', 'HILLFOG', (C, '-20.00')), row('01/05', 'MAYBANKER', (C, '-30.00')), 'Closing balance 950.00']
+found('the day it was issued', short('Statement period: 12/15 - 01/15', 'Statement issued: 01/16/2026') + ny, [-20.0, -30.0], ['2025-12-28', '2026-01-05'])
+r = found('no year at all', short() + ny, [-20.0, -30.0], asks='year')
+if [int(t['date'][:4]) - int(r['transactions'][0]['date'][:4]) for t in r['transactions']] != [0, 1]:
+    fails.append('new year'); print('WRONG: the year after New Year', [t['date'] for t in r['transactions']])
+two = lambda no, op, h, d1, d2, a, c, cl: ['Everyday Checking', f'Account ending {no}', f'Opening balance {op}', [(D, h), (190, 'Description'), (C, 'Amount')], [(D, d1), (190, a), (C, '-20.00')], [(D, d2), (190, c), (C, '-30.00')], f'Closing balance {cl}']
+found('two date formats', [two('1111', '1000.00', 'Date (DD/MM/YYYY)', '05/03/2026', '06/03/2026', 'HILLFOG', 'MAYBANKER', '950.00'), two('2222', '250.00', 'Date (MM/DD/YYYY)', '03/05/2026', '03/06/2026', 'SHOPSHOP', 'RED ROSES', '200.00')],
+      [-20.0, -30.0, -20.0, -30.0], ['2026-03-05', '2026-03-06', '2026-03-05', '2026-03-06'])
+r = found('two orders, nothing says which', [two('1111', '1000.00', 'Date', '05/03/2026', '06/03/2026', 'HILLFOG', 'MAYBANKER', '950.00'), two('2222', '250.00', 'Date', '03/05/2026', '03/06/2026', 'SHOPSHOP', 'RED ROSES', '200.00')], [-20.0, -30.0, -20.0, -30.0], asks='order')
+
 # a correction is counted again, and undoing it gives the first sums back
 for name, rows in (('bank', twice), ('two columns', swap)):
     n += 1
@@ -175,4 +228,5 @@ for name, rows in (('bank', twice), ('two columns', swap)):
         fails.append('recount ' + name); print('WRONG: recount', name, off, [(first['summary'][k], r['summary'][k]) for k in keys])
 
 print(f'{n - len(fails)} of {n} second-look cases right')
-sys.exit(bool(fails))
+if __name__ == "__main__":
+    sys.exit(bool(fails))

@@ -44,11 +44,11 @@ import bankparse, export, proof
 def run(js):
     d = json.loads(js)
     pages = [[bankparse.Word(w['x0'], w['y0'], w['x1'], w['y1'], w['t']) for w in p] for p in d['pages']]
-    def parse(kinds):
-        r = bankparse.parse_pages(pages, d['width'], set(d['ocr']), kinds)
+    def parse(kinds, day_first=None):
+        r = bankparse.parse_pages(pages, d['width'], set(d['ocr']), kinds, day_first)
         r['summary']['pages'] = len(pages); r['summary']['ocrPages'] = len(d['ocr'])
         return r
-    r = bankparse.with_readings(parse)
+    r = bankparse.other_dates(bankparse.with_readings(parse), parse)
     return json.dumps(r)
 _src = {}
 def source(name, js):

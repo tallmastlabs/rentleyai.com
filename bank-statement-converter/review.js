@@ -44,6 +44,10 @@ export function open(x) {
 
 const nice = (iso) => { const d = new Date(`${iso}T12:00:00Z`); return Number.isNaN(+d) ? '?' : d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 const turned = (iso) => `${iso.slice(0, 4)}-${iso.slice(8)}-${iso.slice(5, 7)}`;
+// the date a row has when the other order of day and month is right: py/bankparse.py read the statement both ways, because the year can change too
+const other = (t) => (t.dateOther !== undefined ? t.dateOther : +t.date.slice(8) <= 12 ? turned(t.date) : t.date);
+const inYear = (iso, by) => { if (!iso) return iso; const s = `${+iso.slice(0, 4) + by}${iso.slice(4)}`, d = new Date(`${s}T12:00:00Z`); return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === s ? s : null; }; // 29 February isn't in every year
+const yearOf = (rows, f) => { const r = rows.find((t) => t[f]); return r ? +r[f].slice(0, 4) : null; };
 const label = (t) => `<b>${esc(t.date || 'no date')}</b> ${esc(t.description || 'no description')} <b>${t.amount != null ? `${cash(Math.abs(t.amount))} ${t.amount > 0 ? 'money in' : 'money out'}` : 'no amount'}</b>`;
 
 function editor(n, t) {
@@ -73,10 +77,15 @@ export function questions(x, n) {
   for (const d of todo.filter((q) => !byRow(q))) {
     const k = keyOf(x, d), t = rowsOf(x, d)[0];
     if (d.kind === 'order') {
-      const a = d.read ? rowsOf(x, d).find((r) => r.date && turned(r.date) !== r.date) : null;
-      if (a) box(d, `<b>Which date is right for "${esc(a.description)}"?</b> ${esc(d.text)} Your answer sets all ${d.rows.length} dates.`, btn(n, 'ok', k, nice(a.date)), btn(n, 'turn', k, nice(turned(a.date))));
+      const a = d.read ? rowsOf(x, d).find((r) => r.date && other(r) && other(r) !== r.date) : null;
+      if (a) box(d, `<b>Which date is right for "${esc(a.description)}"?</b> ${esc(d.text)} Your answer sets all ${d.rows.length} dates.`, btn(n, 'ok', k, nice(a.date)), btn(n, 'turn', k, nice(other(a))));
       else box(d, `<b>${esc(d.text)}</b> Correct the rows in the table below, or say that they are right.`, btn(n, 'ok', k, 'The dates are right'));
-    } else if (d.kind === 'year') box(d, `<b>Which year is this statement from?</b> ${esc(d.text)}`, btn(n, 'ok', k, `${d.year}`), btn(n, 'year', `${k}^-1`, `${d.year - 1}`), btn(n, 'year', `${k}^1`, `${d.year + 1}`));
+    } else if (d.kind === 'year') {
+      // the year of the first row; the rows after a New Year follow from it
+      const r = rowsOf(x, d).find((q) => q.date) || t, now = Math.max(d.year, new Date().getFullYear());
+      box(d, `<b>Which year is "${esc(r.description)}" on ${esc(nice(r.date).replace(/,? \d{4}$/, ''))} from?</b> ${esc(d.text)} Your answer sets the year of all ${d.rows.length} rows${d.last && d.last !== d.year ? ', and the rows after New Year get the next one' : ''}.`,
+        ...Array.from({ length: 12 }, (_, i) => now - i).map((y) => btn(n, y === d.year ? 'ok' : 'year', y === d.year ? k : `${k}^${y}`, `${y}`)));
+    }
     else if (d.kind === 'type') {
       const card = kindOf(x, d) === 'credit card';
       box(d, `<b>Is this a credit card or a bank account?</b> ${esc(d.text)}`, btn(n, card ? 'ok' : 'kind', k, 'Credit card'), btn(n, card ? 'kind' : 'ok', k, 'Bank account'));
@@ -134,7 +143,7 @@ const amount = (s) => { const v = String(s).replace(/[\s$€£,]/g, ''); return 
 
 /** Returns true when the reading changed or a question was answered. */
 export function act(x, what, id) {
-  const tx = x.r.transactions, at = tx.findIndex((t) => String(t.k) === id), t = tx[at], hit = [...x.doubts, ...x.extra].find((d) => keyOf(x, d) === (what === 'year' ? id.replace(/\^-?1$/, '') : id));
+  const tx = x.r.transactions, at = tx.findIndex((t) => String(t.k) === id), t = tx[at], hit = [...x.doubts, ...x.extra].find((d) => keyOf(x, d) === (what === 'year' ? id.replace(/\^\d+$/, '') : id));
   const done = (why) => { x.fixed++; x.changed = why; return true; };
   // once somebody has said which date is right, the guess about odd dates no longer stands
   const settled = () => rowsOf(x, hit).forEach((r) => { if (r.note) r.note = r.note.replace(/Date is far from the rows around it; check it against the statement\.\s*/, '').trim() || null; });
@@ -162,8 +171,8 @@ export function act(x, what, id) {
     tx.splice(j, 0, c);
     return true;
   }
-  if (what === 'turn') { rowsOf(x, hit).forEach((r) => { if (r.date && +r.date.slice(8) <= 12) r.date = turned(r.date); }); settled(); x.turned = true; x.said.set('order', 1); return done('order'); }
-  if (what === 'year') { const by = +id.slice(id.lastIndexOf('^') + 1); tx.forEach((r) => { if (r.date) r.date = `${+r.date.slice(0, 4) + by}${r.date.slice(4)}`; }); x.year = true; return done('year'); }
+  if (what === 'turn') { rowsOf(x, hit).forEach((r) => { if (r.date && !r.dayByHand) { const o = other(r); r.dateOther = r.date; r.date = o; } }); settled(); x.turned = [...(x.turned || []), hit.account ?? 0]; x.said.set('order', 1); return done('order'); }
+  if (what === 'year') { const y = +id.slice(id.lastIndexOf('^') + 1), own = rowsOf(x, hit); for (const f of ['date', 'dateOther']) { const by = y - yearOf(own, f); own.forEach((r) => { if (r[f] && !r.dayByHand) r[f] = inYear(r[f], by); }); } x.year = true; return done('year'); }
   if (what === 'swap' || what === 'kind') {
     if (what === 'kind') {
       const a = (x.r.summary.accounts || []).find((q) => q.account === hit.account) || x.r.summary;
@@ -188,6 +197,7 @@ export function fix(x, k, form) {
   if ((o == null) === (i == null)) return 'Fill in either money out or money in.';
   if (o < 0 || i < 0) return 'Write the amount without a minus: the column says which way it goes.';
   if (!g('date') || !g('description')) return 'A row needs a date and a description.';
+  if (t.fresh || t.date !== g('date')) t.dayByHand = true;
   Object.assign(t, { date: g('date'), description: g('description'), amount: o == null ? i : -o || 0, balance: b, byHand: true });
   if (!/by hand/.test(t.note || '')) t.note = `${t.note ? `${t.note} ` : ''}${t.fresh ? 'Added' : 'Corrected'} by hand.`;
   delete t.fresh; delete t.guess;
@@ -200,7 +210,7 @@ export function take(x, look) {
   const tx = x.r.transactions, name = (i) => (tx[i] ? tx[i].k : null);
   x.facts = look.facts;
   // answers that hold for the whole file must not be asked again in other words
-  x.doubts = look.doubts.filter((d) => !(d.kind === 'order' && x.turned) && !(d.kind === 'year' && x.year) && !(d.kind === 'type' && (x.kind || []).includes(d.account ?? 0))
+  x.doubts = look.doubts.filter((d) => !(d.kind === 'order' && d.read && (x.turned || []).includes(d.account ?? 0)) && !(d.kind === 'year' && x.year) && !(d.kind === 'type' && (x.kind || []).includes(d.account ?? 0))
     && !(d.kind === 'way' && d.all && (x.turnedAll || []).includes(d.account ?? 0)))
     .map((d) => ({ ...d, rows: d.rows.map(name), ...('after' in d ? { after: name(d.after) } : {}) }));
 }
