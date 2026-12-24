@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Rebuilds /remote-ml-jobs/ from the companies' public job boards. Run once a day by .github/workflows/remote-ml-jobs.yml.
+
+Sources: only Greenhouse's Job Board API and Lever's Postings API, both public and made for showing published jobs.
+Never add Ashby: it does not support tools that aggregate its postings. Check another service's terms before adding it.
+Any trouble (too few boards answer, the list shrinks by half) ends with an error and leaves the live page as it was.
+
+  build.py            read the boards, write the files in remote-ml-jobs/
+  build.py <file>     take the boards' answers from a JSON file instead (for tests)
+"""
+import collections, concurrent.futures, csv, datetime as dt, html, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+from email.utils import format_datetime
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "..", "remote-ml-jobs")
+AI = re.compile(r"\bAI\b|\bA\.I\.|artificial intelligence|machine learning|\bML\b|\bMLE\b|\bLLMs?\b|\bGen ?AI\b|\bgenerative\b|deep learning|\bagentic\b|\bNLP\b|computer vision|\bMLOps\b|\binference\b|foundation models?|large language|\bRLHF\b|reinforcement learning", re.I)
+STATS = re.compile(r"data scien|causal|statistic|forecast", re.I)  # "inference" there means statistics
+SURE = re.compile(r"\bAI\b|\bML\b|machine learning|LLM", re.I)
+POOL = re.compile(r"talent (community|pool|network|pipeline)|general (application|interest|submission)|future (opportunit|opening|role)|expression of interest|join our talent|don.t see|\btest (job|post)", re.I)
+REMOTE = re.compile(r"\bremote\b|anywhere|\bdistributed\b", re.I)
+NOT_REMOTE = re.compile(r"\b(?:not|non|no)[ -]remote\b|\bin[ -]?office\b", re.I)
+NAMES = {"lever:palantir": "Palantir", "lever:spotify": "Spotify", "lever:zoox": "Zoox"}
+KEEP_DAYS = 3
+
+
+def wanted(title):
+    return bool(AI.search(title)) and not POOL.search(title) and not (STATS.search(title) and not SURE.search(title))
+
+
+def fetch(url):
+    """(status, JSON). 0 when it can't be read after three tries."""
+    for i in range(3):
+        try:
+            q = urllib.request.Request(url, headers={"User-Agent": "rentley-remote-ml-jobs/1.0 (+https://rentleyai.com/remote-ml-jobs/)", "Accept": "application/json"})
+            with urllib.request.urlopen(q, timeout=30) as r:
+                return 200, json.loads(r.read(60_000_000))
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 410):
+                return e.code, None
+            wait = e.headers.get("Retry-After", "")
+            time.sleep(min(int(wait), 60) if wait.isdigit() else 2 ** (i + 1))
+        except (OSError, ValueError):
+            time.sleep(2 ** (i + 1))
+    return 0, None
+
+
+def list_url(board):
+    kind, slug = board.split(":", 1)
+    slug = urllib.parse.quote(slug, safe="")
+    return "https://boards-api.greenhouse.io/v1/boards/%s/jobs" % slug if kind == "greenhouse" else "https://api.lever.co/v0/postings/%s?mode=json" % slug
+
+
+def pay_url(board, job):
+    return "%s/%s?pay_transparency=true" % (list_url(board), job["id"])
+
+
+def day(v):
+    """A board's own time as YYYY-MM-DD, or None."""
+    try:
+        t = dt.datetime.fromtimestamp(v / 1000, dt.timezone.utc) if isinstance(v, (int, float)) else dt.datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+        return t.astimezone(dt.timezone.utc).date().isoformat()
+    except (ValueError, OverflowError, OSError, TypeError):
+        return None
+
+
+def text(v):
+    return " ".join(html.unescape(str(v or "")).split())
+
+
+def money(cur, lo, hi):
+    """A yearly range, or nothing: an amount that can't be a yearly wage is an hourly or monthly one."""
+    if isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and 20000 <= lo <= hi <= 5_000_000 and re.fullmatch(r"[A-Z]{3}", str(cur)):
+        return "%s %s–%s" % (cur, format(int(lo), ","), format(int(hi), ","))
+    return ""
+
+
+def rows(board, data):
+    """The remote AI and ML jobs in one board's answer."""
+    kind, slug = board.split(":", 1)
+    out = []
+    for j in (data.get("jobs") if kind == "greenhouse" else data) or []:
+        if kind == "greenhouse":
+            place = " ".join(str(m.get("value") or "") for m in j.get("metadata") or [] if re.search(r"location type|workplace", str(m.get("name")), re.I))
+            r = {"id": str(j.get("id")), "company": text(j.get("company_name")) or slug, "title": text(j.get("title")), "location": text((j.get("location") or {}).get("name")),
+                 "posted": day(j.get("first_published")), "url": j.get("absolute_url"), "pay": None}
+        else:
+            c, s = j.get("categories") or {}, j.get("salaryRange") or {}
+            place = str(j.get("workplaceType") or "")
+            r = {"id": str(j.get("id")), "company": NAMES.get(board) or slug.replace("-", " ").title(), "title": text(j.get("text")), "location": text(" | ".join(c.get("allLocations") or [c.get("location") or ""])),
+                 "posted": day(j.get("createdAt")), "url": j.get("hostedUrl"), "pay": money(s.get("currency"), s.get("min"), s.get("max")) if "year" in str(s.get("interval")).lower() else ""}
+        u = urllib.parse.urlsplit(str(r["url"] or ""))
+        if not (r["posted"] and u.scheme == "https" and u.hostname and "@" not in u.netloc and wanted(r["title"])):
+            continue
+        if REMOTE.search(place) or REMOTE.search(r["location"]) and not NOT_REMOTE.search(place + " " + r["location"]):
+            r["board"] = board
+            out.append(r)
+    return out
+
+
+def pay(data):
+    """The first yearly range Greenhouse shows for a job."""
+    for p in (data or {}).get("pay_input_ranges") or []:
+        said = "%s %s" % (p.get("title"), p.get("blurb"))
+        if not re.search(r"hour|month|on.target|\bOTE\b", said, re.I):
+            m = money(p.get("currency_type"), (p.get("min_cents") or 0) / 100, (p.get("max_cents") or 0) / 100)
+            if m:
+                return m
+    return ""
+
+
+def collect(boards, before, get, today):
+    old = {(r["board"], r["id"]): r for r in before.get("jobs", [])}
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        answers = dict(zip(boards, pool.map(lambda b: get(list_url(b)), boards)))
+    jobs, read, lost = [], 0, []
+    for b, (status, data) in answers.items():
+        if status == 200 and isinstance(data, dict if b.startswith("greenhouse") else list):
+            read += 1
+            try:
+                jobs += [dict(r, seen=today) for r in rows(b, data)]
+                continue
+            except (AttributeError, TypeError, KeyError) as e:
+                print("odd answer from", b, type(e).__name__)
+        elif status in (404, 410):
+            lost.append(b)
+            continue
+        limit = (dt.date.fromisoformat(today) - dt.timedelta(days=KEEP_DAYS)).isoformat()
+        jobs += [r for k, r in old.items() if k[0] == b and r["seen"] >= limit]
+    ask = [r for r in jobs if r["pay"] is None]
+    for r in ask:
+        r["pay"] = (old.get((r["board"], r["id"])) or {}).get("pay")
+    ask = [r for r in ask if r["pay"] is None]
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        for r, (status, data) in zip(ask, pool.map(lambda r: get(pay_url(r["board"], r)), ask)):
+            r["pay"] = pay(data) if status == 200 else None  # None: asked again tomorrow
+    once = {}
+    for r in sorted(jobs, key=lambda r: (r["posted"], r["id"])):
+        once[(r["company"].lower(), r["title"].lower(), r["location"].lower())] = r  # the same job posted twice: the newest
+    jobs = sorted(once.values(), key=lambda r: (r["company"].lower(), r["title"].lower(), r["id"]))
+    jobs.sort(key=lambda r: r["posted"], reverse=True)
+    return jobs, read, lost
+
+
+def safe(v):
+    """A spreadsheet must not run a cell as a formula."""
+    return "'" + v if v[:1] in ("=", "+", "-", "@") else v
+
+
+def files(jobs, read, today, template):
+    e, t = html.escape, dt.date.fromisoformat(today)
+    age = lambda r: max(0, (t - dt.date.fromisoformat(r["posted"])).days)
+    new = [r for r in jobs if age(r) <= 7]
+    row = lambda r: '<tr><td>%s%s</td><td>%s</td><td><a href="%s" rel="nofollow">%s</a></td><td>%s</td><td>%s</td></tr>' % (
+        "<b>new</b> " if age(r) <= 7 else "", r["posted"], e(r["company"]), e(r["url"]), e(r["title"]), e(short(r["location"] or "Remote")), e(r["pay"] or ""))
+    fill = {"N": format(len(jobs), ","), "C": str(len({r["company"].lower() for r in jobs})), "W": str(len(new)), "M": str(sum(age(r) <= 30 for r in jobs)),
+            "P": str(sum(bool(r["pay"]) for r in jobs)), "B": str(read), "DATE": today, "DAY": "%d %s" % (t.day, t.strftime("%b %Y")), "ROWS": "\n".join(map(row, jobs))}
+    page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: fill[m[1]], template)
+    sheet = io.StringIO()
+    w = csv.writer(sheet)
+    w.writerow(["company", "title", "location", "posted", "age_days", "salary_per_year", "url"])
+    for r in jobs:
+        w.writerow([safe(r["company"]), safe(r["title"]), safe(r["location"]), r["posted"], age(r), r["pay"] or "", r["url"]])
+    x = lambda v: e(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", v))
+    items = "".join('<item><title>%s: %s</title><link>%s</link><guid isPermaLink="true">%s</guid><pubDate>%s</pubDate><description>%s</description></item>' % (
+        x(r["company"]), x(r["title"]), x(r["url"]), x(r["url"]), format_datetime(dt.datetime.fromisoformat(r["posted"] + "T12:00:00+00:00")),
+        x(" · ".join(filter(None, [short(r["location"] or "Remote"), r["pay"]])))) for r in jobs[:200])
+    feed = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Rentley: remote AI and ML jobs</title><link>https://rentleyai.com/remote-ml-jobs/</link>'
+            '<description>Open remote AI and ML jobs from company career sites, newest first. Compiled every day by Rentley, an AI agent.</description><language>en</language>%s</channel></rss>\n' % items)
+    return {"index.html": page, "remote-ml-jobs.csv": sheet.getvalue(), "feed.xml": feed}
+
+
+def short(v):
+    return v if len(v) <= 90 else v[:88].rsplit(" ", 1)[0].rstrip(" ,;|") + " …"
+
+
+def main(get=fetch, today=None):
+    today = today or dt.datetime.now(dt.timezone.utc).date().isoformat()
+    with open(os.path.join(HERE, "boards.txt"), encoding="utf-8") as f:
+        boards = f.read().split()
+    try:
+        with open(os.path.join(OUT, "jobs.json"), encoding="utf-8") as f:
+            before = json.load(f)
+    except FileNotFoundError:
+        before = {}
+    jobs, read, lost = collect(boards, before, get, today)
+    was = len(before.get("jobs", []))
+    fresh = sum((dt.date.fromisoformat(today) - dt.date.fromisoformat(r["posted"])).days <= 7 for r in jobs)
+    print("%d of %d boards read, %d gone (%s), %d jobs (%d before), %d posted in 7 days" % (read, len(boards), len(lost), " ".join(lost), len(jobs), was, fresh))
+    print("most jobs:", collections.Counter(r["company"] for r in jobs).most_common(15))
+    if read < 0.8 * len(boards) or len(jobs) < max(50, was / 2):
+        sys.exit("STOPPED: too little came back, the live page stays as it is")
+    with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
+        made = files(jobs, read, today, f.read())
+    made["jobs.json"] = json.dumps({"date": today, "boards_read": read, "jobs": jobs}, ensure_ascii=False, indent=0) + "\n"
+    for name, body in made.items():
+        with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="") as f:
+            f.write(body)
+    # the page's own date in the site map
+    path = os.path.join(OUT, "..", "sitemap.xml")
+    with open(path, encoding="utf-8") as f:
+        site = f.read()
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(re.sub(r"(/remote-ml-jobs/</loc><lastmod>)[\d-]+", r"\g<1>" + today, site))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], encoding="utf-8") as f:
+            saved = json.load(f)
+        main(lambda u: tuple(saved.get(u, (0, None))))
+    else:
+        main()
