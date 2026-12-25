@@ -21,8 +21,8 @@ main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;li
 <h2>1. Convert the PDF</h2>
 <p>Open the <a href="/bank-statement-converter/" data-goatcounter-click="toollink-bank-statement-converter-from-bank-statement-to-quickbooks">bank statement converter</a> and drop the PDF in. It runs in your browser, so the statement isn't uploaded anywhere. Scanned statements work too.</p>
 <p>Before you download anything, look at the line above the table:</p>
-<ul><li><b>"Reconciled to the penny"</b> means opening balance + every transaction = closing balance, and every row matched the balance the bank printed. Safe to import.</li>
-<li><b>"Does not reconcile"</b> means some rows are red. Fix those rows in the spreadsheet (or tell us the bank and we'll fix the reader) before importing.</li>
+<ul><li><b>"Printed balances match"</b> means opening balance + every transaction = closing balance, and every row matched the balance the bank printed. Check dates and descriptions before you import.</li>
+<li><b>"The rows don't add up"</b> means some rows are red. Press Edit beside a wrong row and correct it from the statement. The file can be saved once the rows add up.</li>
 <li>On a scan, also glance at the dates: a misread date doesn't change any balance, so the check can't catch it.</li></ul>
 
 <h2>2. Pick the file</h2>
@@ -30,10 +30,11 @@ main{max-width:780px;margin:0 auto;padding:40px 20px 80px}h1{font-size:1.8rem;li
 <pre>Date,Description,Amount
 07/03/2026,ATM WITHDRAWAL 4657 MAIN ST,-26.48
 07/04/2026,MOBILE DEPOSIT ON 07/04,95.75</pre>
-<p><b>OFX</b> works too (QuickBooks Online lists .ofx among the upload types) and also opens in QuickBooks Desktop, Quicken, Xero and Wave.</p>
+<p><b>OFX</b> works too (QuickBooks Online lists .ofx among the upload types) and is also a format Xero and Wave take. QuickBooks Desktop and Quicken expect a file issued by the bank, so they may refuse it.</p>
 <p>QuickBooks Online takes up to 1,000 lines and 350 KB per upload. When a statement has more than 999 transactions, the converter splits the QuickBooks CSV into numbered part files of up to 999 rows each; upload them one after another.</p>
 
 <h2>3. Upload it</h2>
+<p>We built the file to the layout Intuit publishes, but we haven't tried it in a real QuickBooks company yet. Start with one short statement and check the preview.</p>
 <ol><li>In QuickBooks Online go to <b>Bank transactions</b> (under Accounting).</li>
 <li>Choose the account, then <b>Link account</b> dropdown &gt; <b>Upload from file</b>.</li>
 <li>Choose the file, then the QuickBooks account it belongs to. For a credit card statement pick the credit card account, not a bank account.</li>
