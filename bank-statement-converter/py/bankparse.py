@@ -54,8 +54,8 @@ TOT_DB = re.compile(r'\b(withdrawals|debits|subtractions|purchases|money out|pai
 TOT_DB_ALL = re.compile(r'\b(withdrawals|debits|subtractions|purchases|money out|paid out|checks|cheques|fees|service charges)\b', re.I)
 CREDIT_SEC = re.compile(r'^(deposits?|credits?(?!\s+(card|limit|line|union))|additions|other credits|payments and( other)? credits|money in|paid in|electronic deposits|deposits and( other)? (additions|credits))\b', re.I)
 DEBIT_SEC = re.compile(r'^(new (charges|purchases)|withdrawals?|debits?|subtractions|checks?( paid)?|cheques|fees|service (charges|fees)|purchases?( and (adjustments|other charges))?|card (purchases|transactions)|interest charged|fees charged|cash advances?|balance transfers?|atm|electronic (withdrawals|payments)|other (debits|withdrawals)|money out|paid out|withdrawals and( other)? (subtractions|debits))\b', re.I)
-H_DEBIT = re.compile(r'^(débits?|soll|belastung|lastschrift|cargos?|addebiti|uscite|debet|debits?|withdrawals?|paid\s*out|money\s*out|payments?|charges?|dr|out|withdrawal\s*amount|debit\s*amount|subtractions)$', re.I)
-H_CREDIT = re.compile(r'^(crédits?|haben|gutschrift|abonos?|accrediti|entrate|credits?|deposits?|paid\s*in|money\s*in|receipts?|cr|in|deposit\s*amount|credit\s*amount|additions)$', re.I)
+H_DEBIT = re.compile(r'^(débits?|soll|belastung|lastschrift|cargos?|addebiti|uscite|debet|debits?|debited|withdrawn|spent|withdrawals?|paid\s*out|money\s*out|payments?|charges?|dr|out|withdrawal\s*amount|debit\s*amount|subtractions)$', re.I)
+H_CREDIT = re.compile(r'^(crédits?|haben|gutschrift|abonos?|accrediti|entrate|credits?|credited|deposited|received|deposits?|paid\s*in|money\s*in|receipts?|cr|in|deposit\s*amount|credit\s*amount|additions)$', re.I)
 H_AMOUNT = re.compile(r'^(betrag|umsatz|montant|importe|importo|bedrag|amount|amounts|\$\s*amount|transaction\s*amount|value|amount\s*\(\S+\))$', re.I)
 H_BAL = re.compile(r'^(saldo|solde|kontostand|balance|running\s*balance|daily\s*balance|ledger\s*balance|balance\s*\(\S+\))$', re.I)
 # what is left to borrow or spend: never an amount, never money in ('Available Balance' and 'Balance Available' stay a balance)
@@ -1335,7 +1335,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     elif second > first:
         dayfirst = False
     else:
-        local = len(re.findall(r'[₹£]|\bRs\.?\s?\d', fulltext))
+        local = len(re.findall(r'[₹£]|\bRs\.?\s?\d|\bsort\s+code\b|\bBSB\b|\bIFSC\b', fulltext, re.I))
         top = []        # what stands above the first row: a note under a purchase ('Original currency: USD') is not the account's currency
         for l in (l for pl in page_lines for l in pl):
             if _date_parts(l, 0) and any(parse_money(w.t, style) for w in l[1:]):
@@ -2132,11 +2132,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
         flip = -1 if is_card and not has_bal_col and not below else 1
         if not held and all(t.get('_held') or t is txs[0] or not txs[i - 1].get('_held') for i, t in enumerate(txs)) and all(t.get('_open') is True for t in txs if t.get('_held')):
             pass        # a hold and its release under 'Pending authorizations', below all posted rows: they were not posted
-        elif abs(opening + flip * total - closing) < 0.01:
+        elif abs(opening + flip * total - closing) < 0.006:
             for t in txs:
                 if t.pop('_held', None) and t.get('note') == _PEND_NOTE and held:
                     t['note'] = _PEND_IN
-        elif abs(opening + flip * (total - held) - closing) < 0.01:
+        elif abs(opening + flip * (total - held) - closing) < 0.006:
             total = round(total - held, 2)
         else:
             for t in txs:
@@ -2149,13 +2149,13 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     if opening is not None and closing is not None:
         # a card statement's balance is money owed: purchases (negative here) raise it
         expect = opening - total if is_card and not has_bal_col and not below else opening + total     # (with a balance column it is already turned round)
-        reconciled = abs(expect - closing) < 0.01 and mism == 0
-        if not reconciled and not is_card and not ask and not prepaid and not has_bal_col and mism == 0 and total and abs(opening - total - closing) < 0.01 \
+        reconciled = abs(expect - closing) < 0.006 and mism == 0
+        if not reconciled and not is_card and not ask and not prepaid and not has_bal_col and mism == 0 and total and abs(opening - total - closing) < 0.006 \
                 and re.search(r'\bcard\b', ' '.join(all_tokens[:60]), re.I) and re.search(r'\bnew\s+balance\b', fulltext, re.I) \
                 and any(re.match(r'\s*purchases?\b', ' '.join(w.t for w in l), re.I) for pl in page_lines for l in pl) \
                 and not _BANK_WORDS.search(fulltext):
             is_card = reconciled = True     # 'Previous Balance' + purchases = 'New Balance': money owed on a card
-        if not reconciled and not is_card and not ask and not has_bal_col and mism == 0 and total and opening >= 0 and closing >= 0 and abs(opening - total - closing) < 0.01 \
+        if not reconciled and not is_card and not ask and not has_bal_col and mism == 0 and total and opening >= 0 and closing >= 0 and abs(opening - total - closing) < 0.006 \
                 and any(t['amount'] and t['amount'] > 0 and _PAID_CARD.search(t['description']) for t in txs) and not any(t.get('_guess') for t in txs) \
                 and (_CARD_NAME.search(fulltext) or re.search(r'thank\s*you|\bcredit\s+(card|limit|line)\b|\b(remaining|available)\s+credit\b', fulltext, re.I)) and not _BANK_WORDS.search(fulltext):
             is_card = reconciled = True     # payments received lower the balance: it is what is owed
@@ -2812,11 +2812,21 @@ def _account_no(pages, check=False):
                 if not _ACCT_LABEL.match(w.t):
                     continue
                 member = i and re.match(r'(member(ship)?|customer|client|user|profile|relationship|portfolio|household|holder|payer|combined|master|group|login|access)\W*$', l[i - 1].t, re.I)
-                k, got = i + 1, ''
+                k, got, wide = i + 1, '', []
                 while k < len(l) and _ACCT_FILL.match(l[k].t):
                     k += 1
+                def apart(k):
+                    """Is the figure at k set off from the number in front of it? '1234   5678   2211' is one number in groups; '55662211      001' has a page counter behind it."""
+                    gap, h, t = l[k].x0 - l[k - 1].x1, l[k].y1 - l[k].y0, re.sub(r'[^\dXx*•]', '', l[k].t)
+                    if gap <= 1.5 * h:
+                        return False
+                    if len(t) < 4 or k + 1 < len(l) and re.match(r'of\b|/', l[k + 1].t, re.I):
+                        return True
+                    if wide and abs(gap - wide[-1]) < 3 or len(got) < 5 or gap < 3.2 * h and not YEAR.match(t):
+                        wide.append(gap); return False
+                    return True
                 while k < len(l) and re.fullmatch(r'(?:[A-Z]{2}\d{2})?[\dXx*•.\-]+', l[k].t) and not D_NUM.match(l[k].t) and not D_ISO.match(l[k].t) \
-                        and not re.search(r'[.,]\d\d$', l[k].t) and not (got and l[k].x0 - l[k - 1].x1 > 1.5 * (l[k].y1 - l[k].y0)):       # further right: a page number
+                        and not re.search(r'[.,]\d\d$', l[k].t) and not (got and apart(k)):
                     got += re.sub(r'[^\dXx*•]', '', re.sub(r'^[A-Z]{2}', '', l[k].t)); k += 1
                 if not got and k < len(l) and re.fullmatch(r'[\dXx*•\-]{5,}/[A-Z]{3}', l[k].t):
                     got = re.sub(r'[^\dXx*•]', '', l[k].t[:-4])       # '8600000000002211/USD'
@@ -2922,6 +2932,9 @@ def _account_kind(pages):
             mine = own and re.search(r'%s\b' % own, text) and re.search(r'\b(account|acct|a/c)\b', text, re.I)       # 'Savings Account 55662211   Balance 980.00', with this account's number
             if not m and (len(l) > 9 or _NOT_OWN_NO.search(text) or not mine and re.search(r'\d[.,]\d\d\b(?!\s*%)', text) or _header_roles(l) or re.search(r'\b(with|earn|open|our|more|get|all|and|or|customers?|fees?|from)\b', said, re.I)):
                 continue
+            both = {k for rx, k in _KINDS if re.search(rx, said, re.I)}
+            if 'CHECKING' in both and len(both) > 1:
+                continue        # 'Savings & Checking Account Statement' is the title of a paper with several accounts
             for rx, kind in _KINDS:
                 if re.search(rx, said, re.I):
                     got.append((0 if m else 1 if re.search(r'\b(account|acct|a/c|statement)\b|\d{4}', said, re.I) else 2, len(got), kind)); break
@@ -2931,20 +2944,22 @@ def _account_kind(pages):
 def _account_name(pages):
     """'checking 70' for 'Everyday Checking - Share 70': what tells the shares of one member apart, who has one number for all of them."""
     kind = no = None
+    num = r'(\d\d-\d\d|[A-Z]{0,3}[-./ ]?\d{1,4}(?:-[A-Z]{1,2}|[A-Z])?|[A-Z](?=\W*$))'
     for p in pages[:2]:
         for l in lines_of(p):
             text = ' '.join(w.t for w in l)
             if _is_row(l) or OPEN_BAL.search(text) and re.search(r'\d[.,]\d\d\b', text):
                 return ' '.join(x for x in (kind, no) if x) or None
             if len(l) <= 9 and not _NOT_OWN_NO.search(text) and not re.search(r'\d[.,]\d\d\b(?!\s*%)', text) and not _header_roles(l):
-                m, k = re.search(r'\b(?:share|suffix|sub-?account)\W*(?:id\W*|no\.?\W*|number\W*|#\W*)?([A-Z]{0,2}\d{1,4})\b', text, re.I), _TYPES.search(text)
+                m, k = re.search(r'\b(?:share|suffix|sub-?account)\W*(?:id\W*|no\.?\W*|number\W*|#\W*)?' + num + r'(?!\w)', text, re.I), _TYPES.search(text)
+                k = None if len({x for rx, x in _KINDS if re.search(rx, text, re.I)}) > 1 and re.search(r'\bche(?:ck|qu)ing\b', text, re.I) else k      # a title for both
                 # 'Checking ID 0200', '0001 REGULAR SAVINGS', 'REGULAR SAVINGS 0001'
-                m = m or k and (re.match(r'\W*ID\W*([A-Z]{0,2}\d{1,4})\b', text) or re.search(r'\b(?:checking|chequing|savings|certificate|club|loan|account)\s+id\W*([A-Z]{0,2}\d{1,4})\b', text, re.I)
+                m = m or re.match(r'\W*(?:account\s+)?ID\W+' + num + r'\W*$', text, re.I) or k and (re.match(r'\W*ID\W*([A-Z]{0,2}\d{1,4})\b', text) or re.search(r'\b(?:checking|chequing|savings|certificate|club|loan|account)\s+id\W*([A-Z]{0,2}\d{1,4})\b', text, re.I)
                                 or re.match(r'\W*([A-Z]?\d{1,4})\s+(?:[^\W\d_]+\s+){0,3}(?:checking|chequing|savings|certificate|club|money\s+market)(?:\s+(?:account|share))?\W*$', text, re.I)
                                 or re.match(r'\W*(?:[^\W\d_]+\s+){0,3}(?:checking|chequing|savings|certificate|club|money\s+market)(?:\s+(?:account|share))?[\s#:–-]+(?!(?:19|20)\d\d\W*$)([A-Z]?\d{1,4})\W*$', text, re.I))
                 # (the first line that names either; the number may stand on a line of its own under the kind)
                 if m and no is None:
-                    no = re.sub(r'(?<!\d)0+(?=\d)', '', m[1]).upper()
+                    no = re.sub(r'(?<!\d)0+(?=\d)', '', re.sub(r'[\W_]+', '-' if re.match(r'\d+-\d', m[1]) else '', m[1])).upper()
                 if k and kind is None and no is None or k and m and kind is None:
                     kind = k[1].lower()
     return ' '.join(x for x in (kind, no) if x) or None
@@ -2954,7 +2969,7 @@ def _names_differ(a, b):
     """Two such names of two accounts. A number is only compared with a number and a word with a word."""
     if not a or not b:
         return False
-    (na, wa), (nb, wb) = (((re.search(r'\d+', x) or [None])[0], re.sub(r'\W*\d+', '', x)) for x in (a, b))
+    (na, wa), (nb, wb) = (((re.search(r'\S*\d\S*$|\b[A-Z]$', x) or [None])[0], re.sub(r'\W*(\S*\d\S*|\b[A-Z])$', '', x)) for x in (a, b))
     return bool(na and nb and na != nb or wa and wb and wa != wb)
 
 
@@ -3026,6 +3041,43 @@ def _notes_off(words):
     return out
 
 
+def _sort_codes(lines, copy):
+    """A sort code is no date: '12-34-56' above the rows must not say which number of 02/03/2026 is the month. Such words come back as plain digits.
+    lines: the words of each line of a page; rows stay as they are."""
+    out, under = {}, []
+    for n, ws in enumerate(lines):
+        t = ' '.join(w.t for w in ws)
+        if re.search(r'\bsort\s*code\b', t, re.I):
+            under += [(n, w) for w in ws if re.match(r'sort', w.t, re.I)]
+        if any(re.search(r'\d[.,]\d\d(?!\d)', w.t) for w in ws):
+            continue
+        for k, w in enumerate(ws):
+            m = re.fullmatch(r'(\W*)(\d\d)[-–](\d\d)[-–](\d\d)(\W*)', w.t)
+            if not m:
+                continue
+            a, b = int(m[2]), int(m[3])
+            label = re.search(r'\b(sort|sort\s*code|s/c|bsb)\W*$', ' '.join(x.t for x in ws[:k]), re.I)
+            beside = any(re.fullmatch(r'\W*\d{7,8}\W*', ws[j].t) for j in (k - 1, k + 1) if 0 <= j < len(ws))
+            below = any(n - 4 < i < n and u.x0 - 40 < w.x1 and w.x0 < u.x1 + 60 for i, u in under)
+            if label or beside or below or not (0 < a <= 12 and 0 < b <= 31 or 0 < b <= 12 and 0 < a <= 31):
+                out[id(w)] = copy(w, m[1] + m[2] + m[3] + m[4] + m[5])
+    return out
+
+
+def _one_sign(words):
+    """'US $', 'U.S. $' and 'US-$' as one word 'US$': the dollar of a country, not a bare one."""
+    out = []
+    for w in words:
+        m = re.match(r'(\(?)(U\.?S\.?|CA|AU|NZ|HK)-?$', out[-1].t) if out and w.t[:1] == '$' else None
+        if m and abs(out[-1].y0 - w.y0) < 2 and -1 < w.x0 - out[-1].x1 < 0.8 * (w.y1 - w.y0):
+            out[-1] = Word(out[-1].x0, w.y0, w.x1, w.y1, m[1] + m[2].replace('.', '') + w.t)
+        elif re.search(r'(?<!\w)(U\.S\.|US-)\$', w.t):
+            out.append(Word(w.x0, w.y0, w.x1, w.y1, re.sub(r'(?<!\w)(U\.S\.|US-)\$', 'US$', w.t)))
+        else:
+            out.append(w)
+    return out
+
+
 def parse_pages(pages, page_width=612, ocr_pages=(), kinds=None, day_first=None):
     _FORCED[0] = day_first
     try:
@@ -3088,6 +3140,11 @@ def _parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
     pages = [_notes_off([w for w in p if w.t != 'blank']) for p in pages]
     # Lloyds' accessible PDFs repeat each column name per cell in near-zero-size white text ('Money In (£)',
     # 'blank.'), and their tiny '.' separators glue onto the visible words ('13,228.12.', 'DEP.')
+    pages = [_one_sign(p) for p in pages]
+    for n, p in enumerate(pages):
+        if any(re.search(r'\d\d[-–]\d\d[-–]\d\d(?!\d)', w.t) for w in p):
+            new = _sort_codes(lines_of(p), lambda w, t: Word(w.x0, w.y0, w.x1, w.y1, t))
+            pages[n] = [new.get(id(w), w) for w in p]
     out_pages = []
     for p in pages:
         # Chase marks the parts of a page with invisible words ('*end*checks paidsection3') that stand on the rows

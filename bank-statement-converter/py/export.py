@@ -46,8 +46,14 @@ def _names_differ(a, b):
     """'checking 70' and 'savings 1', as py/bankparse.py names two accounts of one member. A number is only compared with a number and a word with a word."""
     if not a or not b:
         return False
-    (na, wa), (nb, wb) = (((re.search(r'\d+', x) or [None])[0], re.sub(r'\W*\d+', '', x)) for x in (a, b))
+    (na, wa), (nb, wb) = (((re.search(r'\S*\d\S*$|\b[A-Z]$', x) or [None])[0], re.sub(r'\W*(\S*\d\S*|\b[A-Z])$', '', x)) for x in (a, b))
     return bool(na and nb and na != nb or wa and wb and wa != wb)
+
+
+def _banks_differ(a, b):
+    """'fox river bank' and 'blue isle bank'. 'Chase' and 'JPMorgan Chase Bank' can be one."""
+    a, b = ({w for w in (x or '').split() if w not in ('bank', 'bancorp', 'credit', 'union', 'fcu', 'cu', 'savings', 'loan', 'trust', 'company', 'co', 'national', 'federal', 'na', 'the', 'of', 'and', 'building', 'society', 'fsb', 'ltd', 'plc', 'inc', 'limited', 'member', 'fdic', 'ncua', 'association')} for x in (a, b))
+    return bool(a and b and not a & b)
 
 
 def by_account(files):
@@ -82,11 +88,10 @@ def by_account(files):
             same = a.get('accountEnding') and a['accountEnding'] == b.get('accountEnding') and a.get('accountCheck') and a['accountCheck'] == b.get('accountCheck') and a.get('accountName') == b.get('accountName')
             if not same and g['files'] & u['files']:
                 continue        # 'Primary Checking' and 'Vacation Checking' of one file: read as two accounts, so they stay two
-            af = files[min(g['files'])][1]['summary']
-            if af.get('bankNo') and bf.get('bankNo') and af['bankNo'] != bf['bankNo']:
+            all_ = [files[n][1]['summary'] for n in sorted(g['files'])]        # every file of the group counts: a bank that only the second one names is its bank too
+            if any(af.get('bankNo') and bf.get('bankNo') and af['bankNo'] != bf['bankNo'] or _banks_differ(af.get('bankName'), bf.get('bankName')) for af in all_):
                 continue        # two banks
-            name = 'bankName' if af.get('bankName') and bf.get('bankName') else 'heading' if not g['part'] and not u['part'] else None
-            if not (a.get('accountEnding') and b.get('accountEnding')) and name and af.get(name) != bf.get(name):
+            if not (a.get('accountEnding') and b.get('accountEnding')) and not any(af.get('bankName') and bf.get('bankName') for af in all_) and not g['part'] and not u['part'] and any(af.get('heading') != bf.get('heading') for af in all_):
                 continue        # one prints no number, and another name stands at the top: a balance alone doesn't join them
             if a.get('accountCheck') and b.get('accountCheck') and a['accountCheck'] != b['accountCheck']:
                 continue        # the same last four digits, but another number
@@ -266,8 +271,8 @@ def _own_money(txs, op, bal):
     if up != down:
         return up > down
     net = sum(t['amount'] or 0 for t in txs)
-    if op is not None and abs(net) >= 0.01:
-        return abs(op + net - bal) < 0.01
+    if op is not None and abs(net) > 0.006:
+        return abs(op + net - bal) < 0.006
     return bal < 0
 
 

@@ -77,7 +77,8 @@ Date          Description                          Debited       Credited
 Closing Balance 405.00'''
 def fees(a, b): return FEE.replace(f'{"Foreign ATM Fee":<24}', f'{a:<24}').replace(f'{"ATM Rebate":<24}', f'{b:<24}')
 for a, b in (('Foreign ATM Fee', 'ATM Rebate'), ('FOREIGN TRANSACTION FEE', 'FOREIGN TRANSACTION FEE CREDIT'[:24]), ('ATM Surcharge', 'ATM Surcharge Rebate'), ('OVER LIMIT FEE', 'OVER LIMIT FEE WAIVED'), ('Available Funds Fee', 'Fee Credit'), ('Wire Fee', 'Refund'), ('INTEREST ADJ', 'INTEREST ADJ'), ('Balance Transfer Fee', 'Balance Transfer Fee Rev'), ('PAST DUE', 'PAST DUE REV')):
-    ask('fee and rebate: ' + a, fees(a, b))
+    plain('fee and rebate: ' + a, fees(a, b), [-20.0, -1.5, 1.5, 125.0])        # 'Debited' and 'Credited' are read as columns since the twelfth review
+    ask('fee and rebate, headings of its own: ' + a, fees(a, b).replace('Debited ', 'Taken   ').replace('Credited', 'Given   '))
 plain('fee and rebate, one column', '''Checking Account 11122233
 Opening Balance 300.00
 Date          Description                          Amount

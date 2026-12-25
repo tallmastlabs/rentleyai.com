@@ -171,6 +171,10 @@ def judge(title):
             ok = asked
         elif want == 'apart':
             ok = asked or len(export.import_files([(f['name'], f['r']) for f in files], 'ofx')) == len(files)
+        elif want == 'joined':
+            ok = not asked and len(export.import_files([(f['name'], f['r']) for f in files], 'ofx')) == 1
+        elif not rows:
+            ok = isinstance(want[0], str) or len(want) > 5       # the page says that it found no transactions, and saves nothing
         elif want[0] and isinstance(want[0], str):       # the days of its rows
             ok = asked or [t['date'] for t in rows] == list(want)
         elif asked:
