@@ -111,12 +111,27 @@ function xlsxBlob(columns, rows, asText) {
   return new Blob([b], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
-/** Why Excel would change this value: 'zero' (leading zero), 'long' (16 digits or more), 'sci' (1E5) or ''. */
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTH_NAMES = 'january february march april may june july august september october november december'.split(' ');
+/** 3-4, 3/4, MAR1 or 4-MAR as the day Excel reads in it with US settings ("4-Mar"), or ''. Full dates with a year are left alone. */
+function asDay(t) {
+  let m = /^(\d{1,2})[-/](\d{1,2})$/.exec(t); let mon; let day;
+  if (m) { mon = Number(m[1]); day = Number(m[2]); }
+  else {
+    const w = /^([a-z]{3,9})[-/ ]?(\d{1,2})$/i.exec(t) || (m = /^(\d{1,2})[-/ ]?([a-z]{3,9})$/i.exec(t)) && [t, m[2], m[1]];
+    if (!w) return '';
+    const n = w[1].toLowerCase(); mon = (n === 'sept' ? 8 : Math.max(MONTHS.indexOf(n), MONTH_NAMES.indexOf(n))) + 1; day = Number(w[2]);
+  }
+  if (mon < 1 || mon > 12 || day < 1 || day > [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mon - 1]) return '';
+  return `${day}-${MONTHS[mon - 1][0].toUpperCase()}${MONTHS[mon - 1].slice(1)}`;
+}
+/** Why Excel would change this value: 'zero' (leading zero), 'long' (16 digits or more), 'sci' (1E5), 'day' (3-4) or ''. */
 function risk(v) {
   const t = String(v).trim();
   if (/^[+-]?0\d+([.,]\d+)?$/.test(t)) return 'zero';
   if (/^[+-]?\d+(\.\d+)?$/.test(t) && t.replace(/\D/g, '').replace(/^0+/, '').length > 15) return 'long';
   if (/^[+-]?\d+(\.\d+)?e[+-]?\d+$/i.test(t)) return 'sci';
+  if (asDay(t)) return 'day';
   return '';
 }
 /** What is left of a value once Excel has turned it into a number. */
@@ -125,10 +140,11 @@ function afterExcel(v) {
   if (k === 'zero') return t.replace(/^([+-]?)0+(?=\d)/, '$1').replace(/^\+/, '');
   if (k === 'long' && /^\d+$/.test(t)) return t.slice(0, 15) + '0'.repeat(t.length - 15);
   if (k === 'sci') return String(Number(t));
+  if (k === 'day') return asDay(t);
   return t;
 }
 function check(p) {
-  const asText = new Set(); const n = { zero: 0, long: 0, sci: 0 };
+  const asText = new Set(); const n = { zero: 0, long: 0, sci: 0, day: 0 };
   p.rows.forEach((r) => p.head.forEach((h, c) => { const k = risk(r[h]); if (k) { n[k]++; asText.add(c); } }));
   return { asText, n };
 }
@@ -149,9 +165,9 @@ function show(name, text, sample) {
   if (p.head.length > 16384) { msg.textContent = 'That file has more columns than one Excel sheet can hold (16,384).'; return; }
   if (p.rows.length > 1048575) { msg.textContent = 'That file has more rows than one Excel sheet can hold (1,048,576).'; return; }
   const k = check(p); cur = { name, p, k };
-  const t = k.n.zero + k.n.long + k.n.sci;
-  const parts = [k.n.zero && some(k.n.zero, 'value that starts with a zero', 'values that start with a zero'), k.n.long && some(k.n.long, 'number of 16 digits or more', 'numbers of 16 digits or more'), k.n.sci && some(k.n.sci, 'code that looks like 1E5', 'codes that look like 1E5')].filter(Boolean);
-  $('#say').textContent = t ? `${sample ? 'In this example, ' : ''}${t === 1 ? '1 value' : `${t.toLocaleString('en-US')} values`} could have changed. All kept.` : 'No lost zeros, 16-digit numbers or 1E5 codes to rescue here. Values like 3-4 or MARCH1, which Excel can turn into dates, are kept as typed too.';
+  const t = k.n.zero + k.n.long + k.n.sci + k.n.day;
+  const parts = [k.n.zero && some(k.n.zero, 'value that starts with a zero', 'values that start with a zero'), k.n.long && some(k.n.long, 'number of 16 digits or more', 'numbers of 16 digits or more'), k.n.sci && some(k.n.sci, 'code that looks like 1E5', 'codes that look like 1E5'), k.n.day && some(k.n.day, 'code that Excel can read as a day, like 3-4', 'codes that Excel can read as days, like 3-4')].filter(Boolean);
+  $('#say').textContent = t ? `${sample ? 'In this example, ' : ''}${t === 1 ? '1 value' : `${t.toLocaleString('en-US')} values`} could have changed. All kept.` : 'No lost zeros, 16-digit numbers, 1E5 codes or codes like 3-4 to rescue here. Full dates such as 12/24/2026 are kept as typed too.';
   $('#why').textContent = parts.join(', ');
   const tb = $('#tab'); tb.textContent = '';
   const tr = document.createElement('tr'); p.head.forEach((h) => { const e = document.createElement('th'); e.textContent = h; tr.append(e); }); tb.append(tr);
