@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Rebuilds /remote-ml-jobs/, /remote-data-jobs/, /remote-security-jobs/ and /hiring-now/ from the companies' public job boards. Run once a day by .github/workflows/remote-ml-jobs.yml.
+"""Rebuilds /remote-ml-jobs/, /remote-data-jobs/, /remote-security-jobs/, /hiring-now/ and (junior.py) /junior-tech-jobs/ from the companies' public job boards. Run once a day by .github/workflows/remote-ml-jobs.yml.
 
 Sources: only Greenhouse's Job Board API and Lever's Postings API, both public and made for showing published jobs.
 Never add Ashby: it does not support tools that aggregate its postings. Check another service's terms before adding it.
 Any trouble with a list (too few boards answer, it shrinks by half) leaves that live page as it was and ends with an error; the other lists are still written.
 
-  build.py            read the boards, write the files in the four folders
+  build.py            read the boards, write the files in the five folders
   build.py <file>     take the boards' answers from a JSON file instead (for tests)
 
 With JOB_HISTORY set to a folder, the same reading is also kept there for later (history.py).
 """
-import collections, concurrent.futures, csv, datetime as dt, functools, html, importlib.util, io, json, os, re, sys, threading, time, traceback, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+import collections, concurrent.futures, csv, datetime as dt, functools, html, importlib.util, io, json, os, re, sys, threading, time, traceback, types, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 from email.utils import format_datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -338,11 +338,16 @@ def make_hiring(one, boards, get, today, root):
 HIRING = {"key": "hiring", "folder": "hiring-now", "words": "page-hiring.txt", "make": make_hiring, "least": 100}
 
 
+def beside(name):
+    """A file of ours in this folder (python3 -I doesn't look here by itself)."""
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py"))
+    found = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(found)
+    return found
+
+
 def keep(boards, get, today, folder):
-    spec = importlib.util.spec_from_file_location("history", os.path.join(HERE, "history.py"))
-    history = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(history)
-    return history.record(boards, lambda b: get(list_url(b)), today, folder)
+    return beside("history").record(boards, lambda b: get(list_url(b)), today, folder)
 
 
 def main(get=fetch, today=None, root=ROOT, boards=None):
@@ -350,7 +355,7 @@ def main(get=fetch, today=None, root=ROOT, boards=None):
     if boards is None:
         with open(os.path.join(HERE, "boards.txt"), encoding="utf-8") as f:
             boards = f.read().split()
-    get, stopped = functools.lru_cache(None)(get), []  # one reading serves every list
+    plain, get, stopped = get, functools.lru_cache(None)(get), []  # one reading serves every list
     for one in LISTS + [HIRING]:
         try:
             why = one.get("make", make)(one, boards, get, today, root)
@@ -360,12 +365,20 @@ def main(get=fetch, today=None, root=ROOT, boards=None):
         if why:
             stopped.append("%s (%s)" % (one["folder"], why))
     unsaved = None
-    if os.environ.get("JOB_HISTORY"):  # last, so that trouble here can't touch a page
+    if os.environ.get("JOB_HISTORY"):  # after the pages, so that trouble here can't touch one
         try:
             unsaved = keep(boards, get, today, os.environ["JOB_HISTORY"])
         except Exception as e:
             traceback.print_exc()
             unsaved = type(e).__name__
+    get = None  # the answers aren't needed any more
+    try:  # last, because it reads the boards again and stops by itself when that takes too long
+        why = os.path.isdir(os.path.join(root, "junior-tech-jobs")) and beside("junior").make(types.SimpleNamespace(**globals()), boards, plain, today, root)
+    except Exception as e:
+        traceback.print_exc()
+        why = type(e).__name__
+    if why:
+        stopped.append("junior-tech-jobs (%s)" % why)
     said = ["STOPPED, these live pages stay as they are: " + ", ".join(stopped)] * bool(stopped) + ["today's jobs were NOT kept in the job history: %s" % unsaved] * bool(unsaved)
     if said:
         sys.exit("; ".join(said))
