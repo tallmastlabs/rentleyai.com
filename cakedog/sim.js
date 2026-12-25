@@ -1,5 +1,6 @@
 /* Who tied the dog to the wedding cake? Rules and physics. No drawing in here, so it runs in Node for tests.
    Units: metres, seconds. +x is screen right, -z is toward the guests, y is up. */
+if (typeof document !== 'undefined' && +new URLSearchParams(location.search).get('take') > 1) document.getElementById('stage').style.background = 'none'; // a friend's photo opens on another wedding than first.webp shows
 (function (root) {
 'use strict';
 const DT = 1 / 120;

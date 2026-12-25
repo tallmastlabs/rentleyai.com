@@ -17,6 +17,15 @@
 <meta property="og:image:alt" content="A golden dog in a red bow tie stands in the best man’s place at the wedding">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/avatar.svg">
+<!-- Without these lines Chrome fetches the scripts one after another on a slow phone (3 seconds more on slow 4G). -->
+<link rel="preload" href="first.webp" as="image" media="(orientation:portrait)">
+<link rel="preload" href="sim.js" as="script">
+<link rel="preload" href="render.js" as="script">
+<link rel="preload" href="scene.js" as="script">
+<link rel="preload" href="words.js" as="script">
+<link rel="preload" href="sound.js" as="script">
+<link rel="preload" href="/next-game/box.js" as="script">
+<link rel="preload" href="game.js" as="script">
 <link rel="stylesheet" href="/next-game/box.css">
 <link rel="stylesheet" href="game.css">
 </head>

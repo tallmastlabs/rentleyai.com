@@ -4,7 +4,7 @@
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), cv = $('view'), stage = $('stage'); const R = GFX.make(cv);
 if (!R) { $('nogl').hidden = false; return; }
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('cakedog.' + k)); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('cakedog.' + k, JSON.stringify(v)); } catch (e) { } } };
-const count = (p, t) => { try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'cakedog-' + p, title: t || p, event: true }); } catch (e) { } };
+const count = (p, t, n = 0) => { try { if (window.goatcounter && goatcounter.count) { goatcounter.count({ path: 'cakedog-' + p, title: t || p, event: true }); return; } } catch (e) { return; } if (n < 40) setTimeout(() => count(p, t, n + 1), 500); };
 /* A friend's first name in the paper: ?f=kev&r=groom. Only names on the list in names.txt are ever shown, so a link can't carry anything else. */
 const ROLES = { groom: 'the groom', bride: 'the bride', bestman: 'the best man', uncle: 'the uncle', grandma: 'the grandma', dog: 'the dog' }, plain = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/gi, 'o').replace(/ł/gi, 'l').replace(/ß/g, 'ss').replace(/æ/gi, 'ae').trim().toLowerCase();
 let friend = null, bits0 = null, list = null; const names = () => list || (list = fetch('names.txt').then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => new Set(t.trim().split(' '))).catch(() => { list = null; return null; })), OWN = {}; for (const id of SIM.WHO) OWN[id] = SCENE.CAST[id].short;
