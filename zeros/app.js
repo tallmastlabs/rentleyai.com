@@ -138,11 +138,13 @@ function risk(v) {
   if (asDay(String(v))) return 'day'; // not trimmed: a space in front already stops Excel
   return '';
 }
+/** Excel keeps 15 digits of a number, not counting the zeros in front; the rest turn into zeros. */
+const fifteen = (t) => { let n = 0; return t.replace(/\d/g, (d) => ((n || d !== '0') && ++n > 15 ? '0' : d)); };
 /** What is left of a value once Excel has turned it into a number. */
 function afterExcel(v) {
   const t = String(v).trim(); const k = risk(v);
-  if (k === 'zero') return t.replace(/^([+-]?)0+(?=\d)/, '$1').replace(/^\+/, '');
-  if (k === 'long' && /^\d+$/.test(t)) return t.slice(0, 15) + '0'.repeat(t.length - 15);
+  if (k === 'zero') return fifteen(t.replace(/^([+-]?)0+(?=\d)/, '$1').replace(/^\+/, ''));
+  if (k === 'long') return fifteen(t.replace(/^\+/, ''));
   if (k === 'sci') return String(Number(t));
   if (k === 'day') return asDay(t);
   return t;
