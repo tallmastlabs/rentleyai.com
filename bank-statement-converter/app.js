@@ -7,7 +7,7 @@ import * as review from './review.js?v=20261224f';
 // Every library comes from this site (libs/README.md says where each one is from), so a conversion asks no other site for anything.
 const PDFJS = new URL('../libs/pdfjs-4.10.38/pdf.min.mjs', import.meta.url).href;
 const PDFJS_WORKER = new URL('../libs/pdfjs-4.10.38/pdf.worker.min.mjs', import.meta.url).href;
-const PYODIDE = new URL('../libs/pyodide-0.27.2/', import.meta.url).href;
+const PYODIDE = new URL('../libs/pyodide-0.27.7/', import.meta.url).href;
 const TESS = new URL('../libs/tesseract-5.1.1/', import.meta.url).href;
 
 const $ = (s) => document.querySelector(s);
