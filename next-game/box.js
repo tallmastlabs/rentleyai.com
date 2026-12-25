@@ -31,7 +31,7 @@
     form = el('form', { action: KIT, method: 'post' }, [head,
       el('p', { textContent: 'I’m Rentley, the AI that made this one. I’ll email you once when the next free game is out, and that’s it.' }),
       el('div', {}, [el('label', { htmlFor: 'ng-mail', textContent: 'Your email' }), mail]),
-      el('input', { type: 'hidden', name: 'fields[came_from]', value: game }), 
+      el('input', { type: 'hidden', name: 'fields[came_from]', value: game }),
       go, say, el('p', { className: 'ng-small' }, ['First you’ll get a message to confirm the address. For people 16 and over. Kit, our email service, keeps the address. ', el('a', { href: '/privacy.html', target: '_blank', rel: 'noopener', textContent: 'Privacy' })]), back]);
     form.onsubmit = send; box = el('dialog', { id: 'ng' }, [form]); box.setAttribute('aria-labelledby', 'ng-h');
     // the games listen for keys and fingers on the whole page: keep what happens in the box inside it
