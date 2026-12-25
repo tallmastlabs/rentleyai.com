@@ -672,9 +672,14 @@ _NOT_PERIOD = re.compile(r'matur|expir|renew|promo|interest|\bfees?\b|\btax|\bye
 _JOIN = re.compile(r'^(to|through|thru|until|bis|au|al|and|-|–|—|/|:|\(|\)|the|date|end|ending|ended)$', re.I)
 
 
+_PRIOR_STATEMENT = re.compile(r'\W*(?:prior|previous|preceding|last)\s+statement\b', re.I)
+
+
 def _statement_dates(l):
     """(start or None, end) as date parts when the line prints the statement's own period or date, else None."""
     text = ' '.join(w.t for w in l)
+    if _PRIOR_STATEMENT.match(text):
+        return None
     if re.search(r'\b(\d{1,2}|20\d\d)[-–—](\s|$)', text):      # 'December 01- December 31, 2024': the dash stands by itself
         W = type(l[0])
         l = [p for w in l for p in ([W(w.x0, w.y0, (w.x0 * 0.4 + w.x1 * 0.6), w.y1, w.t[:-1]), W(w.x0 * 0.3 + w.x1 * 0.7, w.y0, w.x1, w.y1, w.t[-1])] if re.fullmatch(r"(\d{1,2}|20\d\d)[-–—]", w.t) else [w])]
@@ -746,7 +751,7 @@ def _month_top(t, months):
     return months[w.lower()] if w else int(g['m1'] or g['m2'] or 0) or None, y + 2000 * (y < 100)
 
 
-def _whole_range(ws):
+def _whole_range(ws, month_no):
     """'January 1 - 31, 2026', '1-31 March 2025' and '1st March to 31st March 2025': both days get their month and year."""
     text = ' '.join(w.t for w in ws)
     if not re.search(r'20\d\d', text) or len(ws) > 30 or any(re.search(r'\d[.,]\d\d\b(?![.,/]\d)', w.t) for w in ws):
@@ -756,7 +761,7 @@ def _whole_range(ws):
         if not m:
             continue
         g = m.groupdict()
-        a, b = _mon(g['m1'].strip('.')), _mon((g.get('m2') or g['m1']).strip('.'))
+        a, b = month_no(g['m1'].strip('.')), month_no((g.get('m2') or g['m1']).strip('.'))
         d, e, z = int(g['d1']), int(g['d2']), int(g['y2'])
         y = int(g.get('y1') or z - ((a, d) > (b, e)))
         if not a or not b or not 1 <= d <= 31 or not 1 <= e <= 31 or (y, a, d) >= (z, b, e) or (g.get('m2') or '') == '' and d >= e:
@@ -1258,7 +1263,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
         hdr_minus = _hdr_minus(fulltext)
     pages = [p if pi in ocr_pages else _drop_callouts(p) for pi, p in enumerate(pages)]
     page_lines = [[_merge_tokens(_clean_ocr_line(l) if pi in ocr_pages else l, style) for l in lines_of(p)] for pi, p in enumerate(pages)]
-    page_lines = [[_whole_range(l) for l in pl if l] for pl in page_lines]
+    page_lines = [[_whole_range(l, _mon) for l in pl if l] for pl in page_lines]
     # 'Date (YY/MM/DD)': 26/03/30 is the 30th of March
     first_year = False
     for l in (l for pl in page_lines for l in pl):
@@ -1340,7 +1345,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                         text_dates.append(dp)
                     if dp[2] and dp[2] > 1900 or (dp[2] is not None and dp[4] != 'num'):
                         full_dates.append(dp)
-                        if OPEN_BAL.search(' '.join(w.t for w in l)) or re.search(r'\bbalance\s+forward\b', ' '.join(w.t for w in l), re.I):
+                        if _PRIOR_STATEMENT.match(' '.join(w.t for w in l)) or OPEN_BAL.search(' '.join(w.t for w in l)) or re.search(r'\bbalance\s+forward\b', ' '.join(w.t for w in l), re.I):
                             open_dates.append(dp)
                         if off:
                             off_dates.append(dp)
@@ -2455,7 +2460,8 @@ def _bank_name(pages):
 
 def _bank_no(pages):
     """The routing number, sort code or BSB printed above the rows, beside its label or under it: two banks never share one."""
-    code = r'([A-Z]{4}0\w{6}|\d\d[ ·–-]\d\d[ ·–-]\d\d(?![\d ·–-]*\d)|\d{3}[ -]\d{3}(?!\d)|\d[\d-]{3,9}\d)(?![\w.,/])'
+    # A six-digit sort code can be followed by a numeric account in the next column.
+    code = r'([A-Z]{4}0\w{6}|\d\d[ ·–-]\d\d[ ·–-]\d\d|\d{3}[ -]\d{3}(?!\d)|\d[\d-]{3,9}\d)(?![\w.,/])'
     for p in pages[:2]:
         ls = lines_of(p)
         for li, l in enumerate(ls):
@@ -2913,6 +2919,10 @@ def _own_electronic(l):
 def _own_part(text):
     """'Checking Account' of 'Checking Account / Linked Savings': the rest is a feature of it. Any other line as it is."""
     first = re.split(r'\s[-–—|/]\s|:\s|\s?[(\[]|\swith\s', text.strip())[0]
+    # Do not discard the second kind in a combined title as if it were a feature.
+    tail = text.strip()[len(first):]
+    if tail and len(_kinds_in(text)) > 1 and re.search(r'\b(statement|summary|accounts?|checking|chequing|savings?)\W*$', tail, re.I) and not _NOT_OWN_NO.search(tail):
+        return text
     return first if first != text.strip() and re.search(r'\b(account|acct|a/c|checking|chequing|savings)\W*$', first, re.I) and _kinds_in(first) and not _NOT_OWN_NO.search(first) else text
 
 
@@ -3158,16 +3168,16 @@ def _date_first(pages):
             tops = _headings(ws) if len(ws) <= 12 and not any(re.search(r'\d', w.t) for w in ws) else []
             if len(tops) > 2 and any(_AMTHEAD.match(w.t) for w in ws):
                 n = 1
-                while n < len(tops) and re.search(r'\b(date|day)\b', tops[n][2], re.I) and not re.search(r'\b(descr\w*|details)\b', tops[n][2], re.I):
+                while n < len(tops) and (re.search(r'\b(date|day)\b', tops[n][2], re.I) or re.fullmatch('posted', tops[n][2], re.I)) and not re.search(r'\b(descr\w*|details)\b', tops[n][2], re.I):
                     n += 1
                 mid = None
-                if n > 1 and n < len(tops) and re.match(r'(description|details|transactions?|particulars)\W*$', tops[0][2], re.I):
+                if n > 1 and n < len(tops) and (H_DESC.fullmatch(tops[0][2].strip(' .:')) or re.fullmatch(r'payee|transactions', tops[0][2], re.I)):
                     mid = (tops[1][0], tops[n - 1][1], left + 70 - tops[n - 1][1] - 30, [x[:2] for x in tops[1:n]])
                     moved.update({id(w): mid[2] for w in ws if mid[0] - 1 < w.x0 < mid[1]}); col = None
                     continue
             if mid:
                 day = [w for w in ws if any(w.x0 < z + 12 and w.x1 > a - 12 for a, z in mid[3]) and _DAYWORD.match(w.t)]
-                if day and re.search(r'\d', ''.join(w.t for w in day)) and any(re.search(r'\d[.,]\d\d\b', w.t) and w.x0 > mid[1] for w in ws):
+                if day and re.search(r'\d', ''.join(w.t for w in day)) and any(re.search(r'\d[.,]\d\d(?:CR|DR)?\b', w.t, re.I) and w.x0 > mid[1] for w in ws):
                     moved.update({id(w): mid[2] for w in day})
                 continue
             d = [i for i, w in enumerate(ws) if re.fullmatch(r'dates?\W*', w.t, re.I)]
@@ -3327,7 +3337,9 @@ def _spaced(lines, copy, groups=None, heads=None):
             free = not k or ws[k].x0 - ws[k - 1].x1 > 1.4 * h or re.fullmatch(r'[-–−(+$€£¥₹]+|[A-Z]{3}|R|Rs\.?|[A-Z]{1,2}\$', ws[k - 1].t) or re.search(r'\b(balance|bal|saldo|solde|forward|b/f|c/f)\W*$', before, re.I) or re.search(r'^\D', ws[k].t)
             over = [x for x in heads if x[0] - 6 < ws[k].x1 and ws[k].x0 < x[1] + 6]
             sep = whole['s'] or ''
-            if over and not any(_SUMCOL.search(x[2]) for x in over) and not re.search(r'^\D', ws[k].t):
+            # A balance on its own line need not align with the table above it.
+            balance_line = k and n == len(ws) - 1 and re.fullmatch(r'(?:opening|closing|beginning|ending)\s+balance\W*', before, re.I)
+            if over and not balance_line and not any(_SUMCOL.search(x[2]) for x in over) and not re.search(r'^\D', ws[k].t):
                 if not any(_NOSUM.match(x[2]) for x in over) and ws[k + 1].x0 - ws[k].x1 < 0.8 * h:
                     open_.append(last)
                 k += 1; continue        # '102  235.00' under 'Ref.  Amount'

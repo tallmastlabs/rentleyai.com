@@ -193,7 +193,7 @@ _RANGES = [re.compile(r'(?<![\w/.-])' + x, re.I) for x in (
     r"(?P<m1>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(?P<d1>\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(?P<y1>20\d\d)\b)?\s*(?:[-–—]|to|through|thru|until|and)\s*(?:the\s+)?(?P<m2>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(?P<d2>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<y2>20\d\d)\b")]
 
 
-def _whole_range(ws):
+def _whole_range(ws, month_no):
     """'January 1 - 31, 2026', '1-31 March 2025' and '1st March to 31st March 2025': both days get their month and year."""
     text = ' '.join(w.t for w in ws)
     if not re.search(r'20\d\d', text) or len(ws) > 30 or any(re.search(r'\d[.,]\d\d\b(?![.,/]\d)', w.t) for w in ws):
@@ -203,7 +203,7 @@ def _whole_range(ws):
         if not m:
             continue
         g = m.groupdict()
-        a, b = _month_no(g['m1'].strip('.')), _month_no((g.get('m2') or g['m1']).strip('.'))
+        a, b = month_no(g['m1'].strip('.')), month_no((g.get('m2') or g['m1']).strip('.'))
         d, e, z = int(g['d1']), int(g['d2']), int(g['y2'])
         y = int(g.get('y1') or z - ((a, d) > (b, e)))
         if not a or not b or not 1 <= d <= 31 or not 1 <= e <= 31 or (y, a, d) >= (z, b, e) or (g.get('m2') or '') == '' and d >= e:
@@ -335,7 +335,9 @@ def _spaced(lines, copy, groups=None, heads=None):
             free = not k or ws[k].x0 - ws[k - 1].x1 > 1.4 * h or re.fullmatch(r'[-–−(+$€£¥₹]+|[A-Z]{3}|R|Rs\.?|[A-Z]{1,2}\$', ws[k - 1].t) or re.search(r'\b(balance|bal|saldo|solde|forward|b/f|c/f)\W*$', before, re.I) or re.search(r'^\D', ws[k].t)
             over = [x for x in heads if x[0] - 6 < ws[k].x1 and ws[k].x0 < x[1] + 6]
             sep = whole['s'] or ''
-            if over and not any(_SUMCOL.search(x[2]) for x in over) and not re.search(r'^\D', ws[k].t):
+            # A balance on its own line need not align with the table above it.
+            balance_line = k and n == len(ws) - 1 and re.fullmatch(r'(?:opening|closing|beginning|ending)\s+balance\W*', before, re.I)
+            if over and not balance_line and not any(_SUMCOL.search(x[2]) for x in over) and not re.search(r'^\D', ws[k].t):
                 if not any(_NOSUM.match(x[2]) for x in over) and ws[k + 1].x0 - ws[k].x1 < 0.8 * h:
                     open_.append(last)
                 k += 1; continue        # '102  235.00' under 'Ref.  Amount'
@@ -531,7 +533,7 @@ class _Look:
                     l['w'] = [w if not (m := re.fullmatch(r'(\d\d)([./-])(\d\d)\2(\d\d)', w.t)) or not 1 <= int(m[3]) <= 12 else type(w)(w.x0, w.y0, w.x1, w.y1, f'20{m[1]}-{m[3]}-{m[4]}') for w in l['w']]
                     l['t'] = ' '.join(w.t for w in l['w'])
             for l in ls:
-                l['w'] = _whole_range(l['w']); l['t'] = ' '.join(w.t for w in l['w'])
+                l['w'] = _whole_range(l['w'], _month_no); l['t'] = ' '.join(w.t for w in l['w'])
             self.lines.append(ls)
             self.dates.append([_dates(l['w']) for l in ls])
             for li, l in enumerate(ls):
@@ -858,13 +860,26 @@ class _Look:
         heads_ += [(pi, li, int(m[1]), int(m[2])) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in rowat_ and any((pi, k) in tops_ for k in (li + 1, li + 2)) and len(l['w']) < 15 for m in [re.match(r'\W*(?:[^\W\d_]+\W+){0,4}?(0?[1-9]|1[0-2])/(20\d\d)(?![\d/])', l['t'])] if m]
         heads_ += [(pi, li, *m) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if 0 < len(l['w']) < 9 and (pi, li) not in rowat_ and any((pi, k) in tops_ for k in (li + 1, li + 2)) for m in [_month_top(l['t'], _MONTHS)] if m]
         heads_.sort(key=lambda h: h[:2])
-        off_ = []
+        # Carry only evidence from this account into the page's year correction.
+        # Recompute it after edits, including when a row moves out of its printed month.
+        for t in tx:
+            t.pop('yearAnchor', None)
+        off_, regions = [], {}
         for i, tok in self.spot.items():
             used = _iso(tx[i].get('date'))
             if used and heads_ and all(y is None for _, y, _, _ in self._when(tok)):
-                h = next((h for h in reversed(heads_) if h[:2] < (tok.page, tok.line)), None)
-                if h and h[2] in (None, used.month) and h[3] != used.year:
-                    off_.append((used, i))
+                acc = tx[i].get('account')
+                if acc not in regions:
+                    regions[acc] = self._region(acc)
+                h = next((h for h in reversed(heads_) if h[:2] < (tok.page, tok.line) and regions[acc](*h[:2])), None)
+                if h and h[2] in (None, used.month):
+                    if h[3] != used.year:
+                        off_.append((used, i))
+                    elif h[2] and not tx[i].get('dayByHand'):
+                        # 'Statement date 31 January 2025' is not a January section.
+                        heading = self.lines[h[0]][h[1]]['t']
+                        if _month_top(heading, _MONTHS) or not re.search(r'\b\d{1,2}(?:st|nd|rd|th)?\s+[a-z]+\.?[,]?\s+20\d\d\b', heading, re.I):
+                            tx[i]['yearAnchor'] = used.strftime('%Y-%m')
         if off_:
             self._ask_year('The heading above these rows names another year.', off_)
         # a date in a style that wasn't read ('Mar 8th', '8', '*03/08/2026') left its row on the date of the row above
@@ -950,7 +965,8 @@ class _Look:
             self._years_apart(full)
             # no row without a year of its own can lie after the end that the statement prints
             ends_ = [dt.date(d[3], d[2][0][1], d[2][0][0]) for pi, li, d, t in full if len(d[2]) == 1 and d[3] and not self.at[pi, li] and not _COPY.search(t) and re.search(r'\b(ending|ended|ends|as\s+(at|of)|statement(\s+(date|to|of))?|closing\s+date|to|until|through)\W*$', ' '.join(w.t for w in self.lines[pi][li]['w'][max(0, d[0] - 4):d[0]]), re.I)
-                     and not re.search(r'\b(due|next|pay(ment)?\s+by|expir\w*|valid|printed|issued)\b', t, re.I)]
+                     and not re.search(r'\b(due|next|pay(ment)?\s+by|expir\w*|valid|printed|issued)\b', t, re.I)
+                     and not re.search(r'\b(prior|previous|preceding|last)\s+statement\b', t, re.I)]
             last_ = max([b for _, b in self.spans] + ends_, default=None)
             # ('31 Mar' in a statement from 1 April 2024 to 31 March 2025 is the last day, not the one before the first)
             held_ = lambda d: any(a <= d <= b for a, b in self.spans)
@@ -1002,7 +1018,7 @@ class _Look:
             if near and not (min(near) - dt.timedelta(31) <= min(days) and max(days) <= max(near) + dt.timedelta(31) and min(near + days).year == max(near + days).year):
                 first = min(mine, key=lambda i: (self.spot[i].page, self.spot[i].line))
                 y = _iso(self.tx[first]['date']).year
-                self.doubt('year', f'No year is printed with this account. We used {y}.', mine, None, year=y, last=max(days).year, account=acc)
+                self.doubt('year', f'No year is printed with this account. We used {y}.', mine, None, year=y, last=max(days).year, account=acc, reason='account')
 
     def _format(self, tok, acc=None):
         """'Date (DD/MM/YYYY)' above the row, printed with its own account: 'day' or 'month', else None."""
@@ -1128,7 +1144,7 @@ class _Look:
                 continue
             by.setdefault(self.tx[i].get('account') if several else None, []).append((d, i))
         for acc, own in by.items():
-            self.doubt('year', f'{text} We used {own[0][0].year}.', [i for _, i in own], None, year=own[0][0].year, last=max(d.year for d, _ in own), **({'account': acc} if acc is not None else {}))
+            self.doubt('year', f'{text} We used {own[0][0].year}.', [i for _, i in own], None, reason=text, year=own[0][0].year, last=max(d.year for d, _ in own), **({'account': acc} if acc is not None else {}))
 
     def _years(self, rows, full, free, inside=None):
         lines_ = [[l if inside is None or inside(pi, li) else {**l, 't': '', 'w': []} for li, l in enumerate(ls)] for pi, ls in enumerate(self.lines)]
@@ -1249,7 +1265,7 @@ class _Look:
             line = [(d, i) for d, i in sorted(rows, key=lambda x: (self.spot[x[1]].page, self.spot[x[1]].line) if x[1] in self.spot else (1e9, x[1]))]
             for k, (d, i) in enumerate(line):
                 near = [line[j][0] for j in (k - 1, k + 1) if 0 <= j < len(line) and self.tx[line[j][1]].get('account') == self.tx[i].get('account')]
-                if near and all(abs((d - n).days) > (180 if len(near) == 2 else 330) for n in near) and (max(near) - min(near)).days < 100:
+                if not self.tx[i].get('yearAnchor') and near and all(abs((d - n).days) > (180 if len(near) == 2 else 330) for n in near) and (max(near) - min(near)).days < 100:
                     self.doubt('date', "This row's date lies far from the dates of the rows beside it.", [i], self.tx[i]['page'], ask=True)
         # 'For the year ended 31 March 2025' over a row '14 Apr' that was put in 2025
         if free and rows:
@@ -1265,6 +1281,8 @@ class _Look:
                 self.doubt('date', "This row's date doesn't fit the dates of the printed balances.", [i], self.tx[i]['page'], ask=True)
             elif spans and not any(a - dt.timedelta(75) <= d <= b + dt.timedelta(20) for a, b in spans):
                 self.doubt('date', "This row's date lies outside the period the statement prints.", [i], self.tx[i]['page'], ask=True)
+            elif self.tx[i].get('yearAnchor'):
+                continue    # this month has its own year, even on a sparse statement
             elif free and heads and not any(-35 <= (e - d).days <= 130 for e in heads) or free and ends and not any(-46 <= (e - d).days <= 366 for e in ends) or free and yrs and not ({d.year, d.year + 1} & yrs):
                 self.doubt('date', "This row's year doesn't fit the dates the statement prints.", [i], self.tx[i]['page'], ask=True)
 
@@ -1420,7 +1438,11 @@ class _Look:
                     continue
                 if sum_ and len(sum_) == 1 and not any(re.search(r'[.,]\d\d\W*$', w.t) for w in sum_) and re.search(r'[^\W\d_]{2}', l['t']) and not _COPY.search(l['t']):
                     v = float(re.sub(r'[^\d]', '', sum_[0].t) or 0)
-                    if v and round(v * 100) not in known:
+                    # A separate running balance makes this a candidate even
+                    # if the amount happens to equal a subtotal of earlier rows.
+                    # ('2 Total Withdrawals for -101.05' in a box is a count: the words of the total stand between the two)
+                    gap_ = ' '.join(w.t for w in l['w'] if sum_[0].x1 <= w.x0 and w.x1 <= bal_[0].x0 + 2)
+                    if v and not (_SUMWORD.search(gap_) or _BAL.search(gap_)):
                         whole_.append((pi, li, l, v))
                 if (pi, li) > rows[-1][:2]:
                     # below the last row: as long as the table goes on
@@ -1440,7 +1462,7 @@ class _Look:
                 if not min(col[0].vals):
                     continue
                 t, words = col[0], _SUMWORD.search(l['t']) or _BAL.search(l['t'])
-                if words and any(v in known for v in t.vals) or _COPY.search(l['t']) and not words:
+                if words and not bal_ and any(v in known for v in t.vals) or _COPY.search(l['t']) and not words:
                     continue
                 # 'Credit Limit $5,800.00 Credit Available $5,577.45', 'Total withdrawals and other subtractions': a box above the rows, or a section's own end
                 called = [w for w in re.findall(r'[^\W\d_]+', l['t'].lower()) if w not in ('usd', 'gbp', 'eur', 'of', 'and', 'your', 'the', 'for', 'this', 'period')]
@@ -2475,6 +2497,11 @@ class _Look:
             state = _STATECOL.match(name)
             # 'Yes' beside one row and 'No' beside another, under a heading that we don't know: only the reader can say what it means
             flag = all(re.fullmatch(r'\W*(yes|no|y|n|x|ok|open|done|waiting|true|false|not yet|)\W*', k) for k in kinds) and any(re.search(r'\w', k) for k in kinds)
+            # A yes/no attribute of a purchase need not be its posting status.
+            # An explicit legend or a status column still takes precedence.
+            if flag and not state and not legends and re.fullmatch(
+                    r'(?:contactless|online|recurring|international|foreign|taxable|receipt|business|cashback|card present)', name):
+                continue
             if flag:
                 state = True
             if state and (flag or not _STATUS.match(name)) or legends and (len(kinds) <= 6 or _STATUS.match(name)):
@@ -2855,9 +2882,11 @@ class _Look:
             if not (ds[top] and ds[top][0][0] <= 1):
                 top = t.line
             miss = []
-            ds0 = [d for d in ds[t.line] if d[0] < t.n]
-            if ds0 and not any(u.n < ds0[0][0] for u in self.at[t.page, t.line]):       # 'ATM Withdrawal   05-18   05-19   $20.00'
-                miss += [w.t for w in ls[t.line]['w'][:ds0[0][0]] if re.search(r'[^\W\d_]{3}|\d{4}', w.t) and not any(x in glued for x in _norm(w.t))]
+            # A second check on the same line has its own number and date.
+            prev = max((u.n for u in self.at[t.page, t.line] if u.n < t.n and u.used is not None), default=-1)
+            ds0 = [d for d in ds[t.line] if prev < d[0] < t.n]
+            if ds0 and not any(prev < u.n < ds0[0][0] for u in self.at[t.page, t.line]):
+                miss += [w.t for w in ls[t.line]['w'][prev + 1:ds0[0][0]] if re.search(r'[^\W\d_]{3}|\d{4}', w.t) and not any(x in glued for x in _norm(w.t))]
             for li in range(top, t.line + 1):
                 ws, nums = ls[li]['w'], [u.n for u in self.at[t.page, li]]
                 before = max([n for n in nums if li == t.line and n < t.n] or [-1])

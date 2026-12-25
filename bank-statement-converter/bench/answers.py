@@ -174,6 +174,46 @@ for name in ('pending-inline', 'doublefees', 'three waiting', 'upcoming', 'CR an
         got = play(pages, r, {}, (), only=1)
         if len(got['asked']) < 2 or got['asked'][1] != got['asked'][0] - 1:
             fails.append(name); print('WRONG: one answer, several rows', name, got['asked'], d)
+# A1. Confirming January cannot move the next two printed months a year back.
+months = """Current Account 12345678 (GBP)
+Statement date: 31 January 2025
+Opening Balance 1000.00
+01/2024
+Date              Description                      Amount
+14 Jan            GAS STATION                      -10.00
+2024-12
+Date              Description                      Amount
+14 Dec            SUGAR PINE                       -20.00
+2025-01
+Date              Description                      Amount
+14 Jan            BAY HOTEL                        -30.00
+Closing Balance 940.00"""
+n += 1
+pages, r = typed.read(months)
+got = play(pages, r, {'GAS STATION': '2024'}, ())
+days = [t['date'] for t in got['r']['transactions']]
+if days != ['2024-01-14', '2024-12-14', '2025-01-14'] or got['open']:
+    fails.append('printed months'); print('WRONG: printed months', days, got['open'], got['log'])
+
+# One year choice answers that reason for those rows only. The next look may
+# find contrary evidence even for exactly the same rows and account.
+n += 1
+scope = """
+const review = await import(process.argv[1]);
+const x = {r: {transactions: [{date:'2026-01-02', description:'SHOP', amount:-3}], summary:{}}};
+review.start(x);
+const ask = (reason, year) => ({kind:'year', account:1, rows:[0], year, reason, text:reason});
+const take = (...doubts) => review.take(x, {doubts, facts:[]});
+take(ask('No year', 2026));
+const id = review.questions(x, 0).match(/data-rev="0,year,([^"]+)">2024</)[1];
+review.act(x, 'year', id);
+take(ask('No year', 2024), ask('Period conflict', 2024));
+console.log(JSON.stringify(review.open(x).map((d) => d.reason)));
+"""
+got = subprocess.run(['node', '--input-type=module', '-e', scope, 'file://' + os.path.abspath(os.path.join(HERE, '..', 'review.js'))], capture_output=True, text=True, check=True)
+if json.loads(got.stdout) != ['Period conflict']:
+    fails.append('year scope'); print('WRONG: another year doubt', got.stdout)
+
 print(f'{n - len(fails)} of {n} answers right')
 if __name__ == '__main__':
     sys.exit(bool(fails))
