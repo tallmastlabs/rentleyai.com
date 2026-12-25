@@ -121,7 +121,7 @@ export function questions(x, n) {
   for (const d of todo.filter((q) => !byRow(q))) {
     const k = keyOf(x, d), t = rowsOf(x, d)[0];
     if (d.kind === 'order') {
-      const a = d.read && !(x.r.summary.otherWay && x.fixed > (x.year ? x.year.length : 0)) ? rowsOf(x, d).find((r) => r.date && !r.dayByHand && other(r) && other(r) !== r.date) : null;
+      const a = d.read && !(x.r.summary.otherWay && x.fixed > (x.year ? x.year.length : 0)) ? ((of) => of.find((r) => other(r).slice(5) !== r.date.slice(5)) || of[0])(rowsOf(x, d).filter((r) => r.date && !r.dayByHand && other(r) && other(r) !== r.date)) : null;      // not '08/08', whose two readings only differ in the year: its answer would say nothing about the day of the others
       if (a) box(d, `<b>Which date is right for "${esc(a.description)}"?</b> ${esc(d.text)} Your answer sets all ${d.rows.length} dates.`, btn(n, 'ok', k, nice(a.date)), btn(n, 'turn', k, nice(other(a))));
       else box(d, `<b>${esc(d.text)}</b> Correct the rows in the table below, or say that they are right.`, btn(n, 'ok', k, 'The dates are right'));
     } else if (d.kind === 'year') {
@@ -345,8 +345,20 @@ const days = (t) => [t.date, t.dateAlso, t.dateAlso && turned(t.dateAlso)].filte
 const sameDay = (q, t) => q.date === t.date || !!(q.dateAlso || t.dateAlso) && days(q).some((d) => days(t).some((e) => d.slice(5) === e.slice(5))) && Math.abs(day(q.date) - day(t.date)) < 46;
 // one list goes by the day of the purchase and the other by the day of the booking, or a number names the same payment a few days apart
 // 'TXN ID F2NX813K' or 'AUTH 813K22': one payment has one, whatever day each statement gives it
-const ids = (s) => { const x = String(s || '').toUpperCase(), out = [...x.matchAll(/\b(?:TXN|TRN|TRANS(?:ACTION)?|TRACE|REF(?:ERENCE)?|ID|AUTH(?:ORI[SZ]ATION)?|CONF(?:IRMATION)?|SEQ|ARN|RRN)\b[.#: ]*(?:(?:ID|NO|NR|NUM|NUMBER|CODE)\b[.#: ]*)?([A-Z0-9][A-Z0-9-]{2,})/g)].map((m) => m[1]); out.push(...(x.match(/\b[A-Z0-9-]{6,}\b/g) || []).filter((w) => /[A-Z]/.test(w) && (w.match(/\d/g) || []).length > 1)); return out.map((w) => w.replace(/-/g, '')).filter((w) => /\d/.test(w)); };
-const nearDay = (q, t, u, v) => { const k = (w) => (w.file || w.a).dateName || (w.file || w.a).dateKind || null, gap = Math.abs(day(q.date) - day(t.date)); if (gap > 21) return false; const own = new Set(ids(`${t.description} ${t.reference || ''}`)); if (ids(`${q.description} ${q.reference || ''}`).some((x) => own.has(x)) && !follows(u, v)) return true; if (gap > 12) return false; const n = numbers(`${q.description} ${q.reference || ''}`), m = new Set(numbers(`${t.description} ${t.reference || ''}`)); return n.some((x) => x.length > 4 && m.has(x)) && !follows(u, v) || gap < 6 && k(u) !== k(v) && akin(q, t); };
+const ids = (t) => {
+  const x = `${t.description || ''} ${t.reference || ''}`.toUpperCase(), out = [];
+  // what a label announces is a number, also without a digit ('REF ZXCVBNMK') and in pieces ('REF QP/71/23', 'REF QP 71 23')
+  for (const m of x.matchAll(/(?<![A-Z0-9])(?:TXN|TRN|TRANS(?:ACTION)?|TRACE|REF(?:ERENCE)?|ID|AUTH(?:ORI[SZ]ATION)?|CONF(?:IRMATION)?|SEQ|ARN|RRN)\b[.#: ]*(?:(?:ID|NO|NR|NUM|NUMBER|CODE)\b[.#: ]*)?([A-Z0-9][A-Z0-9/._-]*(?: (?=[A-Z0-9/._-]*\d)[A-Z0-9/._-]+){0,3})/g)) {
+    const v = m[1].split(' '), all = v.join('').replace(/[^A-Z0-9]/g, ''), one = v[0].replace(/[^A-Z0-9]/g, '');
+    for (const w of [all, one]) if (/\d/.test(w) ? w.length > 2 : w.length > 4) out.push(w);
+  }
+  out.push(...(x.match(/\b[A-Z0-9-]{6,}\b/g) || []).filter((w) => /[A-Z]/.test(w) && (w.match(/\d/g) || []).length > 1).map((w) => w.replace(/-/g, '')));
+  return [...new Set(out)];
+};
+const byId = (q, t) => { const own = new Set(ids(t)); return ids(q).some((x) => own.has(x)); };
+// a standing payment can carry one reference every time ('RENT REF FLAT 12'): where a list has it more than once, the number names no single payment
+const single = (q, t, u, v) => { const own = new Set(ids(t)), both = ids(q).filter((x) => own.has(x)); return both.some((x) => [u, v].every((w) => w.rows.filter((r) => r.amount === q.amount && ids(r).includes(x)).length < 2)); };
+const nearDay = (q, t, u, v) => { const k = (w) => (w.file || w.a).dateName || (w.file || w.a).dateKind || null, gap = Math.abs(day(q.date) - day(t.date)); if (gap > 21) return false; if (byId(q, t) && (single(q, t, u, v) || !follows(u, v))) return true; if (gap > 12) return false; const n = numbers(`${q.description} ${q.reference || ''}`), m = new Set(numbers(`${t.description} ${t.reference || ''}`)); return n.some((x) => x.length > 4 && m.has(x)) && !follows(u, v) || gap < 6 && k(u) !== k(v) && akin(q, t); };
 // two reports of one account that open and close on the same balances are the same payments, whatever day each goes by; where nothing moved in the end, the text has to be alike too
 const onePaper = (u, v) => u.x !== v.x && ['openingBalance', 'closingBalance'].every((k) => u.a[k] != null && u.a[k] === v.a[k]), oneOf = (q, t, u, v) => onePaper(u, v) && Math.abs(day(q.date) - day(t.date)) < 20 && (u.a.openingBalance !== u.a.closingBalance || akin(q, t));
 // one closes on the balance the other one opens with, and the days don't overlap (two reports of one period that come to nothing open and close on the same balance as well): each has its own payments, and 'PARK METERS 52367' was paid twice
@@ -366,7 +378,7 @@ export function twice(files, said = new Map()) {
       if (q) { left.get(t.amount).splice(left.get(t.amount).indexOf(q), 1); taken.add(t); pairs.push([q, t]); }
     }
     const place_ = new Map(v.rows.map((t, i) => [t, i])); pairs.sort((a, b) => place_.get(a[1]) - place_.get(b[1]));
-    const same = pairs.filter(([q, t]) => norm(q.description) === norm(t.description)).length, alike = pairs.filter(([q, t]) => akin(q, t)).length;
+    const same = pairs.filter(([q, t]) => norm(q.description) === norm(t.description)).length, alike = pairs.filter(([q, t]) => akin(q, t) || byId(q, t)).length;
     // other numbers are printed: only a list that comes back row for row says that one of them was misread or isn't the account's
     if (apart(u, v) && same < 3) continue;
     // two accounts of one paper can carry the same fee on the same day; a whole list that comes back is a copy. Two months of one account share an entry when their dates overlap

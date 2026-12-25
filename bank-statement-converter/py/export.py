@@ -51,9 +51,10 @@ def _names_differ(a, b):
 
 
 def _banks_differ(a, b):
-    """'fox river bank' and 'blue isle bank'. 'Chase' and 'JPMorgan Chase Bank' can be one."""
-    a, b = ({w for w in (x or '').split() if w not in ('bank', 'bancorp', 'credit', 'union', 'fcu', 'cu', 'savings', 'loan', 'trust', 'company', 'co', 'national', 'federal', 'na', 'the', 'of', 'and', 'building', 'society', 'fsb', 'ltd', 'plc', 'inc', 'limited', 'member', 'fdic', 'ncua', 'association')} for x in (a, b))
-    return bool(a and b and not a & b)
+    """'north valley credit union' and 'south valley credit union'. 'Chase' and 'JPMorgan Chase Bank' can be one: a name that only says less, or says 'N.A.' behind it, is no other bank."""
+    legal = {'na', 'the', 'ltd', 'plc', 'inc', 'limited', 'member', 'fdic', 'ncua', 'fsb', 'company', 'co', 'and'}
+    a, b = ([w for w in (x or '').split() if w not in legal] for x in (a, b))
+    return bool(a and b and a != b)
 
 
 def by_account(files):

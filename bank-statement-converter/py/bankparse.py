@@ -2754,7 +2754,7 @@ def _currency(pages):
 
 
 _ACCT_LABEL = re.compile(r'^(account|acct\.?|a/c|card|konto(nummer)?|kontonr\.?|iban|compte|cuenta|conto|rekening)[:#]?$', re.I)
-_ACCT_FILL = re.compile(r'^(number/currency|number|numbers?:|no\.?:?|nr\.?:?|#|:|ending|ends|in|with|checking|savings|current|business|personal|primary|iban|is)[:#]?$', re.I)
+_ACCT_FILL = re.compile(r'^(number/currency|number|numbers?:|no\.?:?|nr\.?:?|#|:|ending|ends|in|with|checking|savings|current|business|personal|primary|iban|is|\W?\d\d·\d\d·\d\d\W?|sort|code)[:#]?$', re.I)
 
 
 _NOT_OWN_NO = re.compile(r'\b(linked|associated|connected|overdraft\s+(protection|transfer)|transfers?|(to|from|by|via)\s+(\w+\s+){0,3}(account|acct|a/c)|external|beneficiary|payee|(previous|old|former|closed|other|second(ary)?|alternat\w+)\s+(\w+\s+){0,2}(account|card|acct)|(auto-?\s?pay(ment)?|overdraft|sweep|back-?up|funding|settlement|(re)?payment|debit(ed)?|reserve\s+line|protection|rewards?|loyalty|loan|escrow)\s+(\w+\s+)?(account|acct|card|a/c)|debit\s+cards?|atm\s+card)\b', re.I)
@@ -2820,18 +2820,25 @@ def _account_no(pages, check=False):
                     gap, h, t = l[k].x0 - l[k - 1].x1, l[k].y1 - l[k].y0, re.sub(r'[^\dXx*•]', '', l[k].t)
                     if gap <= 1.5 * h:
                         return False
-                    if len(t) < 4 or k + 1 < len(l) and re.match(r'of\b|/', l[k + 1].t, re.I):
+                    if k + 1 < len(l) and re.match(r'of\b|/', l[k + 1].t, re.I):
+                        return True
+                    even = wide and abs(gap - wide[-1]) < 3 or gap < 3.2 * h and k + 1 < len(l) and re.fullmatch(r'\d{1,4}', l[k + 1].t) and abs(l[k + 1].x0 - l[k].x1 - gap) < 3       # '123456   789   01'
+                    if len(t) < 4 and not even:
                         return True
                     if wide and abs(gap - wide[-1]) < 3 or len(got) < 5 or gap < 3.2 * h and not YEAR.match(t):
                         wide.append(gap); return False
                     return True
-                while k < len(l) and re.fullmatch(r'(?:[A-Z]{2}\d{2})?[\dXx*•.\-]+', l[k].t) and not D_NUM.match(l[k].t) and not D_ISO.match(l[k].t) \
+                while k < len(l) and re.fullmatch(r'(?:[A-Z]{2}\d{2})?[\dXx*•.\-]+|[\dXx*•]{2,}(?:/[\dXx*•]{2,}){2,}', l[k].t) and not D_NUM.match(l[k].t) and not D_ISO.match(l[k].t) \
                         and not re.search(r'[.,]\d\d$', l[k].t) and not (got and apart(k)):
                     got += re.sub(r'[^\dXx*•]', '', re.sub(r'^[A-Z]{2}', '', l[k].t)); k += 1
                 if not got and k < len(l) and re.fullmatch(r'[\dXx*•\-]{5,}/[A-Z]{3}', l[k].t):
                     got = re.sub(r'[^\dXx*•]', '', l[k].t[:-4])       # '8600000000002211/USD'
                 if not got and (k > i + 1 or k == len(l) and li + 1 < len(ls) and len(ls[li + 1]) < 4 and not any(re.search(r'[^\W\d_]{2}', re.sub(r'[Xx]', '', u.t)) for u in ls[li + 1])):
                     got = _no_below(ls, li, w.x0, l[k - 1].x1)
+                if re.fullmatch(r'\d{14}', got):
+                    said = ' '.join(x.t for q in ls[max(li - 1, 0):li + 1] for x in q)
+                    if re.search(r'\b(acc(oun)?t|a/c)\b.*\bsort\s*code\b', said, re.I):
+                        got = got[:8]       # '55662211 401234' under 'Account Number  Sort Code'
                 m = re.search(r'\d{4}$', got)
                 if m and got != m.group() or m and int(m.group()) and not YEAR.match(got) or m and k and re.match(r'ending|ends|in\b|with\b', l[k - 2].t if k > 1 else '', re.I):
                     # 'Nominated Account 1111' above 'Account No 2233': a word we don't know in front of it, so a plain label goes first
@@ -2933,7 +2940,7 @@ def _account_kind(pages):
             if not m and (len(l) > 9 or _NOT_OWN_NO.search(text) or not mine and re.search(r'\d[.,]\d\d\b(?!\s*%)', text) or _header_roles(l) or re.search(r'\b(with|earn|open|our|more|get|all|and|or|customers?|fees?|from)\b', said, re.I)):
                 continue
             both = {k for rx, k in _KINDS if re.search(rx, said, re.I)}
-            if 'CHECKING' in both and len(both) > 1:
+            if len(both) > 1 and not mine and not m:
                 continue        # 'Savings & Checking Account Statement' is the title of a paper with several accounts
             for rx, kind in _KINDS:
                 if re.search(rx, said, re.I):
@@ -2944,22 +2951,24 @@ def _account_kind(pages):
 def _account_name(pages):
     """'checking 70' for 'Everyday Checking - Share 70': what tells the shares of one member apart, who has one number for all of them."""
     kind = no = None
-    num = r'(\d\d-\d\d|[A-Z]{0,3}[-./ ]?\d{1,4}(?:-[A-Z]{1,2}|[A-Z])?|[A-Z](?=\W*$))'
+    num = r'(\d+(?:[-–./][A-Z]{0,3}\d+)+(?:[-–][A-Z]{1,2})?|\d{2,8} \d{1,3}(?=\W*$)|[A-Z]{0,3}[-./ ]?\d{1,8}(?:[-–./](?:[A-Z]{1,2}|\d{1,4}))*[A-Z]?|[A-Z](?=\W*$))'
+    long = r'(\d+(?:[-–./][A-Z]{0,3}\d*)+|[A-Z]\d+(?:[-–./]\d+)+|\d{2,8} \d{1,3}|\d{5})\W*$'
     for p in pages[:2]:
         for l in lines_of(p):
             text = ' '.join(w.t for w in l)
             if _is_row(l) or OPEN_BAL.search(text) and re.search(r'\d[.,]\d\d\b', text):
                 return ' '.join(x for x in (kind, no) if x) or None
-            if len(l) <= 9 and not _NOT_OWN_NO.search(text) and not re.search(r'\d[.,]\d\d\b(?!\s*%)', text) and not _header_roles(l):
-                m, k = re.search(r'\b(?:share|suffix|sub-?account)\W*(?:id\W*|no\.?\W*|number\W*|#\W*)?' + num + r'(?!\w)', text, re.I), _TYPES.search(text)
-                k = None if len({x for rx, x in _KINDS if re.search(rx, text, re.I)}) > 1 and re.search(r'\bche(?:ck|qu)ing\b', text, re.I) else k      # a title for both
+            if len(l) <= 9 and not _NOT_OWN_NO.search(text) and (not re.search(r'\d[.,]\d\d\b(?!\s*%)', text) or re.fullmatch(r'\W*(?:(?:share|suffix|sub-?account|savings|checking|account)\s+)+(?:id|no|number)?\W*\d{1,8}\.\d\d', text, re.I)) and not _header_roles(l):
+                m, k = re.search(r'\b(?:share(?:\s+account)?|suffix|sub-?account)\W*(?:id\W*|no\.?\W*|number\W*|#\W*)?' + num + r'(?!\w)', text, re.I), _TYPES.search(text)
+                k = None if len({x for rx, x in _KINDS if re.search(rx, text, re.I)}) > 1 and not re.search(r'\d{4}', text) else k      # a title for both
                 # 'Checking ID 0200', '0001 REGULAR SAVINGS', 'REGULAR SAVINGS 0001'
                 m = m or re.match(r'\W*(?:account\s+)?ID\W+' + num + r'\W*$', text, re.I) or k and (re.match(r'\W*ID\W*([A-Z]{0,2}\d{1,4})\b', text) or re.search(r'\b(?:checking|chequing|savings|certificate|club|loan|account)\s+id\W*([A-Z]{0,2}\d{1,4})\b', text, re.I)
+                                or not _date_parts(l, 0) and re.match(r'\W*(?:[^\W\d_]+\s+){0,2}(?:checking|chequing|savings|certificate|club|money\s+market)(?:\s+(?:account|share))?[\s#:]+(?!(?:19|20)\d\d\b)' + long, text, re.I)
                                 or re.match(r'\W*([A-Z]?\d{1,4})\s+(?:[^\W\d_]+\s+){0,3}(?:checking|chequing|savings|certificate|club|money\s+market)(?:\s+(?:account|share))?\W*$', text, re.I)
                                 or re.match(r'\W*(?:[^\W\d_]+\s+){0,3}(?:checking|chequing|savings|certificate|club|money\s+market)(?:\s+(?:account|share))?[\s#:–-]+(?!(?:19|20)\d\d\W*$)([A-Z]?\d{1,4})\W*$', text, re.I))
                 # (the first line that names either; the number may stand on a line of its own under the kind)
                 if m and no is None:
-                    no = re.sub(r'(?<!\d)0+(?=\d)', '', re.sub(r'[\W_]+', '-' if re.match(r'\d+-\d', m[1]) else '', m[1])).upper()
+                    no = re.sub(r'(?<!\d)0+(?=\d)', '', re.sub(r'[\W_]+', '-' if re.match(r'[A-Z]?\d+\W+\w', m[1], re.I) else '', m[1])).upper()
                 if k and kind is None and no is None or k and m and kind is None:
                     kind = k[1].lower()
     return ' '.join(x for x in (kind, no) if x) or None
@@ -3042,25 +3051,90 @@ def _notes_off(words):
 
 
 def _sort_codes(lines, copy):
-    """A sort code is no date: '12-34-56' above the rows must not say which number of 02/03/2026 is the month. Such words come back as plain digits.
-    lines: the words of each line of a page; rows stay as they are."""
-    out, under = {}, []
+    """A sort code is no date: '12-34-56' above the rows must not say which number of 02/03/2026 is the month, and it is no part of the account number beside it.
+    Such words come back as '12·34·56'. lines: the words of each line of a page; under the heading of the rows only a word that calls itself a sort code counts."""
+    out, under, rows = {}, [], False
     for n, ws in enumerate(lines):
         t = ' '.join(w.t for w in ws)
+        rows = rows or bool(re.match(r'\W*((trans\w*|post\w*|value|booking)\W+)?date\b', t, re.I) and len(ws) > 2 and not re.search(r'\d', t))
         if re.search(r'\bsort\s*code\b', t, re.I):
             under += [(n, w) for w in ws if re.match(r'sort', w.t, re.I)]
-        if any(re.search(r'\d[.,]\d\d(?!\d)', w.t) for w in ws):
-            continue
+        money = rows or any(re.search(r'\d[.,]\d\d(?!\d)(?!\s*%)', w.t) for w in ws)
         for k, w in enumerate(ws):
             m = re.fullmatch(r'(\W*)(\d\d)[-–](\d\d)[-–](\d\d)(\W*)', w.t)
             if not m:
                 continue
             a, b = int(m[2]), int(m[3])
             label = re.search(r'\b(sort|sort\s*code|s/c|bsb)\W*$', ' '.join(x.t for x in ws[:k]), re.I)
-            beside = any(re.fullmatch(r'\W*\d{7,8}\W*', ws[j].t) for j in (k - 1, k + 1) if 0 <= j < len(ws))
-            below = any(n - 4 < i < n and u.x0 - 40 < w.x1 and w.x0 < u.x1 + 60 for i, u in under)
-            if label or beside or below or not (0 < a <= 12 and 0 < b <= 31 or 0 < b <= 12 and 0 < a <= 31):
-                out[id(w)] = copy(w, m[1] + m[2] + m[3] + m[4] + m[5])
+            beside = not money and any(re.fullmatch(r'\W*\d{7,8}\W*', ws[j].t) for j in (k - 1, k + 1) if 0 <= j < len(ws))
+            below = not rows and any(n - 4 < i < n and u.x0 - 40 < w.x1 and w.x0 < u.x1 + 60 for i, u in under)
+            if label or beside or below or not rows and not (0 < a <= 12 and 0 < b <= 31 or 0 < b <= 12 and 0 < a <= 31):
+                out[id(w)] = copy(w, m[1] + m[2] + '·' + m[3] + '·' + m[4] + m[5])
+    return out
+
+
+# what can stand for the point or the comma in an amount: a raised or middle dot
+_DOTS = '·•‧∙˙⋅․。‚٫'
+_ODDSUM = re.compile(r"([-–−(+]*(?:[A-Z]{0,3}[$€£¥₹])?[-–−(+]*)(\d{1,3}(?:[,.'’%s_]\d{3})+|\d+)([,.%s'’:_])(\d\d)([-–−)+]?(?:CR|DR)?)" % (_DOTS, _DOTS), re.I)
+
+
+def _spaced(lines, copy):
+    """'1 235.00' is one amount: a statement can set its thousands apart with a space. Also '1,234·56', with a raised point.
+    -> ({id of a word: the word to put in its place, or None when it went into the one before it}, [amounts with a number right in front of them that may belong to them])"""
+    out, open_ = {}, []
+    commas = any(re.search(r'\d,\d{3}\.\d\d|\d\.\d{3},\d\d', w.t) for ws in lines for w in ws)
+    for ws in lines:
+        for w in ws:
+            m = _ODDSUM.fullmatch(w.t)
+            if m and (m[3] in _DOTS or m[3] not in ',.' and re.search(r'[,.]', m[2]) or any(c in m[2] for c in _DOTS)):
+                eu = m[3] == ','
+                out[id(w)] = copy(w, m[1] + re.sub(r'\D', '.' if eu else ',', m[2]) + (',' if eu else '.') + m[4] + m[5], w.x1)
+    if commas:
+        return out, open_
+    for ws in lines:
+        k = 0
+        while k < len(ws):
+            j, h = k, max(ws[k].y1 - ws[k].y0, 1)
+            if re.fullmatch(r'[-–−(+]*(?:[A-Z]{0,3}[$€£¥₹]|R)?[-–−(+]*[1-9]\d{0,2}', ws[k].t):
+                while j + 1 < len(ws) and ws[j + 1].x0 - ws[j].x1 < 0.8 * h and re.fullmatch(r'\d{3}', ws[j + 1].t):
+                    j += 1
+                if j + 1 < len(ws) and ws[j + 1].x0 - ws[j].x1 < 0.8 * h and re.fullmatch(r'\d{3}[.,]\d\d(?:[-–−)+]|CR|DR)?', ws[j + 1].t, re.I):
+                    last = ws[j + 1]
+                    before = ' '.join(x.t for x in ws[:k])
+                    free = not k or ws[k].x0 - ws[k - 1].x1 > 1.4 * h or re.fullmatch(r'[-–−(+$€£¥₹]+|[A-Z]{3}|R|Rs\.?|[A-Z]{1,2}\$', ws[k - 1].t) or re.search(r'\b(balance|bal|saldo|solde|forward|b/f|c/f)\W*$', before, re.I) or re.search(r'\D', ws[k].t)
+                    if free:
+                        whole = ''.join((',' if ',' not in last.t else '.') * bool(n) + x.t for n, x in enumerate(ws[k:j + 2]))
+                        out[id(ws[k])] = copy(ws[k], whole, last.x1)
+                        out.update((id(x), None) for x in ws[k + 1:j + 2])
+                        k = j + 2; continue
+                    open_.append(last)
+            k += 1
+    return out, open_
+
+
+_LANDS = {'canadian': 'CA', 'cdn': 'CA', 'cad': 'CA', 'can': 'CA', 'canada': 'CA', 'australian': 'AU', 'aust': 'AU', 'aus': 'AU', 'aussie': 'AU', 'australia': 'AU', 'american': 'US', 'unitedstates': 'US', 'usa': 'US', 'newzealand': 'NZ', 'hongkong': 'HK', 'singapore': 'S', 'sing': 'S', 'sgp': 'S', 'brazilian': 'R', 'us': 'US', 'nz': 'NZ', 'hk': 'HK'}
+_LAND = r'(canad(?:ian|a)|cdn|cad|can|austral(?:ian|ia)|aust?|aussie|american|united\s+states|usa?|u\.s\.a?|new\s+zealand|nz|hong\s+kong|hk|singapore|sing|sgp|brazilian)\.?'
+
+
+def _land_sign(lines):
+    """'Canadian $', '$ (Canadian)' and 'Cdn$' outside the rows as one word 'CA$': a dollar sign with a country beside it is that country's. -> {id of a word: new word or None}"""
+    out = {}
+    for l in lines:
+        t = ' '.join(w.t for w in l)
+        if '$' not in t and not re.search(r'\(.*dollar', t, re.I) or re.search(r'\d[.,]\d\d(?!\d)', t):
+            continue
+        at, n = [], 0
+        for w in l:
+            at.append((n, n + len(w.t))); n += len(w.t) + 1
+        for m in re.finditer(r'(?<![\w$])' + _LAND + r'\s?[-–]?\$(?![\d$])|(?<![\w$])\$\s?\(?' + _LAND + r'\)?(?![\w$])|(?<=\()dollars?\s?\(' + _LAND + r'\)|(?<=\()' + _LAND + r'\s+dollars?(?=\))', t, re.I):
+            land = _LANDS.get(re.sub(r'[\W_]', '', m[1] or m[2] or m[3] or m[4]).lower())
+            own = [k for k, (a, z) in enumerate(at) if a < m.end() and z > m.start()]
+            if not land or any(id(l[k]) in out for k in own):
+                continue
+            a, z = l[own[0]], l[own[-1]]
+            whole = t[at[own[0]][0]:m.start()] + land + '$' + t[m.end():at[own[-1]][1]]
+            out[id(a)] = Word(a.x0, a.y0, z.x1, a.y1, whole)
+            out.update((id(l[k]), None) for k in own[1:])
     return out
 
 
@@ -3142,9 +3216,17 @@ def _parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
     # 'blank.'), and their tiny '.' separators glue onto the visible words ('13,228.12.', 'DEP.')
     pages = [_one_sign(p) for p in pages]
     for n, p in enumerate(pages):
+        new = _land_sign(lines_of(p)) if any('$' in w.t or re.search('dollar', w.t, re.I) for w in p) else None
+        if new:
+            pages[n] = [x for w in p for x in [new.get(id(w), w)] if x]
+    for n, p in enumerate(pages):
         if any(re.search(r'\d\d[-–]\d\d[-–]\d\d(?!\d)', w.t) for w in p):
             new = _sort_codes(lines_of(p), lambda w, t: Word(w.x0, w.y0, w.x1, w.y1, t))
             pages[n] = [new.get(id(w), w) for w in p]
+    for n, p in enumerate(pages):
+        new, _ = _spaced(lines_of(p), lambda w, t, x1: Word(w.x0, w.y0, x1, w.y1, t))
+        if new:
+            pages[n] = [x for w in p for x in [new.get(id(w), w)] if x]
     out_pages = []
     for p in pages:
         # Chase marks the parts of a page with invisible words ('*end*checks paidsection3') that stand on the rows

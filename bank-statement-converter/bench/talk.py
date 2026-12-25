@@ -39,7 +39,7 @@ for (const c of JSON.parse(readFileSync(process.argv[2], 'utf8'))) {
     if (!review.waiting(x)) { state = 'saved'; break; }
     const can = [];
     for (const a of asks) {
-      const q = Object.keys(truth).find((w) => a.h.includes(w)), w = truth[q], ls = a.b.map((z) => z.label), go = (l) => { const z = a.b.find((y) => y.label === l); if (z) can.push(z); };
+      const named = /Which (?:date|year)[^"]*"([^"]+)"/.exec(a.h), q = named && truth[named[1]] ? named[1] : Object.keys(truth).find((w) => a.h.includes(w)), w = truth[q], ls = a.b.map((z) => z.label), go = (l) => { const z = a.b.find((y) => y.label === l); if (z) can.push(z); };
       if (/Which date is right/.test(a.h)) { const z = a.b.find((y) => y.label.replace(/, \\d+$/, '') === w.long.replace(/, \\d+$/, '')); if (z) can.push(z); } else if (/Which year/.test(a.h)) go(w.date.slice(0, 4));
       else if (/credit card or a bank/.test(a.h)) { const n = /Account (\\S+) was/.exec(a.h); const rows = x.r.transactions.filter((t) => !n || String(t.account) === n[1] ); const k = new Set(rows.map((t) => truth[t.description] && truth[t.description].card)); if (k.size === 1) go([...k][0] ? 'Credit card' : 'Bank account'); }
       else if (/money in or money out\\?/.test(a.h) && w) go(w.amount > 0 ? 'Money in' : 'Money out');

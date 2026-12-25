@@ -150,6 +150,12 @@ for years in ('/2026', ''):
         out = {t['description']: t['date'] for t in got['r']['transactions']}
         if out != good or got['open'] or [t['account'] for t in got['r']['transactions']] != [t['account'] for t in r['transactions']]:
             fails.append('two orders'); print('WRONG: two accounts, two orders', years, order, out, got['open'], got['log'])
+# '08/08' is the same day read either way: the question must be about a row whose answer tells the two readings apart
+n += 1
+pages, r = typed.read([account('1111', ('08/08', 'ALDER CAFE'), ('09/08', 'OWL INN')), account('2222', ('09/05/2025', 'FIR BOOKS'), ('10/05/2025', 'PLUM HOTEL'))])
+asked = [q for q in answer(pages, r, '')['labels'] if q.startswith('August 8')]
+if asked:
+    fails.append('08/08'); print('WRONG: asked about 08/08', asked)
 # a date typed by hand first, and then the year answered: the other rows follow from both
 for by_hand in ([('HILLFOG', '2024-12-28')], [('MAYBANKER', '2025-01-05')], [('HILLFOG', '2024-12-28'), ('MAYBANKER', '2025-01-05')], [('MAYBANKER', '2025-01-05'), ('HILLFOG', '2024-12-28')]):
     n += 1
