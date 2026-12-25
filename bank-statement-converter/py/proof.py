@@ -16,7 +16,7 @@ A doubt: {'kind', 'text', 'rows': [row numbers from 0], 'page': page number from
 import re, datetime as dt, collections
 
 _CUR = r'(?:US|CA|C|AU|A|NZ|S|HK)?\$|[€£¥₹]|USD|EUR|GBP|INR|CAD|AUD|NZD|CHF|SGD|ZAR|HKD|Rs\.?'
-_NUM = re.compile(r'^(?P<a>[-–−(+]*)(?P<cur>%s)?(?P<b>[-–−(+]*)(?P<n>\d{1,3}(?:[.,\'’\s]\d{2,3})+[.,]\d{2}|\d+[.,]\d{2})(?P<c>\)|[-–−+]|CR|DR|OD|C|D|S|H)?[*]*$' % _CUR, re.I)
+_NUM = re.compile(r'^(?P<a>[-–−(+]*)(?P<cur>%s)?(?P<b>[-–−(+]*)(?P<n>\d{1,3}(?:[.,\'’\s]\d{2,3})+[.,]\d{2}|\d*[.,]\d{2})(?P<c>\)|[-–−+]|CR|DR|OD|C|D|S|H)?[*]*$' % _CUR, re.I)
 _CODE = {'$': 'USD', '€': 'EUR', '£': 'GBP', '¥': 'JPY', '₹': 'INR', 'RS': 'INR', 'RS.': 'INR', 'US$': 'USD', 'CA$': 'CAD', 'C$': 'CAD', 'AU$': 'AUD', 'A$': 'AUD', 'NZ$': 'NZD', 'S$': 'SGD', 'HK$': 'HKD'}
 _MONTHS = {}
 for i_, names_ in enumerate(('jan januar january januari janvier enero gennaio janv', 'feb februar february februari fevrier février febrero febbraio fév',
@@ -32,10 +32,15 @@ _D4 = re.compile(r'^([^\W\d_]{3,10})\.?[-/ ]?(\d{1,2})(?:[-/ ,]+(\d{4}|\d{2}))?\
 
 _BAL = re.compile(r'\b(balances?|saldo|solde|brought\s+forward|carried\s+forward|b/f|c/f|bal)\b|kontostand', re.I)
 _SUMWORD = re.compile(r'\b(sub-?totals?|totals?|summe|sum|average|minimum|limit|available|ytd|year[- ]to[- ]date|apr|percentage|rate|owed|due|past\s+due|over\s*limit)\b', re.I)
+# the words of a printed sum or balance; 'BALANCE TRANSFER FEE', 'PAST DUE ADJ' and 'RATE LOCK' among the rows are payments
+_LABEL = re.compile(r'\b(sub-?totals?|totals?|summe|sum|average|minimum|ytd|year[- ]to[- ]date|apr|percentage|limit|opening|closing|ending|beginning|starting|previous|prior|new|statement|daily|available|avail|running|ledger|current|forward|b/f|c/f|saldo|solde|owed)\b|kontostand|\b(balances?|bal|rate)\W*(\d|[-+($€£]|$)', re.I)
 _COL_IN = re.compile(r'^(deposits?|credits?|receipts?|additions|received|lodgements?|haben|gutschrift(en)?|cr[ée]dit|abonos?|in)$', re.I)
 _COL_OUT = re.compile(r'^(withdrawals?|withdrawn|debits?|subtractions|soll|lastschrift(en)?|d[ée]bit|cargos?|purchases?|charges?|spent|out|cheques?)$', re.I)
 _COL_BAL = re.compile(r'^(balances?|saldo|solde|kontostand|bal\.?)$', re.I)
 _COL_AMT = re.compile(r'^(amounts?|betrag|montant|importe|value|amt\.?)$', re.I)
+# 'USD 25.00', '25.00 US DOLLARS', 'US$ 25.00' alone on a line under a purchase: what it cost abroad
+_FX_NAMES = r"(?:(?:u\.?s\.?|american|canadian|australian|new\s+zealand|singapore|hong\s+kong|mexican|swiss|indian|british|japanese|chinese|brazilian|danish|norwegian|swedish|polish|turkish|thai|czech|hungarian|philippine|colombian|chilean|argentine|south\s+african)\s+)?(?:dollars?|euros?|pounds?(?:\s+sterling)?|sterling|pesos?|yen|yuan|renminbi|won|rand|rupees?|francs?|kron[aeo]r?|krona|kronor|reais|real|lira|dirhams?|shekels?|baht|zloty|forint|koruna|riyals?|ringgit|rupiah)|(?:US|CA|C|AU|A|NZ|S|HK|MX|R)\s?\$|[€£¥₹]|AED|ARS|AUD|BDT|BGN|BHD|BRL|CAD|CHF|CLP|CNY|COP|CRC|CZK|DKK|DOP|EGP|EUR|FJD|GBP|GEL|GHS|HKD|HRK|HUF|IDR|ILS|INR|ISK|JMD|JOD|JPY|KES|KRW|KWD|KZT|LBP|LKR|MAD|MOP|MUR|MXN|MYR|NGN|NOK|NPR|NZD|OMR|PEN|PGK|PHP|PKR|PLN|PYG|QAR|RON|RSD|RUB|RWF|SAR|SEK|SGD|THB|TND|TRY|TTD|TWD|TZS|UAH|UGX|USD|UYU|VND|XAF|XCD|XOF|XPF|ZAR|ZMW"
+_FX_ALONE = re.compile(r'^\W*(?:(?:in|local|amount|amt|original|foreign|purchase|transaction|currency)\W+)*(?:(?P<a>%s)\s*[-–−+(]*\s*(?:\d[\d.,\s]*|[.,]\d\d)|[-–−+(]*\s*(?:\d[\d.,\s]*|[.,]\d\d)[)\s-]*(?P<b>%s))\W*(?:CR|DR)?\W*$' % (_FX_NAMES, _FX_NAMES), re.I)
 _COL_ANY = re.compile(r'^(date|datum|fecha|description|details|transactions?|particulars|narration|reference|payee|merchant|libell[ée]|buchungstext|verwendungszweck)$', re.I)
 _SEC_IN = re.compile(r'^\W*(deposits?|other\s+credits|credits?(?!\s+(card|limit|line|union|score|report))|additions|money\s+in|paid\s+in|receipts|(electronic|mobile|atm|other|direct)\s+(deposits|credits|additions)|payments?\s*(and|&|,)\s*(other\s+)?(credits|refunds)|payments?\s+received|refunds)\b', re.I)
 _SEC_OUT = re.compile(r'^\W*(withdrawals?|debits?|subtractions|checks?(\s+paid)?|cheques|(service\s+)?(fees|charges)|purchases?|card\s+(purchases|transactions)|interest\s+charged|fees\s+charged|cash\s+advances?|balance\s+transfers?|money\s+out|paid\s+out|(electronic|atm|other|online)\s+(withdrawals|debits|payments|subtractions)|new\s+(charges|purchases))\b', re.I)
@@ -52,7 +57,7 @@ _DAY1 = re.compile(r'(tran(s(action)?)?\.?|purchase|sale|activity)\s*(date|dt\.?
 _ACCOUNT = re.compile(r'^\W*(?:\w+\W+){0,3}(checking|savings|current|money\s+market|deposit)\s+(account|summary|statement)\b', re.I)
 _LEFT = re.compile(r'\b(available|avail|remaining|left|unused)\b', re.I)
 _PERIOD = re.compile(r'\b(period|statement|from|between|through|thru|to|ending|closing|activity|beginning|opening|date|as\s+of|zeitraum|du|vom)\b|[-–]', re.I)
-_COPY = re.compile(r'\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownload(ed)?\b|\brates?\s+(as\s+of|effective|on)\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b', re.I)
+_COPY = re.compile(r'\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownload(ed)?\b|\brates?\s+(as\s+of|effective|on)\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b|^(?!.*\d[.,]\d\d(?!\d)).*\b\d{1,2}:\d{2}(:\d{2})?\b', re.I)
 # 'Pine Street Store Card', 'Visa Platinum' as a title; not 'Debit Card Purchases' or 'Card number'
 _CARDTITLE = re.compile(r'^\W*(?!.*\b(?:debit|atm|check|bank|purchases?|payments?|transactions?|activity|fees?|withdrawals?|deposits?)\b)(?:[^\W\d_][\w&.\'-]*\s+){0,4}?(?:card|visa|master\s?card|american\s+express|amex)\b', re.I)
 _OPENS = re.compile(r'\b(opening|previous|beginning|starting|prior|last)\s+(statement\s+)?balance\b|\b(brought|balance)\s+forward\b', re.I)
@@ -77,10 +82,12 @@ _NOTYET = re.compile(r'\b(?:pending|unposted|not\s+yet\s+(?:posted|cleared|settl
 _HOLDHEAD = re.compile(r'^\W*(?:(?:pending|unposted|not\s+(?:yet\s+)?(?:posted|cleared|settled|booked)|unsettled|uncleared|on[- ]hold|awaiting|pre-?\s?auth(?:ori[sz](?:ed|ation))?|(?:temp(?:orary)?|card|auth(?:ori[sz]ation)?)\s+hold|declined|cancell?ed|void(?:ed)?|rejected|memo[- ]?post(?:ed)?)\b|(?:hold|held|authori[sz](?:ed|ation)|auth|processing|scheduled|failed|refused|reserved|in\s+progress)\s*(?:[-–—:/|]|\)))(?!.*\b(?:fees?|charges?|releas\w*)\W*$)', re.I)
 # anywhere in the text: 'POS PURCHASE PENDING RED CAFE', 'CARD AUTHORIZATION ONLY RED CAFE'
 _HOLDANY = re.compile(r'\b(?:pending|unposted|not\s+(?:yet\s+)?(?:posted|cleared|settled|booked)|pre-?\s?auth(?:ori[sz](?:ed|ation))?|auth(?:ori[sz](?:ed|ation))?\s+only|declined|on\s+hold|temp(?:orary)?\s+(?:hold|authori[sz]ation)|awaiting\s+(?:settlement|posting|clearance))\b(?!.*\b(?:fees?|charges?|releas\w*)\W*$)', re.I)
+# not on the account yet, whatever the payment is called: 'PENDING MONTHLY FEE', 'PAYMENT NOT PROCESSED', 'UNBOOKED CARD TRANSACTION'
+_UNDONE = re.compile(r'\b(?:pending|un-?\s?(?:posted|booked|cleared|settled|processed|executed|successful)|not\s+(?:yet\s+)?(?:been\s+)?(?:posted|cleared|settled|booked|processed|completed|executed|successful|debited|charged|credited|collected|honou?red|approved|accepted|paid)|did\s+not\s+(?:post|clear|settle|complete|process)|on[-\s]hold|awaiting\s+(?:settlement|posting|clearance|clearing|booking|processing|approval))\b(?!\s+releas)', re.I)
 # 'PREAUTHORIZED ACH DEBIT', 'PRE-AUTHORIZED PAYMENT': the usual name of a direct debit that is booked
 _DIRECT = re.compile(r'\bpre-?\s?authori[sz]ed\s+(?=(?:ach|eft|debits?|credits?|payments?|pmt|pymt|deposits?|transfers?|withdrawals?|wd|bills?|contributions?|cheques?|checks?)\b)', re.I)
 # where the page itself says that its balance includes pending items, a weaker word is enough
-_INCLUDES = re.compile(r'\binclud\w*\b.*\b(?:pending|unposted|uncleared|authori[sz]ations?|not\s+(?:yet\s+)?(?:posted|cleared|settled))\b', re.I)
+_INCLUDES = re.compile(r'\b(?:includ\w*|reflect\w*|counts?|counting|adjusted\s+for|net\s+of|after|affected\s+by|reduced\s+by|takes?\s+into\s+account)\b.*\b(?:pending|unposted|uncleared|holds?|authori[sz]ations?|not\s+(?:yet\s+)?(?:posted|cleared|settled))\b', re.I)
 _WEAK = re.compile(r'\b(?:auth(?:ori[sz](?:ed|ation))?|preauthori[sz]ed|pre-authori[sz]ed|provisional|tentative|revers(?:ed|al)|void(?:ed)?|cancell?ed|processing|in\s+(?:process|progress)|scheduled|hold|held|memo|rejected|refused|returned|blocked|reserved|upcoming)\b(?!.*\b(?:fees?|charges?|releas\w*)\W*$)', re.I)
 _STATED = re.compile(r'^\W*%s\W*$' % _STATE, re.I)
 _ENDSTATE = re.compile(r'(?:^\W*%s\b|\b%s\W*$)' % (_STATE, _STATE), re.I)
@@ -103,12 +110,29 @@ class _Tok:
 
 _DAY2 = re.compile(r'((value|val\.?|valuta|post(ing|ed)?|booking|process(ing|ed)?|settle(ment|d)?|entry|clearing)\s*(date|dt\.?)?|(date|day)\s+(posted|processed|entered|booked|settled|cleared|of\s+posting)|received\s+by\s+us|(posted|booked|processed|settled|cleared)\s+on)\s+(purchased?\s+(date|dt|on)\b|(made|bought)\s+on|purchase\s+(date|dt)\b|sale\s+(date|dt)\b|date\b(?!\s+(of\s+)?(post|value))|tran(s(action)?)?\.?(\s*date)?\b|txn\s*date|buchungs(tag|datum)|datum)', re.I)      # the column with the row's own date comes second
 
-_LIKE_DATE = re.compile(r"\W*(\d{1,2}(st|nd|rd|th|er|\.)?\s|\d{1,4}\s?[./'’-]\s?(\d{1,2}|[a-z]{3,9})\b|\d{1,2}\s?(%s)[a-z]*\b|([a-z]{2,9}[.,]?\s+)?(%s)[a-z]*[.,]?\s*\d{1,4})" % (('|'.join(sorted(_MONTHS, key=len, reverse=True)),) * 2), re.I)
+_LIKE_DATE = re.compile(r"\W*(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*[.,]?\s+)?(\d{1,2}(st|nd|rd|th|er|\.)?\s|\d{1,4}\s?[./'’-]\s?(\d{1,2}|[a-z]{3,9})\b|\d{1,2}\s?(%s)[a-z]*\b|([a-z]{2,9}[.,]?\s+)?(%s)[a-z]*[.,]?\s*\d{1,4})" % (('|'.join(sorted(_MONTHS, key=len, reverse=True)),) * 2), re.I)
+
+
+_NOTED = re.compile(r'^((?:[*†‡§¶#~^]|[a-z](?![a-z])\.?)*)([-–−(+$€£¥₹]*\d[\d.,]*[.,]\d\d[)-]?(?:CR|DR)?)((?![x×-]\d)(?:[^\d\s%.,:/\'’-][^\s%/]{0,4})?)$', re.I)
+
+
+def _noted(words):
+    """An amount with a sign, a letter or a footnote mark right against it ('25.00€', '25.00†', '25.00a') is still an amount."""
+    out = []
+    for w in words:
+        m = None if _NUM.match(w.t) else _NOTED.match(w.t)
+        if not m or not (m[1] or m[3]):
+            out.append(w); continue
+        at, step = w.x0, (w.x1 - w.x0) / len(w.t)
+        for t in m.groups():
+            if t:
+                out.append(type(w)(at, w.y0, at + step * len(t), w.y1, t)); at += step * len(t)
+    return out
 
 
 def _lines(words):
     """The words of a page in lines, by the middle of their height."""
-    out = []
+    out, words = [], _noted(words)
     for w in sorted((w for w in words if w.t.strip()), key=lambda w: ((w.y0 + w.y1) / 2, w.x0)):
         m, h = (w.y0 + w.y1) / 2, max(1.0, w.y1 - w.y0)
         for l in reversed(out[-4:]):
@@ -192,7 +216,7 @@ def _money(ws, page, li, y):
     """The amounts of a line, with the marks around them, and every way the digits can be read ('1 234,56')."""
     out = []
     for k, w in enumerate(ws):
-        m = _NUM.match(w.t.strip(',;:.'))
+        m = _NUM.match(w.t if re.match(r'[-–−(+]*[.,]\d\d\D*$', w.t) else w.t.strip(',;:.'))      # '.13' is thirteen cents
         if not m:
             continue
         t = _Tok()
@@ -648,6 +672,13 @@ class _Look:
         # 'January 2026 Statement': the rows belong to that month, or to the weeks before it
         heads = [dt.date(int(m[2]) + _MONTHS[m[1].lower()] // 12, _MONTHS[m[1].lower()] % 12 + 1, 1) for ls in lines_ for l in ls if (yrs or re.search(r'\b(statement|activity|period)\b', l['t'], re.I) and not re.search(r'\b(next|previous|prior|last|due)\b', l['t'], re.I)) and len(l['w']) <= 7 and not _COPY.search(l['t'])
                  for m in re.finditer(r'\b([^\W\d_]{3,10})\.?,?\s+(20\d\d)\b', l['t']) if m[1].lower() in _MONTHS]
+        # 'December 2024' as the title, over rows that were put in another year because of a date further down
+        first = min(((t.page, t.line) for t in self.spot.values()), default=(0, 0))
+        named = [dt.date(int(m[2]), _MONTHS[m[1].lower()], 15) for pi, ls in enumerate(lines_) for li, l in enumerate(ls) if (pi, li) < first
+                 for m in [re.fullmatch(r'\W*(?:(?:statement|activity|account|transactions|for|of|month|ending)\W+)*([^\W\d_]{3,10})\.?,?\s+(?:\d{1,2},?\s+)?(20\d\d)(?:\W+(?:statement|activity))?\W*', l['t'], re.I)] if m and m[1].lower() in _MONTHS]
+        if free and named and rows and not any(abs((d - m).days) <= 75 for d, _ in rows for m in named):
+            self._ask_year('The month in the title and the dates on this statement name different years.', rows)
+            return
         for pi, ls in enumerate(lines_):
             for li, l in enumerate(ls):
                 if not l['w']:
@@ -743,7 +774,7 @@ class _Look:
                 free = [t for t in self.at[pi, li] if t.used is None and id(t) not in bal]
                 if not self.at[pi, li]:
                     free = self._whole(pi, li, here)
-                if not free or _BAL.search(l['t']) or _SUMWORD.search(l['t']) and not (self.dates[pi][li] and self.dates[pi][li][0][0] == 0):
+                if not free or (_BAL.search(l['t']) or _SUMWORD.search(l['t'])) and (_LABEL.search(l['t']) or not (first is not None and first <= li <= last)) and not (self.dates[pi][li] and self.dates[pi][li][0][0] == 0) and not (re.search(r'\b(fee|charge|rebate|reimbursement|refund)\b', l['t'], re.I) and not re.search(r'\b(totals?|sum|summe|average|minimum|ytd|year|apr|percentage)\b', l['t'], re.I)):
                     continue
                 dated = bool(self.dates[pi][li]) and self.dates[pi][li][0][0] <= 1
                 if li in taken:
@@ -840,6 +871,11 @@ class _Look:
     def _explained(self, pi, li, free):
         """Foreign amounts, rates and the like, which stand under a row and belong to it."""
         t = self.lines[pi][li]['t']
+        if re.search(r'\b(fees?|charges?|rebates?|refund(ed)?|reimburse\w*|revers\w*|credit(ed)?|waive[dr]?|adjustment)\b', t, re.I):
+            return False        # 'FOREIGN TRANSACTION FEE' is money of its own
+        m = _FX_ALONE.match(t)
+        if m and self.sm.get('currency') and not re.search(r'\b%s\b' % self.sm['currency'], t) and _CODE.get(re.sub(r'\s', '', (m['a'] or m['b'])).upper()) != self.sm['currency']:
+            return True
         return bool(re.search(r'\b(exchange|conversion|rate|foreign|original|local)\b|@|\bfx\b', t, re.I) or any(u.cur and self.sm.get('currency') and u.cur != self.sm['currency'] for u in free)) and not (self.dates[pi][li] and self.dates[pi][li][0][0] == 0)
 
     # ---- adding up
@@ -1493,7 +1529,9 @@ class _Look:
                 out[mark] = next((x for x in said if waits(x)), said[0])
             return out
         legend = {pi: notes_of(pi) for pi in {pi for pi, _ in own}}
-        noted = any(_INCLUDES.search(l['t']) and not re.search(r'\b(not|exclud\w*|without)\b.*\binclud|\binclud\w*\s+(?:no|neither)\b', l['t'], re.I) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in own)
+        noted = any(_INCLUDES.search(l['t']) and not re.search(r'\b(not|exclud\w*|without)\b.*\b(?:includ|reflect|count)|\b(?:includ\w*|reflects?)\s+(?:no|neither)\b', l['t'], re.I) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in own)
+        sealed = any(re.search(r'\b(closing|ending|new|final)\s+(statement\s+)?balance\b', l['t'], re.I) and (self.at[pi, li] or li + 1 < len(ls) and self.at[pi, li + 1]) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in own)
+        self.counted = noted and not sealed
         for (pi, li), i in own.items():
             ws, t, notes = self.lines[pi][li]['w'], self.spot[i], legend[pi]
             free = [k for k in range(len(ws)) if not any(d[0] <= k < d[0] + d[1] for d in self.dates[pi][li]) and not any(k == u.n for u in self.at[pi, li])]
@@ -1533,7 +1571,7 @@ class _Look:
             if _ENDSTATE.search(text):
                 groups['state'].add(i)
             text = _DIRECT.sub('', text) if not noted else text
-            if noted and _WEAK.search(text) or _HOLDS.search(text) or _NOTYET.search(text) or _HOLDANY.search(text) or _HOLDHEAD.match(text) or _HOLDEND.search(text) and self._left_balance([i]):
+            if (noted or not sealed or not re.search(r'\b(fees?|charges?)\W*$', text, re.I)) and _UNDONE.search(text) or noted and _WEAK.search(text) or _HOLDS.search(text) or _NOTYET.search(text) or _HOLDANY.search(text) or _HOLDHEAD.match(text) or _HOLDEND.search(text) and self._left_balance([i]):
                 ask.add(i)
             # a line of its own under the row
             for k in range(li + 1, min(li + 4, len(self.lines[pi]))):
@@ -1588,6 +1626,9 @@ class _Look:
             if rows and not (p.get('ok') == 'sum' and not self._left_balance(rows) and abs(sum(self.tx[i]['amount'] or 0 for i in rows)) > E0 and len(rows) == 1 and not firm & set(rows)):
                 self.doubt('row', 'It is listed under payments that are not posted yet, and nothing shows that it was. Delete it if it is still pending.', rows, self.tx[rows[0]]['page'], ask=True)
 
+        if self.counted:
+            # no list of words finds every way to say it, so the reader looks once at all rows
+            self.doubt('row', "The page says that its balance counts payments that are not posted yet. Check that every row is posted, and delete the ones that are not.", [], next(iter(self.spot.values())).page + 1, ask=True)
         self.left_out()
 
     def left_out(self):
@@ -1752,7 +1793,10 @@ class _Look:
         named = {}
         for pi, ls in enumerate(self.lines):
             for li, l in enumerate(ls):
-                codes = self._codes(l['t'], not self.at[pi, li])
+                text = l['t']
+                if re.search(r'(?:^|\b(?:account|acct|statement|base)\s+)currency\W*$', text, re.I) and li + 1 < len(ls) and not self.at[pi, li + 1] and len(ls[li + 1]['w']) <= 5:
+                    text = re.sub(r'\W*$', ': ', text) + ls[li + 1]['t']        # the value stands under its label
+                codes = self._codes(text, not self.at[pi, li])
                 if codes is not None and (pi, li) not in rowat and not self.dates[pi][li] and len(l['w']) <= 9 and not re.search(r'\b(original|foreign|purchase|transaction|merchant|local|exchange|rate|convert\w*)\b', l['t'], re.I) and (pi, li) < max(rowat, default=(0, 0)):
                     acc = tx[rowat[min(k for k in rowat if k > (pi, li))]].get('account') if accts else None       # the account whose rows follow
                     of = next((a for a in accts or () if a.get('account') == acc), {}).get('currency') or (None if any(a.get('currency') for a in accts or ()) else cur)
@@ -1783,10 +1827,13 @@ class _Look:
         if m and re.search(r'(?:^|\b(?:account|statement|base|home|your|the)\s+|[^\w\s]\s*|\d\s+)currency\b', text, re.I) and re.search(r'\w', m[1]):
             got = {c for c in re.findall(r'\b[A-Z]{3}\b', m[1].upper() if len(m[1].split()) == 1 else m[1]) if c in _ISO}
             if got or re.search(r'currency\s*[:\-–]', text, re.I):
-                return got or {c for k, c in (('us dollar', 'USD'), ('u.s. dollar', 'USD'), ('canadian dollar', 'CAD'), ('australian dollar', 'AUD'), ('new zealand dollar', 'NZD'), ('euro', 'EUR'), ('pounds sterling', 'GBP'), ('pound sterling', 'GBP'), ('sterling', 'GBP'), ('swiss franc', 'CHF'), ('indian rupee', 'INR')) if k in m[1].lower()}
+                return got or {c for k, c in (('us dollar', 'USD'), ('u.s. dollar', 'USD'), ('canadian dollar', 'CAD'), ('australian dollar', 'AUD'), ('new zealand dollar', 'NZD'), ('euro', 'EUR'), ('pounds sterling', 'GBP'), ('pound sterling', 'GBP'), ('sterling', 'GBP'), ('swiss franc', 'CHF'), ('indian rupee', 'INR'), ('pakistani rupee', 'PKR'), ('zloty', 'PLN'), ('yen', 'JPY'), ('yuan', 'CNY'), ('renminbi', 'CNY'), ('mexican peso', 'MXN'), ('philippine peso', 'PHP'), ('south african rand', 'ZAR'), ('uae dirham', 'AED'), ('danish kron', 'DKK'), ('norwegian kron', 'NOK'), ('swedish kron', 'SEK'), ('czech koruna', 'CZK'), ('forint', 'HUF'), ('turkish lira', 'TRY'), ('baht', 'THB'), ('ringgit', 'MYR'), ('singapore dollar', 'SGD'), ('hong kong dollar', 'HKD')) if k in m[1].lower()}
         m = re.match(r'\W*(?:[^\W\d_]+\s+){0,2}?(US|U\.S\.|American|Canadian|Australian|New\s+Zealand|Singapore|Hong\s+Kong)\s+dollars?\s+(?:[^\W\d_]+\s+){0,3}(?:%s)\b(?!.*\b(payment|transfer|fee|charge|purchase)\b)' % _ACCWORD, text, re.I) if title else None
         if m:
             return {{'us': 'USD', 'american': 'USD', 'canadian': 'CAD', 'australian': 'AUD', 'newzealand': 'NZD', 'singapore': 'SGD', 'hongkong': 'HKD'}[re.sub(r'\W', '', m[1]).lower()]}
+        m = re.search(r'\b(?i:%s)\b.{0,40}?[-–:/|,]\s*([A-Z]{3})\W*$' % _ACCWORD, text) if title else None
+        if m and m[1] in _ISO:
+            return {m[1]}       # 'Current Account - PKR'
         m = re.search(r'(?<![\w/.,])[\dXx*•]{5,}(?:[ -]?[\dXx*•]{2,})*(?:\s*[/(–-]\s*|\s+)([A-Z]{3})\)?(?=\s|$|/)', text) if title else None
         if m and m[1] in _ISO:
             return {m[1]}
@@ -1868,7 +1915,7 @@ class _Look:
                 k = order.index(i) + 1
                 then = ''.join(_norm(self.tx[order[k]]['description'] or '')) if k < len(order) else ''
                 gone = [w.t for w in l['w'] if re.search(r'[^\W\d_]{3}|\d{4}', w.t) and not _D1.match(w.t) and not any(x in glued or x in then for x in _norm(w.t))]
-                if gone and not _SUMWORD.search(l['t']) and not _BAL.search(l['t']) and not _SEC_IN.match(l['t']) and not _SEC_OUT.match(l['t']):
+                if gone and not re.fullmatch(r'\*{2,}[^*]+\*{2,}', l['t'].strip()) and not _SUMWORD.search(l['t']) and not _BAL.search(l['t']) and not _SEC_IN.match(l['t']) and not _SEC_OUT.match(l['t']):
                     self.doubt('text', 'Its description leaves out the line under it: ' + l['t'][:80], [i], r['page'])
                 break
 

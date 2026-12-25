@@ -479,6 +479,10 @@ const formOf = (f) => f.dataset.of || f.dataset.fix;
 const unsaved = (forms) => [...document.querySelectorAll(forms)].filter((f) => !f.dataset.done && [...f.elements].some((i) => i.name && i.value !== i.defaultValue));
 function render() {
   const typed = new Map(unsaved('#results form[data-whose], #results form[data-fix]').map((f) => [formOf(f), new Map([...f.elements].filter((i) => i.name).map((i) => [i.name, i.value]))]));
+  // a correction to an account outlives the panel, which is away while a row is being edited or a question is open
+  const drafts = results.drafts || (results.drafts = new Map());
+  for (const f of document.querySelectorAll('#results form[data-whose]')) drafts.delete(formOf(f));
+  for (const [k, v] of typed) if (k[0] === '[') { drafts.set(k, v); typed.delete(k); }
   const box = $('#results'), down = window.scrollY;
   const at = [...box.querySelectorAll('.wrap, .pic')].map((w) => [w.scrollLeft, w.scrollTop]);
   box.innerHTML = '';
@@ -517,7 +521,14 @@ ${question(x, n)}${plain ? '' : review.questions(x, n)}${results.length > 1 && t
   box.querySelectorAll('.wrap, .pic').forEach((w, i) => { if (at[i]) [w.scrollLeft, w.scrollTop] = at[i]; });
   if (down) window.scrollTo(0, down);
   const wait = results.some(held) || same.open.length > 0 || !results.some((x) => !x.out && x.r.transactions.length), last = wait ? null : whose(same);
+  if (last && drafts.size) { results.fixing = true; if (last.agreed) { results.agreed = null; last.agreed = false; } }
   if (last && !last.agreed) box.insertAdjacentHTML('afterbegin', review.overview(results, last.list, results.fixing));
+  if (last) for (const [k, v] of drafts) {
+    // the line it was typed on, or the one that now holds the same rows
+    const forms = [...box.querySelectorAll('form[data-whose]')], has = JSON.parse(k).map((p) => JSON.stringify(p)), f = forms.find((x) => formOf(x) === k) || forms.find((x) => JSON.parse(formOf(x)).some((p) => has.includes(JSON.stringify(p))));
+    drafts.delete(k);
+    if (f) for (const [name, t] of v) if (f.elements[name]) f.elements[name].value = t;
+  }
   for (const f of box.querySelectorAll('form[data-whose], form[data-fix]')) for (const [name, v] of typed.get(formOf(f)) || []) if (f.elements[name]) f.elements[name].value = v;
   $('#downloads').hidden = wait || !last.agreed;
   toCategories(wait || !last.agreed ? [] : ready(same));
@@ -547,7 +558,9 @@ const ready = (same) => results.filter((x) => !x.out && x.r.transactions.length)
 });
 // The categories (ai-categories.js) get the same rows as the import files, and only after the last look. The list stays the same one until a row changes: categories made from an older list can't be saved.
 function toCategories(list) {
-  const rows = list.map((x) => ({ name: x.name, pending: x.r.transactions.filter((t) => t.pending).length, r: { transactions: x.r.transactions.filter((t) => !t.pending).map((t) => ({ ...t, currency: ((x.r.summary.accounts || []).find((a) => a.account === t.account) || x.r.summary).currency || '' })) } })), key = JSON.stringify(rows);
+  // like export.py: months of one account have the file's currency, accounts their own, or the file's where none has one
+  const money = (s, account) => { if (s.sectionKind === 'periods') return s.currency || ''; const own = (s.accounts || []).find((a) => a.account === account); return (own && own.currency) || (own && s.accounts.some((a) => a.currency) ? '' : s.currency) || ''; };
+  const rows = list.map((x) => ({ name: x.name, pending: x.r.transactions.filter((t) => t.pending).length, r: { transactions: x.r.transactions.filter((t) => !t.pending).map((t) => ({ ...t, currency: money(x.r.summary, t.account) })) } })), key = JSON.stringify(rows);
   if (key === toCategories.key) return;
   toCategories.key = key; window.rentleyBankResults = rows;
   if (!rows.some((x) => x.r.transactions.length)) $('#ai').hidden = true;

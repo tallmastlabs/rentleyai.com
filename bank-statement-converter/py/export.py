@@ -54,14 +54,14 @@ def by_account(files):
     """One entry per account: [{'file', 'names', 'txs', 'summary', 'card', 'part'}]. Accounts in one PDF stay apart.
     Files are joined only when they are months of the same account: one file's closing balance is the next one's opening balance. When that can't be seen, they stay apart."""
     units = []
-    for name, res in files:
+    for no, (name, res) in enumerate(files):       # two files can have one name
         sm = res['summary']
         if _two(res):
             some = any(a.get('currency') for a in sm['accounts'])
             for a in sm['accounts']:
                 txs = [t for t in res['transactions'] if t.get('account') == a['account']]
                 if txs:
-                    units.append({'names': [name], 'parts': [[name, a['account']]], 'txs': txs, 'summary': {**a, 'currency': a.get('currency') or (None if some else sm.get('currency'))},
+                    units.append({'files': {no}, 'names': [name], 'parts': [[name, a['account']]], 'txs': txs, 'summary': {**a, 'currency': a.get('currency') or (None if some else sm.get('currency'))},
                                   'card': (a.get('statementType') or sm.get('statementType')) == 'credit card', 'part': a['account']})
         elif res['transactions']:
             s2 = dict(sm)
@@ -69,7 +69,7 @@ def by_account(files):
                 ps = sorted((a for a in sm['accounts'] if a.get('lastDate')), key=lambda a: a['lastDate'])
                 if ps:
                     s2['openingBalance'], s2['closingBalance'] = ps[0].get('openingBalance'), ps[-1].get('closingBalance')
-            units.append({'names': [name], 'parts': [[name, None]], 'txs': list(res['transactions']), 'summary': s2, 'card': sm.get('statementType') == 'credit card', 'part': None})
+            units.append({'files': {no}, 'names': [name], 'parts': [[name, None]], 'txs': list(res['transactions']), 'summary': s2, 'card': sm.get('statementType') == 'credit card', 'part': None})
     units.sort(key=lambda u: u['summary'].get('firstDate') or '')
     out = []
     for u in units:
@@ -79,7 +79,7 @@ def by_account(files):
             if a.get('keepApart') or b.get('keepApart') or g['card'] != u['card'] or a.get('currency') != b.get('currency'):
                 continue
             same = a.get('accountEnding') and a['accountEnding'] == b.get('accountEnding') and a.get('accountCheck') and a['accountCheck'] == b.get('accountCheck') and a.get('accountName') == b.get('accountName')
-            if not same and set(g['names']) & set(u['names']):
+            if not same and g['files'] & u['files']:
                 continue        # 'Primary Checking' and 'Vacation Checking' of one file: read as two accounts, so they stay two
             if a.get('accountCheck') and b.get('accountCheck') and a['accountCheck'] != b['accountCheck']:
                 continue        # the same last four digits, but another number
@@ -98,13 +98,12 @@ def by_account(files):
                     break
         if best:
             a = best['summary']
-            best['names'] += [n for n in u['names'] if n not in best['names']]; best['txs'] += u['txs']; best['parts'] += u['parts']
+            best['names'] += [n for n in u['names'] if n not in best['names']]; best['txs'] += u['txs']; best['parts'] += u['parts']; best['files'] |= u['files']
             best['summary'] = {**a, 'lastDate': max(a['lastDate'], b.get('lastDate') or ''), 'closingBalance': b.get('closingBalance'),
                                'accountEnding': a.get('accountEnding') or b.get('accountEnding'), 'accountCheck': a.get('accountCheck') or b.get('accountCheck'), 'accountName': a.get('accountName') or b.get('accountName')}
         else:
             out.append(u)
-    order = {n: i for i, (n, _) in enumerate(files)}
-    out.sort(key=lambda u: (min(order[n] for n in u['names']), u['part'] or 0))
+    out.sort(key=lambda u: (min(u['files']), u['part'] or 0))
     return out
 
 

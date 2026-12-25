@@ -165,6 +165,10 @@ def outcome(texts):
 
 if __name__ == '__main__':
     bad = 0
+    # two files with one name are still two files
+    files = [('statement.pdf', typed.read(t)[1]) for t in store('52367')]
+    if [len(g['txs']) for g in export.by_account(files)] != [2]:
+        bad += 1; print('WRONG | two files with one name')
     for name, (texts, want, *more) in C.items():
         days, cur, words = (more + [None] * 3)[:3]
         files, doubts, asked = outcome(texts)
