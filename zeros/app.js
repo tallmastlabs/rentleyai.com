@@ -159,6 +159,7 @@ function decode(buf) {
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return new TextDecoder('windows-1252').decode(buf); }
 }
 const SAMPLE = 'Customer,ZIP,Order number,Paid\nMaya,02139,4400123412341239,19.90\nTheo,07030,4400123412341247,42.00\nInes,01890,4400123412341255,8.50\nSam,00501,4400123412341268,27.25\n';
+const PARTS_SAMPLE = 'Part,Bin,Qty\n3-4,A7,12\n10-24,B2,40\nMAR1,C9,5\n';
 let cur = null;
 const some = (n, one, many) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 function show(name, text, sample) {
@@ -197,7 +198,7 @@ if (typeof window !== 'undefined' && document.querySelector('#drop')) {
   for (const n of ['dragenter', 'dragover']) addEventListener(n, (e) => { e.preventDefault(); drop.classList.add('over'); });
   addEventListener('dragleave', (e) => { if (!e.relatedTarget) drop.classList.remove('over'); });
   addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files[0]); });
-  $('#eg').addEventListener('click', () => show('customers.csv', SAMPLE, true));
+  $('#eg').addEventListener('click', () => parts ? show('parts.csv', PARTS_SAMPLE, true) : show('customers.csv', SAMPLE, true));
   $('#save').addEventListener('click', () => {
     const b = xlsxBlob(cur.p.head, cur.p.rows, cur.k.asText); const a = document.createElement('a');
     a.href = URL.createObjectURL(b); a.download = cur.name.replace(/\.[a-z0-9]+$/i, '') + '.xlsx'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); ev('zeros-save');
@@ -206,9 +207,19 @@ if (typeof window !== 'undefined' && document.querySelector('#drop')) {
   // So say it before a file is chosen, and hand over the address instead.
   const ua = navigator.userAgent;
   const inApp = /; wv\)|musical_ly|BytedanceWebview|Instagram|FBAN|FBAV|FB_IAB/i.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone);
+  // rentleyai.com/parts opens this page with ?for=parts: the same tool, introduced for part numbers instead of ZIP codes.
+  const parts = new URLSearchParams(location.search).get('for') === 'parts';
+  const end = parts ? 'where 3-4 stays 3-4' : 'with every zero still in it';
+  if (parts) {
+    $('h1').textContent = 'Excel can turn part numbers into dates.'; document.title = 'Keep part numbers like 3-4 in a CSV';
+    const i = $('.top img'); i.src = 'parts.jpg'; i.alt = 'A green press marked AUTO DATE about to stamp the part number 3-4';
+    $('#lead').textContent = `Drop your CSV here and save it as an Excel file ${end}.`;
+    $('#adr').value = 'https://rentleyai.com/zeros/?for=parts&ref=sent';
+    $('#nosave b').textContent = 'To save your own file, open rentleyai.com/parts on your computer.';
+  }
   const adr = $('#adr'); const url = adr.value;
   if (inApp) {
-    $('#lead').textContent = 'On your computer, drop a CSV on this page and save it as an Excel file with every zero still in it.';
+    $('#lead').textContent = 'On your computer, drop a CSV on this page and save it as an Excel file ' + end + '.';
     $('#gh').textContent = 'This page looks open inside an app';
     $('#gp').textContent = 'Apps like TikTok and Instagram often can’t save the Excel file. Open this address on your computer, or use the app’s menu to open the page in your phone’s own browser.';
     drop.hidden = $('#save').hidden = $('#tri').hidden = true; $('#get').hidden = $('#nosave').hidden = false;
@@ -219,14 +230,14 @@ if (typeof window !== 'undefined' && document.querySelector('#drop')) {
   };
   const copy = async () => {
     $('#get').hidden = false; $('#gm').textContent = '';
-    $('#gm').textContent = (await copied()) ? 'Link copied. Paste it into a message to yourself.' : 'This browser won’t copy. Hold your finger on the address to copy it, or type rentleyai.com/zeros on your computer.';
+    $('#gm').textContent = (await copied()) ? 'Link copied. Paste it into a message to yourself.' : 'This browser won’t copy. Hold your finger on the address to copy it, or type rentleyai.com/' + (parts ? 'parts' : 'zeros') + ' on your computer.';
   };
   $('#copy').addEventListener('click', () => { ev('zeros-copy'); copy(); });
   $('#send').addEventListener('click', async () => {
     ev('zeros-send'); const t = performance.now();
     if (navigator.share) {
       // A share that fails at once was refused by the app, not cancelled by the person.
-      try { await navigator.share({ title: 'Keep the zeros in a CSV', url }); return; } catch (e) { if (e && e.name === 'AbortError' && performance.now() - t > 700) return; }
+      try { await navigator.share({ title: parts ? 'Keep part numbers in a CSV' : 'Keep the zeros in a CSV', url }); return; } catch (e) { if (e && e.name === 'AbortError' && performance.now() - t > 700) return; }
     }
     copy();
   });
