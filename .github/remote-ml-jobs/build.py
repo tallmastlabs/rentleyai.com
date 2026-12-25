@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuilds /remote-ml-jobs/, /remote-data-jobs/, /remote-security-jobs/, /hiring-now/ and (junior.py) /junior-tech-jobs/ from the companies' public job boards. Run once a day by .github/workflows/remote-ml-jobs.yml.
+"""Rebuilds /remote-ml-jobs/, /remote-data-jobs/, /remote-security-jobs/, /hiring-now/, (junior.py) /junior-tech-jobs/ and (interns.py) /tech-internships/ from the companies' public job boards. Run once a day by .github/workflows/remote-ml-jobs.yml.
 
 Sources: only Greenhouse's Job Board API and Lever's Postings API, both public and made for showing published jobs.
 Never add Ashby: it does not support tools that aggregate its postings. Check another service's terms before adding it.
@@ -372,13 +372,23 @@ def main(get=fetch, today=None, root=ROOT, boards=None):
             traceback.print_exc()
             unsaved = type(e).__name__
     get = None  # the answers aren't needed any more
-    try:  # last, because it reads the boards again and stops by itself when that takes too long
-        why = os.path.isdir(os.path.join(root, "junior-tech-jobs")) and beside("junior").make(types.SimpleNamespace(**globals()), boards, plain, today, root)
-    except Exception as e:
-        traceback.print_exc()
-        why = type(e).__name__
-    if why:
-        stopped.append("junior-tech-jobs (%s)" % why)
+    if os.path.isdir(os.path.join(root, "junior-tech-jobs")):  # last, because it reads the boards again and stops by itself when that takes too long
+        B, junior, interns = types.SimpleNamespace(**globals()), beside("junior"), None
+        def tried(folder, do):
+            try:
+                why = do()
+            except Exception as e:
+                traceback.print_exc()
+                why = type(e).__name__
+            if isinstance(why, str):
+                stopped.append("%s (%s)" % (folder, why))
+            return why
+        if os.path.isdir(os.path.join(root, "tech-internships")):
+            interns = tried("tech-internships", lambda: beside("interns").Reader(B, junior, today, root))
+            interns = None if isinstance(interns, str) else interns
+        tried("junior-tech-jobs", lambda: junior.make(B, boards, plain, today, root, also=interns))
+        if interns:
+            tried("tech-internships", lambda: interns.make(boards))
     said = ["STOPPED, these live pages stay as they are: " + ", ".join(stopped)] * bool(stopped) + ["today's jobs were NOT kept in the job history: %s" % unsaved] * bool(unsaved)
     if said:
         sys.exit("; ".join(said))
