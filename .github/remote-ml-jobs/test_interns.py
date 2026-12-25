@@ -38,6 +38,9 @@ for p, want in (("San Jose, CA", "US"), ("Torrance CA", "US"), ("New york, new y
                 ("Remote", ""), ("Remote - USA", "US"), ("London; Austin, TX", "US"), ("London, Paris, New York", "Other"), ("", "")):
     assert n.country(p) == want, (p, n.country(p))
 
+for title, want in (("Software Engineer Intern (2027) - London, UK", "Other"), ("Software Engineer Intern (2027) - Austin, TX", "US"), ("Software Engineer Intern", ""), ("IT Intern", "")):
+    assert n.country("In-Office", title) == want, (title, n.country("In-Office", title))
+
 G, L = "greenhouse:acme", "lever:some-co"
 def gh(i, title="Software Engineer Intern", loc="Austin, TX", posted="2026-12-20T10:00:00-05:00", content="&lt;p&gt;Summer 2027&lt;/p&gt;&lt;p&gt;$40 per hour&lt;/p&gt;"):
     return {"id": i, "title": title, "company_name": "Acme University Recruiting", "location": {"name": loc}, "first_published": posted, "absolute_url": "https://x.example/%s" % i, "content": content}

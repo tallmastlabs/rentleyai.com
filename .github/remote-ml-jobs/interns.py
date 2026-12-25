@@ -5,7 +5,8 @@ import csv, datetime as dt, html, io, json, os, re, threading
 FOLDER, NAME, WORDS, NEXT = "tech-internships", "tech internships", "page-interns.txt", "2027"
 LEAST = 100  # fewer than this many lines means that something went wrong
 OLDEST, OLDEST_UNDATED = 365, 180  # days: a post that names no year and is older than half a year was probably for last summer
-FIRMS = {"greenhouse:studentprogram": "Esri", "greenhouse:axontalentcommunity": "Axon"}  # boards that don't name their company
+FIRMS = {"greenhouse:studentprogram": "Esri", "greenhouse:axontalentcommunity": "Axon", "greenhouse:idmeuniversityrecruiting": "ID.me", "greenhouse:doordashusa": "DoorDash",
+         "lever:futo-org": "FUTO", "lever:stradaeducation": "Strada Education Foundation", "lever:dynamiccatholic": "Dynamic Catholic", "lever:crestoperations": "Crest Operations", "lever:solopulseco": "SoloPulse"}  # boards that don't give their company's plain name
 LABELS = re.compile(r"(?:\s+(?:-\s+)?(?:University Recruit(?:ing|ment)|Campus Recruiting|Early Careers?|Student Internships|Internships?(?: Program)?|Company Website|Handshake|North America|20\d\d|-))+$", re.I)
 
 INTERN = re.compile(r"\b(?:interns?|internships?|co-?ops?)\b", re.I)  # "internal" and "international" don't match
@@ -102,10 +103,12 @@ US = re.compile(r"\bUnited States\b|\bU\.?S\.?A?\b\.?|\bAmericas?\b|\bNorth Amer
 ABROAD = re.compile(r"\b(?:India|Germany|Berlin|Munich|Israel|Tel Aviv|Tbilisi|Bangalore|Bengaluru|Mexico(?! City, MO)|MX|Brazil|Colombia|Ireland|Dublin|London|United Kingdom|UK|France|Paris|Singapore|China|Shanghai|Beijing|Hong Kong|Taiwan|Japan|Tokyo|Korea|Seoul|Australia|Sydney|Netherlands|Amsterdam|Poland|Warsaw|Spain|Portugal|Italy|Milan|Switzerland|Zurich|Serbia|Belgrade|Denmark|Finland|Sweden|Norway|Belgium|Malaysia|Indonesia|Vietnam|Thailand|Philippines|South Africa|LATAM|EMEA|APAC|Europe)\b")
 
 
-def country(place):
-    """"US", "Canada", "US and Canada" or "Other" for the places a job names, "" when it names none."""
+def country(place, title=""):
+    """"US", "Canada", "US and Canada" or "Other" for the places a job names, "" when neither they nor the title name any."""
     if not re.sub(r"\b(?:remote|hybrid|in[- ]office|on[- ]?site|blank|multiple|any|locations?|available|flexible)\b|\W", "", place, flags=re.I):
-        return ""
+        if not any(rule.search(title) for rule in (US, CANADA, ABROAD)):
+            return ""
+        place = title
     here = set()
     for one in re.split(r"\s*[|;]\s*|\s+or\s+", place):
         one = re.sub(r"\bnew york\b", "New York", one, flags=re.I)
@@ -130,7 +133,7 @@ def found(B, J, board, data, today):
         if when is None or not when and r["posted"] < ago(OLDEST_UNDATED):
             continue
         firm = re.sub(r",? Inc\.?(?=\s|$)", "", B.LABELS.sub("", r["company"]) or r["company"])
-        out.append({"id": r["id"], "company": FIRMS.get(board) or LABELS.sub("", firm) or firm, "title": r["title"], "location": r["location"], "country": country(r["location"]), "posted": r["posted"],
+        out.append({"id": r["id"], "company": FIRMS.get(board) or LABELS.sub("", firm) or firm, "title": r["title"], "location": r["location"], "country": country(r["location"], r["title"]), "posted": r["posted"],
                     "url": r["url"], "kind": kind(r["title"]), "term": when, "pay": pay(lines), "board": board})
     return out
 
@@ -184,7 +187,7 @@ def together(jobs):
         one["places"] += [p for p in [r["location"]] if p and p not in one["places"]]
         one["pay"] = one["pay"] or r["pay"]
     for one in once.values():
-        one["country"] = country(" | ".join(one["places"]))
+        one["country"] = country(" | ".join(one["places"])) or one["country"]
     return list(once.values())
 
 

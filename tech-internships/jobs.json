@@ -1,6 +1,6 @@
 {
 "date": "2026-12-25",
-"boards_read": 239,
+"boards_read": 717,
 "jobs": [
 {
 "id": "8999284002",
@@ -3761,7 +3761,7 @@
 },
 {
 "id": "8076649003",
-"company": "IDMe",
+"company": "ID.me",
 "title": "Summer Intern 2027 - Product Security Engineering Intern",
 "location": "Mountain View, CA",
 "country": "US",
@@ -3985,7 +3985,7 @@
 "company": "Cloudflare",
 "title": "Product Manager Intern (2027) - Austin, TX",
 "location": "In-Office",
-"country": "",
+"country": "US",
 "posted": "2026-10-29",
 "url": "https://boards.greenhouse.io/cloudflare/jobs/8274790?gh_jid=8274790",
 "kind": "Product and design",
@@ -4011,7 +4011,7 @@
 "company": "Cloudflare",
 "title": "Product Manager Intern (2027) - London, UK",
 "location": "In-Office",
-"country": "",
+"country": "Other",
 "posted": "2026-10-29",
 "url": "https://boards.greenhouse.io/cloudflare/jobs/8328914?gh_jid=8328914",
 "kind": "Product and design",
@@ -4190,7 +4190,7 @@
 },
 {
 "id": "d9d6301a-3fac-4389-b820-3115dfe20a13",
-"company": "Stradaeducation",
+"company": "Strada Education Foundation",
 "title": "Strada Education Foundation: Information Technology Intern",
 "location": "Indianapolis, Indiana | Washington, DC",
 "country": "US",
@@ -4229,7 +4229,7 @@
 },
 {
 "id": "d8109e92-5156-48e2-879f-c9ea299e971b",
-"company": "Stradaeducation",
+"company": "Strada Education Foundation",
 "title": "Strada Education Foundation Internship: Clear Outcomes and Data Science Intern",
 "location": "Washington, DC",
 "country": "US",
@@ -4320,7 +4320,7 @@
 },
 {
 "id": "8041991003",
-"company": "IDMe",
+"company": "ID.me",
 "title": "Summer Intern 2027 - Analytics Engineer Intern",
 "location": "Mountain View, CA",
 "country": "US",
@@ -4580,7 +4580,7 @@
 },
 {
 "id": "8273965",
-"company": "DoorDash USA",
+"company": "DoorDash",
 "title": "Operations Research Intern (PhD), Summer 2027",
 "location": "Sunnyvale, CA",
 "country": "US",
@@ -5022,7 +5022,7 @@
 },
 {
 "id": "8274095",
-"company": "DoorDash USA",
+"company": "DoorDash",
 "title": "Electrical Engineer, Intern - Labs (Summer 2027)",
 "location": "Oakland, CA",
 "country": "US",
@@ -5087,7 +5087,7 @@
 },
 {
 "id": "8263774",
-"company": "DoorDash USA",
+"company": "DoorDash",
 "title": "Software Engineer, Intern - Labs (Summer 2027)",
 "location": "San Francisco, CA",
 "country": "US",
@@ -5152,7 +5152,7 @@
 },
 {
 "id": "1b36afea-e8eb-4cea-a6e9-0afc384d06ef",
-"company": "Solopulseco",
+"company": "SoloPulse",
 "title": "Software Engineer Intern/Co-op - Spring 2027",
 "location": "Peachtree Corners, GA",
 "country": "US",
@@ -5246,7 +5246,7 @@
 "company": "Cloudflare",
 "title": "Software Engineer Intern (2027) - London, UK",
 "location": "In-Office",
-"country": "",
+"country": "Other",
 "posted": "2026-10-06",
 "url": "https://boards.greenhouse.io/cloudflare/jobs/8245211?gh_jid=8245211",
 "kind": "Software",
@@ -5841,7 +5841,7 @@
 },
 {
 "id": "8233953",
-"company": "DoorDash USA",
+"company": "DoorDash",
 "title": "Machine Learning Intern (PhD) - Summer 2027",
 "location": "San Francisco, CA; Sunnyvale, CA ; New York City, NY; Seattle, WA",
 "country": "US",
@@ -5919,7 +5919,7 @@
 },
 {
 "id": "8204111",
-"company": "DoorDash USA",
+"company": "DoorDash",
 "title": "Machine Learning Intern (Masters) - Summer 2027",
 "location": "San Francisco, CA; Sunnyvale, CA ; New York City, NY; Seattle, WA",
 "country": "US",
@@ -6247,7 +6247,7 @@
 "company": "Cloudflare",
 "title": "Software Engineer Intern (2027) - Austin, TX",
 "location": "In-Office",
-"country": "",
+"country": "US",
 "posted": "2026-09-17",
 "url": "https://boards.greenhouse.io/cloudflare/jobs/8199958?gh_jid=8199958",
 "kind": "Software",
@@ -6413,7 +6413,7 @@
 },
 {
 "id": "8171041",
-"company": "DoorDash USA",
+"company": "DoorDash",
 "title": "Software Engineer, Intern (Summer 2027) - US",
 "location": "New York, NY; San Francisco, CA; Sunnyvale, CA; Los Angeles, CA; Seattle, WA",
 "country": "US",
@@ -6553,19 +6553,6 @@
 "term": "Summer 2027",
 "pay": "",
 "board": "greenhouse:workshop"
-},
-{
-"id": "8198303",
-"company": "DiDi Labs",
-"title": "Motion Planning Engineer (PhD, Intern)",
-"location": "San Jose, CA",
-"country": "US",
-"posted": "2026-09-12",
-"url": "https://job-boards.greenhouse.io/didi/jobs/8198303",
-"kind": "Data and AI",
-"term": "",
-"pay": "$46 an hour",
-"board": "greenhouse:didi"
 },
 {
 "id": "4733133005",
@@ -6868,7 +6855,7 @@
 },
 {
 "id": "e012721c-e731-483d-a4e3-1a240c48bfbd",
-"company": "Crestoperations",
+"company": "Crest Operations",
 "title": "Developer Intern",
 "location": "Pineville, Louisiana | Ruston, Louisiana | Lafayette, Louisiana",
 "country": "US",
@@ -6881,7 +6868,7 @@
 },
 {
 "id": "79751f7f-fd05-4b5a-8154-f8f2819cf900",
-"company": "Crestoperations",
+"company": "Crest Operations",
 "title": "Enterprise Technology Operations Intern",
 "location": "Ruston, Louisiana",
 "country": "US",
@@ -7128,7 +7115,7 @@
 },
 {
 "id": "7dd9877a-9009-408d-aa50-623cd5153f70",
-"company": "Futo Org",
+"company": "FUTO",
 "title": "Software Engineer - Internship 2027",
 "location": "Austin, TX",
 "country": "US",
@@ -7141,7 +7128,7 @@
 },
 {
 "id": "7986695003",
-"company": "IDMe",
+"company": "ID.me",
 "title": "Summer Intern 2027 - Product Intern",
 "location": "Mountain View, CA",
 "country": "US",
@@ -7453,7 +7440,7 @@
 },
 {
 "id": "8176863",
-"company": "DoorDash USA",
+"company": "DoorDash",
 "title": "Product Design, Intern (Summer 2027)",
 "location": "New York City, NY; San Francisco, CA",
 "country": "US",
@@ -7492,7 +7479,7 @@
 },
 {
 "id": "e94fa581-892c-4958-9515-0221f862ce57",
-"company": "Dynamiccatholic",
+"company": "Dynamic Catholic",
 "title": "Internship - Software Developer - Commerce Cloud",
 "location": "Erlanger, Kentucky",
 "country": "US",
