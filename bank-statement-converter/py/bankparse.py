@@ -575,7 +575,7 @@ def _drop_callouts(words):
 
 
 _DUE_BOX = re.compile(r'\bpayment\s+due\b.*\b(past\s+due|minimum|new\s+balance)\b|\b(new\s+balance|minimum)\b.*\bpayment\s+due\b|\bdue\s+date\b.*\bminimum\b', re.I)
-_MID_HEAD = re.compile(r'(fees|interest)(\s+(charge[sd]?|paid|earned|summary))?|(overdraft|returned\s+item)\s+fees?|transactions|payments\s+and\s+(other\s+)?credits|purchases(\s+and\s+(other\s+)?(adjustments|charges|debits))?|(cash\s+advances|balance\s+transfers)', re.I)
+_MID_HEAD = re.compile(r'(fees|interest)(\s+(charge[sd]?|paid|earned|summary))?|(overdraft|returned\s+item)\s+fees?|transactions|payments\s+and\s+(other\s+)?credits|purchases?(\s+and\s+(other\s+)?(adjustments|charges|debits))?|(cash\s+advances|balance\s+transfers)', re.I)
 _MADE_SECOND = re.compile(r'\W*(post(ing|ed)?(\s+(date|dt\.?))?|(date|day)\s+(posted|processed|entered|booked|settled|cleared|of\s+posting)|(booking|process(ing|ed)?|settle(ment|d)?|entry|clearing)\s+(date|dt\.?)|received\s+by\s+us|(posted|booked|processed|settled|cleared)\s+on)\s+((purchase|sale)\s+(date|dt)\b|(purchased|made|bought)\s+on\b|date\s+of\s+purchase|date\s+of\s+trans|tran(s(action)?)?\.?(\s*date)?\b|txn)(?!.*\d)', re.I)
 _MADE_FIRST = re.compile(r'\W*((purchase|sale)\s+(date|dt)\b|date\s+of\s+(purchase|trans\w*)|(tran(s(action)?)?|txn)\.?(\s*(date|dt)\.?)?)\s+(post(ing|ed)?|booking|process(ing|ed)?|settle(ment|d)?|entry|clearing|(date|day)\s+(posted|processed|entered|booked|settled|cleared|of\s+posting))\b(?!.*\d)', re.I)
 _NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|changes)\b|\bnotice\s+of\s+(changes|amendment)', re.I)
@@ -1062,7 +1062,24 @@ _INTEREST_IN = re.compile(r'^(?!.*\b(charg|purchas|cash|advance|fee|balance|tran
 _TRANSFERS = re.compile(r'\bdebit\s+card|\bpos\s+debit|\btransfer\s+(to|from)\b|\b(payment|sent|received)\s+(to|from)\b|\b(zelle|venmo|e-?transfer|ach(?!\s+(payment|pmt))|bill\s*pay)\b', re.I)
 
 
-def _summary_adds_purchases(opening, closing, heads):
+_BOX_END = re.compile(r'\W*(?:your\s+)?(?:new|closing|ending|current|final)\s+(?:statement\s+)?balance\b\D*\d[\d,. ]*[.,]\d\d\W*(?:cr|dr)?\W*$', re.I)
+_SPENT = re.compile(r'\W*(?:(?:your|total|new|card)\s+)*(?:spend(?:ing)?|charges|transactions|debits)\b(?!.*\b(?:refund|return|credit))\D*(\d[\d,]*\.\d\d)\W*$', re.I)
+
+
+def _spending_lines(heads):
+    """'New spending 3,038.08' is a card's total for purchases when the summary adds it: Previous balance - payments + spending = New balance.
+    A bank account's summary never does, so the sum decides and not the word."""
+    one = lambda rx: next((round(float(m[1].replace(',', '')) * 100) for x in heads for m in [re.match(rx + r'\D*(\d[\d,]*\.\d\d)\W*$', x, re.I)] if m), None)
+    was, now = one(r'\W*(?:your\s+)?(?:previous|last|opening)\s+(?:statement\s+)?balance\b'), one(r'\W*(?:your\s+)?(?:new|closing|current)\s+(?:statement\s+)?balance\b')
+    paid = one(r'\W*(?:total\s+)?(?:new\s+)?payments?\b(?!\s+due)')
+    if not was or now is None or not paid:
+        return heads
+    more = [v for v in (one(r'\W*(?:total\s+)?(?:new\s+)?fees\b'), one(r'\W*(?:total\s+)?(?:new\s+)?interest\b')) if v]
+    fits = lambda v: v and any(was - paid + v + e == now for e in {0, sum(more), *more})
+    return [f'New purchases {m[1]}' if (m := _SPENT.match(x)) and fits(round(float(m[1].replace(',', '')) * 100)) else x for x in heads]
+
+
+def _summary_adds_purchases(opening, closing, heads, lowers=None, raises=None):
     """'Previous Balance 80, Payments -80, Purchases +60, Fees +29, New Balance 89': the printed summary itself adds the
     purchases to the balance and takes the payments off, which no bank account does."""
     got = {}
@@ -1071,6 +1088,9 @@ def _summary_adds_purchases(opening, closing, heads):
         if m:
             got.setdefault(re.sub(r's$', '', m.group(1).lower()), round(float(m.group(2).replace(',', '')) * 100))
     if not got.get('payment') or not got.get('purchase'):
+        return False
+    if raises is not None and (got['payment'] + got.get('other credit', 0) != sum(round(t['_amt'] * 100) for t in lowers)
+                               or got['purchase'] + sum(got.get(k, 0) for k in ('fee', 'interest', 'cash advance', 'balance transfer')) != sum(round(t['_amt'] * 100) for t in raises)):
         return False
     return abs(round(opening * 100) + sum(-v if k in ('payment', 'other credit') else v for k, v in got.items()) - round(closing * 100)) < 1
 
@@ -1115,6 +1135,10 @@ def _reads_as_card(txs, opening, closing, heads, above, has_bal_col):
     refunds = all(re.search(r'\brefund|\breturn|\bcredit\b|\breversal', t['description'], re.I) for t in raises)
     if not paid and any(_PAYS_CARD.search(t['description']) or _PLAIN_PAY.match(t['description']) for t in raises):
         return False        # a payment raises the balance: money of one's own, or a debt printed as a negative balance
+    # 'Previous 100, Payments/credits -30, New charges +45, New 115', and the rows make up both totals the same way: only a card does that
+    if any(re.search(r'\bcard\b', x, re.I) and not _NOT_CARD.search(x) for x in above) and not _BANK_WORDS.search(re.sub(r'\bcash\s+withdrawals?\b', ' ', ' '.join(heads), flags=re.I)) and not any(_STORED_MONEY.search(x) or _OWN_MONEY.search(x) and not _PAY_FROM.search(x) for x in above) and all(t.get('_mark') != 'DR' for t in rows) \
+            and sum(round(t['_amt'] * 100) for t in lowers) != sum(round(t['_amt'] * 100) for t in raises) and _summary_adds_purchases(opening, closing, heads, lowers, raises):
+        return True
     if not paid and opening < 0:
         return None if title and closing >= 0 else False
     if any(_OWN_MONEY.search(x) and not _PAY_FROM.search(x) for x in above) or any(_DEBIT_HEAD.match(x) for x in heads) \
@@ -1237,6 +1261,22 @@ def _likelier_card(txs, heads, above):
     return any((_CARD_NAME.search(x) or re.search(r'\bcard\b', x, re.I)) and not _NOT_CARD.search(x) for x in above) and not any(_WAGES.search(t['description']) for t in rows)
 
 
+def _plain_dates(l):
+    """'07/07/26*' and '7 Jul*' without the mark (the second reading looks up what it means), and 'Oct 05 / Oct 06 SHOP' without the stroke between its two dates."""
+    out = []
+    for k, w in enumerate(l):
+        m = re.fullmatch(r'[*†‡§]*(\d{1,4}([/.-])\d{1,2}(?:\2\d{2,4})?|\d{1,2}|[^\W\d_]{3,9}\.?)[*†‡§]+|[*†‡§]+(\d{1,2}([/-])\d{1,2}(?:\4\d{2,4})?)', w.t) if k < 6 else None
+        if m:
+            t = m[1] or m[3]
+            if m[2] and m[2] != '.' or m[3] or t.count('.') == 2 or t.isdigit() and k and _mon(l[k - 1].t.strip('.,')) or _mon(t.strip('.')) and k and re.fullmatch(r'\d{1,2}', l[k - 1].t):
+                w = Word(w.x0, w.y0, w.x1, w.y1, t)
+        out.append(w)
+    a = _date_parts(out, 0)
+    if a and len(out) > a[3] + 2 and out[a[3]].t in ('/', '|') and (b := _date_parts(out, a[3] + 1)) and len(out) > a[3] + 1 + b[3]:
+        del out[a[3]]
+    return out
+
+
 def _list_ended(txs):
     for t in txs:
         if t.get('_open') != 'doubt':
@@ -1253,6 +1293,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     fulltext = ' '.join(all_tokens)
     # a row that pays a credit card doesn't make the statement a card's: only lines that aren't rows say what it is
     heads, first = _heading_lines(pages)
+    heads = _spending_lines(heads)
     title_lines = (heads, heads[:first])
     prepaid = any(_PREPAID.match(x) and not re.search(r'\d[.,]\d\d\b', x) for x in heads[:first])        # below the first row it can be a shop's text
     is_card = bool(CARD_HINT.search(' '.join(_no_overdraft(heads)))) and not prepaid
@@ -1263,7 +1304,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
         hdr_minus = _hdr_minus(fulltext)
     pages = [p if pi in ocr_pages else _drop_callouts(p) for pi, p in enumerate(pages)]
     page_lines = [[_merge_tokens(_clean_ocr_line(l) if pi in ocr_pages else l, style) for l in lines_of(p)] for pi, p in enumerate(pages)]
-    page_lines = [[_whole_range(l, _mon) for l in pl if l] for pl in page_lines]
+    page_lines = [[_whole_range(_plain_dates(l), _mon) for l in pl if l] for pl in page_lines]
     # 'Date (YY/MM/DD)': 26/03/30 is the 30th of March
     first_year = False
     for l in (l for pl in page_lines for l in pl):
@@ -1490,6 +1531,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
     printed_totals = []
     cols = None
     section = None
+    part_x, bare, boxed = None, None, False
     cur = None
     desc_x = None
     check_summary = False
@@ -1513,9 +1555,12 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
             if top_ and any(_header_at(rows_, k) or _date_parts(rows_[k], 0) for k in (li + 1, li + 2) if k < len(rows_)):
                 top_year = top_
             hr = _header_at(rows_, li)
+            if boxed and section and _BOX_END.match(' '.join(w.t for w in l)):
+                section = None; boxed = False       # 'Payments and credits 306.34' / 'New spending ...' / 'New balance ...': a line of the summary, no heading over rows
             if hr and (check_summary or daily_bal) and not any(c[0] == 'desc' for c in hr):
                 continue        # 'Number  Date  Amount' / 'Date  Amount': the check summary's or daily balance table's own header
             if hr:
+                part_x = None; bare = li
                 check_summary = False; daily_bal = False; tbl_closed = False; after_total = False
                 cols = _own_money(l, hr, pages)
                 dx = [c for c in cols if c[0] == 'desc']
@@ -1777,11 +1822,15 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                     txs.append(cur); prev_y = ly; last_cont = None; continue
                 if l and (desc_x is None or l[0].x0 < desc_x - 4) and len(l) <= 7 and ':' not in s:
                     if CREDIT_SEC.match(s):
-                        section = '+'; cur = None; continue
+                        section = '+'; cur = None; boxed = bool(re.search(r'\d[.,]\d\d\W*$', s)); continue
                     if re.match(r'(card\s+)?purchases?\s*(and|&|/)\s*(refunds?|returns?|credits?)\W*$', s, re.I):
                         section = None; cur = None; continue      # 'Purchases and Refunds': money both ways
                     if DEBIT_SEC.match(s):
-                        section = '-'; cur = None; continue
+                        section = '-'; cur = None; boxed = bool(re.search(r'\d[.,]\d\d\W*$', s)); continue
+                if l and _MID_HEAD.fullmatch(s) and bare is not None and 0 < li - bare < 3 and cur is None:
+                    part_x = l[0].x0        # 'PAYMENTS AND OTHER CREDITS' over the descriptions, right under the table's heading: its other parts are named the same way
+                elif l and part_x is not None and abs(l[0].x0 - part_x) < 2 and _MID_HEAD.fullmatch(s) and li + 1 < len(rows_) and _date_parts(rows_[li + 1], 0) and not (cur is not None and cur.get('_pending')):
+                    cur = None; last_cont = None; continue
                 if l and desc_at is not None and abs(l[0].x0 - desc_at) > (l[0].y1 - l[0].y0) * 1.5 and not (cur is not None and cur.get('_pending')) and _MID_HEAD.fullmatch(s):
                     cur = None; last_cont = None; continue        # 'Fees' or 'INTEREST CHARGED' set in the middle, between two parts of the table
                 if cur is not None and not cur.get('_pending') and re.match(r'(sub-?\s?)?totals?\s+(for|of)\b.*\d[.,]\d\d\W*$', s, re.I):

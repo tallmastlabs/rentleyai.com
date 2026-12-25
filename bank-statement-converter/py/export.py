@@ -186,7 +186,8 @@ def overview(files):
         s, txs = g['summary'], _posted(g['txs'])
         days = sorted(t['date'] for t in txs if t['date'])
         out.append({'names': g['names'], 'parts': g['parts'], 'ending': s.get('accountEnding'), 'name': s.get('accountName'), 'kind': s.get('accountKind'), 'card': g['card'], 'currency': s.get('currency'),
-                    'first': days[0] if days else None, 'last': days[-1] if days else None, 'rows': len(txs), 'pending': len(g['txs']) - len(txs)})
+                    'first': days[0] if days else None, 'last': days[-1] if days else None, 'rows': len(txs), 'pending': len(g['txs']) - len(txs),
+                    'in': round(sum(max(t['amount'] or 0, 0) for t in txs), 2), 'out': round(sum(max(-(t['amount'] or 0), 0) for t in txs), 2)})
     return out
 
 
