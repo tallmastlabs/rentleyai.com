@@ -44,7 +44,7 @@ def damaged(R, st, other):
     p = R.choice(ps)
     money = [i for i, l in enumerate(p) if any(',' in t[-3:] or '.' in t[-7:-1] and any(c.isdigit() for c in t) for _, t in l)]
     if way == 'a line is gone': del p[R.choice(money or [0])]
-    if way == 'balances gone': ps = [[l for l in q if not any(w in ' '.join(t for _, t in l).lower() for w in ('opening ', 'anfangssaldo', 'amount ow', 'balance on', 'montant dû pr', 'nouveau', 'brought', 'carried', 'beginning', 'ending'))] for q in ps]
+    if way == 'balances gone': ps = [[l for l in q if any(w.lower() in ' '.join(t for _, t in l).lower() for *_, w in st['rows']) or not any(w in ' '.join(t for _, t in l).lower() for w in ('opening ', 'anfangssaldo', 'amount ow', 'balance on', 'montant dû pr', 'nouveau', 'brought', 'carried', 'beginning', 'ending'))] for q in ps]
     if way == 'pages turned': ps.reverse()
     if way == 'a figure is gone' and money:
         i = R.choice(money); p[i] = p[i][:-1] or p[i]
