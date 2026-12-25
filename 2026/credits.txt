@@ -173,3 +173,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+icy.woff2 ("Rentley Icy"): the accented letters for this page, made by us from Lilita One's own letters. A modified version under
+another name, under the same SIL Open Font License 1.1 printed above.
