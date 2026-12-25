@@ -16,14 +16,14 @@ b, j = load("build"), load("junior")
 
 for t in ("Software Engineer", "Full Stack Software Engineer (Starshield)", "Data Analyst", "Backend / API Engineer, Radar", "IT Support Technician (Help Desk)", "Security Operations Analyst II", "Technical Support Representative", "Site Reliability Engineer I", "Forward Deployed Engineer, Onboarding", "Product Designer", "QA Engineer", "Junior Developer"):
     assert j.tech(t), t
-for t in ("Senior Software Engineer", "Software Engineering Manager", "Software Engineer III", "Software Engineer Intern", "Welding Engineer (Starship)", "Business Development Executive", "Development Associate, Site Selection", "Account Executive, Data Platform", "Benefits Analyst", "Manufacturing Engineer, Barracuda", "CNC Programmer", "Developer Relations", "Localization Quality Assurance Analyst"):
+for t in ("Senior Software Engineer", "Software Engineering Manager", "Software Engineer III", "Software Engineer Intern", "Welding Engineer (Starship)", "Business Development Executive", "Development Associate, Site Selection", "Account Executive, Data Platform", "Benefits Analyst", "Manufacturing Engineer, Barracuda", "CNC Programmer", "Developer Relations", "Scheduling Specialist, Network Operations", "Localization Quality Assurance Analyst"):
     assert not j.tech(t), t
 
 for says, years in (("2+ years of experience with Python", 2), ("<ul><li>1 to 3 years in a test lab, working with Linux</li></ul>", 1), ("&lt;p&gt;0-2 years of professional experience&lt;/p&gt;", 0), ("two (2) years of experience in SQL", 2), ("Minimum 1.5+ years of experience as an engineer", 1.5),
                     ("You have one or more years of experience", 1), ("0‑2 years of hands-on experience", 0), ("1+ years of experience with C. We were founded in 2009.", 1)):
     got = j.asks(says)
     assert got and got[0] == years, (says, got)
-for says in ("5+ years of experience and 2+ years with Python", "2 years of experience in Go<br>eight years of experience overall", "3-5 years of experience", "This is a 2 year contract, experience welcome", "You must have lived in the UK for 2 years; experience in retail", "Sabbatical after 2 years of working with us",
+for says in ("5+ years of experience and 2+ years with Python", "2 years of experience in Go<br>eight years of experience overall", "3-5 years of experience", "This is a 2 year contract, experience welcome", "You must have lived in the UK for 2 years; experience in retail", "Sabbatical after 2 years of working with us", "More than 2 years of experience in support", "Over two years of professional experience",
              "Within the first 2 years you will be building a team", "Our company is 2 years old", "Great experience", "", None, "Years of experience: 6+. Also 1 year of experience in Go", "5-year experience in Java, 1 year of experience in Go", "2 years of experience. Company-wide 10 years of building software"):
     assert j.asks(says) is None, (says, j.asks(says))
 long = "Bachelor's degree in computer science, engineering, mathematics or another STEM discipline and 2+ years of experience in software development with one of the languages we use every day at work and at home"

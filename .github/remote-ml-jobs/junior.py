@@ -20,7 +20,7 @@ TECH = re.compile(
 # above a beginner's grade, or another trade with a tech word in its title
 NOT = re.compile(
     r"\b(?:manager|mgr|architect|supervisor|partner|counsel|attorney|physician|nurse|president|vp|managing|III|IV|V|senior|sr|staff|principal|lead|director|head|chief|distinguished|fellow|expert|intern|interns|internship|co-op|professor|instructor|recruit\w*"
-    r"|sales|account|marketing|legal|financ\w*|accounting|payroll|tax|audit\w*|mechanical|civil|structural|structures|manufacturing|propulsion|welding|production|assembly|construction|supply chain|procurement|facilities|clinical|laborator\w*|biolog\w*|chemi\w*|customer success|policy|physical|guard|thermal|life support|fluids?|CNC|CMM|localization|linguistic|calls?)\b", re.I)
+    r"|sales|account|marketing|legal|financ\w*|accounting|payroll|tax|audit\w*|mechanical|civil|structural|structures|manufacturing|propulsion|welding|production|assembly|construction|supply chain|procurement|facilities|clinical|laborator\w*|biolog\w*|chemi\w*|customer success|policy|physical|guard|thermal|life support|fluids?|CNC|CMM|scheduling|localization|linguistic|calls?)\b", re.I)
 ONES = dict(zip("zero one two three four five six seven eight nine ten eleven twelve fifteen".split(), list(range(13)) + [15]))
 NUM = r"(\d{1,2}(?:\.\d)?|" + "|".join(ONES) + ")"
 YEARS = re.compile(r"(?<![\w$€£.,/])" + NUM + r"\s*(?:\(\s*\d{1,2}\s*\+?\s*\)\s*)?\s*(?:\+|plus\b|or more\b)?\s*(?:(?:-|–|—|to\b|or\b)\s*" + NUM + r"\s*(?:\(\s*\d+\s*\))?\s*\+?)?[\s-]*(?:or more |full |solid )?\+?\s*(?:years?|yrs?)\b", re.I)
@@ -53,7 +53,7 @@ def asks(body):
             return None
         for m in YEARS.finditer(s):
             n = number(m[1])
-            if 2 < n <= 25:  # whatever it is about, better to leave the job out
+            if 2 < n <= 25 or n == 2 and re.search(r"\b(?:more than|over|above|exceeding)\s*$", s[:m.start()], re.I):  # whatever it is about, better to leave the job out
                 return None
             near = s[max(0, m.start() - 70):m.end() + 75]
             if n <= 2 and WORK.search(near) and not OTHER.search(near) and (best is None or n > best[0]):
