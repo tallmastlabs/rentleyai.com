@@ -26,7 +26,8 @@ T = lambda title, *lines: n.term(title, list(lines), "2027")
 for got, want in ((T("Software Intern (Summer 2027)"), "Summer 2027"), (T("2027 Software Intern"), "2027"), (T("Software Intern (Spring or Summer '27)"), "Spring/Summer 2027"), (T("Software Intern, Fall 2026/Spring 2027"), "Spring/Fall 2027"), (T("Summer 2026 Software Intern"), None), (T("Software Intern 2028"), None),
                   (T("Software Intern", "This is a 12 week role in the summer of 2027."), "Summer 2027"), (T("Software Intern", "Applications are considered for Summer 2027 (May-August)"), "Summer 2027"), (T("Software Intern", "The term runs from May to August 2027"), "2027"), (T("Software Intern", "This internship has a flexible start date in 2027."), "2027"),
                   (T("Software Intern", "You will graduate between December 2027 and June 2028"), ""), (T("Software Intern", "Class of Spring 2027"), ""), (T("Software Intern", "Timeline: 12 weeks (Summer 2026)."), None), (T("Software Intern", "Applications close December 2026"), ""), (T("Software Intern", "Forbes named us a top company in Spring 2026"), ""),
-                  (T("Software Intern", "12 weeks"), ""), (T("Software Intern (Grad Year: Winter 2027)"), ""), (T("Summer Software Intern", "Starts in June 2027"), "Summer 2027"), (n.term("Data Intern", [], "2027", "Acme Early Career - North America 2027"), "2027")):
+                  (T("Security Intern 2027", "Ability to work here during Summer 2027"), "Summer 2027"), (T("2027 Data Intern", "We want an undergraduate to intern this summer"), "Summer 2027"), (T("2027 Data Intern", "Pick this summer or the fall"), "2027"), (T("Electrical Intern", "Winter 2027: January to April", "Summer 2027: May to September"), "2027"), (T("Robotics Intern", "CAM Robotics - Internships - Summer 2027"), "Summer 2027"),
+                  (T("Software Intern", "Our summer project"), ""), (T("2026 Software Intern", "Summer 2027"), None), (T("Software Intern", "12 weeks"), ""), (T("Software Intern (Grad Year: Winter 2027)"), ""), (T("Summer Software Intern", "Starts in June 2027"), "Summer 2027"), (n.term("Data Intern", [], "2027", "Acme Early Career - North America 2027"), "2027")):
     assert got == want, (got, want)
 
 for s, want in (("$45—$70 USD", "$45-$70 an hour"), ("$52—$52 CAD", "$52 CAD an hour"), ("$107,400—$158,000 USD", "$107,400-$158,000 a year"), ("$1,575—$1,950 USD", ""), ("Pay $18-$20/hour", "$18-$20 an hour"), ("The hourly rate depends on education and ranges from $35/hour to $55/hour.", "$35-$55 an hour"),
@@ -40,6 +41,9 @@ for p, want in (("San Jose, CA", "US"), ("Torrance CA", "US"), ("New york, new y
 
 for title, want in (("Software Engineer Intern (2027) - London, UK", "Other"), ("Software Engineer Intern (2027) - Austin, TX", "US"), ("Software Engineer Intern", ""), ("IT Intern", "")):
     assert n.country("In-Office", title) == want, (title, n.country("In-Office", title))
+
+assert n.labels("lever", {"categories": {"team": "Internships - Summer 2027", "commitment": "Intern", "location": "Remote"}}) == ["Internships - Summer 2027", "Intern"]
+assert n.labels("greenhouse", {"departments": [{"name": "2027 Interns"}, {"name": None}]}) == ["2027 Interns"] and n.labels("lever", {}) == n.labels("greenhouse", {}) == []
 
 G, L = "greenhouse:acme", "lever:some-co"
 def gh(i, title="Software Engineer Intern", loc="Austin, TX", posted="2026-12-20T10:00:00-05:00", content="&lt;p&gt;Summer 2027&lt;/p&gt;&lt;p&gt;$40 per hour&lt;/p&gt;"):

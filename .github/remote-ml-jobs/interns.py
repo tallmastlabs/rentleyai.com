@@ -40,6 +40,7 @@ YEAR = re.compile(r"(?<![\d$,.])20[12]\d(?!\d)|(?<=\s)['\u2019]2[5-9]\b")
 # a term with its year, in either order: "Summer 2027", "summer or fall of 2027", "2027 Summer", "May 2027"
 WHEN = re.compile(r"\b(?:%s|%s)\b(?:[\s,/&-]|\bor\b|\band\b|\bto\b|\bof\b|\bterms?\b|\bsemesters?\b|\b%s\b|\b%s\b|\b\d{1,2}(?:st|nd|rd|th)?\b){0,8}(20[12]\d)|\b(20[12]\d)\s+(?:%s|%s|interns?\b|internships?\b|co-?ops?\b)|\bstart(?:s|ing)?[ -]dates?\b[^.]{0,20}\b(20[12]\d)" % (SEASON, MONTH, SEASON, MONTH, SEASON, MONTH), re.I)
 STUDY = re.compile(r"graduat|degree|class of|enrol|expected|deadline|\bclos(?:e|es|ing)\b|apply by|\buntil\b|founded|since|award|named|ranked|posted|fortune|best |\bas of\b|raised|series [a-f]\b|funding", re.I)
+SOON = re.compile(r"\b(?:this|next|the|a|coming|upcoming|during|for|our)\s+%s\b" % SEASON, re.I)
 SEASONS = [("Spring", r"\bspring\b"), ("Summer", r"\bsummer\b"), ("Fall", r"\b(?:fall|autumn)\b"), ("Winter", r"\bwinter\b")]
 
 
@@ -48,16 +49,18 @@ def term(title, lines, year, company=""):
     title = re.sub(r"\(?\bgrad(?:uation)? year[^)]*\)?", "", title, flags=re.I)  # when they finish studying, not when the job is
     years = {"20" + m[-2:] for m in YEAR.findall(title)}
     names = lambda t: "/".join(n for n, rule in SEASONS if re.search(rule, t, re.I))
-    if years:
-        return (names(title) + " " + year).strip() if year in years else None
+    if years and year not in years:
+        return None
     said = []
     for s in lines:
         for m in WHEN.finditer(s):
             if not STUDY.search(s[max(0, m.start() - 60):m.end() + 30]):
                 said.append((m[1] or m[2] or m[3], m[0]))
-    if any(y == year for y, _ in said):
-        found = names(title) or next((names(t) for y, t in said if y == year and names(t)), "")
-        return (found + " " + year).strip()
+    if years or any(y == year for y, _ in said):
+        found = {names(t) for y, t in said if y == year} - {""}  # the season said beside the year
+        if not found:  # "to intern this summer": counts when no other season is named anywhere
+            found = {names(m[0]) for s in lines for m in SOON.finditer(s)} if len({n for s in lines for n in names(s).split("/")} - {""}) == 1 else set()
+        return ((names(title) or (found.pop() if len(found) == 1 else "")) + " " + year).strip()
     if year in company:
         return (names(title) + " " + year).strip()
     return None if said and max(y for y, _ in said) < year else ""
@@ -119,6 +122,14 @@ def country(place, title=""):
     return " and ".join(sorted(here, reverse=True)) or "Other"
 
 
+def labels(platform, job):
+    """The team or department shown beside a post's title, which can hold the term: "Internships - Summer 2027"."""
+    if platform == "greenhouse":
+        return [str(d.get("name")) for d in job.get("departments") or [] if d.get("name")]
+    c = job.get("categories") or {}
+    return [str(c[k]) for k in ("team", "department", "commitment") if c.get(k)]
+
+
 def found(B, J, board, data, today):
     """The internships that belong on the page, from one board's answer."""
     platform = board.split(":", 1)[0]
@@ -128,7 +139,7 @@ def found(B, J, board, data, today):
     for r in B.rows(board, data, lambda t: bool(kind(t)), anywhere=True):
         if not ago(OLDEST) <= r["posted"] <= today:
             continue
-        lines = J.lines(J.body(platform, texts[r["id"]]))
+        lines = labels(platform, texts[r["id"]]) + J.lines(J.body(platform, texts[r["id"]]))
         when = term(r["title"], lines, NEXT, r["company"])
         if when is None or not when and r["posted"] < ago(OLDEST_UNDATED):
             continue
