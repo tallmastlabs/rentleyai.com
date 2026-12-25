@@ -28,12 +28,12 @@ table{border-collapse:collapse;width:100%;font-size:.85rem;margin:8px 0}th,td{bo
 <p>So the converter checks the whole statement at once: <b>previous balance + charges &minus; payments and credits = new balance</b>. If a row is missed, read twice, or gets the wrong sign, the totals stop matching and the statement is flagged instead of quietly passing.</p>
 <p>Here is the output for a fictional card statement with a summary box:</p>
 <table><thead><tr><th>Date</th><th>Description</th><th class=n>Amount</th></tr></thead><tbody><tr><td>2026-06-02</td><td>REFUND PHARMACY 25</td><td class=n>95.70</td></tr><tr><td>2026-06-04</td><td>PAYMENT THANK YOU</td><td class=n>2,490.20</td></tr><tr><td>2026-06-05</td><td>REFUND AIRLINE TICKET 356</td><td class=n>42.09</td></tr><tr><td>2026-06-11</td><td>REFUND FUEL STOP 492</td><td class=n>132.52</td></tr><tr><td>2026-06-14</td><td>REFUND RIDE SHARE 301</td><td class=n>113.97</td></tr><tr><td>2026-06-22</td><td>REFUND FUEL STOP 325</td><td class=n>103.75</td></tr><tr><td>2026-06-01</td><td>HOTEL STAY 496</td><td class=n>-59.94</td></tr></tbody></table>
-<p class=mut>First 7 of 42 rows. Previous balance 325.93, charges 5,002.22, payments and credits 2,978.23, new balance 2,349.92: <b>Reconciled to the penny</b>. Fictional statement, real converter output.</p>
+<p class=mut>First 7 of 42 rows. Previous balance 325.93, charges 5,002.22, payments and credits 2,978.23, new balance 2,349.92: <b>Printed balances match</b>. Fictional statement, real converter output.</p>
 
 <h2>Steps</h2>
 <ol><li>Download the statement PDFs from your card issuer's website (Statements, or Statements &amp; Documents).</li>
 <li>Open the <a href="/bank-statement-converter/" data-goatcounter-click="toollink-bank-statement-converter-from-credit-card-statement-to-excel">converter</a> and choose the PDFs. You can pick several months at once.</li>
-<li>Read the line above the table. <b>"Reconciled to the penny"</b> means the rows add up to the new balance. If it says <b>"Does not reconcile"</b>, the marked rows are the ones to look at.</li>
+<li>Read the line above the table. <b>"Printed balances match"</b> means the rows add up to the new balance. If it says <b>"The rows don't add up"</b>, the marked rows are the ones to look at.</li>
 <li>Download <b>Excel</b>, <b>CSV</b>, <b>QuickBooks CSV</b>, <b>Xero CSV</b> or <b>OFX</b>. Purchases are negative, payments and refunds positive.</li></ol>
 <p>Importing into accounting software? See <a href="/bank-statement-to-quickbooks.html">QuickBooks Online</a>, <a href="/bank-statement-to-xero.html">Xero</a>, <a href="/bank-statement-to-wave.html">Wave</a> or <a href="/bank-statement-to-google-sheets.html">Google Sheets</a>.</p>
 

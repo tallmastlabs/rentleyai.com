@@ -1,10 +1,15 @@
 @font-face{font-family:Abril;src:url(fonts/abr.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Lilita;src:url(fonts/lil.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nun.woff2) format("woff2");font-display:swap}
+/* accented letters, fetched only when the page shows one */
+@font-face{font-family:Abril;src:url(fonts/abr2.woff2) format("woff2");font-display:swap;unicode-range:U+A1,U+AB,U+BB,U+BF-D6,U+D9-DC,U+E0-F6,U+F9-FC,U+104-107,U+118-119,U+11E-11F,U+130-131,U+141-144,U+15A-15B,U+15E-15F,U+179-17C,U+201E}
+@font-face{font-family:Lilita;src:url(fonts/lil2.woff2) format("woff2");font-display:swap;unicode-range:U+A1,U+AB,U+BB,U+BF-D6,U+D9-DC,U+E0-F6,U+F9-FC,U+104-107,U+118-119,U+11E-11F,U+130-131,U+141-144,U+15A-15B,U+15E-15F,U+179-17C,U+201E}
+@font-face{font-family:Nunito;src:url(fonts/nun2.woff2) format("woff2");font-display:swap;unicode-range:U+A1,U+AB,U+BB,U+BF-D6,U+D9-DC,U+E0-F6,U+F9-FC,U+104-107,U+118-119,U+11E-11F,U+130-131,U+141-144,U+15A-15B,U+15E-15F,U+179-17C,U+201E}
 :root{--ink:#2b1a20;--paper:#fffaf0;--red:#d7263d;--ease:cubic-bezier(.2,.9,.25,1)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0;background:#1f3a22;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+@media(orientation:portrait){#stage{background:url(first.webp) center/cover}}/* the first picture, seen until the game draws over it */
 #view{width:100%;height:100%;display:block}
 h1{position:absolute;left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 3vh);margin:0 auto;max-width:11em;padding:0 16px;font:400 clamp(30px,8.6vmin,64px)/1 Lilita,sans-serif;text-align:center;color:var(--paper);text-wrap:balance;paint-order:stroke;-webkit-text-stroke:9px var(--ink);transition:transform .35s var(--ease),opacity .25s}
 body:not([data-st=title]) h1{transform:translateY(-140%);opacity:0}
@@ -61,3 +66,9 @@ body[data-st=photo] #by{display:none}#card{padding-bottom:calc(62px + env(safe-a
 #roles input:focus-visible+span,#nm:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #nmsg{margin:0;min-height:24px;font-size:17px;color:#ffd6c9}
 #fok{background:#ffd23f}
+/* the other languages: longer words may take two lines, Japanese breaks only between phrases */
+#lang{flex:none;min-height:44px;padding:0 10px;border:0;box-shadow:none;background:none;color:inherit;font:800 13px/1 Nunito,sans-serif;text-shadow:inherit;text-decoration:underline;text-underline-offset:3px}
+html:not([lang=en]) :is(#more button,#goals li){white-space:normal;text-align:center}html:not([lang=en]) #goals{flex-wrap:wrap;justify-content:center}
+:lang(ja) :is(h1,#hint,button,legend,label,#verdict,#goal,#pop){font-weight:900}:lang(ja) :is(h1,#hint){word-break:keep-all;overflow-wrap:anywhere;line-height:1.15}:lang(ja) h1{max-width:12.5em;font-size:clamp(22px,7.4vmin,54px)}:lang(ja) #hint{font-size:clamp(17px,4.6vmin,28px)}html:not([lang=en]) #by{margin:0}
+@media (max-width:389px){html:not([lang=en]) #card{gap:6px}html:not([lang=en]) #goals{gap:4px}html:not([lang=en]) #goals li{font-size:11px;padding:6px 7px}html:not([lang=en]) #verdict{font-size:20px}html:not([lang=en]) #facts{font-size:14px}html:not([lang=en]) :is(#nextgame,#other){font-size:12px;line-height:1.2}html:not([lang=en]) #by{font-size:12px}#lang{padding:0 7px}}
+@media (orientation:landscape) and (max-height:560px){html:not([lang=en]) #card{gap:5px 24px}html:not([lang=en]) #verdict{font-size:20px}html:not([lang=en]) #facts{font-size:14px}html:not([lang=en]) #goals li{font-size:11px;padding:5px 8px}html:not([lang=en]) #shot{max-width:42vw}html:not([lang=en]) :is(#nextgame,#other){font-size:12px;line-height:1.2}}

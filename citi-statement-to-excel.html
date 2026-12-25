@@ -30,12 +30,12 @@ table{border-collapse:collapse;width:100%;font-size:.85rem;margin:8px 0}th,td{bo
 <h2>Sample output</h2>
 <p>Output for a fictional statement in a debits / credits / balance layout like Citi&#x27;s Checking Activity:</p>
 <table><thead><tr><th>Date</th><th>Description</th><th class=n>Amount</th><th class=n>Balance</th><th>Check</th></tr></thead><tbody><tr><td>2026-07-05</td><td>POS PURCHASE HARDWARE DEPOT</td><td class=n>-71.19</td><td class=n>6,369.59</td><td>&#10003; matches</td></tr><tr><td>2026-07-06</td><td>REFUND ONLINE BOOKSTORE</td><td class=n>233.99</td><td class=n>6,603.58</td><td>&#10003; matches</td></tr><tr><td>2026-07-06</td><td>POS PURCHASE CLOUD HOSTING INC</td><td class=n>-2,264.80</td><td class=n>4,338.78</td><td>&#10003; matches</td></tr><tr><td>2026-07-07</td><td>POS PURCHASE METRO TRANSIT</td><td class=n>-99.39</td><td class=n>4,239.39</td><td>&#10003; matches</td></tr><tr><td>2026-07-07</td><td>POS PURCHASE FUEL STOP 395 REF #59220542</td><td class=n>-1,907.07</td><td class=n>2,332.32</td><td>&#10003; matches</td></tr><tr><td>2026-07-08</td><td>POS PURCHASE HARDWARE DEPOT</td><td class=n>-49.39</td><td class=n>2,282.93</td><td>&#10003; matches</td></tr></tbody></table>
-<p class=mut>First 6 of 27 rows. Opening 6,440.78 + credits 11,117.71 &minus; debits 17,833.57 = closing -275.08: <b>Reconciled to the penny</b>. Fictional statement, real converter output.</p>
+<p class=mut>First 6 of 27 rows. Opening 6,440.78 + credits 11,117.71 &minus; debits 17,833.57 = closing -275.08: <b>Printed balances match</b>. Fictional statement, real converter output.</p>
 
 <h2>Steps</h2>
 <ol><li>Download the statement PDFs from Citi online banking (Statements &amp; Documents, or similar).</li>
 <li>Open the <a href="/bank-statement-converter/" data-goatcounter-click="toollink-bank-statement-converter-from-citi-statement-to-excel">converter</a> and drop the PDFs in. Several at once is fine.</li>
-<li>Read the line above the table. <b>"Reconciled to the penny"</b> means opening balance plus every transaction equals the closing balance. If it says <b>"Does not reconcile"</b>, the red rows are the ones to look at.</li>
+<li>Read the line above the table. <b>"Printed balances match"</b> means opening balance plus every transaction equals the closing balance. If it says <b>"The rows don't add up"</b>, the red rows are the ones to look at.</li>
 <li>Download <b>Excel</b>, <b>CSV</b>, <b>QuickBooks CSV</b>, <b>Xero CSV</b> or <b>OFX</b>. Money out is negative in every format.</li></ol>
 <p>Importing into accounting software? See <a href="/bank-statement-to-quickbooks.html">QuickBooks Online</a> or <a href="/bank-statement-to-xero.html">Xero</a> for the import steps and how to avoid duplicate lines.</p>
 

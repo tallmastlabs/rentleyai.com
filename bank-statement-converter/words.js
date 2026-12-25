@@ -27,3 +27,27 @@ export async function pageWords(page) {
 export function textChars(words) {
   return words.reduce((n, w) => n + w.t.length, 0);
 }
+
+// Where pictures stand on a page: [x0, y0, x1, y1] in the same points. Rows can hide inside them, and no text shows it.
+// 82 to 92 are pdf.js's painting codes for pictures; a part's own drawing list carries its own place.
+export async function pagePictures(page) {
+  if (!page.getOperatorList) return [];
+  const vp = page.getViewport({ scale: 1 }), { fnArray, argsArray } = await page.getOperatorList(), out = [];
+  const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  let m = [1, 0, 0, 1, 0, 0];
+  const kept = [];
+  fnArray.forEach((fn, i) => {
+    const a = argsArray[i];
+    if (fn === 10) kept.push(m); // save
+    else if (fn === 11) m = kept.pop() || m; // restore
+    else if (fn === 12) m = mul(m, a); // transform
+    else if (fn === 74) { kept.push(m); if (a && a[0]) m = mul(m, a[0]); } // a form begins
+    else if (fn === 75) m = kept.pop() || m;
+    else if (fn >= 82 && fn <= 90) {
+      const at = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => vp.convertToViewportPoint(m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]));
+      const xs = at.map((q) => q[0]), ys = at.map((q) => q[1]);
+      out.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+    }
+  });
+  return out;
+}

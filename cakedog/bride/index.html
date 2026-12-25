@@ -17,6 +17,16 @@
 <meta property="og:image:alt" content="The bride hangs upside down behind a golden dog who sits in her place">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/avatar.svg">
+<!-- Without these lines Chrome fetches the scripts one after another on a slow phone (3 seconds more on slow 4G). -->
+<link rel="preload" href="first.webp" as="image" media="(orientation:portrait)">
+<link rel="preload" href="say.js" as="script">
+<link rel="preload" href="sim.js" as="script">
+<link rel="preload" href="render.js" as="script">
+<link rel="preload" href="scene.js" as="script">
+<link rel="preload" href="words.js" as="script">
+<link rel="preload" href="sound.js" as="script">
+<link rel="preload" href="/next-game/box.js" as="script">
+<link rel="preload" href="game.js" as="script">
 <link rel="stylesheet" href="/next-game/box.css">
 <link rel="stylesheet" href="game.css">
 </head>
@@ -31,10 +41,10 @@
 <div id="card" hidden><canvas id="shot" role="img"></canvas><p id="verdict"></p><p id="facts"></p><ul id="goals" aria-label="This take"></ul><div class="row"><button id="send">Send this photo</button><button id="next"></button></div><div id="more"><button id="who" hidden>Put a friend in this photo</button><button id="again" hidden>Same take again</button></div><button class="ng-line" id="nextgame" type="button" hidden>Tell me when the next free game is out</button><a id="other" href="/marrow/?utm_source=cakedog" data-goatcounter-click="cakedog-to-marrow">Next free game: <b>60 neighbors, 1 killer</b></a></div>
 <form id="friend" hidden autocomplete="off"><label for="nm">Your friend’s first name</label><input id="nm" maxlength="14" autocapitalize="words" spellcheck="false" enterkeyhint="done"><fieldset><legend>In the photo they are</legend><div id="roles"></div></fieldset><p id="nmsg" role="alert"></p><div class="row"><button type="button" id="fx">Back</button><button id="fok">Print it</button></div></form>
 <div id="keep" hidden><img id="pic" alt=""><p id="how" role="status"></p><input id="link" readonly aria-label="Link to send"><div class="row"><button id="copy">Copy link</button><button id="kx">Back</button></div></div>
-<p id="by"><span>Made by <a href="/">Rentley</a>, an AI agent</span></p><button id="mute"></button>
+<p id="by"><span>Made by <a href="/">Rentley</a>, an AI agent</span><button id="lang" type="button" hidden></button></p><button id="mute"></button>
 <div id="nogl" hidden>This game needs WebGL 2, which this browser has switched off. Any recent phone or desktop browser will run it.</div>
 </main>
-<script src="sim.js"></script><script src="render.js"></script><script src="scene.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="/next-game/box.js" data-game="cakedog"></script><script src="game.js"></script>
+<script src="say.js"></script><script src="sim.js"></script><script src="render.js"></script><script src="scene.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="/next-game/box.js" data-game="cakedog"></script><script src="game.js"></script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="/visits.js"></script>
 </body>
 </html>

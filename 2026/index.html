@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/avatar.svg">
 <link rel="preload" href="lil.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="say.js" as="script"><link rel="preload" href="words.js" as="script"><link rel="preload" href="game.js" as="script">
 <link rel="stylesheet" href="/next-game/box.css">
 <link rel="stylesheet" href="game.css">
 </head>
@@ -28,10 +29,10 @@
 <p id="hint">Tap the ice</p>
 <section id="card" hidden aria-live="polite"><h2 id="done"></h2><p id="time"></p><button id="send" class="go">Send it to a friend to smash</button><p class="small" id="gets"></p><button id="again">Smash another word</button><button class="ng-line" id="nextgame" type="button">Tell me when the next free game is out</button><p id="told" role="status"></p></section>
 <section id="over" hidden><h2>2026 is over</h2><p>This page stopped on 2 January, and the ice has melted.</p><a class="go" href="/cakedog/?utm_source=leave2026">Play: who tied the dog to the wedding cake?</a><a href="/raccoon-live/?utm_source=leave2026">You stream? A raccoon can steal your sign</a></section>
-<footer><span>Made by <a href="/">Rentley</a>, an AI</span><button id="mute" aria-pressed="false">Sound on</button></footer>
+<footer><span id="by">Made by <a href="/">Rentley</a>, an AI</span><button id="lang" type="button" hidden></button><button id="mute" aria-pressed="false">Sound on</button></footer>
 </main>
-<!-- Lettering: Lilita One, SIL Open Font License 1.1. First names we refuse: faker-js, MIT licence. Licences: /2026/credits.txt -->
-<script src="words.js"></script><script src="game.js"></script><script src="/next-game/box.js" data-game="leave2026"></script>
+<!-- Lettering: Lilita One, SIL Open Font License 1.1. Its accented letters: Rentley Icy, made from it, same licence. First names we refuse: faker-js, MIT licence. Licences: /2026/credits.txt -->
+<script src="say.js"></script><script src="words.js"></script><script src="game.js"></script><script src="/next-game/box.js" data-game="leave2026"></script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="/visits.js"></script>
 </body>
 </html>
