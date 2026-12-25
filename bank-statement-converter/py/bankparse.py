@@ -1594,6 +1594,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
             text = ' '.join(w.t for w in l)
             if cols and l:
                 right_edge = max(c[2] for c in cols)
+                if max(cols, key=lambda c: c[1])[0] in ('desc', 'ref'):
+                    right_edge = next((b.x0 - 46 for a, b in zip(l, l[1:]) if b.x0 > right_edge + 45 and b.x0 - a.x1 > 3 * (b.y1 - b.y0)), 1e9)      # the words are printed last: they run on past their heading
                 if any(w.x0 > right_edge + 45 for w in l) and any(w.x1 <= right_edge + 45 for w in l) \
                         and not (re.match(r'\s*(opening|beginning|previous|closing|ending|new)\s+balance\W*[-$£€\d(]', text, re.I)):
                     # notes printed right of the table are not part of the row
@@ -2000,6 +2002,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
         asked = kind == 'card' if kind else _likelier_card(txs, *title_lines)
     unsure = ask and not kind
     is_card = asked if ask else is_card or asked is True
+    if is_card and not has_bal_col:         # 'Previous Balance 3,112.81 Dr' on a card is what is owed
+        opening = abs(opening) if marks.get('open') == 'DR' and opening is not None else opening
+        closing = abs(closing) if marks.get('close') == 'DR' and closing is not None else closing
     # '+45.10' under a card's purchases: what is owed goes up by it, and the printed balances say so
     plus_out = is_card and None not in (opening, closing) and min(opening, closing) >= 0 and 'CR' not in (marks.get('open'), marks.get('close')) \
         and not any(t['_mark'] == '+' and (_CARD_CREDIT.search(t['description']) or _PLAIN_PAY.match(t['description']) or _PAYS_CARD.search(t['description'])) for t in txs) and abs(opening + sum((-1 if t['_mark'] in ('-', 'CR') else 1) * (t['_amt'] or 0) for t in txs) - closing) < 0.006
@@ -3475,11 +3480,12 @@ def _balances_by_sum(pages):
     tail = [c for c in tail if _ROLE_BALANCE.search(t := ' '.join(w.t for w in c[0])) and not _ROLE_NEITHER.search(t) and not _ROLE_FIRST.search(t)][:1]
     if tail and not any(_ROLE_LAST.search(t := ' '.join(w.t for w in c[0])) and not _ROLE_FIRST.search(t) and _ROLE_BALANCE.search(t) and not _ROLE_NEITHER.search(t) for c in cells):
         cells += tail       # the closing balance is printed under the last entry
-    top = [(k, ' '.join(w.t for w in own) + ' ', v) for k, (own, _, v) in enumerate(cells) if len(' '.join(w.t for w in own)) < 60]
+    top = [(k, re.sub(r'\b(?<!minimum )(?<!min )(balance now|now|total (?:payment|amount|balance)|new (?:payment|amount|balance)) due\b', 'new balance', re.sub(r'^[-–—+=]\s*', '', ' '.join(w.t for w in own)), flags=re.I) + ' ', v)
+           for k, (own, _, v) in enumerate(cells) if len(' '.join(w.t for w in own)) < 60]        # '= Total Payment Due'
     dated = [k for k, a, _ in top if _BALANCE_ON.fullmatch(a.strip())]
     if len(dated) == 2 and cells[dated[0]][0] != cells[dated[1]][0]:        # 'Balance on 1 May 2025' and 'Balance on 31 May 2025': the first is the earlier one when it is printed first
         top = [(k, 'opening balance ' if k == dated[0] else 'closing balance ' if k == dated[1] else a, v) for k, a, v in top]
-    known = [len(_ROLE_KNOWN.findall(a)) if k not in dated else 0 for k, a, _ in top]
+    known = [len(_ROLE_KNOWN.findall(' '.join(w.t for w in cells[k][0]))) if k not in dated else 0 for k, _, _ in top]
     if len(top) < 2 or sum(known) > 1:
         return []
     got = [[_cents(m) for m in re.finditer(_ONE_MONEY, texts[k], re.I)] for k in rows]
@@ -3579,7 +3585,7 @@ def _column_names(l, t, legend=False):
     """The names of a table's columns that say the same as a known one: 'Payments out', 'Value', or whatever stands where the description goes. -> [(words, name)]"""
     parts = []
     for p in _parted(l):        # 'Paid in Running balance', too close together to be told apart by the gap
-        say = lambda q: ' '.join(w.t for w in q).strip(' :')
+        say = lambda q: re.sub(r'(?<=\w)\s+[-–—]\s+(?=\w)', ' ', ' '.join(w.t for w in q)).strip(' :')        # 'Payments - out'
         cut = next((k for k in range(1, len(p)) if _MONEYCOL.fullmatch(say(p[:k])) and _MONEYCOL.fullmatch(say(p[k:]))), 0) if not _MONEYCOL.fullmatch(say(p)) else 0
         parts += [(q, say(q)) for q in ((p[:cut], p[cut:]) if cut else (p,))]
     if len(parts) < 3 or re.search(r'\d', t) or not re.match(r'(?:(?:trans(?:action)?|post(?:ing|ed)?|value|booking|entry)\.?\s*)?date\b|posted$', parts[0][1], re.I):
@@ -3643,6 +3649,13 @@ def _plain_labels(pages):
                 w = l[own[0]]
                 out[id(w)] = [type(w)(w.x0, w.y0, l[own[-1]].x1, w.y1, new)]
                 out.update((id(l[k]), []) for k in own[1:])
+        if (f_ := re.search(r'\b(?:balance\s+(?:brought\s+)?forward|brought\s+forward|balance\s+b/f|(?:opening|starting|beginning|previous)\s+balance)(?!\w)', t, re.I)) and re.fullmatch(r'\W*(?:' + _ONE_MONEY + r')\W*', t[f_.end():], re.I) and (not t[:f_.start()].strip() or _ROW_DATE.match(t) and len(l) <= 7 and not re.search(r'[^\W\d_]{4}', t[:f_.start()])):
+            if re.match(r'balance\s+forward', f_[0], re.I):
+                put(*f_.span(), 'Balance brought forward')      # it says what the account held, however the line is printed
+            page = next(ls for ls in pages if any(x is l for x in ls)); k = next(k for k, x in enumerate(page) if x is l) + 1; own = l[:next(k for k, (_, y) in enumerate(at) if y > f_.start())]
+            nxt = page[k] if k < len(page) else []
+            if own and len(nxt) > 1 and not any(id(w) in out for w in nxt) and nxt[0].x0 > own[-1].x1 + 5 and not _ROW_DATE.match(u := ' '.join(w.t for w in nxt)) and re.search(_ONE_MONEY + r'\W*$', u, re.I):
+                out[id(nxt[0])] = [type(w)(w.x0, nxt[0].y0, w.x1, nxt[0].y1, w.t) for w in own] + [nxt[0]]        # the day is printed once: the entry under it is of the same day
         if not re.search(r'\d', t):
             for rx, new in _ALONE:
                 if rx.fullmatch(t):

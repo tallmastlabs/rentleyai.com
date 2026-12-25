@@ -412,11 +412,12 @@ def _balances_by_sum(pages):
     tail = [c for c in tail if _ROLE_BALANCE.search(t := ' '.join(w.t for w in c[0])) and not _ROLE_NEITHER.search(t) and not _ROLE_FIRST.search(t)][:1]
     if tail and not any(_ROLE_LAST.search(t := ' '.join(w.t for w in c[0])) and not _ROLE_FIRST.search(t) and _ROLE_BALANCE.search(t) and not _ROLE_NEITHER.search(t) for c in cells):
         cells += tail       # the closing balance is printed under the last entry
-    top = [(k, ' '.join(w.t for w in own) + ' ', v) for k, (own, _, v) in enumerate(cells) if len(' '.join(w.t for w in own)) < 60]
+    top = [(k, re.sub(r'\b(?<!minimum )(?<!min )(balance now|now|total (?:payment|amount|balance)|new (?:payment|amount|balance)) due\b', 'new balance', re.sub(r'^[-–—+=]\s*', '', ' '.join(w.t for w in own)), flags=re.I) + ' ', v)
+           for k, (own, _, v) in enumerate(cells) if len(' '.join(w.t for w in own)) < 60]        # '= Total Payment Due'
     dated = [k for k, a, _ in top if _BALANCE_ON.fullmatch(a.strip())]
     if len(dated) == 2 and cells[dated[0]][0] != cells[dated[1]][0]:        # 'Balance on 1 May 2025' and 'Balance on 31 May 2025': the first is the earlier one when it is printed first
         top = [(k, 'opening balance ' if k == dated[0] else 'closing balance ' if k == dated[1] else a, v) for k, a, v in top]
-    known = [len(_ROLE_KNOWN.findall(a)) if k not in dated else 0 for k, a, _ in top]
+    known = [len(_ROLE_KNOWN.findall(' '.join(w.t for w in cells[k][0]))) if k not in dated else 0 for k, _, _ in top]
     if len(top) < 2 or sum(known) > 1:
         return []
     got = [[_cents(m) for m in re.finditer(_ONE_MONEY, texts[k], re.I)] for k in rows]
@@ -516,7 +517,7 @@ def _column_names(l, t, legend=False):
     """The names of a table's columns that say the same as a known one: 'Payments out', 'Value', or whatever stands where the description goes. -> [(words, name)]"""
     parts = []
     for p in _parted(l):        # 'Paid in Running balance', too close together to be told apart by the gap
-        say = lambda q: ' '.join(w.t for w in q).strip(' :')
+        say = lambda q: re.sub(r'(?<=\w)\s+[-–—]\s+(?=\w)', ' ', ' '.join(w.t for w in q)).strip(' :')        # 'Payments - out'
         cut = next((k for k in range(1, len(p)) if _MONEYCOL.fullmatch(say(p[:k])) and _MONEYCOL.fullmatch(say(p[k:]))), 0) if not _MONEYCOL.fullmatch(say(p)) else 0
         parts += [(q, say(q)) for q in ((p[:cut], p[cut:]) if cut else (p,))]
     if len(parts) < 3 or re.search(r'\d', t) or not re.match(r'(?:(?:trans(?:action)?|post(?:ing|ed)?|value|booking|entry)\.?\s*)?date\b|posted$', parts[0][1], re.I):
@@ -580,6 +581,13 @@ def _plain_labels(pages):
                 w = l[own[0]]
                 out[id(w)] = [type(w)(w.x0, w.y0, l[own[-1]].x1, w.y1, new)]
                 out.update((id(l[k]), []) for k in own[1:])
+        if (f_ := re.search(r'\b(?:balance\s+(?:brought\s+)?forward|brought\s+forward|balance\s+b/f|(?:opening|starting|beginning|previous)\s+balance)(?!\w)', t, re.I)) and re.fullmatch(r'\W*(?:' + _ONE_MONEY + r')\W*', t[f_.end():], re.I) and (not t[:f_.start()].strip() or _ROW_DATE.match(t) and len(l) <= 7 and not re.search(r'[^\W\d_]{4}', t[:f_.start()])):
+            if re.match(r'balance\s+forward', f_[0], re.I):
+                put(*f_.span(), 'Balance brought forward')      # it says what the account held, however the line is printed
+            page = next(ls for ls in pages if any(x is l for x in ls)); k = next(k for k, x in enumerate(page) if x is l) + 1; own = l[:next(k for k, (_, y) in enumerate(at) if y > f_.start())]
+            nxt = page[k] if k < len(page) else []
+            if own and len(nxt) > 1 and not any(id(w) in out for w in nxt) and nxt[0].x0 > own[-1].x1 + 5 and not _ROW_DATE.match(u := ' '.join(w.t for w in nxt)) and re.search(_ONE_MONEY + r'\W*$', u, re.I):
+                out[id(nxt[0])] = [type(w)(w.x0, nxt[0].y0, w.x1, nxt[0].y1, w.t) for w in own] + [nxt[0]]        # the day is printed once: the entry under it is of the same day
         if not re.search(r'\d', t):
             for rx, new in _ALONE:
                 if rx.fullmatch(t):
@@ -1375,7 +1383,7 @@ class _Look:
                 # '04' above 'June', or '04 Jun' above '2025': a date over two lines
                 x, ls = min(col[tok.page], key=lambda x: abs(ws[0].x0 - x)), self.lines[tok.page]
                 part = lambda w: re.fullmatch(r'(\d{1,2}(st|nd|rd|th)?|%s|20\d\d)[a-z]{0,6}[./,-]?' % '|'.join(sorted(_MONTHS, key=len, reverse=True)), w.t, re.I) and abs(w.x0 - x) < 6
-                bits = [k for k in range(max(0, tok.line - 2), min(len(ls), tok.line + 2)) if k <= tok.line and part(ls[k]['w'][0]) and not (self.dates[tok.page][k] and self.dates[tok.page][k][0][0] == 0) or k > tok.line and len(ls[k]['w']) == 1 and part(ls[k]['w'][0])]
+                bits = [k for k in range(max(0, tok.line - 2), min(len(ls), tok.line + 2)) if k <= tok.line and part(ls[k]['w'][0]) and not re.fullmatch(r'[^\W\d_]+ [^\W\d_]{3,}( .*)?', ' '.join(w.t for w in ls[k]['w'] if w.x0 < ls[k]['w'][0].x1 + 40)) and not (self.dates[tok.page][k] and self.dates[tok.page][k][0][0] == 0) or k > tok.line and len(ls[k]['w']) == 1 and part(ls[k]['w'][0])]
                 if bits:
                     self.doubt('date', 'The date beside this row stands on two lines and could not be read.', [i], tx[i]['page']); continue
             if col[tok.page] and not (ds and ds[0][0] <= 1) and min(abs(ws[0].x0 - x) for x in col[tok.page]) < 12 and _LIKE_DATE.match(' '.join(w.t for w in ws[:min(4, tok.n)]) + ' '):
@@ -2299,6 +2307,7 @@ class _Look:
                     alike[col.get(i, ''), t.mark, sec.get(i, '')].append(i)
             words = {i: self._word(i) for i in rows}
             single = self._one_way(rows, p, alike)
+            self._against(rows, col, sec, why, sign)
             said_cr = any(_BAL.search(l['t']) and re.search(r'\d[.,]\d\d\s?CR\b', l['t']) for ls in self.lines for l in ls)      # 'Previous Balance 20.00CR' on a card is the holder's
             if card and p['ok'] and not answered and self._owed_minus(rows, acc, words, sign, why):
                 continue        # what is owed carries a minus, and so does every purchase: the sums leave no other choice
@@ -2372,6 +2381,23 @@ class _Look:
             col_left = any(r[0] == 'left' for _, _, roles in self.heads for r in roles)      # then a heading above the rows is not enough
             if left and not any(why[i] == 1 and (not col_left or col.get(i) in ('in', 'out') or self.spot[i].mark in ('CR', 'DR')) for i in rows) and not pro:
                 self.doubt('way', 'The printed balance may be the credit that is left, not what is owed. Then money in and money out would be the other way round.', [], None, all=True, account=acc)
+
+    def _against(self, rows, col, sec, why, sign):
+        """The balances turned a row round: its own column or sign says the other way. When a row above it is missing and was exactly twice as much the other way, the balances fit like that too,
+        so they don't settle it: both have to agree."""
+        odd = {i for i in rows if why[i] == -1}
+        groups = collections.defaultdict(list)
+        for i in rows:
+            if i in self.spot:
+                groups[col.get(i, ''), self.spot[i].mark or '', sec.get(i, '')].append(i)
+        ways = {k: sum(sign[i] for i in g) for k, g in groups.items()}
+        for k, g in groups.items():
+            few = [i for i in g if sign[i] * ways[k] < 0] if ways[k] else g if len(g) > 1 else []
+            pure = [len(groups[j]) for j in groups if j[0] == k[0] and j[1] != k[1] and abs(ways[j]) == len(groups[j])]
+            if few and (pure and (len(few) * 4 <= len(g) or max(pure) > 1) or len(few) * 4 <= len(g) and (k[0] in ('in', 'out') or k[1])):
+                odd |= set(few)
+        for i in sorted(odd):
+            self.doubt('way', 'Its column or sign on the page says money %s, and the balances around it say money %s. A row near it may be missing.' % (('out', 'in') if sign[i] > 0 else ('in', 'out')), [i], self.tx[i]['page'])
 
     def _first(self, rows, p, col, why, words, sign):
         """No balance is printed before the first rows, so theirs prove nothing about which way they went: it has to show on the page."""
