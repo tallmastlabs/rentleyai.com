@@ -26,7 +26,7 @@
 
   const $ = (id) => document.getElementById(id);
   const ev = (n) => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: n, event: true }); } catch (e) { /* ignore */ } };
-  const money = (x) => (x < 0 ? '-' : '') + '$' + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (x) => (x < 0 ? '-' : '') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   let state = 'unknown', busy = false, last = null;
 
   async function check() {
@@ -36,7 +36,7 @@
 
   async function run() {
     if (busy) return;
-    const results = (window.rentleyBankResults || []).filter((x) => x.r && x.r.transactions && x.r.transactions.length);
+    const from = window.rentleyBankResults, results = (from || []).filter((x) => x.r && x.r.transactions && x.r.transactions.length);
     if (!results.length) return;
     busy = true; $('ai-btn').disabled = true; ev('bsc-ai-categories');
     const note = $('ai-note'); const t0 = performance.now();
@@ -67,17 +67,19 @@
         });
       }
       session.destroy && session.destroy();
+      if (from !== window.rentleyBankResults) { busy = false; $('ai-btn').disabled = false; note.textContent = 'The rows changed in the meantime: start again.'; return; }
       // Totals by category (out is negative, in is positive)
-      const tot = new Map();
+      const tot = new Map(), curs = new Set(list.flatMap((g) => g.txs.map((x) => x.t.currency || '')));
       const rows = [];
       for (const g of list) for (const { file, t, i } of g.txs) {
         const amt = (t.credit || 0) - (t.debit || 0);
-        const c = tot.get(g.category) || { out: 0, in: 0, n: 0 };
+        const name = curs.size > 1 ? `${g.category} (${t.currency || 'no currency'})` : g.category;      // dollars and euros are never added up
+        const c = tot.get(name) || { out: 0, in: 0, n: 0 };
         if (amt < 0) c.out += -amt; else c.in += amt; c.n++;
-        tot.set(g.category, c);
-        rows.push([i, file, t.date, t.description, amt.toFixed(2), g.category]);
+        tot.set(name, c);
+        rows.push([i, file, t.date, t.description, amt.toFixed(2), t.currency || '', g.category]);
       }
-      last = rows.sort((a, b) => a[0] - b[0]).map((r) => r.slice(1));
+      last = rows.sort((a, b) => a[0] - b[0]).map((r) => r.slice(1)); last.from = from;
       const sorted = [...tot.entries()].sort((a, b) => (b[1].out - a[1].out) || (b[1].in - a[1].in));
       const out = $('ai-out');
       out.innerHTML = '<div class="wrap" style="margin-top:10px"><table><tr><th>Category</th><th class="n">Transactions</th><th class="n">Money out</th><th class="n">Money in</th></tr>' +
@@ -85,7 +87,8 @@
         '</table></div><p style="margin:8px 0 0"><button class="btn alt" id="ai-dl">Download CSV with categories</button></p>';
       out.hidden = false;
       $('ai-dl').addEventListener('click', download);
-      note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s, on this computer. These are suggestions from a small AI model: check them before you file taxes or books with them.`;
+      const wait = results.reduce((k, x) => k + (x.pending || 0), 0);
+      note.textContent = `${wait ? `${wait} pending row${wait > 1 ? 's are' : ' is'} left out. ` : ''}Done in ${((performance.now() - t0) / 1000).toFixed(1)} s, on this computer. These are suggestions from a small AI model: check them before you file taxes or books with them.`;
     } catch (e) {
       note.textContent = 'Chrome could not run its on-device AI here (' + ((e && e.message) || e) + ').';
       ev('bsc-ai-error');
@@ -94,8 +97,8 @@
   }
 
   function download() {
-    if (!last) return;
-    const csv = 'File,Date,Description,Amount,Category\n' + last.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
+    if (!last || last.from !== window.rentleyBankResults) return;
+    const csv = 'File,Date,Description,Amount,Currency,Category\n' + last.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = 'statement-categories.csv'; a.click();
@@ -105,8 +108,9 @@
 
   window.rentleyAfterBank = async function () {
     $('ai-out').hidden = true; last = null;
+    if (!(window.rentleyBankResults || []).some((x) => x.r.transactions.length)) { $('ai').hidden = true; return; }
     const s = state === 'unknown' ? await check() : state;
-    if (s === 'unavailable') return;
+    if (s === 'unavailable' || !(window.rentleyBankResults || []).some((x) => x.r.transactions.length)) return;
     $('ai').hidden = false;
     $('ai-note').textContent = s === 'available'
       ? 'Uses the AI model built into Chrome. Your transactions stay on this computer.'

@@ -52,7 +52,7 @@ _DAY1 = re.compile(r'(tran(s(action)?)?\.?|purchase|sale|activity)\s*(date|dt\.?
 _ACCOUNT = re.compile(r'^\W*(?:\w+\W+){0,3}(checking|savings|current|money\s+market|deposit)\s+(account|summary|statement)\b', re.I)
 _LEFT = re.compile(r'\b(available|avail|remaining|left|unused)\b', re.I)
 _PERIOD = re.compile(r'\b(period|statement|from|between|through|thru|to|ending|closing|activity|beginning|opening|date|as\s+of|zeitraum|du|vom)\b|[-–]', re.I)
-_COPY = re.compile(r'\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownloaded\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b', re.I)
+_COPY = re.compile(r'\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownload(ed)?\b|\brates?\s+(as\s+of|effective|on)\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b', re.I)
 # 'Pine Street Store Card', 'Visa Platinum' as a title; not 'Debit Card Purchases' or 'Card number'
 _CARDTITLE = re.compile(r'^\W*(?!.*\b(?:debit|atm|check|bank|purchases?|payments?|transactions?|activity|fees?|withdrawals?|deposits?)\b)(?:[^\W\d_][\w&.\'-]*\s+){0,4}?(?:card|visa|master\s?card|american\s+express|amex)\b', re.I)
 _OPENS = re.compile(r'\b(opening|previous|beginning|starting|prior|last)\s+(statement\s+)?balance\b|\b(brought|balance)\s+forward\b', re.I)
@@ -75,6 +75,13 @@ _HOLDEND = re.compile(r'\b%s\W*$' % _ONHOLD, re.I)
 _NOTYET = re.compile(r'\b(?:pending|unposted|not\s+yet\s+(?:posted|cleared|settled|booked)|unsettled|uncleared|pre-?\s?auth(?:ori[sz](?:ed|ation))?|awaiting(?:\s+\w+)?)\W*$', re.I)
 # 'PENDING DEBIT CARD PURCHASE', 'ON HOLD - FERN HOTEL', 'DECLINED - FERN HOTEL': the row begins with what it is waiting for. 'DECLINED TRANSACTION FEE' was booked
 _HOLDHEAD = re.compile(r'^\W*(?:(?:pending|unposted|not\s+(?:yet\s+)?(?:posted|cleared|settled|booked)|unsettled|uncleared|on[- ]hold|awaiting|pre-?\s?auth(?:ori[sz](?:ed|ation))?|(?:temp(?:orary)?|card|auth(?:ori[sz]ation)?)\s+hold|declined|cancell?ed|void(?:ed)?|rejected|memo[- ]?post(?:ed)?)\b|(?:hold|held|authori[sz](?:ed|ation)|auth|processing|scheduled|failed|refused|reserved|in\s+progress)\s*(?:[-–—:/|]|\)))(?!.*\b(?:fees?|charges?|releas\w*)\W*$)', re.I)
+# anywhere in the text: 'POS PURCHASE PENDING RED CAFE', 'CARD AUTHORIZATION ONLY RED CAFE'
+_HOLDANY = re.compile(r'\b(?:pending|unposted|not\s+(?:yet\s+)?(?:posted|cleared|settled|booked)|pre-?\s?auth(?:ori[sz](?:ed|ation))?|auth(?:ori[sz](?:ed|ation))?\s+only|declined|on\s+hold|temp(?:orary)?\s+(?:hold|authori[sz]ation)|awaiting\s+(?:settlement|posting|clearance))\b(?!.*\b(?:fees?|charges?|releas\w*)\W*$)', re.I)
+# 'PREAUTHORIZED ACH DEBIT', 'PRE-AUTHORIZED PAYMENT': the usual name of a direct debit that is booked
+_DIRECT = re.compile(r'\bpre-?\s?authori[sz]ed\s+(?=(?:ach|eft|debits?|credits?|payments?|pmt|pymt|deposits?|transfers?|withdrawals?|wd|bills?|contributions?|cheques?|checks?)\b)', re.I)
+# where the page itself says that its balance includes pending items, a weaker word is enough
+_INCLUDES = re.compile(r'\binclud\w*\b.*\b(?:pending|unposted|uncleared|authori[sz]ations?|not\s+(?:yet\s+)?(?:posted|cleared|settled))\b', re.I)
+_WEAK = re.compile(r'\b(?:auth(?:ori[sz](?:ed|ation))?|preauthori[sz]ed|pre-authori[sz]ed|provisional|tentative|revers(?:ed|al)|void(?:ed)?|cancell?ed|processing|in\s+(?:process|progress)|scheduled|hold|held|memo|rejected|refused|returned|blocked|reserved|upcoming)\b(?!.*\b(?:fees?|charges?|releas\w*)\W*$)', re.I)
 _STATED = re.compile(r'^\W*%s\W*$' % _STATE, re.I)
 _ENDSTATE = re.compile(r'(?:^\W*%s\b|\b%s\W*$)' % (_STATE, _STATE), re.I)
 _ISDONE, _ISOPEN = re.compile(r'^\W*(is\s+)?(posted|cleared|settled|booked|completed?|processed)\W*$', re.I), re.compile(r'^\W*(is\s+)?(pending|on\s+hold|held|hold|unposted|uncleared)\W*$', re.I)
@@ -646,6 +653,10 @@ class _Look:
                 if not l['w']:
                     continue
                 ds = [d for d in self.dates[pi][li] if d[3]]
+                both = self.dates[pi][li]
+                if len(both) == 2 and not both[0][3] and both[1][3] and not self.at[pi, li] and all(re.fullmatch(r'[-–—]|to|through|thru|until', w.t, re.I) for w in l['w'][both[0][0] + both[0][1]:both[1][0]]):
+                    # 'December 01 - December 31, 2024': the year stands once
+                    ds = [(*both[0][:3], both[1][3] - any((ma, da) > (mb, db) for da, ma in both[0][2][:1] for db, mb in both[1][2][:1]), *both[0][4:]), both[1]]
                 if len(ds) == 2 and (not self.at[pi, li] or re.search(r'\bperiod\b', l['t'], re.I)):
                     got = []
                     for da, ma in ds[0][2]:
@@ -1482,6 +1493,7 @@ class _Look:
                 out[mark] = next((x for x in said if waits(x)), said[0])
             return out
         legend = {pi: notes_of(pi) for pi in {pi for pi, _ in own}}
+        noted = any(_INCLUDES.search(l['t']) and not re.search(r'\b(not|exclud\w*|without)\b.*\binclud|\binclud\w*\s+(?:no|neither)\b', l['t'], re.I) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in own)
         for (pi, li), i in own.items():
             ws, t, notes = self.lines[pi][li]['w'], self.spot[i], legend[pi]
             free = [k for k in range(len(ws)) if not any(d[0] <= k < d[0] + d[1] for d in self.dates[pi][li]) and not any(k == u.n for u in self.at[pi, li])]
@@ -1520,7 +1532,8 @@ class _Look:
                         ask.add(i)
             if _ENDSTATE.search(text):
                 groups['state'].add(i)
-            if _HOLDS.search(text) or _NOTYET.search(text) or _HOLDHEAD.match(text) or _HOLDEND.search(text) and self._left_balance([i]):
+            text = _DIRECT.sub('', text) if not noted else text
+            if noted and _WEAK.search(text) or _HOLDS.search(text) or _NOTYET.search(text) or _HOLDANY.search(text) or _HOLDHEAD.match(text) or _HOLDEND.search(text) and self._left_balance([i]):
                 ask.add(i)
             # a line of its own under the row
             for k in range(li + 1, min(li + 4, len(self.lines[pi]))):
@@ -1774,6 +1787,9 @@ class _Look:
         m = re.match(r'\W*(?:[^\W\d_]+\s+){0,2}?(US|U\.S\.|American|Canadian|Australian|New\s+Zealand|Singapore|Hong\s+Kong)\s+dollars?\s+(?:[^\W\d_]+\s+){0,3}(?:%s)\b(?!.*\b(payment|transfer|fee|charge|purchase)\b)' % _ACCWORD, text, re.I) if title else None
         if m:
             return {{'us': 'USD', 'american': 'USD', 'canadian': 'CAD', 'australian': 'AUD', 'newzealand': 'NZD', 'singapore': 'SGD', 'hongkong': 'HKD'}[re.sub(r'\W', '', m[1]).lower()]}
+        m = re.search(r'(?<![\w/.,])[\dXx*•]{5,}(?:[ -]?[\dXx*•]{2,})*(?:\s*[/(–-]\s*|\s+)([A-Z]{3})\)?(?=\s|$|/)', text) if title else None
+        if m and m[1] in _ISO:
+            return {m[1]}
         main = 'USD|EUR|GBP|INR|CAD|AUD|NZD|CHF|SGD|ZAR|HKD'
         m = re.search(r'\b(?:%s|currency)\b.*?\b(%s)\b' % (_ACCWORD, main), text, re.I)
         if m:

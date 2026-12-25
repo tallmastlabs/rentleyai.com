@@ -437,6 +437,7 @@ Date          Description                            Amount
 02/03/2026    OWL INN                                 -30.00
 Closing Balance 950.00
 '''
+CASES['loan instalment, no period'] = CASES['loan instalment'].replace('Statement period 1 March 2026 - 31 March 2026\n', '')
 CASES['year first'] = '''
 Everyday Checking Account
 Currency: USD
@@ -542,7 +543,7 @@ WANT |= {'plus under Credit / Debit': SIGNED, 'CR and DR under Credit / Debit': 
          'linked card': CAFE, 'linked account': CAFE, 'card above': CAFE, 'shares with balances': 'USD', 'shares on two pages': 'USD', 'shares, only their numbers differ': 'type', 'empty0': 'USD', 'empty1': 'USD', 'three waiting': 'row', 'newest beside a month in words': 'order'}
 OLD = ['2026-01-14 ALDER CAFE -20.0', '2026-01-16 OWL INN -30.0', '2025-01-10 FIR BOOKS -20.0', '2025-01-15 PLUM HOTEL -30.0']
 WANT |= {'two headings that touch': ['2026-03-16 MIRABEL HOTEL -108.0', '2026-03-17 MIRABEL HOTEL REFUND 108.0', '2026-03-18 LOCAL GROCER -22.0'], 'two headings that touch, one amount in dollars left out': ['2026-03-16 MIRABEL HOTEL -108.0', '2026-03-17 MIRABEL HOTEL REFUND 108.0', '2026-03-18 LOCAL GROCER -22.0'], 'a year that is printed as the period': ['2025-01-14 ALDER CAFE -20.0', '2025-10-19 OWL INN -30.0'], 'first row with a foreign amount': ['2026-03-16 MIRABEL HOTEL -108.0', '2026-03-17 FIRST CAFE -30.0', '2026-03-18 LOCAL GROCER -22.0'],
-         'held': 'row', 'authorised': 'row', 'all posted': [], 'loan instalment': 'order', 'year first': ['2026-03-30 GRANITE SHOP -8.0', '2026-03-30 BEECH CAFE -15.0'],
+         'held': 'row', 'authorised': 'row', 'all posted': [], 'loan instalment': ['2026-03-01 CAR LOAN INSTALMENT 01/24 -20.0', '2026-03-02 OWL INN -30.0'], 'loan instalment, no period': 'order', 'year first': ['2026-03-30 GRANITE SHOP -8.0', '2026-03-30 BEECH CAFE -15.0'],
          'two tables, date columns turned': ['2026-03-12 ALDER CAFE -20.0', '2026-03-15 OWL INN -30.0', '2026-03-14 UTILITY AUTOPAY -20.0', '2026-03-18 LOAN PAYMENT -30.0'],
          'two Januaries': OLD, 'two Januaries, the older one first': [*OLD[2:], *OLD[:2]], 'two Januaries on one page': OLD, 'share1': 'USD', 'share2': 'USD', 'a bare dollar sign': 'CAD',
          'a bare dollar sign, second account': [], 'only purchases name a currency, second account': 'money'}

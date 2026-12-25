@@ -61,7 +61,7 @@ def by_account(files):
             for a in sm['accounts']:
                 txs = [t for t in res['transactions'] if t.get('account') == a['account']]
                 if txs:
-                    units.append({'names': [name], 'txs': txs, 'summary': {**a, 'currency': a.get('currency') or (None if some else sm.get('currency'))},
+                    units.append({'names': [name], 'parts': [[name, a['account']]], 'txs': txs, 'summary': {**a, 'currency': a.get('currency') or (None if some else sm.get('currency'))},
                                   'card': (a.get('statementType') or sm.get('statementType')) == 'credit card', 'part': a['account']})
         elif res['transactions']:
             s2 = dict(sm)
@@ -69,7 +69,7 @@ def by_account(files):
                 ps = sorted((a for a in sm['accounts'] if a.get('lastDate')), key=lambda a: a['lastDate'])
                 if ps:
                     s2['openingBalance'], s2['closingBalance'] = ps[0].get('openingBalance'), ps[-1].get('closingBalance')
-            units.append({'names': [name], 'txs': list(res['transactions']), 'summary': s2, 'card': sm.get('statementType') == 'credit card', 'part': None})
+            units.append({'names': [name], 'parts': [[name, None]], 'txs': list(res['transactions']), 'summary': s2, 'card': sm.get('statementType') == 'credit card', 'part': None})
     units.sort(key=lambda u: u['summary'].get('firstDate') or '')
     out = []
     for u in units:
@@ -78,6 +78,9 @@ def by_account(files):
             a = g['summary']
             if a.get('keepApart') or b.get('keepApart') or g['card'] != u['card'] or a.get('currency') != b.get('currency'):
                 continue
+            same = a.get('accountEnding') and a['accountEnding'] == b.get('accountEnding') and a.get('accountCheck') and a['accountCheck'] == b.get('accountCheck') and a.get('accountName') == b.get('accountName')
+            if not same and set(g['names']) & set(u['names']):
+                continue        # 'Primary Checking' and 'Vacation Checking' of one file: read as two accounts, so they stay two
             if a.get('accountCheck') and b.get('accountCheck') and a['accountCheck'] != b['accountCheck']:
                 continue        # the same last four digits, but another number
             if _names_differ(a.get('accountName'), b.get('accountName')):
@@ -95,7 +98,7 @@ def by_account(files):
                     break
         if best:
             a = best['summary']
-            best['names'] += [n for n in u['names'] if n not in best['names']]; best['txs'] += u['txs']
+            best['names'] += [n for n in u['names'] if n not in best['names']]; best['txs'] += u['txs']; best['parts'] += u['parts']
             best['summary'] = {**a, 'lastDate': max(a['lastDate'], b.get('lastDate') or ''), 'closingBalance': b.get('closingBalance'),
                                'accountEnding': a.get('accountEnding') or b.get('accountEnding'), 'accountCheck': a.get('accountCheck') or b.get('accountCheck'), 'accountName': a.get('accountName') or b.get('accountName')}
         else:
@@ -130,6 +133,14 @@ def _posted(txs):
     return [t for t in txs if not t.get('pending')]
 
 
+def _plain(s):
+    """Can the letters most OFX files are written in hold this text?"""
+    try:
+        s.encode('cp1252'); return True
+    except UnicodeEncodeError:
+        return False
+
+
 def notes(files, fmt):
     """What the buyer has to know about the files just saved: a list of sentences."""
     out = []
@@ -143,6 +154,8 @@ def notes(files, fmt):
     lost = sum(1 for g in groups for t in _posted(g['txs']) if t['amount'] is None or not t['date'])
     if lost:
         out.append(f"{lost} row{'s' if lost > 1 else ''} without a readable amount or date {'are' if lost > 1 else 'is'} not in the OFX file: add {'them' if lost > 1 else 'it'} by hand.")
+    if any(not _plain((t.get('description') or '') + (t.get('reference') or '')) for g in groups for t in _posted(g['txs'])):
+        out.append('Some descriptions have letters that older programs cannot read from an OFX file: compare a few names after the import, or use the CSV.')
     unk = [n + '.ofx' for n, g in zip(names, groups) if not g['summary'].get('currency')]
     if unk:
         out.append("We couldn't tell the currency from the statement, so " + ('the OFX file says' if len(groups) == 1 else ' and '.join(unk[:3]) + (f' and {len(unk) - 3} more' if len(unk) > 3 else '')
@@ -156,7 +169,7 @@ def overview(files):
     for g in by_account(files):
         s, txs = g['summary'], _posted(g['txs'])
         days = sorted(t['date'] for t in txs if t['date'])
-        out.append({'names': g['names'], 'part': g['part'], 'ending': s.get('accountEnding'), 'name': s.get('accountName'), 'card': g['card'], 'currency': s.get('currency'),
+        out.append({'names': g['names'], 'parts': g['parts'], 'ending': s.get('accountEnding'), 'name': s.get('accountName'), 'card': g['card'], 'currency': s.get('currency'),
                     'first': days[0] if days else None, 'last': days[-1] if days else None, 'rows': len(txs), 'pending': len(g['txs']) - len(txs)})
     return out
 
@@ -285,10 +298,11 @@ def to_ofx(txs, summary, card=False):
         acct = '<BANKACCTFROM>\n<BANKID>000000000\n<ACCTID>' + acctid + '\n<ACCTTYPE>' + kind + '\n</BANKACCTFROM>\n'
         wrap = ('<BANKMSGSRSV1>\n<STMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<STMTRS>\n<CURDEF>' + cur + '\n' + acct,
                 '</STMTRS>\n</STMTTRNRS>\n</BANKMSGSRSV1>\n')
-    head = ('OFXHEADER:100\nDATA:OFXSGML\nVERSION:102\nSECURITY:NONE\nENCODING:USASCII\nCHARSET:1252\nCOMPRESSION:NONE\nOLDFILEUID:NONE\nNEWFILEUID:NONE\n\n'
+    plain = _plain(''.join(body) + acctid)
+    head = ('OFXHEADER:100\nDATA:OFXSGML\nVERSION:102\nSECURITY:NONE\nENCODING:' + ('USASCII\nCHARSET:1252' if plain else 'UTF-8\nCHARSET:NONE') + '\nCOMPRESSION:NONE\nOLDFILEUID:NONE\nNEWFILEUID:NONE\n\n'
             '<OFX>\n<SIGNONMSGSRSV1>\n<SONRS>\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<DTSERVER>%s\n<LANGUAGE>ENG\n</SONRS>\n</SIGNONMSGSRSV1>\n' % now)
     out = head + wrap[0] + '<BANKTRANLIST>\n<DTSTART>%s120000\n<DTEND>%s120000\n' % (d0, d1) + '\n'.join(body) + '\n</BANKTRANLIST>\n' + ledger + wrap[1] + '</OFX>\n'
-    return out.encode('cp1252', 'replace')
+    return out.encode('cp1252' if plain else 'utf-8')       # 'ŻÓŁTY SKLEP' keeps its letters
 
 
 def to_xlsx(files):

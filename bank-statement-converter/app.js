@@ -420,6 +420,9 @@ $('#results').addEventListener('click', (e) => {
   if (!b) return;
   const [, n, what, id] = b.dataset.rev.match(/^(\d+),(\w+),(.*)$/s), x = results[n];
   if (what === 'leave') { x.out = !x.out; changed(x); return; }
+  const open = what === 'cancel' || what === 'delete' ? null : unsaved(`#results form[data-fix^="${n},"]`)[0];
+  if (open) { const p = open.querySelector('.bad'); p.textContent = 'This row is not saved yet: save it, or cancel, before you do something else.'; p.hidden = false; p.scrollIntoView({ block: 'nearest' }); return; }
+  if (what === 'cancel' || what === 'delete') document.querySelectorAll(`#results form[data-fix^="${n},"]`).forEach((f) => { f.dataset.done = 1; });
   if (!review.act(x, what, id)) return;
   const editing = x.edit != null;
   if (!['edit', 'cancel', 'add', 'first', 'missing'].includes(what)) look(x);
@@ -431,6 +434,7 @@ $('#results').addEventListener('submit', (e) => {
   e.preventDefault();
   const [n, k] = f.dataset.fix.split(','), x = results[n], wrong = review.fix(x, k, f), p = f.querySelector('.bad');
   if (wrong) { p.textContent = wrong; p.hidden = false; return; }
+  f.dataset.done = 1;
   look(x);
   changed(x, `#file${n} .ask button, #file${n}`);
 });
@@ -470,7 +474,11 @@ function letGo(list) {
   }
 }
 
+// What was typed into a form and not saved yet. It stays when the list is drawn again, and nothing is agreed to over it.
+const formOf = (f) => f.dataset.of || f.dataset.fix;
+const unsaved = (forms) => [...document.querySelectorAll(forms)].filter((f) => !f.dataset.done && [...f.elements].some((i) => i.name && i.value !== i.defaultValue));
 function render() {
+  const typed = new Map(unsaved('#results form[data-whose], #results form[data-fix]').map((f) => [formOf(f), new Map([...f.elements].filter((i) => i.name).map((i) => [i.name, i.value]))]));
   const box = $('#results'), down = window.scrollY;
   const at = [...box.querySelectorAll('.wrap, .pic')].map((w) => [w.scrollLeft, w.scrollTop]);
   box.innerHTML = '';
@@ -510,7 +518,9 @@ ${question(x, n)}${plain ? '' : review.questions(x, n)}${results.length > 1 && t
   if (down) window.scrollTo(0, down);
   const wait = results.some(held) || same.open.length > 0 || !results.some((x) => !x.out && x.r.transactions.length), last = wait ? null : whose(same);
   if (last && !last.agreed) box.insertAdjacentHTML('afterbegin', review.overview(results, last.list, results.fixing));
+  for (const f of box.querySelectorAll('form[data-whose], form[data-fix]')) for (const [name, v] of typed.get(formOf(f)) || []) if (f.elements[name]) f.elements[name].value = v;
   $('#downloads').hidden = wait || !last.agreed;
+  toCategories(wait || !last.agreed ? [] : ready(same));
   offerHelp(false);
 }
 
@@ -535,6 +545,14 @@ const ready = (same) => results.filter((x) => !x.out && x.r.transactions.length)
   const rows = x.r.transactions.filter((t) => !same.gone.has(t.k)), cut = x.r.transactions.length - rows.length;
   return cut ? { ...x, was: x, r: { ...x.r, transactions: rows }, cut, from: [...new Set(x.r.transactions.filter((t) => same.gone.has(t.k)).map((t) => same.gone.get(t.k).file))] } : x;
 });
+// The categories (ai-categories.js) get the same rows as the import files, and only after the last look. The list stays the same one until a row changes: categories made from an older list can't be saved.
+function toCategories(list) {
+  const rows = list.map((x) => ({ name: x.name, pending: x.r.transactions.filter((t) => t.pending).length, r: { transactions: x.r.transactions.filter((t) => !t.pending).map((t) => ({ ...t, currency: ((x.r.summary.accounts || []).find((a) => a.account === t.account) || x.r.summary).currency || '' })) } })), key = JSON.stringify(rows);
+  if (key === toCategories.key) return;
+  toCategories.key = key; window.rentleyBankResults = rows;
+  if (!rows.some((x) => x.r.transactions.length)) $('#ai').hidden = true;
+  if (window.rentleyAfterBank) window.rentleyAfterBank(rows);
+}
 // The accounts as they will be saved, and whether the visitor has said that they are the statement's. Any change asks again.
 function whose(same) {
   py.globals.set('_last', JSON.stringify(ready(same).map((x) => [String(results.indexOf(x.was || x)), x.r])));
@@ -545,7 +563,8 @@ $('#results').addEventListener('click', (e) => {
   const b = e.target.closest('[data-agree],[data-apart]');
   if (!b) return;
   const last = whose(entriesTwice());
-  if (b.dataset.apart) last.list[+b.dataset.apart].names.forEach((n) => { results[+n].r.summary.keepApart = true; });
+  if (b.dataset.apart) last.list[+b.dataset.apart].parts.forEach(([n, part]) => { review.partOf(results, n, part).keepApart = true; });
+  else if (b.dataset.agree === 'yes' && unsaved('#results form[data-whose]').length) { $('#unsaved').hidden = false; return; }
   else if (b.dataset.agree === 'yes') { results.agreed = last.said; results.fixing = false; }
   else results.fixing = true;
   render();
@@ -560,7 +579,7 @@ $('#results').addEventListener('submit', (e) => {
   const line = whose(entriesTwice()).list[+f.dataset.whose], wrong = review.whose(results, line, f.elements.ending.value.trim(), f.elements.currency.value.trim().toUpperCase()), p = f.querySelector('.bad');
   if (wrong) { p.textContent = wrong; p.hidden = false; return; }
   if (results.saved) results.again = 'You changed something after you saved: download again below.';
-  results.rev = (results.rev || 0) + 1;
+  results.rev = (results.rev || 0) + 1; f.dataset.done = 1;
   line.names.forEach((n) => look(results[+n]));
   render();
   if (results.report) results.report();
@@ -721,7 +740,7 @@ async function convertAll(files, open, job) {
   results = [];
   // decided once for all the files of a run: ticking the box halfway never uploads the rest, unticking it stops uploads
   const server = usedServer = !!packOn();
-  $('#ai').hidden = true; window.rentleyBankResults = [];
+  toCategories([]);
   showCheck('');
   render();
   results.left = files.length; results.again = '';
@@ -856,8 +875,6 @@ function report(n, failed) {
   }
   const got = results.filter((x) => !x.error && !x.out);
   n = got.reduce((k, x) => k + x.r.transactions.length, 0);
-  window.rentleyBankResults = got;
-  if (n && window.rentleyAfterBank) window.rentleyAfterBank(got);
   // the verdict and the rows sit under the download notes, a long way down on a phone, so say it here too
   const sums = got.map((x) => x.r.summary.reconciled), proven = got.every((x) => (x.facts || []).some((f) => /^Printed/.test(f)));
   const verdict = sums.includes(false) ? (got.length > 1 ? " At least one file doesn't add up to its printed balances or totals." : " They don't add up to the printed balances or totals.")

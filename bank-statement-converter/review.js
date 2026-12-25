@@ -302,19 +302,22 @@ export const waiting = (x) => !x.out && (!x.doubts || x.edit != null || open(x).
 /** `list`: export.overview, with the places of the files as their names. */
 export function overview(files, list, fixing) {
   const cell = (g) => `<td>${g.names.map((n) => esc(files[+n].name)).join('<br>')}</td><td>${g.ending ? `ends in <b>${esc(g.ending)}</b>` : '<b>no number found</b>'}${g.name ? `<br><span class="mut">${esc(g.name)}</span>` : ''}</td><td>${g.card ? 'Credit card' : 'Bank account'}</td><td>${g.currency ? esc(g.currency) : 'not shown'}</td><td>${esc(g.first || '?')}<br>to ${esc(g.last || '?')}</td><td class="n">${g.rows}${g.pending ? `<br><span class="mut">and ${g.pending} pending</span>` : ''}</td>`;
-  const form = (g, i) => `<tr><td colspan="6"><form data-whose="${i}"><p>${g.names.length > 1 ? `<button type="button" class="btn alt" data-apart="${i}">These files are not one account: keep them apart</button> ` : ''}<label>Last four digits <input name="ending" inputmode="numeric" maxlength="4" size="5" value="${esc(g.ending || '')}"></label> <label>Currency <input name="currency" maxlength="3" size="4" value="${esc(g.currency || '')}" placeholder="USD"></label> <button class="btn">Save this</button></p><p class="bad" hidden></p></form></td></tr>`;
+  const form = (g, i) => `<tr><td colspan="6"><form data-whose="${i}" data-of="${esc(JSON.stringify(g.parts))}"><p>${g.parts.length > 1 ? `<button type="button" class="btn alt" data-apart="${i}">${g.names.length > 1 ? 'These files' : 'These rows'} are not one account: keep them apart</button> ` : ''}<label>Last four digits <input name="ending" inputmode="numeric" maxlength="4" size="5" value="${esc(g.ending || '')}"></label> <label>Currency <input name="currency" maxlength="3" size="4" value="${esc(g.currency || '')}" placeholder="USD"></label> <button class="btn">Save this</button></p><p class="bad" hidden></p></form></td></tr>`;
   return `<section class="res" id="whose" tabindex="-1"><div class="ask" role="group" aria-label="One last look"><p><b>One last look: does this match the top of your statement${files.length > 1 ? 's' : ''}?</b> No sum can prove an account number, a currency or a year, so compare them before you save.</p>
 <div class="wrap"><table><tr><th>File</th><th>Account</th><th>Kind</th><th>Currency</th><th>Dates</th><th class="n">Rows</th></tr>${list.map((g, i) => `<tr>${cell(g)}</tr>${fixing ? form(g, i) : ''}`).join('')}</table></div>
-${fixing ? `<p>If the kind, the dates or the number of rows is wrong, or if the rows of one line belong to more than one account, don't save it: correct the rows below${files.length > 1 ? ' or leave that file out' : ''}.</p>` : ''}<p><button type="button" class="btn" data-agree="yes">Yes, it matches</button>${fixing ? '' : '<button type="button" class="btn alt" data-agree="no">Something is wrong</button>'}</p></div></section>`;
+${fixing ? `<p>If the kind, the dates or the number of rows is wrong, or if the rows of one line belong to more than one account, don't save it: correct the rows below${files.length > 1 ? ' or leave that file out' : ''}.</p>` : ''}<p class="bad" id="unsaved" hidden>You typed something that isn't saved yet. Press "Save this" beside it, or put it back as it was.</p><p><button type="button" class="btn" data-agree="yes">Yes, it matches</button>${fixing ? '' : '<button type="button" class="btn alt" data-agree="no">Something is wrong</button>'}</p></div></section>`;
 }
+/** The summary that one account of one file has: its own, or the file's. */
+export const partOf = (files, n, part) => { const s = files[+n].r.summary; return (part != null && (s.accounts || []).find((q) => q.account === part)) || s; };
 /** What the reader typed about the account of one line. Returns a message when it can't be used. */
 export function whose(files, g, ending, currency) {
   if (ending && !/^\d{4}$/.test(ending)) return 'Write the last four digits of the account number, or leave it empty.';
   if (currency && !/^[A-Z]{3}$/.test(currency)) return 'Write the currency as three letters, such as USD.';
-  for (const n of g.names) {
-    const s = files[+n].r.summary, a = (g.part != null && (s.accounts || []).find((q) => q.account === g.part)) || s;
+  for (const [n, part] of g.parts) {
+    const s = files[+n].r.summary, a = partOf(files, n, part);
     if (a !== s && !s.accounts.some((q) => q.currency)) s.accounts.forEach((q) => { q.currency = s.currency || null; });
     if ((a.accountEnding || '') !== ending) { a.accountEnding = ending || null; a.accountCheck = null; }
+    if ((a.currency || '') !== currency) files[+n].money = (files[+n].money || []).filter((v) => v !== (part ?? 0));      // an earlier answer was about another currency
     a.currency = currency || null;
   }
   return '';
@@ -341,7 +344,9 @@ function akin(q, t) {
 const days = (t) => [t.date, t.dateAlso, t.dateAlso && turned(t.dateAlso)].filter(Boolean);
 const sameDay = (q, t) => q.date === t.date || !!(q.dateAlso || t.dateAlso) && days(q).some((d) => days(t).some((e) => d.slice(5) === e.slice(5))) && Math.abs(day(q.date) - day(t.date)) < 46;
 // one list goes by the day of the purchase and the other by the day of the booking, or a number names the same payment a few days apart
-const nearDay = (q, t, u, v) => { const k = (w) => (w.file || w.a).dateKind || null, gap = Math.abs(day(q.date) - day(t.date)); if (gap > 5) return false; const n = numbers(`${q.description} ${q.reference || ''}`), m = new Set(numbers(`${t.description} ${t.reference || ''}`)); return n.some((x) => x.length > 4 && m.has(x)) || k(u) !== k(v) && akin(q, t); };
+const nearDay = (q, t, u, v) => { const k = (w) => (w.file || w.a).dateKind || null, gap = Math.abs(day(q.date) - day(t.date)); if (gap > 5) return false; const n = numbers(`${q.description} ${q.reference || ''}`), m = new Set(numbers(`${t.description} ${t.reference || ''}`)); return n.some((x) => x.length > 4 && m.has(x)) && !follows(u, v) || k(u) !== k(v) && akin(q, t); };
+// one closes on the balance the other one opens with, and the days don't overlap: each has its own payments, and 'PARK METERS 52367' was paid twice
+const follows = (u, v) => { const [p, q] = [u, v].sort((a, b) => ((a.a.firstDate || '') < (b.a.firstDate || '') ? -1 : 1)).map((w) => w.a); return p.reconciled === true && q.reconciled === true && !!p.closingBalance && p.closingBalance === q.openingBalance && !!p.lastDate && p.lastDate < q.firstDate; };
 /** The files and accounts that share entries, each with the rows to leave out when they are the same ones. `said`: the answers so far. */
 export function twice(files, said = new Map()) {
   const all = files.filter((x) => !x.out && !x.error && x.r.transactions.length).flatMap(units), gone = new Map(), asks = [];

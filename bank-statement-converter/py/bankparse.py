@@ -572,7 +572,7 @@ def _drop_callouts(words):
 
 
 _DUE_BOX = re.compile(r'\bpayment\s+due\b.*\b(past\s+due|minimum|new\s+balance)\b|\b(new\s+balance|minimum)\b.*\bpayment\s+due\b|\bdue\s+date\b.*\bminimum\b', re.I)
-_MID_HEAD = re.compile(r'(fees|interest)(\s+charge[sd]?)?|transactions|payments\s+and\s+(other\s+)?credits|purchases(\s+and\s+(other\s+)?(adjustments|charges|debits))?|(cash\s+advances|balance\s+transfers)', re.I)
+_MID_HEAD = re.compile(r'(fees|interest)(\s+(charge[sd]?|paid|earned|summary))?|(overdraft|returned\s+item)\s+fees?|transactions|payments\s+and\s+(other\s+)?credits|purchases(\s+and\s+(other\s+)?(adjustments|charges|debits))?|(cash\s+advances|balance\s+transfers)', re.I)
 _MADE_SECOND = re.compile(r'\W*(post(ing|ed)?(\s+(date|dt\.?))?|(date|day)\s+(posted|processed|entered|booked|settled|cleared|of\s+posting)|(booking|process(ing|ed)?|settle(ment|d)?|entry|clearing)\s+(date|dt\.?)|received\s+by\s+us|(posted|booked|processed|settled|cleared)\s+on)\s+((purchase|sale)\s+(date|dt)\b|(purchased|made|bought)\s+on\b|date\s+of\s+purchase|date\s+of\s+trans|tran(s(action)?)?\.?(\s*date)?\b|txn)(?!.*\d)', re.I)
 _MADE_FIRST = re.compile(r'\W*((purchase|sale)\s+(date|dt)\b|date\s+of\s+(purchase|trans\w*)|(tran(s(action)?)?|txn)\.?(\s*(date|dt)\.?)?)\s+(post(ing|ed)?|booking|process(ing|ed)?|settle(ment|d)?|entry|clearing|(date|day)\s+(posted|processed|entered|booked|settled|cleared|of\s+posting))\b(?!.*\d)', re.I)
 _NOTICE_PAGE = re.compile(r'\bimportant\s+(messages?|information|notices?|changes)\b|\bnotice\s+of\s+(changes|amendment)', re.I)
@@ -672,7 +672,11 @@ _JOIN = re.compile(r'^(to|through|thru|until|bis|au|al|and|-|–|—|/|:|\(|\)|t
 def _statement_dates(l):
     """(start or None, end) as date parts when the line prints the statement's own period or date, else None."""
     text = ' '.join(w.t for w in l)
-    if _NOT_PERIOD.search(text) or not re.search(r'\b(statement|period|billing|cycle|closing\s+date)\b', text, re.I):
+    if re.search(r'\b(\d{1,2}|20\d\d)[-–—](\s|$)', text):      # 'December 01- December 31, 2024': the dash stands by itself
+        W = type(l[0])
+        l = [p for w in l for p in ([W(w.x0, w.y0, (w.x0 * 0.4 + w.x1 * 0.6), w.y1, w.t[:-1]), W(w.x0 * 0.3 + w.x1 * 0.7, w.y0, w.x1, w.y1, w.t[-1])] if re.fullmatch(r"(\d{1,2}|20\d\d)[-–—]", w.t) else [w])]
+    alone = not re.search(r'\b(statement|period|billing|cycle|closing\s+date)\b', text, re.I)
+    if _NOT_PERIOD.search(text):
         return None
     found, k = [], 0
     while k < len(l):
@@ -684,6 +688,13 @@ def _statement_dates(l):
     if not found:
         return None
     head = ' '.join(w.t for w in l[:found[0][0]])
+    if alone:
+        # 'December 01 - December 31, 2024' on a line of its own
+        if len(found) == 2 and found[1][1][2] is not None and re.fullmatch(r'\W*(from|for|dates?|activity)?\W*', head, re.I) and found[1][0] + found[1][1][3] == len(l):
+            between = l[found[0][0] + found[0][1][3]:found[1][0]]
+            if between and all(_JOIN.match(w.t) for w in between):
+                return found[0][1], found[1][1]
+        return None
     if not re.search(r'\b(statement|period|billing|cycle|closing\s+date)\b', head, re.I) or len(head.split()) > 8:
         return None
     if len(found) >= 2 and found[1][1][2] is not None:
@@ -1226,7 +1237,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
 
     # 'Posting date  Transaction date': the day the purchase was made, in the second column, is the row's date
     desc_at = None
-    made_second = any(_MADE_SECOND.match(' '.join(w.t for w in l)) for pl in page_lines for l in pl if 2 < len(l) < 25)
+    made_second = any(_MADE_SECOND.match(' '.join(w.t for w in l)) for pl in page_lines for l in pl if 2 < len(l) < 25) \
+        or any(re.match(r'\W*(post(ing|ed)?|booking|process(ing|ed)?|entry|settlement)\s+(trans(action)?|purchase|sale)\b\W*(?!.*\d)', ' '.join(w.t for w in a), re.I) and re.match(r'\W*dates?\s+dates?\b', ' '.join(w.t for w in b), re.I)
+               for pl in page_lines for a, b in zip(pl, pl[1:]))      # 'Posting  Transaction' above 'Date  Date'
 
     # '03 Jan 24 HOUR FITNESS': is '24' a year or the shop's name? A year agrees with the statement's other years,
     # or most rows print one. Otherwise move the number off the date so that it reads as text.
@@ -1262,7 +1275,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
             sd = _statement_dates(l)
             if sd:
                 stmt_dates.append(sd)
-            off = bool(re.search(r'matur|expir|renew|promo|offer', ' '.join(w.t for w in l), re.I)) and not _date_parts(l, 0)
+            off = bool(re.search(r'matur|expir|renew|promo|offer|\bdownload|\b(re-?)?print(ed)?\b|\bgenerated\b|\b(interest|current)\s+rates?\b', ' '.join(w.t for w in l), re.I)) and not _date_parts(l, 0)
             for k in range(len(l)):
                 dp = _date_parts(l, k)
                 if dp:
@@ -1349,11 +1362,11 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
             return None
 
     anchors = [a for a in map(as_date, full_dates) if a]
-    if len(anchors) > 1:
+    if len(anchors) > 1 or anchors and off_dates:
         # a maturity, expiry or offer date is not the statement's year
         odd = {id(dp) for dp in off_dates}
         kept = [a for a in (as_date(dp) for dp in full_dates if id(dp) not in odd) if a]
-        anchors = kept or anchors
+        anchors = kept or ([] if _month_head(page_lines) else anchors)
     period = [(as_date(b), a) for a, b in stmt_dates]
     period = [(e, a) for e, a in period if e]
     start_anchor = None
@@ -1405,6 +1418,9 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
             return None
 
     # pass 2: transactions
+    lead_ = [(d, l) for pl in page_lines for l in pl for d in [_date_parts(l, 0)] if d and any(parse_money(w.t, style) for w in l[1:])]
+    two_ = sum(1 for d, l in lead_ if _date_parts(l, d[3]) and l[d[3]].t != '7/11')       # '7/11 STORE 8841' is a shop, also when it stands in most rows
+    two_dates = two_ > 1 and two_ == len(lead_) or two_ > 2 and two_ * 2 > len(lead_)     # does the table have a second date without a heading of its own?
     txs = []
     opening = closing = None
     marks = {}
@@ -1585,6 +1601,8 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
                     dp = None       # starts in the description column, under a date printed once per day
             nd = dp[3] if dp else 0
             dp2 = _date_parts(l, nd) if dp else None     # card: transaction date + posting date
+            if dp2 and dp2[4] == 'num' and desc_x is not None and l[nd].x0 >= desc_x - 3 and any(c[0] == 'desc' for c in cols or []) and not two_dates:
+                dp2 = None      # '7/11 STORE 8841' under 'Description'
             if dp2:
                 nd += dp2[3]
                 if made_second:
@@ -2253,13 +2271,14 @@ def _account_sections(pages, by_number=False):
     period = set(_period_starts(pages))
     # another account's number over its own table, with no opening balance printed
     last, rows, cand, left = None, False, None, 0
+    electronic = by_number and any(_own_electronic(l) for p in pages for l in lines_of(p))
     for pi, p in enumerate(pages if by_number else []):
         for l in lines_of(p):
             if _date_parts(l, 0):
                 rows, cand, left = True, None, l[0].x0
                 continue
             y = min(w.y0 for w in l) - 0.5
-            no = None if any(re.match(r'cards?\b', w.t, re.I) for w in l) else _account_no([l])      # a debit card's own list belongs to its account
+            no = _own_electronic(l) if electronic else None if any(re.match(r'cards?\b', w.t, re.I) for w in l) else _account_no([l])      # a debit card's own list belongs to its account
             if no:
                 if rows and last and no != last and l[0].x0 < left + 15:      # further right it is a payee's text
                     cand = (pi, y)
@@ -2514,6 +2533,10 @@ def _currency(pages):
             if all_ and all_[1].isupper() and (all_[1] in _CUR_CODES or all_[1] in _CUR_MORE) and not re.search(r'\b(original|foreign|local)\b', line, re.I):
                 own[all_[1]] += 1       # 'All amounts shown in GBP unless otherwise stated'
                 continue
+            slash = re.search(r'(?<![\w/.,])[\dXx*•]{5,}(?:[ -]?[\dXx*•]{2,})*(?:\s*[/(–-]\s*|\s+)([A-Z]{3})\)?(?=\s|$|/)', line)
+            if slash and kind == 'head' and (slash[1] in _CUR_CODES or slash[1] in _CUR_MORE) and not re.search(r'\d[.,]\d\d\b', line):
+                own[slash[1]] += 1      # 'Account Number/Currency' above '8600000000002211/USD'
+                continue
             lead = re.match(r'\W*(' + '|'.join(_CUR_CODES) + '|AED|CNY|DKK|JPY|MXN|MYR|NOK|PHP|PLN|QAR|SAR|SEK|THB' + r')\s+(?:[^\W\d_]+\s+){0,2}(?i:account|acct|statement|chequing|checking|savings)\b(?!.*\b(?i:payment|transfer|fee|charge|purchase)\b)', line)
             paren = re.search(r'\b(?:account|acct|statement|chequing|checking|savings|card)\b[^()]*\(([A-Z]{3})\)', line, re.I)
             dollars = re.match(r'\W*(?:[^\W\d_]+\s+){0,2}?(US|U\.S\.|American|Canadian|Australian|New\s+Zealand|Singapore|Hong\s+Kong)\s+dollars?\s+(?:[^\W\d_]+\s+){0,3}(?:account|acct|statement|chequing|checking|savings)\b(?!.*\b(?:payment|transfer|fee|charge|purchase)\b)', line, re.I)
@@ -2608,6 +2631,12 @@ def _no_below(ls, li, x0, x1):
     return got if len(got) > 4 else ''
 
 
+def _own_electronic(l):
+    """'ID 0075 - CHECKING (Electronic Account Number: 1751234567890)': the number of this account, where the page's 'Account Number' is the member's."""
+    m = re.search(r'\b(?:checking|chequing|savings|money\s+market|certificate|share|club)\b.*\(\s*(?:[^\W\d_]+\s+){0,2}(?:account|acct)\s*(?:number|no\.?|#)?\s*[:#]?\s*(\d{6,17})\s*\)', ' '.join(w.t for w in l), re.I)
+    return m and m[1]
+
+
 def _account_no(pages, check=False):
     """Last four digits of the account number the statement prints first, or None. An account's number goes before a card's.
     check: instead, a checksum of the whole number when all of it is printed, to tell two accounts with the same ending apart."""
@@ -2641,6 +2670,11 @@ def _account_no(pages, check=False):
                     odd = i and w.x0 - l[i - 1].x1 < 1.5 * (w.y1 - w.y0) and not _OWN_WORD.match(l[i - 1].t)
                     found.append((2 if other else 1 if member or re.match('card', w.t, re.I) else 0.5 if odd else 0, len(found), got))
         own = own or near
+    # 'ID 0075 - CHECKING (Electronic Account Number: 1751234567890)': this one's own number, beside the member's
+    for l in (l for ws in pages[:2] for l in lines_of(ws)):
+        m = _own_electronic(l)
+        if m:
+            own = m; break
     if own and re.search(r'\d{4}$', own):
         found.append((-1, len(found), own))
     if not found:
@@ -2667,7 +2701,7 @@ def _account_name(pages):
             if len(l) <= 9 and not _NOT_OWN_NO.search(text) and not re.search(r'\d[.,]\d\d\b', text) and not _header_roles(l):
                 m, k = re.search(r'\b(?:share|suffix|sub-?account)\W*(?:id\W*|no\.?\W*|number\W*|#\W*)?([A-Z]{0,2}\d{1,4})\b', text, re.I), _TYPES.search(text)
                 # 'Checking ID 0200', '0001 REGULAR SAVINGS', 'REGULAR SAVINGS 0001'
-                m = m or k and (re.search(r'\b(?:checking|chequing|savings|certificate|club|loan|account)\s+id\W*([A-Z]{0,2}\d{1,4})\b', text, re.I)
+                m = m or k and (re.match(r'\W*ID\W*([A-Z]{0,2}\d{1,4})\b', text) or re.search(r'\b(?:checking|chequing|savings|certificate|club|loan|account)\s+id\W*([A-Z]{0,2}\d{1,4})\b', text, re.I)
                                 or re.match(r'\W*([A-Z]?\d{1,4})\s+(?:[^\W\d_]+\s+){0,3}(?:checking|chequing|savings|certificate|club|money\s+market)(?:\s+(?:account|share))?\W*$', text, re.I)
                                 or re.match(r'\W*(?:[^\W\d_]+\s+){0,3}(?:checking|chequing|savings|certificate|club|money\s+market)(?:\s+(?:account|share))?[\s#:–-]+(?!(?:19|20)\d\d\W*$)([A-Z]?\d{1,4})\W*$', text, re.I))
                 # (the first line that names either; the number may stand on a line of its own under the kind)
