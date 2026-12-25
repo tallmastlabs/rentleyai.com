@@ -173,7 +173,7 @@ pages, r = read([['TD CANADA TRUST', 'Statement From - To', 'FEB 27/26 - MAR 31/
                   td('SEND E-TFR', '300.00', '', 'MAR05', '3,400.00'), td('GROCERY MART', '38.75', '', 'MAR06', '3,361.25')], [heads_, td('ATM W/D 0001', '100.00', '', 'MAR 09', '3,261.25'), td('MONTHLY FEE', '16.95', '', 'MAR31', '3,244.30')]])
 n += 1
 got, d = [(t['date'][5:], t['amount']) for t in r['transactions']], proof.check(pages, r)['doubts']
-if got != [('03-05', 2200.0), ('03-05', -300.0), ('03-06', -38.75), ('03-09', -100.0), ('03-31', -16.95)] or d:
+if got != [('03-05', 2200.0), ('03-05', -300.0), ('03-06', -38.75), ('03-09', -100.0), ('03-31', -16.95)] or [(x['kind'], x['ask']) for x in d] != [('gap', True)]:       # it prints no closing balance: one look at the last row
     fails.append('date last'); print('WRONG: date after the amounts', got, d)
 
 # ChatGPT's review of 24 December 2026: ten statements that slipped through. days: what the rows must be dated

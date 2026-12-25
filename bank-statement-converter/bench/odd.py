@@ -110,7 +110,7 @@ C['investments']=('Brokerage Account\nCurrency: USD\nOpening Balance 1,000.00\n'
 C['investments pair']=('Brokerage Account\nCurrency: USD\nOpening Balance 1,000.00\n'+R('Date','Description','Shares','Price','Amount')+'\n'+R('03/16/2026','BUY ACME','10.00','20.00','-200.00')+'\n'+R('03/17/2026','SELL ACME','-10.00','20.00','200.00')+'\n'+R('03/18/2026','FEE','','','-5.00')+'\nClosing Balance 995.00',['-200','200','-5'])
 
 # what these give is right although they were written to stop: rows after the closing balance are left out, and a misread is not possible in the others
-FINE = {'fee summary dup': ['-12', '12', '-25'], 'date w weekday': [], 'ordinal': [], 'chain newest first': ['-25', '-5'], 'kwd': [], 'jpy': []}
+FINE = {'fee summary dup': ['-12', '12', '-25'], 'ordinal': [], 'chain newest first': ['-25', '-5'], 'kwd': [], 'jpy': []}
 # the state of a payment, printed in a column, under it, or as a letter explained below; and numbers that are not the account's
 HS=lambda *n: f'{"Date":<14}{"Status":<12}{"Description":<30}'+''.join(f'{x:>12}' for x in n)
 RS=lambda d,s,t,*a: f'{d:<14}{s:<12}{t:<30}'+''.join(f'{x:>12}' for x in a)

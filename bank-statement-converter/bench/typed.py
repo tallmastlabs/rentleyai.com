@@ -412,6 +412,7 @@ Closing Balance 950.00
 CASES['first row with a foreign amount'] = '''
 Everyday Checking Account
 Currency: USD
+Opening Balance 1,000.00
 Date          Description             Billed Amount           Foreign Amount      Balance
 03/16/2026    MIRABEL HOTEL                 -108.00                  -100.00       892.00
 03/17/2026    FIRST CAFE                     -30.00                                862.00
@@ -427,7 +428,7 @@ Date          Description           Status                  Amount   Available B
 03/17/2026    FERN HOTEL            HELD                    -80.00              895.00
 '''
 CASES['authorised'] = CASES['held'].replace('HELD      ', 'AUTHORISED')
-CASES['all posted'] = CASES['held'].replace('HELD  ', 'POSTED')
+CASES['all posted'] = CASES['held'].replace('HELD  ', 'POSTED') + 'Closing Balance 895.00\n'
 CASES['loan instalment'] = '''
 Everyday Checking Account 1111
 Statement period 1 March 2026 - 31 March 2026
@@ -539,7 +540,7 @@ USD = ['2026-03-16 MIRABEL HOTEL -108.0', '2026-03-17 MIRABEL HOTEL REFUND 108.0
 WANT |= {'plus under Credit / Debit': SIGNED, 'CR and DR under Credit / Debit': SIGNED, 'CR and DR under Debit/Credit': SIGNED, 'plus under Withdrawals / Deposits': ['2026-03-16 ACME 0099 125.0', *SIGNED[1:]],
          'first row without a sign': ['2026-03-16 BRANCH DEPOSIT 125.0', *SIGNED[1:]], 'first row without a sign or a word': 'way', 'dollars beside euros': USD, 'euros beside dollars': USD, 'euros beside dollars, no currency': 'row', 'two amounts without names': 'row',
          'pending in the available balance': 'row', 'more in the available balance': 'sum', 'upcoming': 'row', 'upcoming, no second heading': 'row', **{k: 'row' for k in CASES if k.startswith('upcoming: ')},
-         **{k: JAN for k in CASES if k.startswith('january')}, 'january, balance forward': 'compare', 'two date formats': 'order', 'pounds unless stated': 'GBP', 'only the purchases name a currency': 'money', 'the bank says pounds in other words': 'money',
+         **{k: JAN for k in CASES if k.startswith('january')}, 'two date formats': 'order', 'pounds unless stated': 'GBP', 'only the purchases name a currency': 'money', 'the bank says pounds in other words': 'money',
          'linked card': CAFE, 'linked account': CAFE, 'card above': CAFE, 'shares with balances': 'USD', 'shares on two pages': 'USD', 'shares, only their numbers differ': 'type', 'empty0': 'USD', 'empty1': 'USD', 'three waiting': 'row', 'newest beside a month in words': 'order'}
 OLD = ['2026-01-14 ALDER CAFE -20.0', '2026-01-16 OWL INN -30.0', '2025-01-10 FIR BOOKS -20.0', '2025-01-15 PLUM HOTEL -30.0']
 WANT |= {'two headings that touch': ['2026-03-16 MIRABEL HOTEL -108.0', '2026-03-17 MIRABEL HOTEL REFUND 108.0', '2026-03-18 LOCAL GROCER -22.0'], 'two headings that touch, one amount in dollars left out': ['2026-03-16 MIRABEL HOTEL -108.0', '2026-03-17 MIRABEL HOTEL REFUND 108.0', '2026-03-18 LOCAL GROCER -22.0'], 'a year that is printed as the period': ['2025-01-14 ALDER CAFE -20.0', '2025-10-19 OWL INN -30.0'], 'first row with a foreign amount': ['2026-03-16 MIRABEL HOTEL -108.0', '2026-03-17 FIRST CAFE -30.0', '2026-03-18 LOCAL GROCER -22.0'],

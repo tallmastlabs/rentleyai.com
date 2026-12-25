@@ -28,6 +28,22 @@ export function textChars(words) {
   return words.reduce((n, w) => n + w.t.length, 0);
 }
 
+// Is it a scan? A page without text, or with a stamp or a page number over a picture. A last page with nothing but 'Page 3 of 3' is not:
+// it has no picture, next to no drawn lines (letters can be drawn as shapes), and every letter that it prints is in the text we read.
+export async function isScan(page, words) {
+  const n = textChars(words);
+  if (n >= 40) return false;
+  if (!n || !page.getOperatorList) return true;
+  const { fnArray, argsArray } = await page.getOperatorList();
+  let drawn = 0, letters = 0;
+  fnArray.forEach((fn, i) => {
+    if (fn >= 82 && fn <= 90 || fn === 62) drawn += 100;
+    else if (fn === 91) drawn++;
+    else if (fn >= 44 && fn <= 47) letters += (argsArray[i] || []).flat().filter((g) => g && typeof g === 'object' && !g.isSpace && g.unicode !== ' ').length;
+  });
+  return drawn > 12 || letters > n;
+}
+
 // Where pictures stand on a page: [x0, y0, x1, y1] in the same points. Rows can hide inside them, and no text shows it.
 // 82 to 92 are pdf.js's painting codes for pictures; a part's own drawing list carries its own place.
 export async function pagePictures(page) {

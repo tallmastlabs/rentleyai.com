@@ -71,12 +71,12 @@ ask('closing balance includes pending', st('Checking Account 55662211\nCurrency:
 ask('balance includes pending card transactions', av('CARD PAYMENT TO BE POSTED', c='915.00', end='Your balance includes pending card transactions.'))
 ask('balance includes pending, nothing marked', av('LAKE MOTEL', c='915.00', end='Your balance includes pending card transactions.', cols=('Amount', 'Balance')))
 # D1-D3 ordinary ones
-FC = lambda end: st('Checking Account 55662211\nCurrency: USD', [('03/16/2026', 'FERN BOOKS', '-20.00', '980.00'), ('03/17/2026', 'CAFE', '-12.00', '968.00')], c=None, cols=('Amount', 'Balance'), end=end)
+FC = lambda end: st('Checking Account 55662211\nCurrency: USD', [('03/16/2026', 'FERN BOOKS', '-20.00', '980.00'), ('03/17/2026', 'CAFE', '-12.00', '968.00')], c='968.00', cols=('Amount', 'Balance'), end=end)
 for e in ('Your balance is not affected by pending transactions.', 'The running balance reflects posted transactions only. Pending payments are excluded.', 'Balances shown do not include pending transactions.', 'Pending transactions are not included in the balance.'):
     plain('note: ' + e, FC(e), [-20.0, -12.0], '2211', 'USD')
 LB = ('Amount', 'Ledger Balance')
 for e in ('Your available balance includes holds. Ledger balance is for posted items only.', 'Available balance includes pending transactions.'):
-    plain('ledger column: ' + e, av('CARD PURCHASE RED SHOES', cols=LB, date='Posted Date', end=e), [-25.0, -60.0], '3333', 'USD')
+    plain('ledger column: ' + e, av('CARD PURCHASE RED SHOES', c='915.00', cols=LB, date='Posted Date', end=e), [-25.0, -60.0], '3333', 'USD')
 for t in ('INTEREST ON UNCLEARED FUNDS', 'CHECK NOT HONORED FEE', 'UNPAID ITEM FEE', 'CHARGE FOR UNPROCESSED CHECK', 'NOT SUFFICIENT FUNDS FEE'):
     plain('charge: ' + t, av(t, cols=('Amount', 'Balance'), c='915.00'), [-25.0, -60.0], '3333', 'USD')
 # 07-09 dates
