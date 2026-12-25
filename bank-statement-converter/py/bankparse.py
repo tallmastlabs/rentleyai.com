@@ -1595,7 +1595,7 @@ def _parse_core(pages, page_width=612, ocr_pages=(), ctx=None, hdr_minus=None, k
             if cols and l:
                 right_edge = max(c[2] for c in cols)
                 if max(cols, key=lambda c: c[1])[0] in ('desc', 'ref'):
-                    right_edge = next((b.x0 - 46 for a, b in zip(l, l[1:]) if b.x0 > right_edge + 45 and b.x0 - a.x1 > 3 * (b.y1 - b.y0)), 1e9)      # the words are printed last: they run on past their heading
+                    right_edge = 1e9        # the words are printed last: they run on past their heading
                 if any(w.x0 > right_edge + 45 for w in l) and any(w.x1 <= right_edge + 45 for w in l) \
                         and not (re.match(r'\s*(opening|beginning|previous|closing|ending|new)\s+balance\W*[-$£€\d(]', text, re.I)):
                     # notes printed right of the table are not part of the row

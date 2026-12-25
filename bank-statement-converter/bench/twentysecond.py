@@ -10,7 +10,7 @@ KINDS = ['signed', 'minus behind', 'two columns', 'dr cr', 'words last', 'words 
 
 def make(seed, kind, pair=False):
     """The balances stay as they were. pair: the row before one other is gone, and that one is printed so that the balances still fit."""
-    R = random.Random(seed); card = kind.startswith('card')
+    R = random.Random(seed); gaps = seed % 2; card = kind.startswith('card')
     st = g.make(seed, 'card_words' if card else 'bank_daily')
     rows = sorted(((dt.date.fromisoformat(d), round(v * 100), w + R.choice(['', '', ' %d' % R.randint(1000, 999999), ' # %d' % R.randint(100000, 999999), ' ID %d' % R.randint(1000, 99999)])) for d, v, w in st['rows']), key=lambda r: r[0])
     op = R.randint(300000, 700000) + max(0, -sum(v for _, v, _ in rows if v < 0)) * (not card); bal, out, show = op, [], []
@@ -22,10 +22,11 @@ def make(seed, kind, pair=False):
         if not two: return None
         # the page's own figure goes the other way by exactly what the balances moved
         show[k] = (d, -two, w, b); truth = [(x[0].isoformat(), x[1] / 100, x[2]) for x in show]
-    else: truth = [(d.isoformat(), v / 100, w) for d, v, w, _ in show]
+    else: truth = [(d.isoformat(), v / 100, w + (' CARD %d' % (b % 9000 + 1000) if gaps and b % 3 == 0 and kind.startswith('words last') else '')) for d, v, w, b in show]
     f = R.choice(['%m/%d/%Y', '%d %b %Y', '%Y-%m-%d', '%b %d, %Y'])
     a = rows[0][0].replace(day=1); z = (a + dt.timedelta(40)).replace(day=1) - dt.timedelta(1)
     head = [[(40, 'Juniper Bank' if not card else 'Juniper Platinum Credit Card')], [(40, 'Account ending in %d' % (seed % 9000 + 1000))], [(40, 'Statement period %s to %s' % (a.strftime(f), z.strftime(f)))]]
+    gap = lambda b: [(500, 'CARD %d' % (b % 9000 + 1000))] if gaps and b % 3 == 0 else []        # more words behind a wide gap
     A = lambda v: {'signed': ('-' if v < 0 else '') + us(v), 'minus behind': us(v) + ('-' if v < 0 else ''), 'dr cr': us(v) + (' DR' if v < 0 else ' CR'), 'card box dr': us(v) + (' Dr' if v < 0 else ' Cr')}.get(kind) or ('-' if v < 0 else '') + us(v)
     if card:
         dr = ' Dr' if kind == 'card box dr' else ''; ins = sum(v for _, v, *_ in show if v > 0); outs = -sum(v for _, v, *_ in show if v < 0)
@@ -38,8 +39,8 @@ def make(seed, kind, pair=False):
     else:
         if kind != 'forward': head += [[(40, 'Starting balance %s' % us(op))], [(40, 'Ending balance %s' % us(bal))]]
         out_, in_ = R.choice([('Payments - out', 'Payments - in'), ('Money out', 'Money in'), ('Withdrawals', 'Deposits')])
-        if kind == 'words last': cols = [(40, 'Date'), (-215, 'Amount'), (-300, 'Balance'), (310, R.choice(['Description', 'Details', 'Memo']))]; line = lambda d, v, w, b: [(40, d), (-215, A(v)), (-300, us(b)), (310, w)]
-        elif kind == 'words last, two columns': cols = [(40, 'Date'), (-190, 'Debit'), (-260, 'Credit'), (-340, 'Balance'), (350, 'Description')]; line = lambda d, v, w, b: [(40, d), (-190 if v < 0 else -260, us(v)), (-340, us(b)), (350, w)]
+        if kind == 'words last': cols = [(40, 'Date'), (-215, 'Amount'), (-300, 'Balance'), (310, R.choice(['Description', 'Details', 'Memo']))]; line = lambda d, v, w, b: [(40, d), (-215, A(v)), (-300, us(b)), (310, w)] + gap(b)
+        elif kind == 'words last, two columns': cols = [(40, 'Date'), (-190, 'Debit'), (-260, 'Credit'), (-340, 'Balance'), (350, 'Description')]; line = lambda d, v, w, b: [(40, d), (-190 if v < 0 else -260, us(v)), (-340, us(b)), (350, w)] + gap(b)
         elif kind in ('two columns', 'forward'): cols = [(40, 'Date'), (125, 'Transaction details'), (-420, out_), (-500, in_), (-570, 'Balance')]; line = lambda d, v, w, b: ([(40, d)] if d else []) + [(125, w), (-420 if v < 0 else -500, us(v))] + ([(-570, us(b))] if b is not None else [])
         else: cols = [(40, 'Date'), (125, 'Description'), (-470, 'Amount'), (-560, 'Balance')]; line = lambda d, v, w, b: [(40, d), (125, w), (-470, A(v)), (-560, us(b))]
         body = [line(d.strftime(f), v, w, b) for d, v, w, b in show]
