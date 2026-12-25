@@ -1,6 +1,6 @@
 {
-"date": "2026-12-24",
-"boards_read": 718,
+"date": "2026-12-25",
+"boards_read": 709,
 "jobs": [
 {
 "id": "8242975003",
@@ -190,7 +190,8 @@
 "posted": "2026-12-18",
 "url": "https://careers.toasttab.com/jobs?gh_jid=8485445",
 "pay": "USD 172,000–275,000",
-"board": "greenhouse:toast"
+"board": "greenhouse:toast",
+"seen": "2026-12-24"
 },
 {
 "id": "8485443",
@@ -200,7 +201,8 @@
 "posted": "2026-12-18",
 "url": "https://careers.toasttab.com/jobs?gh_jid=8485443",
 "pay": "USD 146,000–234,000",
-"board": "greenhouse:toast"
+"board": "greenhouse:toast",
+"seen": "2026-12-24"
 },
 {
 "id": "8397860",
@@ -1770,7 +1772,8 @@
 "posted": "2026-10-16",
 "url": "https://job-boards.greenhouse.io/tines/jobs/6226367004",
 "pay": "",
-"board": "greenhouse:tines"
+"board": "greenhouse:tines",
+"seen": "2026-12-24"
 },
 {
 "id": "6226345004",
@@ -1780,7 +1783,8 @@
 "posted": "2026-10-16",
 "url": "https://job-boards.greenhouse.io/tines/jobs/6226345004",
 "pay": "",
-"board": "greenhouse:tines"
+"board": "greenhouse:tines",
+"seen": "2026-12-24"
 },
 {
 "id": "8284458",
