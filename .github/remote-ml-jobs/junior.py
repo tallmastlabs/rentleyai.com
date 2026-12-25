@@ -2,7 +2,8 @@
 """Rebuilds /junior-tech-jobs/: open tech jobs whose own text asks for two years of experience or less. Started by build.py after everything else.
 
 It needs the full text of every job, so it reads the Greenhouse boards a second time, with the text, and keeps from each job only the one
-sentence it shows. It stops by itself after LONGEST seconds and then leaves the live page as it was, so the run always gets to its commit.
+sentence it shows. After LONGEST seconds it asks for nothing more. If too few boards were read by then, the live page stays as it was; missing salaries are asked for the next day.
+Either way the run gets to its commit.
 """
 import concurrent.futures, csv, datetime as dt, html, io, json, os, re, time
 
