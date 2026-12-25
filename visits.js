@@ -47,7 +47,7 @@
 	window.goatcounter = window.goatcounter || {}
 
 	// RENTLEY 4: game sites that show our own page inside theirs. Their players count; other frames still don't.
-	if (/[?&]ref=(ilovewebgames|oddsites|allfreeonlinegames|vibecruiser)(?=&|$)/.test(location.search))
+	if (/[?&]ref=(ilovewebgames|oddsites|allfreeonlinegames|vibecruiser|aibuiltgames)(?=&|$)/.test(location.search))
 		window.goatcounter.allow_frame = true
 
 	// Load settings from data-goatcounter-settings.
