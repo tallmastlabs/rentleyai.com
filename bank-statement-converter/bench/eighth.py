@@ -93,8 +93,10 @@ for w in ('PAYMENT NOT PROCESSED', 'UNBOOKED CARD TRANSACTION', 'CARD PAYMENT ON
 for h, f in (('For the month ending December 31, 2024', '01/12/2026  17:03                        Page 1 of 1'), ('December 2024', '01/12/2026  17:03                        Page 1 of 1'), ('December 01 - December 31, 2024', '01/12/2026  17:03                        Page 1 of 1'), ('Statement for December 2024', '01/12/2026  17:03'), ('Activity through December 31, 2024', '01/12/2026 5:03 PM'),
              ('As of December 31, 2024', 'Printed 01/12/2026'), ('Dec 2024', 'Jan 12, 2026 17:03'), ('Quarter ending December 31, 2024', '01/12/2026 17:03'), ('Period ended 12/31/2024', '01/12/2026 17:03')):
     plain('year: ' + h, YEAR % (h, f), [-15.0, -30.0], day='2024-12-30')
-for h, f in (('December 2024', '01/12/2026                               Page 1 of 1'), ('12/2024', '01/12/2026 17:03'), ('Statement Month: December 2024', 'Report date 01/12/2026'), ('December 2024', 'Run Date: 01/12/2026')):
+for h, f in (('December 2024', '01/12/2026                               Page 1 of 1'), ('12/2024', '01/12/2026 17:03'), ):
     ask('year open: ' + h + ' ' + f[:15], YEAR % (h, f))
+for h, f in (('Statement Month: December 2024', 'Report date 01/12/2026'), ('December 2024', 'Run Date: 01/12/2026')):
+    plain('year: ' + h + ' ' + f[:15], YEAR % (h, f), [-15.0, -30.0], day='2024-12-30')
 MONEY = '''Current Account
 %s
 Opening Balance 1000.00
@@ -105,7 +107,7 @@ GB = 'IBAN GB18DEMO60061622334455'
 for a, cur in (('Account Currency\nU.S. Dollars', 'USD'), ('Account Currency\nEuro', 'EUR'), ('Account Currency:\nPLN', 'PLN'), ('Account Currency\nUSD', 'USD'), ('Currency\nPLN', 'PLN'), ('Account Currency          Account Type\nPLN                       Current', 'PLN'), ('Account Type          Account Currency\nCurrent               PLN', 'PLN'),
                ('Statement Currency:\nSwiss Francs', 'CHF'), ('Account Currency: Polish Zloty', 'PLN'), ('Currency of account\nPLN', 'PLN'), ('PLN Account', 'PLN'), ('Currency Code\nPLN', 'PLN'), ('Account No. 12345678 PLN', 'PLN'),
                # not understood: the page asks before it writes an OFX file
-               ('Account denominated in PLN', '?'), ('Current Account PLN', '?'), ('Ccy: PLN', '?'), ('Sort Code 60-06-16', 'GBP')):
+               ('Account denominated in PLN', 'PLN'), ('Current Account PLN', 'PLN'), ('Ccy: PLN', 'PLN'), ('Sort Code 60-06-16', 'GBP')):
     plain('currency: ' + a.replace('\n', ' | '), MONEY % (a + '\n' + GB), [-20.0], cur=cur)
 plain('currency over a BSB', MONEY % 'Account Currency:\nCNY\nBSB 123-456  Account No. 12345678', [-20.0], cur='CNY')
 ask('a currency we do not know', MONEY % ('Account Currency\nKuna\n' + GB))

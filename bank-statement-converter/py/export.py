@@ -85,6 +85,10 @@ def by_account(files):
                 continue        # the same last four digits, but another number
             if _names_differ(a.get('accountName'), b.get('accountName')):
                 continue        # 'Everyday Checking - Share 70' and 'Reserve Savings - Share 01' of one member
+            if a.get('accountKind') and b.get('accountKind') and a['accountKind'] != b['accountKind']:
+                continue
+            if a.get('accountWords') and b.get('accountWords') and a['accountWords'] != b['accountWords']:
+                continue        # 'Membership Savings' and 'Holiday Savings' under one member number
             if not (a.get('lastDate') and b.get('firstDate')):
                 continue
             gap = (_day(b['firstDate']) - _day(a['lastDate'])).days
@@ -100,7 +104,7 @@ def by_account(files):
             a = best['summary']
             best['names'] += [n for n in u['names'] if n not in best['names']]; best['txs'] += u['txs']; best['parts'] += u['parts']; best['files'] |= u['files']
             best['summary'] = {**a, 'lastDate': max(a['lastDate'], b.get('lastDate') or ''), 'closingBalance': b.get('closingBalance'),
-                               'accountEnding': a.get('accountEnding') or b.get('accountEnding'), 'accountCheck': a.get('accountCheck') or b.get('accountCheck'), 'accountName': a.get('accountName') or b.get('accountName')}
+                               'accountEnding': a.get('accountEnding') or b.get('accountEnding'), 'accountCheck': a.get('accountCheck') or b.get('accountCheck'), 'accountName': a.get('accountName') or b.get('accountName'), 'accountWords': a.get('accountWords') or b.get('accountWords'), 'accountKind': a.get('accountKind') or b.get('accountKind')}
         else:
             out.append(u)
     out.sort(key=lambda u: (min(u['files']), u['part'] or 0))
@@ -168,7 +172,7 @@ def overview(files):
     for g in by_account(files):
         s, txs = g['summary'], _posted(g['txs'])
         days = sorted(t['date'] for t in txs if t['date'])
-        out.append({'names': g['names'], 'parts': g['parts'], 'ending': s.get('accountEnding'), 'name': s.get('accountName'), 'card': g['card'], 'currency': s.get('currency'),
+        out.append({'names': g['names'], 'parts': g['parts'], 'ending': s.get('accountEnding'), 'name': s.get('accountName'), 'kind': s.get('accountKind'), 'card': g['card'], 'currency': s.get('currency'),
                     'first': days[0] if days else None, 'last': days[-1] if days else None, 'rows': len(txs), 'pending': len(g['txs']) - len(txs)})
     return out
 
@@ -288,7 +292,7 @@ def to_ofx(txs, summary, card=False):
     # no closing balance printed: leave it out, never make one up
     ledger = '<LEDGERBAL>\n<BALAMT>%.2f\n<DTASOF>%s120000\n</LEDGERBAL>\n' % (bal, d1) if bal is not None else ''
     named = summary.get('accountName') or ''
-    kind = 'SAVINGS' if re.match(r'savings\b', named) else 'MONEYMRKT' if re.match(r'money\s+market', named) else 'CHECKING'
+    kind = summary.get('accountKind') or ('SAVINGS' if re.match(r'savings\b', named) else 'MONEYMRKT' if re.match(r'money\s+market', named) else 'CHECKING')
     if card:
         acct = '<CCACCTFROM>\n<ACCTID>' + acctid + '\n</CCACCTFROM>\n'
         wrap = ('<CREDITCARDMSGSRSV1>\n<CCSTMTTRNRS>\n<TRNUID>1\n<STATUS>\n<CODE>0\n<SEVERITY>INFO\n</STATUS>\n<CCSTMTRS>\n<CURDEF>' + cur + '\n' + acct,

@@ -41,6 +41,8 @@ _COL_AMT = re.compile(r'^(amounts?|betrag|montant|importe|value|amt\.?)$', re.I)
 # 'USD 25.00', '25.00 US DOLLARS', 'US$ 25.00' alone on a line under a purchase: what it cost abroad
 _FX_NAMES = r"(?:(?:u\.?s\.?|american|canadian|australian|new\s+zealand|singapore|hong\s+kong|mexican|swiss|indian|british|japanese|chinese|brazilian|danish|norwegian|swedish|polish|turkish|thai|czech|hungarian|philippine|colombian|chilean|argentine|south\s+african)\s+)?(?:dollars?|euros?|pounds?(?:\s+sterling)?|sterling|pesos?|yen|yuan|renminbi|won|rand|rupees?|francs?|kron[aeo]r?|krona|kronor|reais|real|lira|dirhams?|shekels?|baht|zloty|forint|koruna|riyals?|ringgit|rupiah)|(?:US|CA|C|AU|A|NZ|S|HK|MX|R)\s?\$|[€£¥₹]|AED|ARS|AUD|BDT|BGN|BHD|BRL|CAD|CHF|CLP|CNY|COP|CRC|CZK|DKK|DOP|EGP|EUR|FJD|GBP|GEL|GHS|HKD|HRK|HUF|IDR|ILS|INR|ISK|JMD|JOD|JPY|KES|KRW|KWD|KZT|LBP|LKR|MAD|MOP|MUR|MXN|MYR|NGN|NOK|NPR|NZD|OMR|PEN|PGK|PHP|PKR|PLN|PYG|QAR|RON|RSD|RUB|RWF|SAR|SEK|SGD|THB|TND|TRY|TTD|TWD|TZS|UAH|UGX|USD|UYU|VND|XAF|XCD|XOF|XPF|ZAR|ZMW"
 _FX_ALONE = re.compile(r'^\W*(?:(?:in|local|amount|amt|original|foreign|purchase|transaction|currency)\W+)*(?:(?P<a>%s)\s*[-–−+(]*\s*(?:\d[\d.,\s]*|[.,]\d\d)|[-–−+(]*\s*(?:\d[\d.,\s]*|[.,]\d\d)[)\s-]*(?P<b>%s))\W*(?:CR|DR)?\W*$' % (_FX_NAMES, _FX_NAMES), re.I)
+_SHOPSUM = re.compile(r'^\W*(?!.*\b(?:balances?|totals?\s+(?:for|of|in|on|to|paid|checks?|cheques?|deposits?|withdraw\w*|debits?|credits?|fees?|charges?|interest|amounts?|payments?|purchases?|transactions?|activity|additions?|subtractions?|new|due|this|year|ytd|overdraft|returned|nsf|money|days?|page|other|electronic|card|account)|sub-?totals?|ytd|year|apr|limit|due)\b)(?=.*[^\W\d_]{3}\W+(?:\S+\s+)*?[^\W\d_]{3})', re.I)
+_FXLINE = re.compile(r'@|\b(?:(?:exchange|exch|conversion|fx)\s+(?:rate|rt|at|to|from|amount)|converted)\b|\brate\W*(?:\d|of\b|:)|\b(?:foreign|original|local|purchase|transaction)\s+(?:amount|amt|currency|value)\b|\b(?:%s)\s*[-(]*\d|\d\s*(?:%s)\b' % (_FX_NAMES, _FX_NAMES), re.I)
 _COL_ANY = re.compile(r'^(date|datum|fecha|description|details|transactions?|particulars|narration|reference|payee|merchant|libell[ée]|buchungstext|verwendungszweck)$', re.I)
 _SEC_IN = re.compile(r'^\W*(deposits?|other\s+credits|credits?(?!\s+(card|limit|line|union|score|report))|additions|money\s+in|paid\s+in|receipts|(electronic|mobile|atm|other|direct)\s+(deposits|credits|additions)|payments?\s*(and|&|,)\s*(other\s+)?(credits|refunds)|payments?\s+received|refunds)\b', re.I)
 _SEC_OUT = re.compile(r'^\W*(withdrawals?|debits?|subtractions|checks?(\s+paid)?|cheques|(service\s+)?(fees|charges)|purchases?|card\s+(purchases|transactions)|interest\s+charged|fees\s+charged|cash\s+advances?|balance\s+transfers?|money\s+out|paid\s+out|(electronic|atm|other|online)\s+(withdrawals|debits|payments|subtractions)|new\s+(charges|purchases))\b', re.I)
@@ -57,7 +59,7 @@ _DAY1 = re.compile(r'(tran(s(action)?)?\.?|purchase|sale|activity)\s*(date|dt\.?
 _ACCOUNT = re.compile(r'^\W*(?:\w+\W+){0,3}(checking|savings|current|money\s+market|deposit)\s+(account|summary|statement)\b', re.I)
 _LEFT = re.compile(r'\b(available|avail|remaining|left|unused)\b', re.I)
 _PERIOD = re.compile(r'\b(period|statement|from|between|through|thru|to|ending|closing|activity|beginning|opening|date|as\s+of|zeitraum|du|vom)\b|[-–]', re.I)
-_COPY = re.compile(r'\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownload(ed)?\b|\brates?\s+(as\s+of|effective|on)\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b|^(?!.*\d[.,]\d\d(?!\d)).*\b\d{1,2}:\d{2}(:\d{2})?\b', re.I)
+_COPY = re.compile(r'\b(?:run|report|retrieval|creation|export|download|print)\s*(?:date|on|time)\b|\b(?:retrieved|created|exported|extracted|accessed|viewed|produced|requested|prepared)\b|\b(re-?)?print(ed)?\b|\bduplicate\b|\bcopy\b|\bdownload(ed)?\b|\brates?\s+(as\s+of|effective|on)\b|\bgenerated\b|\bexpir|\bmatur|\boffer|\brenew|\bopened\b|\bsince\b|\bcopyright\b|©|\bissued\b|\beffective\b|\brev\b|^(?!.*\d[.,]\d\d(?!\d)).*\b\d{1,2}:\d{2}(:\d{2})?\b', re.I)
 # 'Pine Street Store Card', 'Visa Platinum' as a title; not 'Debit Card Purchases' or 'Card number'
 _CARDTITLE = re.compile(r'^\W*(?!.*\b(?:debit|atm|check|bank|purchases?|payments?|transactions?|activity|fees?|withdrawals?|deposits?)\b)(?:[^\W\d_][\w&.\'-]*\s+){0,4}?(?:card|visa|master\s?card|american\s+express|amex)\b', re.I)
 _OPENS = re.compile(r'\b(opening|previous|beginning|starting|prior|last)\s+(statement\s+)?balance\b|\b(brought|balance)\s+forward\b', re.I)
@@ -83,11 +85,15 @@ _HOLDHEAD = re.compile(r'^\W*(?:(?:pending|unposted|not\s+(?:yet\s+)?(?:posted|c
 # anywhere in the text: 'POS PURCHASE PENDING RED CAFE', 'CARD AUTHORIZATION ONLY RED CAFE'
 _HOLDANY = re.compile(r'\b(?:pending|unposted|not\s+(?:yet\s+)?(?:posted|cleared|settled|booked)|pre-?\s?auth(?:ori[sz](?:ed|ation))?|auth(?:ori[sz](?:ed|ation))?\s+only|declined|on\s+hold|temp(?:orary)?\s+(?:hold|authori[sz]ation)|awaiting\s+(?:settlement|posting|clearance))\b(?!.*\b(?:fees?|charges?|releas\w*)\W*$)', re.I)
 # not on the account yet, whatever the payment is called: 'PENDING MONTHLY FEE', 'PAYMENT NOT PROCESSED', 'UNBOOKED CARD TRANSACTION'
-_UNDONE = re.compile(r'\b(?:pending|un-?\s?(?:posted|booked|cleared|settled|processed|executed|successful)|not\s+(?:yet\s+)?(?:been\s+)?(?:posted|cleared|settled|booked|processed|completed|executed|successful|debited|charged|credited|collected|honou?red|approved|accepted|paid)|did\s+not\s+(?:post|clear|settle|complete|process)|on[-\s]hold|awaiting\s+(?:settlement|posting|clearance|clearing|booking|processing|approval))\b(?!\s+releas)', re.I)
+_UNDONE = re.compile(r'\b(?:pending|un-?\s?(?:posted|booked|cleared|settled|processed|executed|successful)|not\s+(?:yet\s+)?(?:been\s+)?(?:posted|cleared|settled|booked|processed|completed|executed|successful|debited|charged|credited|collected|honou?red|approved|accepted|paid|captured|finali[sz]ed|final|included|reflected)|(?:to\s+be|will(?:\s+be)?|yet\s+to(?:\s+be)?|due\s+to(?:\s+be)?|waiting\s+to(?:\s+be)?)\s+(?:post|settle|clear|book|process|captur|finali[sz]|debit|charg)\w*|earmark\w*|card\s+block|did\s+not\s+(?:post|clear|settle|complete|process)|on[-\s]hold|awaiting\s+(?:settlement|posting|clearance|clearing|booking|processing|approval))\b(?!\s+releas)', re.I)
 # 'PREAUTHORIZED ACH DEBIT', 'PRE-AUTHORIZED PAYMENT': the usual name of a direct debit that is booked
 _DIRECT = re.compile(r'\bpre-?\s?authori[sz]ed\s+(?=(?:ach|eft|debits?|credits?|payments?|pmt|pymt|deposits?|transfers?|withdrawals?|wd|bills?|contributions?|cheques?|checks?)\b)', re.I)
 # where the page itself says that its balance includes pending items, a weaker word is enough
 _INCLUDES = re.compile(r'\b(?:includ\w*|reflect\w*|counts?|counting|adjusted\s+for|net\s+of|after|affected\s+by|reduced\s+by|takes?\s+into\s+account)\b.*\b(?:pending|unposted|uncleared|holds?|authori[sz]ations?|not\s+(?:yet\s+)?(?:posted|cleared|settled))\b', re.I)
+_HARMLESS = re.compile(r'\b(?:electronic\w*|foreign|international|overseas|abroad|contactless|online|internet|mobile|phone|card|cash|atm|fees?|charges?|interest|tax\w*|cheques?|checks?|sequence|gap|skip\w*|break|direct\s+debit|standing\s+order|automatic\w*|recurring|posted|cleared|settled|booked|image\w*|substitute|convert\w*|conver\w*|reward\w*|points|refund\w*|deposit\w*|transfer\w*|branch|teller|promotion\w*|rate|purchase\w*|returned|variable|average|daily|total|number|page|customer|merchant\s+(?:name|category)|reference)\b', re.I)
+_ABOUTPAPER = re.compile(r"\b(?:not|n't)\s+(?:be|appear|show|listed|included)\s+(?:up\s+)?(?:on|in)\s+this\s+statement\b|\bimages?\s+of\s+(?:this|the|your)\s+(?:check|cheque|item)", re.I)       # '* All of your recent checks may not be on this statement'
+_UNSURE = re.compile(r"\b(?:not|never|until|unless|subject\s+to|will|yet|awaiting|await|tentative|provisional\w*|estimat\w*|preliminary|expected|may|might|could|n't)\b|\bun(?:posted|processed|cleared|settled|booked|confirmed|verified)\b", re.I)
+_CHARGEFOR = re.compile(r'^\W*(?:[^\W\d_]+\s+){0,2}?(?:interest|fees?|charges?)\s+(?:on|for)\b', re.I)
 _WEAK = re.compile(r'\b(?:auth(?:ori[sz](?:ed|ation))?|preauthori[sz]ed|pre-authori[sz]ed|provisional|tentative|revers(?:ed|al)|void(?:ed)?|cancell?ed|processing|in\s+(?:process|progress)|scheduled|hold|held|memo|rejected|refused|returned|blocked|reserved|upcoming)\b(?!.*\b(?:fees?|charges?|releas\w*)\W*$)', re.I)
 _STATED = re.compile(r'^\W*%s\W*$' % _STATE, re.I)
 _ENDSTATE = re.compile(r'(?:^\W*%s\b|\b%s\W*$)' % (_STATE, _STATE), re.I)
@@ -113,13 +119,16 @@ _DAY2 = re.compile(r'((value|val\.?|valuta|post(ing|ed)?|booking|process(ing|ed)
 _LIKE_DATE = re.compile(r"\W*(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*[.,]?\s+)?(\d{1,2}(st|nd|rd|th|er|\.)?\s|\d{1,4}\s?[./'’-]\s?(\d{1,2}|[a-z]{3,9})\b|\d{1,2}\s?(%s)[a-z]*\b|([a-z]{2,9}[.,]?\s+)?(%s)[a-z]*[.,]?\s*\d{1,4})" % (('|'.join(sorted(_MONTHS, key=len, reverse=True)),) * 2), re.I)
 
 
-_NOTED = re.compile(r'^((?:[*†‡§¶#~^]|[a-z](?![a-z])\.?)*)([-–−(+$€£¥₹]*\d[\d.,]*[.,]\d\d[)-]?(?:CR|DR)?)((?![x×-]\d)(?:[^\d\s%.,:/\'’-][^\s%/]{0,4})?)$', re.I)
+_NOTED = re.compile(r'^((?:[*†‡§¶#~^]|[a-z](?![a-z])\.?)*)([-–−(+$€£¥₹]*(?:\d[\d.,]*)?[.,]\d\d[)-]?(?:CR|DR)?)((?![x×-]\d)(?:[^\d\s%.,:/\'’-][^\s%/]{0,4})?)$', re.I)
 
 
 def _noted(words):
     """An amount with a sign, a letter or a footnote mark right against it ('25.00€', '25.00†', '25.00a') is still an amount."""
     out = []
     for w in words:
+        b = re.match(r'^(\S*[.,]\d\d)?\((CR|DR)\)$', w.t, re.I)
+        if b and (b[1] or out and _NUM.match(out[-1].t)):
+            w = type(w)(w.x0, w.y0, w.x1, w.y1, (b[1] or '') + b[2].upper())      # '20.00(DR)'
         m = None if _NUM.match(w.t) else _NOTED.match(w.t)
         if not m or not (m[1] or m[3]):
             out.append(w); continue
@@ -147,20 +156,49 @@ def _lines(words):
     return out
 
 
+def _month_no(t):
+    return _MONTHS.get(t.lower())
+
+
+_RANGES = [re.compile(r'(?<![\w/.-])' + x, re.I) for x in (
+    r"(?P<d1>\d{1,2})(?:st|nd|rd|th)?\s*(?:[-–—]|to|through|thru|until|and)\s*(?:the\s+)?(?P<d2>\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(?P<m1>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?,?\s+(?P<y2>20\d\d)\b",
+    r"(?P<d1>\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(?P<m1>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?(?:,?\s+(?P<y1>20\d\d)\b)?\s*(?:[-–—]|to|through|thru|until|and)\s*(?:the\s+)?(?P<d2>\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(?P<m2>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?,?\s+(?P<y2>20\d\d)\b",
+    r"(?P<m1>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(?P<d1>\d{1,2})(?:st|nd|rd|th)?\s*(?:[-–—]|to|through|thru|until|and)\s*(?:the\s+)?(?P<d2>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<y2>20\d\d)\b",
+    r"(?P<m1>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(?P<d1>\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(?P<y1>20\d\d)\b)?\s*(?:[-–—]|to|through|thru|until|and)\s*(?:the\s+)?(?P<m2>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(?P<d2>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<y2>20\d\d)\b")]
+
+
 def _whole_range(ws):
-    """'January 1 - 31, 2026' names its month once: the second day gets it too."""
-    for k in range(len(ws) - 2):
-        if not ws[k].t.lower().strip('.,') in _MONTHS:
+    """'January 1 - 31, 2026', '1-31 March 2025' and '1st March to 31st March 2025': both days get their month and year."""
+    text = ' '.join(w.t for w in ws)
+    if not re.search(r'20\d\d', text) or len(ws) > 30 or any(re.search(r'\d[.,]\d\d\b(?![.,/]\d)', w.t) for w in ws):
+        return ws
+    for rx in _RANGES:
+        m = rx.search(text)
+        if not m:
             continue
-        m = re.match(r'^(\d{1,2}),?\s*(?:[-–—]|to|through|thru)\s*(\d{1,2}),?\s+(20\d\d)\b', ' '.join(w.t for w in ws[k + 1:k + 6]), re.I)
-        if not m or int(m[1]) >= int(m[2]) or int(m[2]) > 31 or any(re.search(r'\d[.,]\d\d\b', w.t) for w in ws):
+        g = m.groupdict()
+        a, b = _month_no(g['m1'].strip('.')), _month_no((g.get('m2') or g['m1']).strip('.'))
+        d, e, z = int(g['d1']), int(g['d2']), int(g['y2'])
+        y = int(g.get('y1') or z - ((a, d) > (b, e)))
+        if not a or not b or not 1 <= d <= 31 or not 1 <= e <= 31 or (y, a, d) >= (z, b, e) or (g.get('m2') or '') == '' and d >= e:
             continue
-        e = next(j for j in range(k + 2, len(ws)) if ws[j].t.startswith(m[3]))
-        a, z, W = ws[k + 1], ws[e], type(ws[k])
-        step = (z.x1 - a.x0) / 7
-        at = lambda i, t: W(a.x0 + i * step, a.y0, a.x0 + (i + 0.8) * step, a.y1, t)
-        return ws[:k + 1] + [at(0, m[1] + ','), at(1, m[3]), at(2, '-'), at(3, ws[k].t), at(4, m[2] + ','), at(5, m[3])] + ws[e + 1:]
+        at, first, last = 0, None, None         # the words it stands in
+        for k, w in enumerate(ws):
+            if at + len(w.t) > m.start() and first is None:
+                first = k
+            if at < m.end():
+                last = k
+            at += len(w.t) + 1
+        start = sum(len(w.t) + 1 for w in ws[:first])
+        before, behind = text[start:m.start()].strip(), text[m.end():sum(len(w.t) + 1 for w in ws[:last + 1]) - 1].strip(' ,.;)')
+        if behind:
+            continue
+        p, q, W = ws[first], ws[last], type(ws[first])
+        new = ([before] if before else []) + [_EN[a - 1], '%d,' % d, str(y), '-', _EN[b - 1], '%d,' % e, str(z)]
+        step = (q.x1 - p.x0) / len(new)
+        return ws[:first] + [W(p.x0 + i * step, p.y0, p.x0 + (i + 0.8) * step, p.y1, t) for i, t in enumerate(new)] + ws[last + 1:]
     return ws
+_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 
 def _dates(ws):
@@ -177,6 +215,8 @@ def _dates(ws):
             hit = _date(t, n)
             if hit and n == 1 and re.fullmatch(r'\d+\.\d+\.', ws[i].t) and i > 1 and not (out and out[-1][0] + out[-1][1] == i):
                 hit = None      # '9.24.' in the middle of a line is an amount
+            if hit and i and hit[1] is None and re.match(r'\W*(page|pages|pg|sheet|seite)\W*$', ws[i - 1].t, re.I):
+                hit = None      # 'Page 02/25'
             if hit:
                 out.append((i, n) + hit); i += n; break
         if not hit:
@@ -392,6 +432,14 @@ class _Look:
             return give(self.dates[t.page][t.line + 1], self.lines[t.page][t.line + 1]['w'])
         return []
 
+    @staticmethod
+    def _day(d):
+        for day, mon in d[2]:
+            try:
+                return dt.date(d[3], mon, day)
+            except ValueError:
+                pass
+
     # ---- dates
     def short_years(self, full):
         """26/03/16 is the 16th of March 2026 or the 26th of March 2016: with two digits for the year it has to show which end it stands at."""
@@ -458,6 +506,24 @@ class _Look:
                         acc = tx[i].get('account')
                         both.setdefault(acc, []).append(i)
                         orders.setdefault(acc, collections.Counter())[way] += 1
+        # 'Date Posted   Description   Transaction Date': the day of the purchase stands further along, and the day of the posting was used
+        for pi, li in [(pi, li) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if len(l['w']) > 2 and not re.search(r'\d', l['t']) and re.search(r'\bdate|\bpurchased\b', l['t'], re.I)] if tx else ():
+            t_ = self.lines[pi][li]['t']
+            a, b = re.search(r'\b(?:date\s+(?:posted|booked|processed)|(?<!trans )(?<!transaction )(?<!purchase )(?<!sale )(?<!trans\. )(?<!tran )date\b(?!\s+of)|(?:posted|booked|processed)\b(?!\s+(?:date|by))|(?:post(?:ing|ed)?|book(?:ing|ed)?|process(?:ing|ed)?|entry|settlement|value)\s+date)\b', t_, re.I), re.search(r'\b(?:(?:trans(?:action)?|purchase|sale)\.?\s+date|date\s+of\s+(?:transaction|purchase|sale)|purchased)\b', t_, re.I)
+            if not a or not b or not re.search(r'\w', re.sub(r'\bdate\b', '', t_[min(a.end(), b.end()):max(a.start(), b.start())], flags=re.I)):
+                continue
+            col = [w for w in self.lines[pi][li]['w'] if w.t.lower() in b[0].lower().split()]
+            col = [w for w in col if any(abs(w.x0 - v.x0) < 90 for v in col if v is not w)] or col
+            apart_ = []
+            for i, tok in self.spot.items():
+                if (tok.page, tok.line) < (pi, li):
+                    continue
+                ws = self.lines[tok.page][tok.line]['w']
+                for d in self.dates[tok.page][tok.line]:
+                    if any(ws[d[0]].x0 < w.x1 and ws[d[0] + d[1] - 1].x1 > w.x0 for w in col) and tx[i].get('date') and (_iso(tx[i]['date']).day, _iso(tx[i]['date']).month) not in d[2]:
+                        apart_.append(i)
+            if apart_ and not any(d['kind'] == 'date' and set(apart_) <= set(d['rows']) for d in self.doubts):
+                self.doubt('date', 'Two dates are printed for these rows, in columns that stand apart. We used the one of the posting, not the one of the purchase.', apart_, None, ask=True)
         # a date in a style that wasn't read ('Mar 8th', '8', '*03/08/2026') left its row on the date of the row above
         col = collections.defaultdict(list)
         for i, tok in self.spot.items():
@@ -526,7 +592,11 @@ class _Look:
                 # a printed period with years that holds them all leaves one year for each
                 if any(a <= min(own)[0] and max(own)[0] <= b and (b - a).days <= 366 for a, b in self.spans):
                     continue
-                if any(abs((b[0] - a[0]).days) > 184 for a, b in zip(own, own[1:])):
+                # (or one period for each part, and none that would hold it a year earlier or later)
+                def held(d):
+                    fits = {k for k in (-1, 0, 1) for a, b in self.spans if (b - a).days < 100 and a <= d + dt.timedelta(round(365.25 * k)) <= b}
+                    return fits == {0}
+                if any(abs((b[0] - a[0]).days) > 184 and not (held(a[0]) and held(b[0])) for a, b in zip(own, own[1:])):
                     self._ask_year('The rows print no year, and their dates jump by more than half a year.', own)
 
     def _years_apart(self, full):
@@ -728,6 +798,21 @@ class _Look:
                         to.append(dt.date(d[3], mon, day))
                     except ValueError:
                         pass
+        if free and ends and not spans and rows and not any(d['kind'] in ('date', 'year') and not d.get('page') for d in self.doubts):
+            told, bare = [], []
+            at = {(t.page, t.line) for t in self.spot.values()}
+            for pi, li, d, text in full:
+                if (pi, li) in at or _COPY.search(text) and not re.search(r'\bperiod\b|\bstatement\s+(date|from|issued)\b', text, re.I):
+                    continue
+                if re.search(r'\b(due|next|matur\w*|opened|since|member|expir\w*)\b', text, re.I):
+                    continue
+                named_ = re.search(r'\b(statement|period|closing|ending|opening|beginning|balance|cycle|month|from)\b', text, re.I)
+                (told if named_ else bare).extend(x for x in [self._day(d)] if x)
+            months = [dt.date(int(m[2]), int(m[1]), 28) for pi, ls in enumerate(lines_) for li, l in enumerate(ls) if (pi, li) < first for m in [re.fullmatch(r'\W*(?:(?:statement|period|month|for)\W+)*(0?[1-9]|1[0-2])[/.-](20\d\d)\W*', l['t'], re.I)] if m]
+            both_ = bare + months + heads
+            if not told and both_ and (max(both_) - min(both_)).days > 200:
+                self._ask_year('The dates on this statement name different years, and nothing says which one its rows belong to.', rows)
+                return
         if free and ends and not spans and not heads and not any(d['kind'] == 'date' for d in self.doubts):
             # rows without a year, and dates in full that stand far from all of them
             days = [d for d, _ in rows]
@@ -752,7 +837,7 @@ class _Look:
     # ---- lines that are in no row
     def missed(self):
         tx = self.tx
-        cols, lost = collections.defaultdict(list), []
+        cols, lost, weak = collections.defaultdict(list), [], []
         for i, t in self.spot.items():
             cols[t.page].append(t)
         for pi, ls in enumerate(self.lines):
@@ -775,6 +860,8 @@ class _Look:
                 if not self.at[pi, li]:
                     free = self._whole(pi, li, here)
                 if not free or (_BAL.search(l['t']) or _SUMWORD.search(l['t'])) and (_LABEL.search(l['t']) or not (first is not None and first <= li <= last)) and not (self.dates[pi][li] and self.dates[pi][li][0][0] == 0) and not (re.search(r'\b(fee|charge|rebate|reimbursement|refund)\b', l['t'], re.I) and not re.search(r'\b(totals?|sum|summe|average|minimum|ytd|year|apr|percentage)\b', l['t'], re.I)):
+                    if li not in taken and first is not None and first < li < last and _SHOPSUM.match(l['t']):
+                        weak.append((pi, li, l, [min(t.vals) for t in free]))      # 'TOTAL WINE 1.50'
                     continue
                 dated = bool(self.dates[pi][li]) and self.dates[pi][li][0][0] <= 1
                 if li in taken:
@@ -796,12 +883,17 @@ class _Look:
                     continue        # a list of checks or card payments that stand in the rows above as well
                 if dated and (inside or aligned or here == []) or inside and aligned and words:
                     if not self._explained(pi, li, free):
-                        lost.append((pi, li, l, [min(t.vals) for t in free]))
+                        lost.append((pi, li, l, [min(t.vals) for t in free])); continue
+                # 'FOREIGN ATM SURCHARGE 1.50' and its refund, wherever their figures stand: no balance shows that both are missing
+                if inside and words and not _FXLINE.search(l['t']) and not _FX_ALONE.match(l['t']) and not any(u.cur and self.sm.get('currency') and u.cur != self.sm['currency'] for u in free):
+                    weak.append((pi, li, l, [min(t.vals) for t in free]))
 
         self.ends()
         # where the printed opening and closing balance prove the sum, a line left out can only be wrong together with others that cancel it
         if self.proof and all(p['ok'] == 'sum' for p in self.proof.values()) and not self._cancel([v for *_, v in lost]):
-            return
+            if not self._cancel([v for *_, v in lost + weak]):
+                return
+            lost = sorted(lost + weak, key=lambda x: x[:2])
         for pi, li, l, vals in lost:
             text, before = l['t'][:140], [i for i, t in self.spot.items() if t.page == pi and t.line < li]
             self.doubt('missed', 'This line of the page is in no row: "%s"' % text, [], pi + 1, line=text, at=li, amount=vals[0] / 100, after=max(before) if before else min((i for i, t in enumerate(tx) if t['page'] > pi), default=len(tx)) - 1)
@@ -1169,6 +1261,10 @@ class _Look:
             if card:
                 for i in strong:
                     self.doubt('way', ('It reads like a payment or a refund' if words[i] > 0 else 'It reads like a charge') + f', and we read it as money {"in" if sign[i] > 0 else "out"}.', [i], tx[i]['page'])
+                plus = [i for i in rows if i in self.spot and self.spot[i].mark == '+']
+                if plus and len(plus) == len(rows) and not any(words[i] or col.get(i) or sec.get(i) for i in rows):
+                    # with '+5.20' alone nobody can tell whether the shop gave it back
+                    self.doubt('way', 'Every amount of this card is printed with a plus, and nothing shows whether that is money spent or money given back.', plus, tx[plus[0]]['page'])
                 shown = {(col.get(i, ''), self.spot[i].mark, sec.get(i, '')) for i in rows if i in self.spot and (words[i] == sign[i] == 1)}
                 for i in rows:
                     if sign[i] > 0 and words[i] == 0 and why[i] == 0 and i in self.spot:
@@ -1519,19 +1615,30 @@ class _Look:
                     found[m[1]].append((pi, m[2]))
                 for m in re.finditer(r"(?:^|[\s,;(])['\"]?([A-Z]{1,3}|[*†‡§¶#^~+°]+)['\"]?\s*(?:=|:|[-–—]|\bmeans\b|\bindicates?\b)\s*([^\W\d_](?:(?!\s+['\"]?[A-Z]{1,3}['\"]?\s*[=:])[^=;,:])*)", l['t']):
                     found[m[1]].append((pi, m[2]))
-        waits = lambda x: bool(_WAITING.search(x) or _WAITS.match(x) or _STATED.match(x))
+        # a mark that some rows carry: its note either says something harmless, or the reader decides. A letter can be any code, so only words of doubt count there
+        waits = lambda x, mark='A': not (_ABOUTPAPER.search(x) and not _WAITING.search(x)) and bool(_WAITING.search(x) or _WAITS.match(x) or _STATED.match(x) or _UNDONE.search(x) or _UNSURE.search(x) or not re.match(r'\w', mark) and not _HARMLESS.search(x))
         def notes_of(page):
             """What the marks mean on this page: the note on it goes before one further on, and that before one further back. Of two on one page, the one that says 'pending' counts."""
             out = {}
             for mark, at in found.items():
                 near = min((pi - page if pi >= page else 1000 + page - pi) for pi, _ in at)
                 said = [x for pi, x in at if (pi - page if pi >= page else 1000 + page - pi) == near]
-                out[mark] = next((x for x in said if waits(x)), said[0])
+                out[mark] = next((x for x in said if waits(x, mark)), said[0])
             return out
         legend = {pi: notes_of(pi) for pi in {pi for pi, _ in own}}
-        noted = any(_INCLUDES.search(l['t']) and not re.search(r'\b(not|exclud\w*|without)\b.*\b(?:includ|reflect|count)|\b(?:includ\w*|reflects?)\s+(?:no|neither)\b', l['t'], re.I) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in own)
+        avail = any(re.search(r'\bavail\w*', self.lines[h[0]][h[1]]['t'], re.I) and not re.search(r'\b(ledger|book|booked|posted|actual|current|closing)\s+bal', self.lines[h[0]][h[1]]['t'], re.I) for h in self.heads if any(p == h[0] and l > h[1] for p, l in own)) and any(t.get('balance') is not None for t in self.tx)
+
+        def counts(text):
+            """'Your balance includes pending transactions': one sentence at a time, without 'not affected by' or 'posted only', and not where it speaks of an available balance that isn't the one beside the rows."""
+            for x in re.split(r'[.;!]\s+|[.;!]$', text):
+                m = _INCLUDES.search(x)
+                if m and not re.search(r"\b(?:not|never|exclud\w*|without|only|no|neither|n't)\b", x, re.I) and (avail or not re.search(r'\bavailable\b', x[:m.start()], re.I)):
+                    return True
+            return False
+        noted = any(counts(l['t']) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in own)
         sealed = any(re.search(r'\b(closing|ending|new|final)\s+(statement\s+)?balance\b', l['t'], re.I) and (self.at[pi, li] or li + 1 < len(ls) and self.at[pi, li + 1]) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in own)
-        self.counted = noted and not sealed
+        posted = set()
+        self.counted = 'noted' if noted else 'avail' if avail and not sealed else ''      # an available balance counts what is only waiting
         for (pi, li), i in own.items():
             ws, t, notes = self.lines[pi][li]['w'], self.spot[i], legend[pi]
             free = [k for k in range(len(ws)) if not any(d[0] <= k < d[0] + d[1] for d in self.dates[pi][li]) and not any(k == u.n for u in self.at[pi, li])]
@@ -1540,6 +1647,7 @@ class _Look:
             if cell and cell[0]:
                 said = notes.get(cell[0], cell[0])
                 done = bool(_DONE.match(said) or said is not cell[0] and re.match(_DONE.pattern[:-4] + r'\b', said, re.I)) and not re.search(r'\b(not|yet|un|never)\W*$', cell[1], re.I)
+                posted |= {i} if done else set()
                 if done and self.tx[i].get('pending'):
                     self.held.append(i)
                 elif not done and not self.tx[i].get('pending'):
@@ -1555,23 +1663,23 @@ class _Look:
             for k in free:
                 for mark in {ws[k].t.strip('[]'), ws[k].t.strip('[]()'), (re.search(r'(?<=\w)([*†‡§¶^~+°]+|[¹²³]|\(\d\))$', ws[k].t) or [''])[0]} & set(notes):
                     groups[mark].add(i)
-                    if waits(notes[mark]):
+                    if waits(notes[mark], mark):
                         ask.add(i)
             # '*FERN HOTEL'
             m = re.match(r'([*†‡§¶#^~+°]+|[¹²³]|\(\d\))(?=\w)', ws[free[0]].t) if free else None
             if m and m[1] in notes:
                 groups[m[1]].add(i)
-                if waits(notes[m[1]]):
+                if waits(notes[m[1]], m[1]):
                     ask.add(i)
             for m in re.finditer(r'[*†‡§¶^~]+(?=\s|$)', self.lines[pi][li]['t']):
                 if m[0] in notes:
                     groups[m[0]].add(i)
-                    if waits(notes[m[0]]):
+                    if waits(notes[m[0]], m[0]):
                         ask.add(i)
             if _ENDSTATE.search(text):
                 groups['state'].add(i)
             text = _DIRECT.sub('', text) if not noted else text
-            if (noted or not sealed or not re.search(r'\b(fees?|charges?)\W*$', text, re.I)) and _UNDONE.search(text) or noted and _WEAK.search(text) or _HOLDS.search(text) or _NOTYET.search(text) or _HOLDANY.search(text) or _HOLDHEAD.match(text) or _HOLDEND.search(text) and self._left_balance([i]):
+            if (u := _UNDONE.search(text)) and (noted or not _CHARGEFOR.match(text) and not re.search(r'\bitems?\s+(fees?|charges?)\W*$', text, re.I) and not (u.start() > 2 and re.search(r'\b(fees?|charges?)\W*$', text[u.end():], re.I))) or noted and _WEAK.search(text) or _HOLDS.search(text) or _NOTYET.search(text) or _HOLDANY.search(text) or _HOLDHEAD.match(text) or _HOLDEND.search(text) and self._left_balance([i]):
                 ask.add(i)
             # a line of its own under the row
             for k in range(li + 1, min(li + 4, len(self.lines[pi]))):
@@ -1581,6 +1689,8 @@ class _Look:
                     groups['state'].add(i)
                 if _HOLDLINE.match(self.lines[pi][k]['t']):
                     ask.add(i)
+        if self.counted == 'avail' and posted >= set(own.values()):
+            self.counted = ''       # every row says 'Posted' itself
         return ask, list(groups.values())
 
     def posted(self):
@@ -1628,7 +1738,7 @@ class _Look:
 
         if self.counted:
             # no list of words finds every way to say it, so the reader looks once at all rows
-            self.doubt('row', "The page says that its balance counts payments that are not posted yet. Check that every row is posted, and delete the ones that are not.", [], next(iter(self.spot.values())).page + 1, ask=True)
+            self.doubt('row', ("The page says that its balance counts payments that are not posted yet." if self.counted == 'noted' else "The balance beside the rows is the available one, which also counts payments that are not posted yet.") + " Check that every row is posted, and delete the ones that are not.", [], next(iter(self.spot.values())).page + 1, ask=True)
         self.left_out()
 
     def left_out(self):
@@ -1728,6 +1838,15 @@ class _Look:
                 inrow[tx[i].get('account') if accts else None].add(said)
         if any(len(x) > 1 for x in inrow.values()):
             self.doubt('account', 'Its rows name more than one account or card (%s), and they were read as one.' % ', '.join(sorted(max(inrow.values(), key=len))[:4]), [], None)
+        if sm.get('accountEnding') and not accts and self.spot:
+            start, near = min((t.page, t.line) for t in self.spot.values()), None
+            for pi, ls in enumerate(self.lines[:start[0] + 1]):
+                for li, l in enumerate(ls):
+                    if (pi, li) < start and len(l['w']) <= 9 and not self.at[pi, li] and not re.search(r'\b(to|from|link\w*|connected|overdraft|protect\w*|transfers?|payments?|debit|card|cards|loan|member\w*|customer|routing|sort|reference|ref|electronic|former|previous|old|other|beneficiary|payee|external)\b', l['t'], re.I):
+                        m = re.search(r'\b(?:account|acct|a/c|savings|che(?:cking|quing)|money\s+market)\b\W*(?:(?:number|no|nr|account|acct|ending|in)\b\W*)*([xX*•\d][\dxX*•-]{4,24}\d{4})(?![\d.,/])', l['t'], re.I)
+                        near = m[1][-4:] if m else near
+            if near and near != sm['accountEnding'] and not (len(nos) > 1):
+                self.doubt('account', f'The number nearest to the rows ends in {near}, and {sm["accountEnding"]} was read as the account.', [], None)
         if len(nos) > 1 and not accts:
             self.doubt('account', 'More than one account or card number is printed (ending %s), and all rows were read as one account.' % ' and '.join(sorted(nos)[:4]), [], None)
         # a balance to start from, printed among the rows of one account: another account or another statement begins there
@@ -1823,11 +1942,11 @@ class _Look:
         m = re.match(r'\W*(?:(?:all|the)\s+)?(?:amounts?|balances?|figures?|values?|transactions?)\b(?:\s+\w+){0,5}?\s+in\s+(.{3,40})$', text, re.I) if title and not re.search(r'\b(original|foreign|local)\b', text, re.I) else None
         if m and (m[1].strip(' .') in _ISO or re.search(r'\b(dollars?|euros?|pounds?|sterling|francs?|rupees?|kron\w+|yen|dirhams?|zloty|pesos?)\b', m[1], re.I)):
             text = 'Account currency: ' + m[1].strip(' .')
-        m = re.search(r'\bcurrency\b\s*(?:is\b|[:\-–])?\s*(.*)$', text, re.I)
+        m = re.search(r'\bcurrency\b\s*(?:is\b|[:\-–])?\s*(.*)$', re.sub(r'\bccy\b', 'currency', text, flags=re.I), re.I)
         if m and re.search(r'(?:^|\b(?:account|statement|base|home|your|the)\s+|[^\w\s]\s*|\d\s+)currency\b', text, re.I) and re.search(r'\w', m[1]):
             got = {c for c in re.findall(r'\b[A-Z]{3}\b', m[1].upper() if len(m[1].split()) == 1 else m[1]) if c in _ISO}
             if got or re.search(r'currency\s*[:\-–]', text, re.I):
-                return got or {c for k, c in (('us dollar', 'USD'), ('u.s. dollar', 'USD'), ('canadian dollar', 'CAD'), ('australian dollar', 'AUD'), ('new zealand dollar', 'NZD'), ('euro', 'EUR'), ('pounds sterling', 'GBP'), ('pound sterling', 'GBP'), ('sterling', 'GBP'), ('swiss franc', 'CHF'), ('indian rupee', 'INR'), ('pakistani rupee', 'PKR'), ('zloty', 'PLN'), ('yen', 'JPY'), ('yuan', 'CNY'), ('renminbi', 'CNY'), ('mexican peso', 'MXN'), ('philippine peso', 'PHP'), ('south african rand', 'ZAR'), ('uae dirham', 'AED'), ('danish kron', 'DKK'), ('norwegian kron', 'NOK'), ('swedish kron', 'SEK'), ('czech koruna', 'CZK'), ('forint', 'HUF'), ('turkish lira', 'TRY'), ('baht', 'THB'), ('ringgit', 'MYR'), ('singapore dollar', 'SGD'), ('hong kong dollar', 'HKD')) if k in m[1].lower()}
+                return got or {c for k, c in (('us dollar', 'USD'), ('u.s. dollar', 'USD'), ('canadian dollar', 'CAD'), ('australian dollar', 'AUD'), ('new zealand dollar', 'NZD'), ('euro', 'EUR'), ('pounds sterling', 'GBP'), ('pound sterling', 'GBP'), ('sterling', 'GBP'), ('british pound', 'GBP'), ('swiss franc', 'CHF'), ('indian rupee', 'INR'), ('pakistani rupee', 'PKR'), ('zloty', 'PLN'), ('yen', 'JPY'), ('yuan', 'CNY'), ('renminbi', 'CNY'), ('mexican peso', 'MXN'), ('philippine peso', 'PHP'), ('south african rand', 'ZAR'), ('uae dirham', 'AED'), ('danish kron', 'DKK'), ('norwegian kron', 'NOK'), ('swedish kron', 'SEK'), ('czech koruna', 'CZK'), ('forint', 'HUF'), ('turkish lira', 'TRY'), ('baht', 'THB'), ('ringgit', 'MYR'), ('singapore dollar', 'SGD'), ('hong kong dollar', 'HKD')) if k in m[1].lower()}
         m = re.match(r'\W*(?:[^\W\d_]+\s+){0,2}?(US|U\.S\.|American|Canadian|Australian|New\s+Zealand|Singapore|Hong\s+Kong)\s+dollars?\s+(?:[^\W\d_]+\s+){0,3}(?:%s)\b(?!.*\b(payment|transfer|fee|charge|purchase)\b)' % _ACCWORD, text, re.I) if title else None
         if m:
             return {{'us': 'USD', 'american': 'USD', 'canadian': 'CAD', 'australian': 'AUD', 'newzealand': 'NZD', 'singapore': 'SGD', 'hongkong': 'HKD'}[re.sub(r'\W', '', m[1]).lower()]}
