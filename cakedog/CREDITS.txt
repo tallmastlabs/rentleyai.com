@@ -6,6 +6,9 @@ and unsuitable words removed.
 
 fonts/: small subsets of Lilita One, Nunito and Abril Fatface, each under the
 SIL Open Font License below.
+abr2, nun2 and lil2 hold only accented letters and are modified versions, named Rentley
+Paper, Rentley Text and Rentley Icy: Abril Fatface and Nunito letters cut out and merged,
+and accents drawn onto Lilita One.
 
 ================ @faker-js/faker
 Faker - Copyright (c) 2022-2025
