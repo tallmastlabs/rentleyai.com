@@ -1,7 +1,7 @@
 {
 "date": "2026-12-25",
 "since": "2026-12-19",
-"boards_read": 705,
+"boards_read": 709,
 "companies": [
 {
 "company": "SpaceX",
@@ -6922,6 +6922,20 @@
 "location": "US",
 "posted": "2026-12-21",
 "url": "https://job-boards.greenhouse.io/showpad/jobs/8506020"
+}
+]
+},
+{
+"company": "Together AI",
+"posted": "2026-12-21",
+"new": 1,
+"open": 81,
+"jobs": [
+{
+"title": "Product Marketing Manager, Developer GTM",
+"location": "San Francisco",
+"posted": "2026-12-21",
+"url": "https://job-boards.greenhouse.io/togetherai/jobs/5332860007"
 }
 ]
 },
