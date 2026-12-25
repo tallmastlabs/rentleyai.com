@@ -259,15 +259,38 @@ def make(one, boards, get, today, root):
 
 
 def save(root, folder, today, made):
-    for name, body in made.items():
-        with open(os.path.join(root, folder, name), "w", encoding="utf-8", newline="") as f:
-            f.write(body)
-    # the page's own date in the site map
+    """Writes a page's files and its date in the site map: all of them, or none."""
+    if any(not body.strip() for body in made.values()) or "</html>" not in made["index.html"]:
+        raise ValueError("an empty or cut-off file")
     path = os.path.join(root, "sitemap.xml")
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8", newline="") as f:
         site = f.read()
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(re.sub(r"(/%s/</loc><lastmod>)[\d-]+" % folder, r"\g<1>" + today, site))
+    new = {os.path.join(root, folder, name): body for name, body in made.items()}
+    new[path] = re.sub(r"(/%s/</loc><lastmod>)[\d-]+" % folder, r"\g<1>" + today, site)
+    old = {}
+    for p in new:
+        if os.path.exists(p):
+            with open(p, "rb") as f:
+                old[p] = f.read()
+    try:
+        for p, body in new.items():
+            with open(p + ".new", "w", encoding="utf-8", newline="") as f:
+                f.write(body)
+        for p in new:
+            os.replace(p + ".new", p)
+    except BaseException:
+        for p in new:
+            if os.path.exists(p + ".new"):
+                os.remove(p + ".new")
+            if p in old:
+                with open(p, "rb") as f:
+                    same = f.read() == old[p]
+                if not same:
+                    with open(p, "wb") as f:
+                        f.write(old[p])
+            elif os.path.exists(p):
+                os.remove(p)
+        raise
 
 
 def newest(boards, get, today):

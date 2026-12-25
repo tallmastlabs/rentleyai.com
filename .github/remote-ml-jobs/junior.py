@@ -102,8 +102,13 @@ def collect(B, boards, before, get, today, late, also=None):
         if late():
             return 0, []
         status, data = get(text_url(B, board))
-        if also:
-            also(board, status, data)
+        try:
+            return mine(board, status, data)
+        finally:
+            if also:
+                also(board, status, data)
+
+    def mine(board, status, data):
         if status == 200 and isinstance(data, dict if board.startswith("greenhouse") else list):
             try:
                 return 1, [dict(r, seen=today) for r in found(B, board, data, today)]
@@ -138,7 +143,6 @@ def together(jobs):
         one = once.setdefault(k, dict(r, places=[], ids=[]))
         one["ids"].append(r["id"])
         one["places"] += [p for p in [r["location"]] if p and p not in one["places"]]
-        one["pay"] = one["pay"] or r["pay"]
     return list(once.values())
 
 
@@ -171,8 +175,17 @@ def make(B, boards, get, today, root, clock=time.monotonic, also=None):
             before = json.load(f)
     except FileNotFoundError:
         before = {}
-    late = lambda: clock() > end
-    jobs, read = collect(B, boards, before, get, today, late, also)
+    spent, slow = [], 120  # seconds the other list used; they come on top of ours, up to a limit
+    def look(*answer):
+        if sum(spent) < slow:
+            start = clock()
+            try:
+                also(*answer)
+            except Exception as e:  # its trouble is not ours
+                print("the other list stopped at", answer[0], type(e).__name__)
+            spent.append(clock() - start)
+    late = lambda: clock() > end + min(sum(spent), slow)
+    jobs, read = collect(B, boards, before, get, today, late, look if also else None)
     lines_, was = together(jobs), len(before.get("jobs", []))
     print("%s: %d of %d boards read, %d jobs (%d before) in %d lines, %d seconds left" % (FOLDER, read, len(boards), len(jobs), was, len(lines_), end - clock()))
     if read < 0.8 * len(boards) or len(lines_) < LEAST or len(jobs) < was / 2:
