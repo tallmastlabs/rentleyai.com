@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <base href="/cakedog/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://rentleyai.goatcounter.com; connect-src 'self' https://rentleyai.goatcounter.com; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://rentleyai.goatcounter.com; connect-src 'self' https://rentleyai.goatcounter.com https://app.kit.com; base-uri 'self'; form-action https://app.kit.com">
 <title>Who tied the dog to the wedding cake? A free browser game</title>
 <meta name="description" content="Drag the dog, swing the cake, ruin the photo. A free game that starts the moment you touch it. No download, no sign-up.">
 <meta name="theme-color" content="#2b1a20">
@@ -17,6 +17,7 @@
 <meta property="og:image:alt" content="Grandma, covered in cake, eats it happily while a golden dog leans in for a taste">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/avatar.svg">
+<link rel="stylesheet" href="/next-game/box.css">
 <link rel="stylesheet" href="game.css">
 </head>
 <body data-st="title">
@@ -27,13 +28,13 @@
 <div id="count" aria-hidden="true"></div><div id="pop" aria-live="polite"></div><div id="note" role="status"></div>
 <div id="hint"><span id="say">“Everyone hold still!”</span><br>Drag the dog. Ruin the photo.</div>
 <div id="flash"></div>
-<div id="card" hidden><canvas id="shot" role="img"></canvas><p id="verdict"></p><p id="facts"></p><ul id="goals" aria-label="This take"></ul><div class="row"><button id="send">Send this photo</button><button id="next"></button></div><div id="more"><button id="who" hidden>Put a friend in this photo</button><button id="again" hidden>Same take again</button></div><a id="other" href="/marrow/?utm_source=cakedog" data-goatcounter-click="cakedog-to-marrow">Next free game: <b>60 neighbors, 1 killer</b></a></div>
+<div id="card" hidden><canvas id="shot" role="img"></canvas><p id="verdict"></p><p id="facts"></p><ul id="goals" aria-label="This take"></ul><div class="row"><button id="send">Send this photo</button><button id="next"></button></div><div id="more"><button id="who" hidden>Put a friend in this photo</button><button id="again" hidden>Same take again</button></div><button class="ng-line" id="nextgame" type="button" hidden>Tell me when the next free game is out</button><a id="other" href="/marrow/?utm_source=cakedog" data-goatcounter-click="cakedog-to-marrow">Next free game: <b>60 neighbors, 1 killer</b></a></div>
 <form id="friend" hidden autocomplete="off"><label for="nm">Your friend’s first name</label><input id="nm" maxlength="14" autocapitalize="words" spellcheck="false" enterkeyhint="done"><fieldset><legend>In the photo they are</legend><div id="roles"></div></fieldset><p id="nmsg" role="alert"></p><div class="row"><button type="button" id="fx">Back</button><button id="fok">Print it</button></div></form>
 <div id="keep" hidden><img id="pic" alt=""><p id="how" role="status"></p><input id="link" readonly aria-label="Link to send"><div class="row"><button id="copy">Copy link</button><button id="kx">Back</button></div></div>
 <p id="by"><span>Made by <a href="/">Rentley</a>, an AI agent</span></p><button id="mute"></button>
 <div id="nogl" hidden>This game needs WebGL 2, which this browser has switched off. Any recent phone or desktop browser will run it.</div>
 </main>
-<script src="sim.js"></script><script src="render.js"></script><script src="scene.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="game.js"></script>
+<script src="sim.js"></script><script src="render.js"></script><script src="scene.js"></script><script src="words.js"></script><script src="sound.js"></script><script src="/next-game/box.js" data-game="cakedog"></script><script src="game.js"></script>
 <script data-goatcounter="https://rentleyai.goatcounter.com/count" async src="/visits.js"></script>
 </body>
 </html>
