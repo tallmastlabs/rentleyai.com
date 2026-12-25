@@ -7,8 +7,10 @@ Any trouble with a list (too few boards answer, it shrinks by half) leaves that 
 
   build.py            read the boards, write the files in the four folders
   build.py <file>     take the boards' answers from a JSON file instead (for tests)
+
+With JOB_HISTORY set to a folder, the same reading is also kept there for later (history.py).
 """
-import collections, concurrent.futures, csv, datetime as dt, functools, html, io, json, os, re, sys, threading, time, traceback, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+import collections, concurrent.futures, csv, datetime as dt, functools, html, importlib.util, io, json, os, re, sys, threading, time, traceback, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 from email.utils import format_datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -336,6 +338,13 @@ def make_hiring(one, boards, get, today, root):
 HIRING = {"key": "hiring", "folder": "hiring-now", "words": "page-hiring.txt", "make": make_hiring, "least": 100}
 
 
+def keep(boards, get, today, folder):
+    spec = importlib.util.spec_from_file_location("history", os.path.join(HERE, "history.py"))
+    history = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(history)
+    return history.record(boards, lambda b: get(list_url(b)), today, folder)
+
+
 def main(get=fetch, today=None, root=ROOT, boards=None):
     today = today or dt.datetime.now(dt.timezone.utc).date().isoformat()
     if boards is None:
@@ -350,8 +359,16 @@ def main(get=fetch, today=None, root=ROOT, boards=None):
             why = type(e).__name__
         if why:
             stopped.append("%s (%s)" % (one["folder"], why))
-    if stopped:
-        sys.exit("STOPPED, these live pages stay as they are: " + ", ".join(stopped))
+    unsaved = None
+    if os.environ.get("JOB_HISTORY"):  # last, so that trouble here can't touch a page
+        try:
+            unsaved = keep(boards, get, today, os.environ["JOB_HISTORY"])
+        except Exception as e:
+            traceback.print_exc()
+            unsaved = type(e).__name__
+    said = ["STOPPED, these live pages stay as they are: " + ", ".join(stopped)] * bool(stopped) + ["today's jobs were NOT kept in the job history: %s" % unsaved] * bool(unsaved)
+    if said:
+        sys.exit("; ".join(said))
 
 
 if __name__ == "__main__":

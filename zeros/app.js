@@ -8,7 +8,8 @@ function sniffDelimiter(text) {
   for (const d of [',', ';', '\t', '|']) {
     const counts = lines.map((l) => l.split(d).length - 1);
     const min = Math.min(...counts);
-    const score = min > 0 ? min * 10 + (counts.every((c) => c === counts[0]) ? 5 : 0) : 0;
+    // In a tie, a separator is rarely followed by a space, and a comma in a sentence nearly always is.
+    const score = min > 0 ? min * 10 + (counts.every((c) => c === counts[0]) ? 5 : 0) + (lines.some((l) => l.includes(d + ' ')) ? 0 : 2) : 0;
     if (score > bestScore) { best = d; bestScore = score; }
   }
   return best;
@@ -87,7 +88,7 @@ function xlsxBlob(columns, rows, asText) {
   const enc = new TextEncoder();
   const esc = (v) => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const col = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-  const isNum = (v) => typeof v === 'number' ? Number.isFinite(v) : /^-?(0|[1-9]\d{0,14})(\.\d{1,15})?$/.test(v) && String(v).replace(/[-.]/g, '').length <= 15;
+  const isNum = (v) => typeof v === 'number' ? Number.isFinite(v) : !/^-0(\.0+)?$/.test(v) && /^-?(0|[1-9]\d{0,14})(\.\d{1,15})?$/.test(v) && String(v).replace(/[-.]/g, '').length <= 15;
   const cell = (v, r, c) => {
     const ref = col(c) + r; if (v == null || v === '') return '';
     if (typeof v === 'boolean') return `<c r="${ref}" t="b"><v>${v ? 1 : 0}</v></c>`;
@@ -181,10 +182,33 @@ if (typeof window !== 'undefined' && document.querySelector('#drop')) {
     const b = xlsxBlob(cur.p.head, cur.p.rows, cur.k.asText); const a = document.createElement('a');
     a.href = URL.createObjectURL(b); a.download = cur.name.replace(/\.[a-z0-9]+$/i, '') + '.xlsx'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); ev('zeros-save');
   });
+  // Browsers built into apps such as TikTok and Instagram don't save files, and on an iPhone the file can replace this page.
+  // So say it before a file is chosen, and hand over the address instead.
+  const ua = navigator.userAgent;
+  const inApp = /; wv\)|musical_ly|BytedanceWebview|Instagram|FBAN|FBAV|FB_IAB/i.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone);
+  const adr = $('#adr'); const url = adr.value;
+  if (inApp) {
+    $('#lead').textContent = 'On your computer, drop a CSV on this page and save it as an Excel file with every zero still in it.';
+    $('#gh').textContent = 'This page looks open inside an app';
+    $('#gp').textContent = 'Apps like TikTok and Instagram often can’t save the Excel file. Open this address on your computer, or use the app’s menu to open the page in your phone’s own browser.';
+    drop.hidden = $('#save').hidden = $('#tri').hidden = true; $('#get').hidden = $('#nosave').hidden = false;
+  }
+  const copied = async () => {
+    try { adr.focus({ preventScroll: true }); adr.select(); adr.setSelectionRange(0, url.length); if (document.execCommand('copy')) return true; } catch (e) { /* try the newer way */ }
+    try { await navigator.clipboard.writeText(url); return true; } catch (e) { return false; }
+  };
+  const copy = async () => {
+    $('#get').hidden = false; $('#gm').textContent = '';
+    $('#gm').textContent = (await copied()) ? 'Link copied. Paste it into a message to yourself.' : 'This browser won’t copy. Hold your finger on the address to copy it, or type rentleyai.com/zeros on your computer.';
+  };
+  $('#copy').addEventListener('click', () => { ev('zeros-copy'); copy(); });
   $('#send').addEventListener('click', async () => {
-    const url = 'https://rentleyai.com/zeros/?ref=sent'; ev('zeros-send');
-    try { if (navigator.share) { await navigator.share({ title: 'Keep the zeros in a CSV', url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); $('#send').textContent = 'Link copied'; } catch { $('#send').textContent = 'rentleyai.com/zeros'; }
+    ev('zeros-send'); const t = performance.now();
+    if (navigator.share) {
+      // A share that fails at once was refused by the app, not cancelled by the person.
+      try { await navigator.share({ title: 'Keep the zeros in a CSV', url }); return; } catch (e) { if (e && e.name === 'AbortError' && performance.now() - t > 700) return; }
+    }
+    copy();
   });
   window.__zeros = { parseCsv, check, risk, afterExcel, xlsxBlob, decode };
 }
