@@ -344,7 +344,7 @@ def make_hiring(one, boards, get, today, root):
     row = lambda c: '<tr><td>%s</td><td>%s</td><td class="n">%s</td><td class="n">%s</td><td>%s</td></tr>' % (
         c["posted"], e(c["company"]), format(c["new"], ","), format(c["open"], ","), "".join(map(link, c["jobs"])))
     top = sorted(firms, key=lambda c: -c["new"])[:5]
-    fill = {"C": format(len(firms), ","), "N": format(sum(c["new"] for c in firms), ","), "B": str(read), "DAY": d(today), "TIME": dt.datetime.now(dt.timezone.utc).strftime("%H:%M"), "SINCE": d(since),
+    fill = {"C": format(len(firms), ","), "N": format(sum(c["new"] for c in firms), ","), "B": str(read), "DATE": today, "SINCEISO": since, "DAY": d(today), "TIME": dt.datetime.now(dt.timezone.utc).strftime("%H:%M"), "SINCE": d(since),
             "TOP": ", ".join("%s (%s)" % (e(c["company"]), format(c["new"], ",")) for c in top), "ROWS": "\n".join(map(row, firms))}
     with open(os.path.join(HERE, one["words"]), encoding="utf-8") as f:
         page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: fill[m[1]], f.read())
