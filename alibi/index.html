@@ -16,6 +16,9 @@
 <meta property="og:image:alt" content="A swan looks out of the back of a tiny red car driven by two people with paper bags on their heads">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/avatar.svg">
+<!-- Without these two lines Chrome fetches the scripts one after another on a slow phone. -->
+<link rel="preload" href="art.js" as="script">
+<link rel="preload" href="alibi.js" as="script">
 <link rel="stylesheet" href="alibi.css">
 </head>
 <body>
