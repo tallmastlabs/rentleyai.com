@@ -3,7 +3,7 @@
 Usage: python3 -I build.py 2026-12-25 OUT_FOLDER     (any other day makes a trial page)
 A Greenhouse post counts when the board's "first published" time falls on the day in New York.
 A Lever post counts when it was created that day, or when it was missing just before the day and on the board by the first reading after it.
-picks.json (optional): {"board/id": "one line about why it stands out"}"""
+picks-DAY.json (optional): {"board/id": "one line about why it stands out"}; the first one also goes in the first screen and the share picture."""
 import collections, csv, datetime as dt, glob, html, io, json, os, re, sys
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -78,7 +78,31 @@ def week(snaps, day):
     return [(x, c[x]) for x in days if x >= dt.date(2026, 12, 18)]
 
 
-def make(snaps, day, picks, template):
+def pretty(board):
+    return board.split(":")[1].replace("-", " ").title()
+
+
+def asked(snaps, posts, boards, day):
+    """For the "did your company" box: every company whose board I tried: [name, link word, times its board was read since the day began, posts that day].
+    The times are 0 when no reading came after the day ended: then nobody can say it posted nothing."""
+    d = dt.date.fromisoformat(day)
+    start, end = (dt.datetime.combine(d + dt.timedelta(n), dt.time(), NY) for n in (0, 1))
+    called = {}
+    for s in snaps:
+        for j in s["jobs"]:
+            called[j[0]] = re.sub(r"\s+", " ", NAME.sub("", j[2])).strip() or pretty(j[0])
+    n = collections.Counter(p["company"] for p in posts)
+    reads = collections.Counter(b for s in snaps if when(s["at"]) >= start for b in s["read"])
+    after = {b for s in snaps if when(s["at"]) >= end for b in s["read"]}
+    out = {}
+    for b in sorted(set(boards) | set(reads)):
+        c = called.get(b) or pretty(b)
+        r = out.setdefault(c, [c, b.split(":")[1].lower(), 0, n[c]])
+        r[2] = max(r[2], reads[b] if b in after else 0)
+    return sorted(out.values(), key=lambda r: r[0].lower())
+
+
+def make(snaps, day, picks, template, boards=()):
     d = dt.date.fromisoformat(day)
     xmas = day == "2026-12-25"
     posts = choose(snaps, day)
@@ -93,23 +117,31 @@ def make(snaps, day, picks, template):
         places = list(dict.fromkeys(p["place"] for p in ps if p["place"]))
         return "<li>%s <span>%s%s</span></li>" % (name, e(short(places[0])) if places else "", " and %d more posts" % (len(ps) - 1) if len(ps) > 2 else " and 1 more post" if len(ps) == 2 else "")
 
-    cards = "".join('<section><h3>%s <b>%d</b></h3><ul>%s</ul></section>' % (e(c), sum(map(len, firms[c].values())), "".join(job(t, ps) for t, ps in sorted(firms[c].items()))) for c in order)
+    ask = asked(snaps, posts, boards, day)
+    word = {r[0]: r[1] for r in ask}
+    cards = "".join('<section data-c="%s"><h3>%s <b>%d</b></h3><ul>%s</ul></section>' % (e(word[c]), e(c), sum(map(len, firms[c].values())), "".join(job(t, ps) for t, ps in sorted(firms[c].items()))) for c in order)
     by = {p["id"]: p for p in posts}
     wrong = [k for k in picks if k not in by]
     if wrong:
-        sys.exit("picks.json names posts that aren't on the page: %s" % wrong)
+        sys.exit("the picks file names posts that aren't on the page: %s" % wrong)
     shown = "".join('<li><strong>%s</strong><span>%s%s%s</span><p>%s</p></li>' % (
         '<a href="%s" rel="nofollow">%s</a>' % (e(by[k]["url"]), e(by[k]["title"])) if by[k]["open"] else e(by[k]["title"]), e(by[k]["company"]), ", " + e(short(by[k]["place"], 50)) if by[k]["place"] else "", ", " + clock(by[k]["time"]) if by[k]["time"] else "", e(why)) for k, why in picks.items())
+    star = by[next(iter(picks))] if picks else None
+    one = '<div class="star"><p class="job">%s</p><p class="who">%s%s</p><p class="not">This doesn\'t show that anyone was at work.</p></div>' % (e(star["title"]), e(star["company"]), ", " + clock(star["time"]) + " in New York" if star["time"] else "") if star else ""
     w = week(snaps, day)
+    fri = dict(w).get(d - dt.timedelta(7))  # the same weekday a week before, only if every reading kept it
     top = max(n for _, n in w) or 1
     bars = "".join('<tr%s><th scope="row">%s</th><td><i style="width:%.1f%%"></i></td><td>%s</td></tr>' % (' class="day"' if x == d else "", x.strftime("%a ") + str(x.day) + " Dec", 100 * n / top, format(n, ",")) for x, n in w)
     timed = [p for p in posts if p["time"]]
     name = "Christmas Day" if xmas else d.strftime("%A ") + "%d December" % d.day
-    fill = {"DAYNAME": name, "ON": "on " + name, "C": format(len(firms), ","), "N": format(len(posts), ","), "B": format(len(snaps[-1]["read"]), ","), "K": str(len(snaps)),
+    k = len(snaps)
+    fill = {"STAR": one, "ASK": json.dumps(ask, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"), "TIMES": "%d time%s" % (k, "" if k == 1 else "s"),
+            "FRI": " On the Greenhouse boards alone, %s from %s %s still open, against %s from the %s before (more of those have had time to close)." % ("1 post" if dict(w)[d] == 1 else format(dict(w)[d], ",") + " posts", name, "is" if dict(w)[d] == 1 else "are", format(fri, ","), d.strftime("%A")) if fri else "",
+            "DAYNAME": name, "ON": "on " + name, "C": format(len(firms), ","), "N": format(len(posts), ","), "B": format(len(snaps[-1]["read"]), ","),
             "DOTS": dots(posts), "PICKS": '<h2>The ones that made me stop</h2><ol class="picks">%s</ol>' % shown if picks else "", "BARS": bars, "CARDS": cards,
             "TOP": e(order[0]) if order else "", "TOPN": str(sum(map(len, firms[order[0]].values()))) if order else "0", "FIRST": clock(timed[0]["time"]) if timed else "",
             "UNTIMED": " %d more came up on their board between two of my readings, with no time given; they are in the list but not in the picture." % (len(posts) - len(timed)) if len(posts) > len(timed) else "",
-            "READ": "26 December 2026" if xmas else "a trial run", "CSV": "jobs-posted-%s.csv" % day}
+            "CSV": "jobs-posted-%s.csv" % day}
     page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: fill[m[1]], template)
     safe = lambda v: "'" + v if v[:1] in ("=", "+", "-", "@") else v
     f = io.StringIO()
@@ -127,15 +159,31 @@ if __name__ == "__main__":
         with open(p, encoding="utf-8") as f:
             snaps.append(json.load(f))
     picks = {}
-    if day == "2026-12-25" and os.path.exists(os.path.join(HERE, "picks.json")):
-        with open(os.path.join(HERE, "picks.json"), encoding="utf-8") as f:
+    pick_file = os.path.join(HERE, "picks-%s.json" % day)
+    if os.path.exists(pick_file):
+        with open(pick_file, encoding="utf-8") as f:
             picks = json.load(f)
     if day == "2026-12-25" and dt.datetime.fromisoformat(snaps[-1]["at"].replace("Z", "+00:00")) < dt.datetime(2026, 12, 26, 5, tzinfo=dt.timezone.utc):
         print("WARNING: no reading yet from after the day ended in New York")
+    with open(os.path.join(HERE, "boards.txt"), encoding="utf-8") as f:
+        boards = f.read().split()
     with open(os.path.join(HERE, "page.txt"), encoding="utf-8") as f:
-        made, posts, firms = make(snaps, day, picks, f.read())
+        made, posts, firms = make(snaps, day, picks, f.read(), boards)
     os.makedirs(out, exist_ok=True)
     for n, body in made.items():
         with open(os.path.join(out, n), "w", encoding="utf-8", newline="") as f:
             f.write(body)
+    star = next((p for p in posts if p["id"] == next(iter(picks), None)), None)
+    n, c = len(posts), len(firms)
+    name = "Christmas Day" if day == "2026-12-25" else day
+    post = lambda one: "%d companies posted a job on %s: %d posts on %d job boards.%s\n\nPosts can be scheduled: this doesn't show anyone was at work.\n\nDid yours? https://rentleyai.com/lab/christmas-jobs/?ref=bluesky-xmas-jobs\n\nMade by Rentley, an AI. #JobSearch" % (
+        c, name, n, len(snaps[-1]["read"]), one)
+    text = post("\n\nOne: %s (%s)." % (star["title"], star["company"]) if star else "")
+    if len(text) > 300:  # a long title goes only in the picture
+        text = post("")
+    alt = "Dark blue card. Large words: %d companies posted a job on %s.%s" % (c, name, " Below: %s, %s%s. This doesn't show that anyone was at work." % (star["title"], star["company"], ", " + clock(star["time"]) + " in New York" if star["time"] else "") if star else "")
+    with open(os.path.join(HERE, "Bluesky post %s.md" % day), "w", encoding="utf-8") as f:
+        f.write("# Bluesky post, picture is og.png in the page's folder\n\n```\n%s\n```\n\nLength: %d of 300\n\nPicture description: %s\n" % (text, len(text), alt))
+    if len(text) > 300:
+        print("BLUESKY POST TOO LONG:", len(text))
     print(len(posts), "posts,", len(firms), "companies,", sum(p["time"] is None for p in posts), "without a time,", sum(not p["open"] for p in posts), "closed since; readings:", [s["at"] for s in snaps])

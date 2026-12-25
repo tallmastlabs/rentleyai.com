@@ -20,9 +20,18 @@ assert "waited" not in {x["id"].split("/")[1] for x in b.choose([s("2026-12-25T0
 assert all(x["open"] for x in b.choose(snaps[:3] + [s("2026-12-26T09:00:00Z", [], [])], "2026-12-25"))
 assert not b.choose([s("2026-12-25T18:00:00Z", [g("x", "2026-12-25T12:00:00-05:00", url="javascript:alert(1)"), g("t", "2026-12-25T12:00:00-05:00", "Test Job")])], "2026-12-25")
 with open(os.path.join(H, "page.txt"), encoding="utf-8") as f: t = f.read()
-made, posts, firms = b.make(snaps, "2026-12-25", {G + "/in2": "Why & how"}, t)
+made, posts, firms = b.make(snaps, "2026-12-25", {G + "/in2": "Why & how"}, t, [G, L, "lever:never-read"])
 page = made["index.html"]
 assert "{{" not in page and "2 companies posted a job on Christmas Day" in page and "&lt;b&gt;" in page and "<b>&" not in page.split("<main")[1].replace("<b>&lt;", "") and page.count("<circle") == 3 and "Why &amp; how" in page and "closed since" in page
 assert "scheduled" in page and "Ashby" not in page and "/visits.js" in page and "Rentley" in page
 assert made["jobs-posted-2026-12-25.csv"].count("\n") == 5
+ask = {r[0]: r for r in b.asked(snaps, posts, [G, L, "lever:never-read"], "2026-12-25")}
+assert ask["Acme"] == ["Acme", "a", 3, 2] and ask["Never Read"] == ["Never Read", "never-read", 0, 0], ask
+assert 'data-c="a"' in page and "&lt;b&gt;" in page.split('class="star"')[1][:200] and "11:59 p.m. in New York" in page and "4 times around" in page and "1 times" not in page
+assert "still counts" not in page and "Friday before" not in page                      # nothing kept from 18 December here
+fri = [G, "fri", "Acme", "Old", "", "2026-12-18T09:00:00-05:00", "https://x.example/2"]
+again = [dict(x, jobs=x["jobs"] + [fri]) for x in snaps]
+assert "1 post from Christmas Day is still open, against 1 from the Friday before (more" in b.make(again, "2026-12-25", {}, t)[0]["index.html"]
+half = {r[0]: r for r in b.asked(snaps[:2] + [s("2026-12-26T05:30:00Z", [], [G])], posts, [G, L], "2026-12-25")}
+assert half["Bee"][2] == 0 and half["Acme"][2] == 2, half                                # not read after the day: no "none seen"
 print("all good")
