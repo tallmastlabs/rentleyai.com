@@ -1,4 +1,4 @@
-# Rebuilds rentleyai.com/remote-ml-jobs/, /remote-data-jobs/, /remote-security-jobs/ and /hiring-now/ every day from the companies' public job boards. Free on a public repository.
+# Rebuilds rentleyai.com/remote-ml-jobs/, /remote-data-jobs/, /remote-security-jobs/, /hiring-now/, /junior-tech-jobs/ and /tech-internships/ every day from the companies' public job boards. Free on a public repository.
 # To stop it: delete this file. A list that fails keeps its live page as it was, the others still go out, and the run ends red. A pull request only builds, it changes nothing.
 # The same reading is also kept, one small file a day, in .github/job-history (see history.py). Trouble there never touches a page.
 name: remote-ml-jobs
@@ -13,15 +13,17 @@ concurrency: remote-ml-jobs-${{ github.ref }}
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
-      contents: write # commits these four pages' files and their dates in the site map, and the day's file in .github/job-history
+      contents: write # commits these six pages' files and their dates in the site map, and the day's file in .github/job-history
       pages: write # asks for the site to be published, which a commit made here may not do by itself
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
       - run: python3 -I .github/remote-ml-jobs/test_build.py
+      - if: github.event_name == 'pull_request' # on its own page only, so it mustn't hold up the others on a normal day
+        run: python3 -I .github/remote-ml-jobs/test_junior.py && python3 -I .github/remote-ml-jobs/test_interns.py
       - id: history
         continue-on-error: true
         run: python3 -I .github/remote-ml-jobs/test_history.py
@@ -30,14 +32,14 @@ jobs:
           JOB_HISTORY: ${{ steps.history.outcome == 'success' && '.github/job-history' || '' }}
         run: python3 -I .github/remote-ml-jobs/build.py
       - if: github.event_name == 'pull_request'
-        run: tar -czf - remote-ml-jobs remote-data-jobs remote-security-jobs hiring-now sitemap.xml | base64 -w 4000 | sed 's/^/PAGE /'
+        run: tar -czf - remote-ml-jobs remote-data-jobs remote-security-jobs hiring-now junior-tech-jobs tech-internships sitemap.xml | base64 -w 4000 | sed 's/^/PAGE /'
       - if: ${{ !cancelled() && steps.build.conclusion != 'skipped' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add remote-ml-jobs remote-data-jobs remote-security-jobs hiring-now sitemap.xml .github/job-history
+          git add remote-ml-jobs remote-data-jobs remote-security-jobs hiring-now junior-tech-jobs tech-internships sitemap.xml .github/job-history
           git diff --cached --quiet && exit 0
           git commit -q -m "Remote job lists: today's reading"
           gh auth setup-git
