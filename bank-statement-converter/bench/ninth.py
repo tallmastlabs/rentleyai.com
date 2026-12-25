@@ -171,6 +171,8 @@ def judge(title):
             ok = asked
         elif want == 'apart':
             ok = asked or len(export.import_files([(f['name'], f['r']) for f in files], 'ofx')) == len(files)
+        elif want[0] and isinstance(want[0], str):       # the days of its rows
+            ok = asked or [t['date'] for t in rows] == list(want)
         elif asked:
             ok = len(want) > 5
         else:

@@ -18,7 +18,7 @@ def page(text, skip=()):
 
 
 def read(texts, skip=()):
-    pages = [page(t, skip) for t in ([texts] if isinstance(texts, str) else texts)]
+    pages = [page(x, skip) for t in ([texts] if isinstance(texts, str) else texts) for x in t.split('\f')]       # a form feed starts the next page
     parse = lambda k, order=None: b.parse_pages(pages, 612.0, set(), k, order)
     return pages, b.other_dates(b.with_readings(parse), parse)
 

@@ -74,6 +74,7 @@ def by_account(files):
     out = []
     for u in units:
         b, best = u['summary'], None
+        bf = files[min(u['files'])][1]['summary']
         for g in out:
             a = g['summary']
             if a.get('keepApart') or b.get('keepApart') or g['card'] != u['card'] or a.get('currency') != b.get('currency'):
@@ -81,6 +82,12 @@ def by_account(files):
             same = a.get('accountEnding') and a['accountEnding'] == b.get('accountEnding') and a.get('accountCheck') and a['accountCheck'] == b.get('accountCheck') and a.get('accountName') == b.get('accountName')
             if not same and g['files'] & u['files']:
                 continue        # 'Primary Checking' and 'Vacation Checking' of one file: read as two accounts, so they stay two
+            af = files[min(g['files'])][1]['summary']
+            if af.get('bankNo') and bf.get('bankNo') and af['bankNo'] != bf['bankNo']:
+                continue        # two banks
+            name = 'bankName' if af.get('bankName') and bf.get('bankName') else 'heading' if not g['part'] and not u['part'] else None
+            if not (a.get('accountEnding') and b.get('accountEnding')) and name and af.get(name) != bf.get(name):
+                continue        # one prints no number, and another name stands at the top: a balance alone doesn't join them
             if a.get('accountCheck') and b.get('accountCheck') and a['accountCheck'] != b['accountCheck']:
                 continue        # the same last four digits, but another number
             if _names_differ(a.get('accountName'), b.get('accountName')):

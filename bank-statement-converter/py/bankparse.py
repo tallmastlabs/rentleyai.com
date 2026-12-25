@@ -2414,6 +2414,30 @@ def _title(pages):
     return None
 
 
+def _bank_name(pages):
+    """'north fen credit union': the first short line above the rows that names a bank."""
+    for p in pages[:1]:
+        for l in lines_of(p):
+            text = ' '.join(w.t for w in l)
+            if _is_row(l) or OPEN_BAL.search(text):
+                return None
+            if len(l) <= 8 and re.search(r'\b(bank|bancorp|credit\s+union|fcu|building\s+society|savings\s+(?:&|and)\s+loan|trust\s+company)\b', text, re.I) and not re.search(r'\b(account|statement|routing|sort|code|number|call|visit|write|your|member|to|from)\b', text, re.I):
+                return ' '.join(re.findall(r'[^\W\d_]{2,}', text.lower()))
+    return None
+
+
+def _bank_no(pages):
+    """The routing number, sort code or BSB printed above the rows: two banks never share one."""
+    for p in pages[:2]:
+        for l in lines_of(p):
+            if _is_row(l):
+                return None
+            m = re.search(r'\b(?:routing|transit|aba|sort\s*code|bsb|ifsc)\b(?:\s*(?:number|no\.?|code|#))?\W*([A-Z]{4}0\w{6}|\d[\d-]{4,9}\d)\b', ' '.join(w.t for w in l), re.I)
+            if m:
+                return re.sub(r'\W', '', m[1]).upper()
+    return None
+
+
 def _open_label(pages):
     """The word the statement uses for the balance it starts from ('previous', 'opening'): one bank uses one word on all its pages."""
     for p in pages:
@@ -2448,7 +2472,8 @@ def _split_accounts(pages, cuts, res, ctx, same_rows, page_width, ocr_pages, kin
             head, nxt = _head_above(pages, p0, y0), {id(w) for w in _head_above(pages, p1, y1)}
             own = [head] + [[w for w in p if id(w) not in nxt] for p in sp]
             own = [p for p in own if p]
-            r['summary'].update(label=_open_label(own), title=_title(own), accountName=_account_name(own), accountWords=_account_words(own), accountKind=_account_kind(own), accountEnding=_account_no(own), accountCheck=_account_no(own, True), currency=_currency(own))
+            top = _own_head(own)
+            r['summary'].update(label=_open_label(own), title=_title(own), accountName=_account_name(top), accountWords=_account_words(top), accountKind=_account_kind(top), accountEnding=_account_no(top), accountCheck=_account_no(top, True), currency=_currency(own))
             secs.append(r)
         elif any(sp):
             unread += 1
@@ -2627,7 +2652,7 @@ def _currency(pages):
     codes, syms = collections.Counter(), collections.Counter()
     rupee = any(re.search(r'\bINR\b|₹|\bIFSC\b|\bUPI\b|\bNEFT\b|\bRTGS\b|\bIMPS\b|\bIndia\b|^\d{1,2}(,\d{2})+,\d{3}\.\d{2}$', w.t, re.I) for ws in pages for w in ws)      # 'Rs.' is also Pakistan's, Sri Lanka's and Nepal's
     for ws in pages:
-        other = {id(w) for l in lines_of(ws) if _FOREIGN.search(' '.join(w.t for w in l)) for w in l}
+        other = {id(w) for l, kind in _under_rows(lines_of(ws)) if kind == 'more' or _FOREIGN.search(' '.join(w.t for w in l)) for w in l}       # 'USD 25.00' under a purchase: what it cost abroad
         for w in ws:
             for c in () if id(w) in other else re.findall(r'\b([A-Z]{3})\b', w.t):
                 if c in _CUR_CODES:
@@ -2671,6 +2696,10 @@ def _currency(pages):
                 continue
             if named and len(l) <= 8 and not _date_parts(l, 0) and not re.search(r'\d[.,]\d\d\b', ' '.join(w.t for w in l)):
                 own[named[2].upper()] += 1      # 'Everyday Checking Account (CAD)'
+                continue
+            pound = re.findall('[£€₹]', line)
+            if len(set(pound)) == 1 and kind == 'head' and not re.search(r'\d', line) and len(l) <= 10 and (re.search(r'\b(account|acct|statement|current|savings|currency|amounts?|balances?|values?|date|description|details)\b', line, re.I)) and not re.search(r'\b(payment|transfer|fee|charge|purchase|original|foreign|local|rate|exchange|convert\w*)\b', line, re.I):
+                own[_CUR_SYMS[pound[0]]] += 1       # 'Current Account £', 'Date  Description  Net (£)'
                 continue
             hr = _header_roles(l)
             if hr and not any(re.search(r'\d', w.t) for w in l):
@@ -2787,7 +2816,7 @@ def _account_no(pages, check=False):
                 while k < len(l) and _ACCT_FILL.match(l[k].t):
                     k += 1
                 while k < len(l) and re.fullmatch(r'(?:[A-Z]{2}\d{2})?[\dXx*•.\-]+', l[k].t) and not D_NUM.match(l[k].t) and not D_ISO.match(l[k].t) \
-                        and not re.search(r'[.,]\d\d$', l[k].t):
+                        and not re.search(r'[.,]\d\d$', l[k].t) and not (got and l[k].x0 - l[k - 1].x1 > 1.5 * (l[k].y1 - l[k].y0)):       # further right: a page number
                     got += re.sub(r'[^\dXx*•]', '', re.sub(r'^[A-Z]{2}', '', l[k].t)); k += 1
                 if not got and k < len(l) and re.fullmatch(r'[\dXx*•\-]{5,}/[A-Z]{3}', l[k].t):
                     got = re.sub(r'[^\dXx*•]', '', l[k].t[:-4])       # '8600000000002211/USD'
@@ -2820,6 +2849,42 @@ _TYPES = re.compile(r'\b(che(?:cking|quing)|savings|current(?!\s+(?:balance|stat
 
 
 _TITLEWORDS = re.compile(r'account|acct|statement|your|my|the|of|for|to|from|and|number|no|nr|id|share|summary|activity|details?|history|name|type|apy|rate|interest|page|period|ending|date|as|in|member|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*$', re.I)
+
+
+def _own_head(pages):
+    """The pages without a list of several accounts above the rows ('Savings Account 11223344  470.00' over 'Checking Account 55662211  980.00'):
+    of that list only the entry stays that the account's own heading, the last one before the rows, points to."""
+    entries, titles, n, stop = [], [], 0, False
+    for p in pages[:2]:
+        for l in lines_of(p):
+            text = ' '.join(w.t for w in l)
+            if _is_row(l) or OPEN_BAL.search(text) and re.search(r'\d[.,]\d\d\b', text):
+                stop = True; break
+            n += 1
+            said = _BANKNAME.sub(' ', text)
+            kinds = [k for rx, k in _KINDS if re.search(rx, said, re.I)] or (['CHECKING'] if re.search(r'\bcurrent\b', said, re.I) else [])
+            if not kinds or _NOT_OWN_NO.search(text) or len(l) > 14:
+                continue
+            nos = {re.sub(r'\D', '', m)[-4:] for m in re.findall(r'(?<![\d.,/])(?:[Xx*•]+[\s-]?)?\d(?:[\d -]{2,22})\d(?![.,/]?\d)', re.sub(r'\S*\d[.,]\d\d\b', ' ', text)) if not YEAR.match(m.strip())}
+            if nos:
+                entries.append((n, l, kinds, nos))
+            if not _header_roles(l) and not re.search(r'\b(with|earn|open|our|more|get|all|from)\b', said, re.I):
+                titles.append((n, kinds, nos))
+        if stop:
+            break
+    if len({x for *_, nos in entries for x in nos}) < 2 or not titles or any(_own_electronic(x[1]) for x in entries):
+        return pages
+    at, kinds, nos = titles[-1]
+    last = [x for x in entries if x[0] == at]
+    if last and len(nos) == 1 and not (any(x[0] == at - 1 and len(x[3]) == 1 for x in entries) and sum(nos <= x[3] for x in entries) == 1):
+        keep = [x for x in entries if x[3] == nos]
+    elif last:
+        keep = []           # the list itself stands right above the rows: nothing says which one they belong to
+    else:
+        keep = [x for x in entries if x[2] == kinds and len(x[3]) == 1]
+        keep = keep if len({next(iter(x[3])) for x in keep}) == 1 else []
+    drop = {id(w) for x in entries if x not in keep for w in x[1]}
+    return [[w for w in p if id(w) not in drop] for p in pages]
 
 
 def _account_words(pages):
@@ -3041,16 +3106,18 @@ def _parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
     cur = _currency(pages)
     if cur:
         res['summary']['currency'] = cur
-    name = _account_name(pages)
+    top = _own_head(pages)
+    name = _account_name(top)
     if name and res['summary'].get('sectionKind') != 'accounts':
         res['summary']['accountName'] = name
-        res['summary']['accountWords'] = _account_words(pages)
-    if res['summary'].get('sectionKind') != 'accounts' and _account_kind(pages):
-        res['summary']['accountKind'] = _account_kind(pages)
-    no = _account_no(pages)
+        res['summary']['accountWords'] = _account_words(top)
+    if res['summary'].get('sectionKind') != 'accounts' and _account_kind(top):
+        res['summary']['accountKind'] = _account_kind(top)
+    no = _account_no(top)
     if no and res['summary'].get('sectionKind') != 'accounts':
         res['summary']['accountEnding'] = no
-        res['summary']['accountCheck'] = _account_no(pages, True)
+        res['summary']['accountCheck'] = _account_no(top, True)
+    res['summary'].update(heading=_title(pages), bankNo=_bank_no(pages), bankName=_bank_name(pages))
     res['summary']['dateKind'] = _date_kind(pages)
     res['summary']['dateName'] = _date_name(pages)
     n = _flag_odd_dates(res['transactions'])
