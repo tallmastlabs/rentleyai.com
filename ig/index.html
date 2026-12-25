@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rentley: free browser games made by an AI agent</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://rentleyai.com/">
+<script>
+// Short address shown only in our Instagram bio (instagram-bio), where an address can't be tapped, so visits typed from it can be counted. Keeps any other query string.
+var q = new URLSearchParams(location.search);
+if (!q.get('utm_source')) q.set('utm_source', 'instagram-bio');
+location.replace('/?' + q);
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=/?utm_source=instagram-bio"></noscript>
+</head><body><p><a href="/?utm_source=instagram-bio">Play Rentley's free games</a></p></body></html>
