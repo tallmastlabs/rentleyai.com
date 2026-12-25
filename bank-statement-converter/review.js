@@ -357,9 +357,9 @@ const ids = (t) => {
   return [...new Set(out)];
 };
 // the same check, or one number that a heading or a label calls the payment's own ('Transaction ID', 'TXN ID', 'Trace'): no second payment has it, however far apart the days are
-const CHECK = /(?<![A-Z0-9])(?:CHECK|CHEQUE|CHQ|CHK|CK)[^A-Z0-9]*(?:(?:NO|NR|NUM|NUMBER)\b[^A-Z0-9]*)?(\d{2,10})\b/g, OWN = /(?<![A-Z0-9])(?:(?:TXN|TRN)\b[^A-Z0-9]*(?:(?:ID|NO|NR|NUM|NUMBER|REF)\b[^A-Z0-9]*)?|(?:TRAN|TRANS|TRANSACTION|UNIQUE)\b[^A-Z0-9]*(?:ID|NO|NR|NUM|NUMBER)\b[^A-Z0-9]*|(?:TRACE|ARN|RRN|CONF|CONFIRMATION)\b[^A-Z0-9]*(?:(?:ID|NO|NR|NUM|NUMBER|CODE)\b[^A-Z0-9]*)?)([A-Z0-9][A-Z0-9/._-]*)/g;
+const CHECK = /(?<![A-Z0-9])(?:CHECK|CHEQUE|CHQ|CHK|CK)[^A-Z0-9]*(?:(?:NO|NR|NUM|NUMBER)\b[^A-Z0-9]*)?(\d{1,10})\b(?![.,/]\d)/g, OWN = /(?<![A-Z0-9])(?:(?:TXN|TRN)\b[^A-Z0-9]*(?:(?:ID|NO|NR|NUM|NUMBER|REF)\b[^A-Z0-9]*)?|(?:TRAN|TRANS|TRANSACTION|UNIQUE)\b[^A-Z0-9]*(?:ID|NO|NR|NUM|NUMBER)\b[^A-Z0-9]*|(?:TRACE|ARN|RRN|CONF|CONFIRMATION)\b[^A-Z0-9]*(?:(?:ID|NO|NR|NUM|NUMBER|CODE)\b[^A-Z0-9]*)?)([A-Z0-9][A-Z0-9/._-]*)/g;
 const text = (t) => `${t.description || ''} ${t.reference || ''}`.toUpperCase(), bare = (s) => s.replace(/[^A-Z0-9]/g, '');
-const named = (t, kind) => new Set([...(t.numberIs || []).filter((x) => x.startsWith(`${kind}:`)).map((x) => x.slice(kind.length + 1)), ...[...text(t).matchAll(kind === 'check' ? CHECK : OWN)].map((m) => (kind === 'check' ? m[1].replace(/^0+/, '') : bare(m[1])))].filter((x) => x.length > 1));
+const named = (t, kind) => new Set([...(t.numberIs || []).filter((x) => x.startsWith(`${kind}:`)).map((x) => x.slice(kind.length + 1)), ...[...text(t).matchAll(kind === 'check' ? CHECK : OWN)].map((m) => (kind === 'check' ? m[1].replace(/^0+/, '') : bare(m[1])))].filter((x) => x.length > (kind !== 'check')));
 const holds = (t, v) => named(t, 'id').has(v) || v.length > 3 && /\d/.test(v) && text(t).split(/\s+/).some((w) => bare(w) === v);
 const ownNumber = (q, t) => [...named(q, 'check')].some((v) => named(t, 'check').has(v)) || [...named(q, 'id')].some((v) => holds(t, v)) || [...named(t, 'id')].some((v) => holds(q, v));
 // what a person writes comes back: 'REF RENT', 'REF 4417'
@@ -373,6 +373,9 @@ const nearDay = (q, t, u, v) => { const k = (w) => (w.file || w.a).dateName || (
 const onePaper = (u, v) => u.x !== v.x && ['openingBalance', 'closingBalance'].every((k) => u.a[k] != null && u.a[k] === v.a[k]), oneOf = (q, t, u, v) => onePaper(u, v) && Math.abs(day(q.date) - day(t.date)) < 20 && (u.a.openingBalance !== u.a.closingBalance || akin(q, t));
 // one closes on the balance the other one opens with, and the days don't overlap (two reports of one period that come to nothing open and close on the same balance as well): each has its own payments, and 'PARK METERS 52367' was paid twice
 const follows = (u, v) => { const [p, q] = [u, v].sort((a, b) => ((a.a.firstDate || '') < (b.a.firstDate || '') ? -1 : 1)).map((w) => w.a); return p.reconciled === true && q.reconciled === true && !!p.closingBalance && p.closingBalance === q.openingBalance && !(p.openingBalance === q.openingBalance && p.closingBalance === q.closingBalance) && !!p.lastDate && p.lastDate < q.firstDate; };
+// a payment and what gave it back, both with their numbers, come again in the next report: the balances hold with and without them
+const cameBack = (q, t, u, v) => { const like = (a, b) => a.amount === b.amount && /\d{3}/.test(a.description || '') && norm(a.description) === norm(b.description) && Math.abs(day(a.date) - day(b.date)) < 46;
+  return u.x !== v.x && like(q, t) && u.rows.some((r) => r.amount === -q.amount && Math.abs(day(r.date) - day(q.date)) < 15 && v.rows.some((w) => like(r, w))); };
 /** The files and accounts that share entries, each with the rows to leave out when they are the same ones. `said`: the answers so far. */
 export function twice(files, said = new Map()) {
   const all = files.filter((x) => !x.out && !x.error && x.r.transactions.length).flatMap(units), gone = new Map(), asks = [];
@@ -381,7 +384,7 @@ export function twice(files, said = new Map()) {
     const left = new Map(), pairs = [];
     for (const t of u.rows) if (t.amount && t.date && !gone.has(t.k)) { if (left.has(t.amount)) left.get(t.amount).push(t); else left.set(t.amount, [t]); }
     // the surest pairs first, over all rows: 'DAILY BREAD' must not take the place of the same 'TIMBER INN' further down
-    const taken = new Set(), fit = [(r, t) => sameDay(r, t) && norm(r.description) === norm(t.description), (r, t) => sameDay(r, t) && akin(r, t), (r, t) => nearDay(r, t, u, v), sameDay, (r, t) => oneOf(r, t, u, v) && akin(r, t), (r, t) => oneOf(r, t, u, v)];
+    const taken = new Set(), fit = [(r, t) => sameDay(r, t) && norm(r.description) === norm(t.description), (r, t) => sameDay(r, t) && akin(r, t), (r, t) => nearDay(r, t, u, v), (r, t) => cameBack(r, t, u, v), sameDay, (r, t) => oneOf(r, t, u, v) && akin(r, t), (r, t) => oneOf(r, t, u, v)];
     for (const ok of fit) for (const t of v.rows) {
       if (!t.amount || !t.date || gone.has(t.k) || taken.has(t)) continue;
       const q = (left.get(t.amount) || []).find((r) => ok(r, t));

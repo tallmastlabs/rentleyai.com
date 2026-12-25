@@ -289,9 +289,10 @@ def to_ofx(txs, summary, card=False):
             continue
         a = t['amount']
         typ = 'CHECK' if re.match(r'^(check|chq|cheque)\b', t['description'], re.I) else ('CREDIT' if a > 0 else 'DEBIT')
+        no = next(iter(re.findall(r'(?<!\w)\d{1,12}(?!\w)', str(t.get('reference') or ''))), None)        # '1001 00012348912': the check's own number stands first, the bank's reference behind it
         body.append('<STMTTRN>\n<TRNTYPE>%s\n<DTPOSTED>%s120000\n<TRNAMT>%.2f\n<FITID>%s%04d\n%s<NAME>%s\n<MEMO>%s\n</STMTTRN>' % (
             typ, t['date'].replace('-', ''), a, t['date'].replace('-', ''), i + 1,
-            ('<CHECKNUM>%s\n' % _esc(t['reference'])) if t.get('reference') and typ == 'CHECK' else '',
+            ('<CHECKNUM>%s\n' % _esc(no)) if no and typ == 'CHECK' else '',
             _esc(t['description'][:32]), _esc(t['description'])))
     bal = summary.get('closingBalance')
     cur = summary.get('currency') or 'USD'
