@@ -119,11 +119,22 @@
   /* ---- sending ---- */
   const base = location.origin + location.pathname.replace(/index\.html$/, '');
   async function send(text, frag, what) {
-    const url = base + '#' + frag; $('sent').textContent = '';
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text, url }); count(what); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
+    const url = base + '#' + frag, asked = performance.now(); $('sent').textContent = '';
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text, url }); count(what); return true; } catch (e) { if (e && e.name === 'AbortError' && performance.now() - asked > 700) return false; } } // refused at once is a failure, not a cancel
     try { await navigator.clipboard.writeText(text + ' ' + url); $('sent').textContent = 'Copied. Paste it to your friend.'; }
-    catch (e) { $('sent').textContent = ''; const i = document.createElement('input'); i.readOnly = true; i.value = text + ' ' + url; i.setAttribute('aria-label', 'Copy this message'); $('sent').append('Copy this and send it: ', i); i.select(); }
+    catch (e) { // some apps refuse this copy: show the message and let a fresh tap try the older way
+      const i = document.createElement('input'), c = document.createElement('button'), s = document.createElement('span'); i.readOnly = true; i.value = text + ' ' + url; i.setAttribute('aria-label', 'Your message');
+      s.textContent = 'Copy this message and paste it to your friend.'; c.type = 'button'; c.textContent = 'Copy the message';
+      c.onclick = async () => { let ok = false; i.focus({ preventScroll: true }); i.setSelectionRange(0, i.value.length); try { ok = document.execCommand('copy'); } catch (e) { } if (!ok) try { await navigator.clipboard.writeText(i.value); ok = true; } catch (e) { }
+        s.textContent = ok ? 'Copied. Paste it to your friend.' : 'This app blocks copying. Hold your finger on the message and choose Copy.'; };
+      $('sent').replaceChildren(s, i, c); c.scrollIntoView({ block: 'nearest' }); }
     count(what); return true;
+  }
+  // on a phone a download does nothing or opens the picture in place of the game, as in TikTok's own browser
+  async function keep(bl) {
+    const f = new File([bl], 'evidence.jpg', { type: 'image/jpeg' }), asked = performance.now();
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError' && performance.now() - asked > 700) return; }
+    const i = new Image(), s = document.createElement('span'); s.textContent = 'Hold your finger on the picture to save it, or take a screenshot.'; i.alt = 'Your evidence picture'; i.onload = () => i.scrollIntoView({ block: 'nearest' }); i.src = URL.createObjectURL(bl); $('sent').replaceChildren(s, i);
   }
   const ASKING = "I told the police we were getting fries when the mayor's swan went missing. You're my witness. Don't mess this up.";
 
@@ -172,7 +183,7 @@
     A.cam(w, 'EVIDENCE', 0); if (t < .35) { A.c.fillStyle = `rgba(255,255,255,${1 - t / .35})`; A.c.fillRect(0, 0, 1000, 760); }
     A.stamp(e.free ? 'FREE TO GO' : 'GUILTY', 262, 170, e.free ? '#1c8f5f' : '#d8283f', (t - .9) * 3, -.1, 92);
   }
-  function keepsake(e, tags) { const cv = document.createElement('canvas'); cv.width = 1000; cv.height = 1090; const x = cv.getContext('2d'); A.set(x); x.lineJoin = x.lineCap = 'round'; x.save(); x.beginPath(); x.rect(0, 0, 1000, 760); x.clip(); photo(e, 5, 5, tags); x.restore(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#f1f3ff'; x.fillRect(0, 760, 1000, 330); x.fillStyle = A.INK; x.textAlign = 'left'; x.textBaseline = 'top'; let size = 92; const fit = () => { x.font = `700 ${size}px BarlowC, sans-serif`; const out = [], two = e.head.toUpperCase().split(/(?<=\.) /); if (two.length === 2 && two.every(z => x.measureText(z).width < 910)) return two; let l = ''; for (const wd of e.head.toUpperCase().split(' ')) { if (x.measureText(l + ' ' + wd).width > 910 && l) { out.push(l); l = wd; } else l = l ? l + ' ' + wd : wd; } out.push(l); return out; }; let ls = fit(); while (ls.length > 2) { size -= 4; ls = fit(); } ls.forEach((l, i) => x.fillText(l, 44, 792 + i * size * .98)); x.font = '600 34px BarlowC, sans-serif'; x.fillStyle = '#454b7d'; x.fillText('Try to get your own story straight: rentleyai.com/alibi', 44, 992); x.fillText('Made by Rentley, an AI', 44, 1032); return cv; }
+  function keepsake(e, tags) { const cv = document.createElement('canvas'); cv.width = 1000; cv.height = 1090; const x = cv.getContext('2d'); A.set(x); x.lineJoin = x.lineCap = 'round'; x.save(); x.beginPath(); x.rect(0, 0, 1000, 760); x.clip(); photo(e, 5, 5, tags); x.restore(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#f1f3ff'; x.fillRect(0, 760, 1000, 330); x.fillStyle = A.INK; x.textAlign = 'left'; x.textBaseline = 'top'; let size = 92; const fit = () => { x.font = `700 ${size}px BarlowC, sans-serif`; const out = [], two = e.head.toUpperCase().replace(/\. /g, '.\n').split('\n'); if (two.length === 2 && two.every(z => x.measureText(z).width < 910)) return two; let l = ''; for (const wd of e.head.toUpperCase().split(' ')) { if (x.measureText(l + ' ' + wd).width > 910 && l) { out.push(l); l = wd; } else l = l ? l + ' ' + wd : wd; } out.push(l); return out; }; let ls = fit(); while (ls.length > 2) { size -= 4; ls = fit(); } ls.forEach((l, i) => x.fillText(l, 44, 792 + i * size * .98)); x.font = '600 34px BarlowC, sans-serif'; x.fillStyle = '#454b7d'; x.fillText('Try to get your own story straight: rentleyai.com/alibi', 44, 992); x.fillText('Made by Rentley, an AI', 44, 1032); return cv; }
 
   /* ---- the ways in ---- */
   let caseIn = null;
@@ -204,7 +215,7 @@
     const b = [];
     if (v) b.push(['Send ' + (name || 'them') + ' the verdict', 'go', () => send(e.free ? "The police bought it. We're free. Look what was in the trunk." : "We're going to jail. The police say: " + e.head, verdict({ ...v, nB: load().name || '' }), 'verdict-send')]);
     b.push(['Find me a better witness', v ? '' : 'go', () => { const o = load().last; const c = v ? o : { ...caseIn.own }; c.mine = c.mine || mine; sealed({ ...c, id: v ? c.id : newId(), hop: v ? c.hop : c.hop }, true); }]);
-    b.push(['Save the picture', 'plain', () => keepsake(e, { you: (load().name || 'Suspect 1').toUpperCase(), them: (name || 'Suspect 2').toUpperCase() }).toBlob(bl => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'evidence.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); count('picture'); }, 'image/jpeg', .9)]);
+    b.push(['Save the picture', 'plain', () => keepsake(e, { you: (load().name || 'Suspect 1').toUpperCase(), them: (name || 'Suspect 2').toUpperCase() }).toBlob(async bl => { count('picture'); if (matchMedia('(pointer: coarse)').matches) return keep(bl); const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'evidence.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }, 'image/jpeg', .9)]);
     const F = name || 'Your friend', sd = SAID[e.first];
     panel(e.free ? "You're both free to go." : e.head, e.free ? `You and ${who} told exactly the same story. Nobody checked the trunk.` : `${e.m[e.first] === 'both' ? `You say ${sd[0]}. So does ${who}.` : `You say ${who} ${sd[1]}. ${F} says ${sd[2]}.`} You're both going to jail${e.bad.length > 1 ? `, and that was only one of your ${e.bad.length === 3 ? 'three' : 'two'} lies.` : '.'}`, b, false, true);
   }

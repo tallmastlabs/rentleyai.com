@@ -23,7 +23,7 @@ h1{font:700 clamp(31px,8.6vw,46px)/1.04 BarlowC,sans-serif;text-wrap:balance}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 label{display:block;margin-bottom:6px;color:#ced3f5}
 input{width:100%;font:600 24px/1.2 BarlowC,sans-serif;padding:11px 14px;border-radius:10px;border:2px solid #6d74b4;background:#12152e;color:#fff}
-#nmsg{color:#ffb8c2;margin-top:6px}#sent{color:#ffe08f}
+#nmsg{color:#ffb8c2;margin-top:6px}#sent{color:#ffe08f}#sent>*{display:block}#sent input{font:500 17px/1.3 Barlow,sans-serif;margin:8px 0}#sent img{width:100%;height:auto;margin-top:8px;border-radius:10px;-webkit-touch-callout:default}#sent button{width:100%;min-height:52px;border:0;border-radius:12px;background:#ffc53d;color:#12152e;font:700 23px/1.1 BarlowC,sans-serif;cursor:pointer}
 footer{display:flex;justify-content:space-between;align-items:center;padding:8px 20px max(12px,env(safe-area-inset-bottom));font-size:14px;color:#aab0dd}
 footer a{color:inherit}#mute{font:inherit;color:inherit;background:none;border:0;padding:8px 0;cursor:pointer}
 @media(max-height:640px){#panel{padding-top:12px;gap:7px}#btns button{min-height:52px}h1{font-size:30px}}
