@@ -47,5 +47,5 @@ jobs:
             sleep 10
           done
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
-      - if: ${{ !cancelled() && steps.build.conclusion != 'skipped' }}
-        run: ls -l .github/job-history/days; test -f ".github/job-history/days/$(date -u +%F).json.gz" # red when today's posts were not kept
+      - if: ${{ !cancelled() && steps.history.outcome == 'failure' }}
+        run: echo "test_history.py failed, so today's posts were not kept"; exit 1
