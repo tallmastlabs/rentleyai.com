@@ -70,6 +70,15 @@ Closing Balance {c}.00"""
             files = export.import_files([(f['name'], f['r']) for f in fs], 'ofx')
             expect(f'{label} {a} {b} {same}', len(files) == (1 if same else 2) or asked, [f['r']['summary'].get('bankNo') for f in fs], len(files))
 
+# twelve statements that Gemini wrote to break the converter: right, asked about, or no rows at all (the serial numbers of the eleventh)
+import json, os
+RIGHT = {4: [('2024-12-29', -16.4), ('2024-12-31', -43.6), ('2025-01-03', 2400), ('2025-01-09', -165)], 5: [('2025-11-03', 2100), ('2025-11-07', -500), ('2025-11-07', 500), ('2025-11-30', 14.2)],
+         11: [('2025-11-03', 20000), ('2025-11-10', -14500), ('2025-11-18', 110000)]}
+for i, s in enumerate(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seventeenth.json'), encoding='utf8')), 1):
+    fs, ds, asked = outcome([s])
+    got = [(t['date'], t['amount']) for t in fs[0]['r']['transactions']]
+    expect(f'Gemini {i}', asked or got == RIGHT.get(i) or not got, got)
+
 print(f'{n - len(fails)} of {n} cases of the one check right')
 if __name__ == '__main__':
     raise SystemExit(bool(fails))
