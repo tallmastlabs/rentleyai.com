@@ -95,7 +95,7 @@ _UNDONE = re.compile(r'\b(?:pending|un-?\s?(?:posted|booked|cleared|settled|proc
 _DIRECT = re.compile(r'\bpre-?\s?authori[sz]ed\s+(?=(?:ach|eft|debits?|credits?|payments?|pmt|pymt|deposits?|transfers?|withdrawals?|wd|bills?|contributions?|cheques?|checks?)\b)', re.I)
 # where the page itself says that its balance includes pending items, a weaker word is enough
 _INCLUDES = re.compile(r'\b(?:includ\w*|reflect\w*|counts?|counting|adjusted\s+for|net\s+of|after|affected\s+by|reduced\s+by|takes?\s+into\s+account)\b.*\b(?:pending|unposted|uncleared|holds?|authori[sz]ations?|not\s+(?:yet\s+)?(?:posted|cleared|settled))\b', re.I)
-_HARMLESS = re.compile(r'\b(?:electronic\w*|foreign|international|overseas|abroad|contactless|online|internet|mobile|phone|card|cash|atm|fees?|charges?|interest|tax\w*|cheques?|checks?|sequence|gap|skip\w*|break|direct\s+debit|standing\s+order|automatic\w*|recurring|posted|cleared|settled|booked|image\w*|substitute|convert\w*|conver\w*|reward\w*|points|refund\w*|deposit\w*|transfer\w*|branch|teller|promotion\w*|rate|purchase\w*|returned|variable|average|daily|total|number|page|customer|merchant\s+(?:name|category)|reference|completed|verified|pin|chip|signature|signed|wallet|(?:apple|google|samsung)\s+pay|tap(?:ped)?|swiped?|qr|eligible|deductible|paid|approved|processed)\b', re.I)
+_HARMLESS = re.compile(r'\b(?:electronic\w*|foreign|international|overseas|abroad|contactless|online|internet|mobile|phone|card|cash|atm|fees?|charges?|interest|tax\w*|cheques?|checks?|sequence|gap|skip\w*|break|direct\s+debit|standing\s+order|automatic\w*|recurring|posted|cleared|settled|booked|image\w*|substitute|convert\w*|conver\w*|reward\w*|points|refund\w*|deposit\w*|transfer\w*|branch|teller|promotion\w*|rate|purchase\w*|returned|variable|average|daily|total|number|page|customer|merchant\s+(?:name|category)|reference|completed|verified|pin|chip|signature|signed|wallet|(?:apple|google|samsung)\s+pay|tap(?:ped)?|swiped?|qr|eligible|deductible|paid|approved|processed)\b|^\W*(?:indicates?|denotes?|shows?|means|is|are)?\s*(?:the\s+|a\s+)?(?:posting|transaction|settlement|booking)\s+dates?\W*$', re.I)
 # the other way round: 'Holds are already deducted from the balance shown', 'Authorizations reduce your balance before they post'
 _COUNTED = re.compile(r"\b(?:pending|unposted|uncleared|holds?|authori[sz]ations?)\b(?!.*\b(?:may|might|could|if)\b).*\b(?:includ\w*|reflect\w*|count\w*|part\s+of|deduct\w*|subtract\w*|reduc\w*|lower\w*|affect\w*|taken\s+(?:off|out|from)|already)\b.*\bbalances?\b", re.I)
 # 'Some entries above are provisional', 'This list shows all activity, posted or not', 'Shaded entries are pending', 'Items in transit are in the balance'
@@ -601,7 +601,7 @@ def _dates(ws):
                 continue
             if n > 1 and any(ws[k + 1].x0 - ws[k].x1 > 1.6 * (ws[k].y1 - ws[k].y0) for k in range(i, i + n - 1)):
                 continue
-            t = ' '.join(w.t for w in ws[i:i + n]).strip(',;:()')
+            t = re.sub(r'(?<=\w)[*†‡§]+$|^[*†‡§]+(?=\d)', '', ' '.join(w.t for w in ws[i:i + n]).strip(',;:()'))
             hit = _date(t, n)
             if hit and n == 1 and re.fullmatch(r'\d+\.\d+\.', ws[i].t) and i > 1 and not (out and out[-1][0] + out[-1][1] == i):
                 hit = None      # '9.24.' in the middle of a line is an amount
@@ -2324,6 +2324,10 @@ class _Look:
                                 skip = skip and not self.at[pi, li]     # what follows the last row of the account before may be the rest of its description
                                 if not skip:
                                     top.append(l['t'])
+                    # 'CR' beside every balance is money that the customer has, on a card too: a balance that falls is money out
+                    ends = [self.lines[self.spot[i].page][self.spot[i].line]['t'] for i in own if self.tx[i].get('balance') is not None]
+                    if not card and len(ends) > 1 and all(self.tx[i]['balance'] > 0 for i in own if self.tx[i].get('balance') is not None) and all(re.search(r'\d[.,]\d\d\s*CR\W*$', t, re.I) for t in ends):
+                        continue
                     if not any((_CARDISH if card else _BANKISH).search(t) for t in top):
                         self.doubt('type', f'{name} read as a {"credit card" if card else "bank account"}, but nothing printed shows that. If it is the other kind, money in and money out change places.', [], account=a.get('account'))
 
@@ -2650,7 +2654,9 @@ class _Look:
             return any(m and (waits(m['x'].strip(' "\'=:-–—')) or len(re.findall(r'[^\W\d_]{2,}', m['x'])) > 2) and not re.search(r'\b(?:have|has|had|are|were|is|was)\s+(?:been\s+|already\s+)?(?:posted|settled|cleared|booked)\b', m['x'], re.I) for m in (rx.match(l['t']) for pi, ls in enumerate(self.lines) for li, l in enumerate(ls) if (pi, li) not in own and not self.at[pi, li]))
         meaning = functools.lru_cache(None)(meant)
         posted, marked = set(), collections.defaultdict(list)       # (heading, is it a column 'Posted'?) -> [(row, what stands there)]
-        days = [x for at in own for x in [self._second_day(*at)] if x is not None]
+        top = lambda pi, li: next((h[:2] for h in reversed(self.heads) if h[0] == pi and h[1] < li), None) or next((h[:2] for h in reversed(self.heads) if h[0] < pi), None)
+        days = [(x, top(*at)) for at in own for x in [self._second_day(*at)] if x is not None]
+        under = collections.Counter(top(*at) for at in own)
         for (pi, li), i in own.items():
             ws, t, notes = self.lines[pi][li]['w'], self.spot[i], legend[pi]
             free = [k for k in range(len(ws)) if not any(d[0] <= k < d[0] + d[1] for d in self.dates[pi][li]) and not any(k == u.n for u in self.at[pi, li])]
@@ -2677,8 +2683,10 @@ class _Look:
             # 'Posting Date' beside the day of the purchase: empty where others have a day
             two = self._second_day(pi, li)
             cell = self._cell(h, _DAYCOL, pi, li, list(range(len(ws)))) if h and len(self.dates[pi][li]) else None
-            if cell and two is not None and sum(1 for x in days if abs(x - two) < 4) * 2 > len(own):
-                cell = (ws[self.dates[pi][li][1][0]].t, '')       # its two days stand where those of most rows do, wherever the heading is printed
+            same = [y for x, y in days if two is not None and abs(x - two) < 4]
+            if cell and two is not None and (len(same) * 2 > len(own) or same.count(h[:2]) > 1 and same.count(h[:2]) * 2 > under[h[:2]]):
+                d = self.dates[pi][li][1]
+                cell = (' '.join(w.t for w in ws[d[0]:d[0] + d[1]]), '')       # its two days stand where those of most rows do, wherever the heading is printed
             if cell and (cell[0] or len(self.dates[pi][li]) == 1):
                 name = next((c[0].lower() for c in self._phrases(h) if _DAYCOL.match(c[0])), '')
                 marked[name, 'day'].append((i, cell[0].strip()))
@@ -3190,7 +3198,8 @@ class _Look:
                 l = ls[li]
                 if below < len(ls) and l['m'] - prev <= 2.0 * h and edge is not None and edge - l['w'][0].x0 > 1.5 * h and dated is not None and abs(l['w'][0].x0 - dated) < 1.5 * h and not (ds[li] and ds[li][0][0] == 0) and (t.page, li + 1) not in head and (re.search(r'\d', l['t']) or l['t'].isupper() or len(l['w']) > 4) and not any(u.x1 > t.x0 for u in self.at[t.page, li]) \
                         and abs(l['h'] - h) <= 0.25 * h and l['w'][-1].x1 < t.x0 and (t.page, li) not in head and not _SUMWORD.search(l['t']) and not _BAL.search(l['t']) and not _SEC_IN.match(l['t']) and not _SEC_OUT.match(l['t']):
-                    out = [w.t for w in l['w'] if re.search(r'[^\W\d_]{3}|\d{4}', w.t) and not any(x in glued for x in _norm(w.t))]
+                    year = str(r.get('date') or '')[:4]      # '1 May' over '2026' in a narrow date column
+                    out = [w.t for w in l['w'] if not (w.t == year and w.x0 < edge - h) and re.search(r'[^\W\d_]{3}|\d{4}', w.t) and not any(x in glued for x in _norm(w.t))]
                     if out:
                         self.doubt('text', 'A line under it is in no description: ' + l['t'][:80], [i], r['page']); break
                 if edge is None or l['m'] - prev > 2.0 * h or ds[li] and ds[li][0][0] <= 1 and not (dated and l['w'][0].x0 > dated + h) or self.at[t.page, li] or abs(l['w'][0].x0 - edge) > 1.5 * h or abs(l['h'] - h) > 0.25 * h:
