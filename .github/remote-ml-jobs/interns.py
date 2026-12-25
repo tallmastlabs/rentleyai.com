@@ -1,6 +1,6 @@
 """Rebuilds /tech-internships/ from the same reading as junior.py (B is build.py, J is junior.py): open tech internships whose title or text names the coming year, or names no year at all.
 Each autumn, when posts for the next year outnumber this one's: change NEXT and read page-interns.txt again."""
-import csv, datetime as dt, html, io, json, os, re, threading
+import csv, datetime as dt, html, io, json, os, re
 
 FOLDER, NAME, WORDS, NEXT = "tech-internships", "tech internships", "page-interns.txt", "2027"
 LEAST = 100  # fewer than this many lines means that something went wrong
@@ -43,7 +43,7 @@ STUDY = re.compile(r"graduat|degree|class of|enrol|expected|deadline|\bclos(?:e|
 SOON = re.compile(r"\b(?:this|next|the|a|coming|upcoming|during|for|our)\s+summer\b", re.I)
 WARM = re.compile(r"\b(?:may|june?)\b[^.;:]{0,30}\b(?:aug(?:ust)?|sep(?:t(?:ember)?)?)\b[^.;:]{0,12}\b(20[12]\d)|\bmay\b[^.;:]{0,6}\b(?:or|/)[^.;:]{0,8}\bjune\b[^.;:]{0,6}\b(20[12]\d)", re.I)  # "June 1 through August 31, 2027", "May or June of 2027"
 COOL = re.compile(r"\b(?:spring|autumn|fall|winter)\b[^.;]{0,30}\b20[12]\d|\bapr(?:il)?\b[\s,/]+(?:and |or )?may\b", re.I)  # other seasons on offer
-BACK = re.compile(r"\b(?:return\w*|school|semesters?|academic)\b", re.I)
+BACK = re.compile(r"\b(?:return\w*|go(?:ing)? back|back)\s+to\s+(?:[\w'\u2019-]+\s+){0,6}?(?:school|college|university|campus|stud(?:y|ies)|class(?:es)?|programs?|degree)\b(?:(?!\b(?:after|following|before|upon)\b)[^.;])*", re.I)  # "return to school in Fall 2027" is not when the job is
 SEASONS = [("Spring", r"\bspring\b"), ("Summer", r"\bsummer\b"), ("Fall", r"\b(?:fall|autumn)\b"), ("Winter", r"\bwinter\b")]
 
 
@@ -70,7 +70,7 @@ def term(title, lines, year, company=""):
     names = lambda t: "/".join(n for n, rule in SEASONS if re.search(rule, t, re.I))
     if years and year not in years:
         return None
-    said = []
+    said, lines = [], [BACK.sub("", s) for s in lines]
     for s in lines:
         for m in WHEN.finditer(s):
             if not STUDY.search(s[max(0, m.start() - 60):m.end() + 30]):
@@ -81,16 +81,17 @@ def term(title, lines, year, company=""):
         if not found:
             if not any(year in s and COOL.search(s) and not STUDY.search(s) for s in lines) and len({m[0] for s in lines for m in WARM.finditer(s)}) == 1 and any(year in m.groups() for s in lines for m in WARM.finditer(s)):
                 found = {"Summer"}
-            elif {n for s in lines for n in names(s).split("/")} - {""} == {"Summer"} and any(SOON.search(s) and not BACK.search(s) for s in lines):
+            elif {n for s in lines for n in names(s).split("/")} - {""} == {"Summer"} and any(SOON.search(s) for s in lines):
                 found = {"Summer"}  # "to intern this summer": counts when no other season is named anywhere
         return ((season or (found.pop() if len(found) == 1 else "")) + " " + year).strip()
-    if year in company:
-        return (names(title) + " " + year).strip()
-    return None if said else ""
+    if said:
+        return None
+    return (names(title) + " " + year).strip() if year in company else ""
 
 
 AMOUNT = r"(?:US|USD|CA|CAD|C)?\s?\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s?([kK]\b)?"
-RATE = re.compile(AMOUNT + r"(?:\s*(?:USD|CAD))?\s*(?:/\s?(?:hr|hour)|an hour|per hour)?\s*(?:(?:-|\u2013|\u2014|to|and)\s*" + AMOUNT.replace("\\$", "\\$?") + r")?", re.I)
+RATE = re.compile(AMOUNT + r"(?:\s*(?:USD|CAD))?\s*(?:/\s?(?:hr|hour)|an hour|per hour)?\s*(?:(?:(?:-|\u2013|\u2014|to)\s*\$?|and\s*(?=[A-Z]*\s?\$))\s*" + AMOUNT.replace("\\$", "\\$?") + r"(?![\d,.]*\d|\s*(?:hours|hrs|days|weeks|months)\b|\s*%))?", re.I)
+OFTEN = re.compile(r"\bpaid(?: out)? (?:weekly|monthly|every (?:week|month)|(?:once|twice) a (?:week|month))\b|\b(?:bi|semi)[- ]?(?:weekly|monthly)\b", re.I)  # how often the money comes, not what it is for
 PER = [("an hour", r"\bper hour|/\s?h(?:ou)?r\b|\bhourly|\ban hour|\bper hr\b", 10, 200), ("a week", r"\bper week|/\s?week|\bweekly|\ba week", 300, 8000), ("a month", r"\bper month|/\s?month|\bmonthly|\ba month", 1000, 35000),
        ("a year", r"\bper year|/\s?y(?:ea)?r\b|\bannual\w*|\ba year\b", 30000, 400000)]
 # Greenhouse's own pay box: a line with a range and nothing else. Its unit isn't in the text, but tens of dollars can only be hours and tens of thousands only years
@@ -111,6 +112,7 @@ def pay(lines):
                 v = show(RATE.search(s), low, high)
                 if v:
                     return v + (" CAD" if "CAD" in s else "") + " " + per
+        s = OFTEN.sub(lambda m: " " * len(m[0]), s)
         units = [(m.start(), m.end(), per, low, high) for per, rule, low, high in PER for m in re.finditer(rule, s, re.I)]
         units = units or [(m.start(), m.end(), *PER[3][:1], *PER[3][2:]) for m in re.finditer(r"\bsalary\b", s, re.I)]  # with no unit named, a salary is a year's
         if units:
@@ -186,10 +188,10 @@ def found(B, J, board, data, today):
 
 
 class Reader:
-    """Looks on while junior.py reads the boards."""
+    """Looks on while junior.py reads the boards: keeps the posts with an intern title, and reads them in make(), when junior.py is done."""
 
     def __init__(self, B, J, today, root):
-        self.B, self.J, self.today, self.root, self.lock, self.jobs, self.read, self.seen = B, J, today, root, threading.Lock(), [], 0, set()
+        self.B, self.J, self.today, self.root, self.answers = B, J, today, root, {}
         try:
             with open(os.path.join(root, FOLDER, "jobs.json"), encoding="utf-8") as f:
                 self.before = json.load(f)
@@ -197,32 +199,36 @@ class Reader:
             self.before = {"date": today, "jobs": []}
 
     def __call__(self, board, status, data):
-        try:
-            new = found(self.B, self.J, board, data, self.today) if status == 200 and isinstance(data, dict if board.startswith("greenhouse") else list) else None
-        except Exception as e:  # trouble here must not stop the page that is being read for
-            print("odd answer from", board, type(e).__name__)
-            new = None
-        with self.lock:
-            if new is not None:
-                self.read += 1
-                self.jobs += [dict(r, seen=self.today) for r in new]
-            if new is not None or status in (404, 410):  # answered, or gone
-                self.seen.add(board)
+        green = board.startswith("greenhouse")
+        if status == 200 and isinstance(data, dict if green else list):
+            few = [j for j in (data.get("jobs") if green else data) or [] if INTERN.search(str(j.get("title" if green else "text")))]
+            self.answers[board] = 200, {"jobs": few} if green else few
+        elif status in (404, 410):
+            self.answers[board] = status, None
 
     def make(self, boards):
         """Writes the page's files, or says why it left them alone."""
-        B, was = self.B, self.before["jobs"]
+        B, was, new, read, seen = self.B, self.before["jobs"], [], 0, set()
+        for board, (status, data) in list(self.answers.items()):
+            if status == 200:
+                try:
+                    new += [dict(r, seen=self.today) for r in found(B, self.J, board, data, self.today)]
+                    read += 1
+                except Exception as e:
+                    print("odd answer from", board, type(e).__name__)
+                    continue
+            seen.add(board)  # answered, or gone
         limit = (dt.date.fromisoformat(self.today) - dt.timedelta(days=B.KEEP_DAYS)).isoformat()
-        jobs = self.jobs + [dict(r, seen=r.get("seen", self.before["date"])) for r in was if r["board"] in set(boards) - self.seen and r.get("seen", self.before["date"]) >= limit]
+        jobs = new + [dict(r, seen=r.get("seen", self.before["date"])) for r in was if r["board"] in set(boards) - seen and r.get("seen", self.before["date"]) >= limit]
         jobs.sort(key=lambda r: (r["company"].lower(), r["title"].lower(), r["id"]))
         jobs.sort(key=lambda r: r["posted"], reverse=True)
         lines = list({r["url"]: r for r in reversed(jobs)}.values())[::-1]  # one line for each link: the same title in another city can pay differently
-        print("%s: %d of %d boards read, %d jobs (%d before) in %d lines" % (FOLDER, self.read, len(boards), len(jobs), len(was), len(lines)))
-        if self.read < 0.8 * len(boards) or len(lines) < LEAST or len(jobs) < len(was) / 2:
+        print("%s: %d of %d boards read, %d jobs (%d before) in %d lines" % (FOLDER, read, len(boards), len(jobs), len(was), len(lines)))
+        if read < 0.8 * len(boards) or len(lines) < LEAST or len(jobs) < len(was) / 2:
             return "too little came back"
         with open(os.path.join(B.HERE, WORDS), encoding="utf-8") as f:
-            made = files(B, lines, self.read, self.today, f.read())
-        made["jobs.json"] = json.dumps({"date": self.today, "boards_read": self.read, "jobs": [{k: v for k, v in r.items() if (k, v) != ("seen", self.today)} for r in jobs]}, ensure_ascii=False, indent=0) + "\n"
+            made = files(B, lines, read, self.today, f.read())
+        made["jobs.json"] = json.dumps({"date": self.today, "boards_read": read, "jobs": [{k: v for k, v in r.items() if (k, v) != ("seen", self.today)} for r in jobs]}, ensure_ascii=False, indent=0) + "\n"
         B.save(self.root, FOLDER, self.today, made)
 
 
@@ -230,7 +236,7 @@ def files(B, jobs, read, today, template):
     e, t = html.escape, dt.date.fromisoformat(today)
     age = lambda r: (t - dt.date.fromisoformat(r["posted"])).days
     row = lambda r: '<tr data-c="%s" data-k="%s"><td>%s%s</td><td>%s</td><td><a href="%s" rel="nofollow">%s</a><span class="says">%s · %s</span></td><td%s>%s</td><td>%s</td></tr>' % (
-        e(r["country"]), e(r["kind"]), "<b>new</b> " if age(r) < 7 else "", r["posted"], e(r["company"]), e(r["url"]), e(r["title"]), e(r["term"] or "year not stated"), e(r["kind"]),
+        e(r["country"]), e(r["kind"]), "<b>new</b> " if age(r) < 7 else "", r["posted"], e(r["company"]), e(r["url"]), e(r["title"]), e(r["term"] or "year not found"), e(r["kind"]),
         ' title="%s"' % e(r["location"]) if len(r["location"]) > 90 else "", e(B.short(r["location"])), e(r["pay"].replace("-", "\u2013")))
     count = lambda f: format(sum(map(bool, map(f, jobs))), ",")
     fill = {"N": count(lambda r: 1), "NEXT": NEXT, "T": count(lambda r: r["term"]), "U": count(lambda r: not r["term"]), "C": str(len({r["company"].lower() for r in jobs})), "US": count(lambda r: "US" in r["country"]), "CA": count(lambda r: "Canada" in r["country"]),

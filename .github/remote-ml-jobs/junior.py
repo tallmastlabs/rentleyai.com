@@ -94,7 +94,7 @@ def found(B, board, data, today):
 
 
 def collect(B, boards, before, get, today, late, also=None):
-    """(jobs, boards read). `also` is shown every board's answer too, so that another list can use the same reading. `get` must not keep its answers: together the texts are hundreds of megabytes."""
+    """(jobs, boards read). `also` is shown every board's answer too, so that another list can use the same reading; it must only take what it needs and work on it later, because this list has a time limit. `get` must not keep its answers: together the texts are hundreds of megabytes."""
     old = {(r["board"], r["id"]): r for r in before.get("jobs", [])}
     limit = (dt.date.fromisoformat(today) - dt.timedelta(days=B.KEEP_DAYS)).isoformat()
 
@@ -175,16 +175,12 @@ def make(B, boards, get, today, root, clock=time.monotonic, also=None):
             before = json.load(f)
     except FileNotFoundError:
         before = {}
-    spent, slow = [], 120  # seconds the other list used; they come on top of ours, up to a limit
     def look(*answer):
-        if sum(spent) < slow:
-            start = clock()
-            try:
-                also(*answer)
-            except Exception as e:  # its trouble is not ours
-                print("the other list stopped at", answer[0], type(e).__name__)
-            spent.append(clock() - start)
-    late = lambda: clock() > end + min(sum(spent), slow)
+        try:
+            also(*answer)
+        except Exception as e:  # its trouble is not ours
+            print("the other list stopped at", answer[0], type(e).__name__)
+    late = lambda: clock() > end
     jobs, read = collect(B, boards, before, get, today, late, look if also else None)
     lines_, was = together(jobs), len(before.get("jobs", []))
     print("%s: %d of %d boards read, %d jobs (%d before) in %d lines, %d seconds left" % (FOLDER, read, len(boards), len(jobs), was, len(lines_), end - clock()))
