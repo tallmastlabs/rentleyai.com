@@ -386,6 +386,15 @@ _MONTH_TOP = re.compile(r"""\W*(?:(?:month|period|year|for|of|the|in|transaction
     (?:\W+(?:transactions|activity|statement|entries|cont\w*))?(?:\W*[(\[]?\s*\d{1,4}\s+[^\W\d_]+\s*[)\]]?)?\W*""", re.I | re.X)
 
 
+def _own_month(t):
+    """'March 2025' and 'Statement for March 2025' name the statement's own month. 'Promo ends March 2025' and 'Next statement 03/2025' don't."""
+    if _month_top(t, _MONTHS):
+        return True
+    return bool(re.search(r'\b(statement|period|activity|transactions|account)\b', t, re.I)) and not re.search(
+        r'\b(next|previous|prior|last|due|pay(ment)?|expir\w*|valid|opened|since|until|promo\w*|offer|apr|rates?|fixed|matur\w*|print\w*|form|rev(ised)?|member)\b', t, re.I)
+
+
+
 def _month_top(t, months):
     """'2024-01', "Jan '24", 'Year 2024 (3 items)' alone on a line: (month or None, year), else None."""
     m = _MONTH_TOP.fullmatch(t)
@@ -876,9 +885,8 @@ class _Look:
                     if h[3] != used.year:
                         off_.append((used, i))
                     elif h[2] and not tx[i].get('dayByHand'):
-                        # 'Statement date 31 January 2025' is not a January section.
-                        heading = self.lines[h[0]][h[1]]['t']
-                        if _month_top(heading, _MONTHS) or not re.search(r'\b\d{1,2}(?:st|nd|rd|th)?\s+[a-z]+\.?[,]?\s+20\d\d\b', heading, re.I):
+                        # only a line that is nothing but a month: not 'Promo ends March 2025', 'Card expires 03/2026' or 'Statement date 31 January 2025'
+                        if _month_top(self.lines[h[0]][h[1]]['t'], _MONTHS):
                             tx[i]['yearAnchor'] = used.strftime('%Y-%m')
         if off_:
             self._ask_year('The heading above these rows names another year.', off_)
@@ -1159,7 +1167,7 @@ class _Look:
                     ends.append(dt.date(d[3], mon, day))
                 except ValueError:
                     pass
-        yrs = set() if ends else {int(y) for ls in lines_ for l in ls if not _COPY.search(l['t']) and re.search(r'\b(statement|period|month|year|%s)\b' % '|'.join(m for m in _MONTHS if len(m) > 2), l['t'], re.I)
+        yrs = set() if ends else {int(y) for ls in lines_ for l in ls if not _COPY.search(l['t']) and _own_month(l['t']) and re.search(r'\b(statement|period|month|year|%s)\b' % '|'.join(m for m in _MONTHS if len(m) > 2), l['t'], re.I)
                                  for y in re.findall(r'(?<![\d.,/-])(20\d\d)(?![\d.,/-]\d)', l['t'])}
         if free and not ends and not yrs:
             self._ask_year('No year is printed on this statement.', rows)

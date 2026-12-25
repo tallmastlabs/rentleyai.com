@@ -66,19 +66,23 @@ const turned = (iso) => `${iso.slice(0, 4)}-${iso.slice(8)}-${iso.slice(5, 7)}`;
 // the date a row has when the other order of day and month is right: py/bankparse.py read the statement both ways, because the year can change too
 const other = (t) => (t.dateOther !== undefined ? t.dateOther : +t.date.slice(8) <= 12 ? turned(t.date) : t.date);
 const inYear = (iso, by) => { if (!iso) return iso; const s = `${+iso.slice(0, 4) + by}${iso.slice(4)}`, d = new Date(`${s}T12:00:00Z`); return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === s ? s : null; }; // 29 February isn't in every year
-// rows without a printed year: the first one gets the year that was answered, and each of the others the one that puts it nearest to the row before it
+// rows without a printed year: the first one gets the year that was answered. A row after it stays in the year of the row before it, unless
+// the one before or after brings the two within FAR days: a New Year between them. Over a longer gap nothing shows a New Year, so proof.py asks.
+const FAR = 100;
 const day = (iso) => +new Date(`${iso}T12:00:00Z`) / 864e5;
 function roll(own, y) {
   for (const f of ['date', 'dateOther']) {
     let last = null;
     for (const r of own) {
-      if (r.dayByHand) { last = r.date || last; continue; }
       if (!r[f]) continue;
       // A printed month fixes the year in this reading, even across a long gap.
-      if (r.yearAnchor === r[f].slice(0, 7)) { last = r[f]; continue; }
-      const at = last ? +last.slice(0, 4) : y, all = (last ? [at, at - 1, at + 1] : [y]).map((v) => inYear(r[f], v - +r[f].slice(0, 4))).filter(Boolean);
-      r[f] = all.length ? (last ? all.reduce((a, b) => (Math.abs(day(b) - day(last)) < Math.abs(day(a) - day(last)) ? b : a)) : all[0]) : null;
-      if (r[f]) last = r[f];
+      if (!r.dayByHand && r.yearAnchor === r[f].slice(0, 7)) { last = r[f]; continue; }
+      const at = last ? +last.slice(0, 4) : y, to = (v) => inYear(r[f], v - +r[f].slice(0, 4)), gap = (d) => Math.abs(day(d) - day(last));
+      const near = last ? [at, at - 1, at + 1].map(to).filter((d) => d && gap(d) <= FAR).sort((a, b) => gap(a) - gap(b))[0] : null;
+      const got = near || to(at);
+      // a date somebody typed stays, but the rows after it follow the year that was answered
+      if (!r.dayByHand) r[f] = got;
+      if (got) last = got;
     }
   }
 }

@@ -2461,7 +2461,8 @@ def _bank_name(pages):
 def _bank_no(pages):
     """The routing number, sort code or BSB printed above the rows, beside its label or under it: two banks never share one."""
     # A six-digit sort code can be followed by a numeric account in the next column.
-    code = r'([A-Z]{4}0\w{6}|\d\d[ ·–-]\d\d[ ·–-]\d\d|\d{3}[ -]\d{3}(?!\d)|\d[\d-]{3,9}\d)(?![\w.,/])'
+    # ('02-10-00-021' and '12 34 56 789' are one longer number, never a sort code with something behind it)
+    code = r'([A-Z]{4}0\w{6}|\d\d(?:[ ·–-]\d\d){2}[ ·–-]\d{1,3}(?!\d)|\d\d[ ·–-]\d\d[ ·–-]\d\d|\d{3}[ -]\d{3}[ -]\d{3}(?!\d)|\d{3}[ -]\d{3}(?!\d)|\d[\d-]{3,14}\d)(?![\w.,/]|[·–-]\d)'
     for p in pages[:2]:
         ls = lines_of(p)
         for li, l in enumerate(ls):
