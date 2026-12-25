@@ -46,9 +46,9 @@ def _mon(t):
 BAL_ON = re.compile(r'^\s*balance\s+on\s+\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}\s*$', re.I)   # Lloyds: 'Balance on 01 June 2024'
 _LEGEND = re.compile(r'^\s*transaction\s+types\b', re.I)
 SKIP_BAL = re.compile(r'balance\s+(brought|carried|b/f|c/f)|(brought|carried)\s+forward|^b/?f$|^c/?f$', re.I)
-OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|b[a-z]ginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|(?:^\W*|(?<=[/.-]\d\d\s)|(?<=[/.-]\d{4}\s)|(?<=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s\d\d\s)|(?<=\d\s(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s)|(?<=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s\d{4}\s))(your\s+)?(previous|prior)\s+statement\s+balance(?=\W*(?:$|\d|(?:as\s+of|on|at)\s+[\w/]*\d|(?:usd|gbp|eur|cad|aud)\b))|balance\s+(at\s+start|brought forward|b/f|from previous|last statement)|\bopening\b', re.I)
+OPEN_BAL = re.compile(r'\b(alter\s+kontostand|anfangssaldo|ancien\s+solde|solde\s+(pr[ée]c[ée]dent|initial|au\s+d[ée]but)|saldo\s+(anterior|inicial|iniziale|precedente))|\b(opening|beginning|b[a-z]ginning|previous|starting|start|prior|old|last statement)\s+(balance|bal\.?)(?![a-z])|(?:^\W*|(?<=[/.-]\d\d\s)|(?<=[/.-]\d{4}\s)|(?<=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s\d\d\s)|(?<=\d\s(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s)|(?<=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s\d{4}\s))(your\s+)?(previous|prior)\s+statement\s+balance(?=\W*(?:$|\d|(?:as\s+of|on|at)\s+[\w/]*\d|(?:usd|gbp|eur|cad|aud)\b))|balance\s+(at\s+start|brought forward|b/f|from previous|last statement)|\bopening\b(?=\W*(?:$|\d|(?:balance|bal|ledger|book|value|amount|funds|total|on|at|as|date|account|position|usd|eur|gbp|cad|aud|inr)\b))', re.I)
 CLOSE_BAL = re.compile(r'\b(neuer\s+kontostand|endsaldo|nouveau\s+solde|solde\s+(final|au\s+\d)|saldo\s+(final|finale))|\b(closing|ending|new|end|final)\s+(balance|bal\.?)(?![a-z])|(?:^\W*|(?<=[/.-]\d\d\s)|(?<=[/.-]\d{4}\s)|(?<=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s\d\d\s)|(?<=\d\s(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s)|(?<=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s\d{4}\s))(your\s+)?((current\s+)?statement\s+balance|balance\s+this\s+statement)(?=\W*(?:$|\d|(?:as\s+of|on|at)\s+[\w/]*\d|(?:usd|gbp|eur|cad|aud)\b))|balance\s+(at\s+end|carried forward|c/f)', re.I)
-TOTAL = re.compile(r'^\s*(sub|(closing|ending|final|period|page|statement|column|account|monthly?)\s+)?totals?\b|\btotal\s+(deposits|withdrawals|credits|debits|checks|fees|payments|purchases|for|of)', re.I)
+TOTAL = re.compile(r'^\s*(sub|(closing|ending|final|period|page|statement|column|account|monthly?)\s+)?totals?\b(?!\s+(?:wine|tools?|fitness|beverage|nutrition|energies|petroleum|tan|beauty|vision|hockey|pets?|play|sports?|garage|station|oil|express|erg)\b)|\btotal\s+(deposits|withdrawals|credits|debits|checks|fees|payments|purchases|for|of)', re.I)
 TOT_CR = re.compile(r'\b(deposits|credits|additions|money in|paid in)\b', re.I)
 TOT_DB = re.compile(r'\b(withdrawals|debits|subtractions|purchases|money out|paid out)\b', re.I)
 TOT_DB_ALL = re.compile(r'\b(withdrawals|debits|subtractions|purchases|money out|paid out|checks|cheques|fees|service charges)\b', re.I)
@@ -66,7 +66,7 @@ H_REF = re.compile(r'^(number|no\.?|check\s*(number|no\.?|#)|chq\.?\s*(no\.?)?|c
 H_DESC = re.compile(r'^(verwendungszweck|buchungstext|vorgang|libell[ée]|op[ée]rations?|nature\s*des\s*op[ée]rations|concepto|descripci[óo]n|descrizione|causale|omschrijving|description|details|transaction\s*details|particulars|narrative|narration|remarks|paym\s*ent\s*type\s*and\s*details|transaction|memo|reference|merchant|merchant\s*name(\s*or\s*transaction\s*description)?|transaction\s*description)$', re.I)
 CHECK_SUMMARY = re.compile(r'summary\s+(by|of)\s+((cleared|paid)\s+)?checks?\b|checks?\s+cleared\s+for\b', re.I)
 NOT_TX = re.compile(r'^\s*balance\s+of\b|\b(avg|average)\s+daily\s+balance\b|\btotal\b.*\bfees\b|\bcredit\s+(limit|available)\b|\bavailable\s+credit\b|\bpayment\s+of\s+\S+\s+is\s+due\b|\byear[-\s]to[-\s]date\b|\bytd\b', re.I)
-CARD_HINT = re.compile(r'credit\s+(card|limit)|minimum\s+payment|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
+CARD_HINT = re.compile(r'balance\s+owed|credit\s+(card|limit)|minimum\s+payment|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 _FX_LINE = re.compile(r'\bexch(ange|g|\.)?\s*rate\b|(^|\s)[x×@]\s*\d+[.,]\d{4,}(?![\d%]|\s%)|\brate:?\s*\d+[.,]\d{4,}(?![\d%]|\s%)', re.I)      # '24.99 X 1.392957183 (EXCHG RATE)', not '@ 4.2500%'
 # 'USD 25.00', '25.00 US DOLLARS', 'US$ 25.00' alone on a line under a purchase: what it cost abroad
 _FX_NAMES = r"(?:(?:u\.?s\.?|american|canadian|australian|new\s+zealand|singapore|hong\s+kong|mexican|swiss|indian|british|japanese|chinese|brazilian|danish|norwegian|swedish|polish|turkish|thai|czech|hungarian|philippine|colombian|chilean|argentine|south\s+african)\s+)?(?:dollars?|euros?|pounds?(?:\s+sterling)?|sterling|pesos?|yen|yuan|renminbi|won|rand|rupees?|francs?|kron[aeo]r?|krona|kronor|reais|real|lira|dirhams?|shekels?|baht|zloty|forint|koruna|riyals?|ringgit|rupiah)|(?:US|CA|C|AU|A|NZ|S|HK|MX|R)\s?\$|[€£¥₹]|AED|ARS|AUD|BDT|BGN|BHD|BRL|CAD|CHF|CLP|CNY|COP|CRC|CZK|DKK|DOP|EGP|EUR|FJD|GBP|GEL|GHS|HKD|HRK|HUF|IDR|ILS|INR|ISK|JMD|JOD|JPY|KES|KRW|KWD|KZT|LBP|LKR|MAD|MOP|MUR|MXN|MYR|NGN|NOK|NPR|NZD|OMR|PEN|PGK|PHP|PKR|PLN|PYG|QAR|RON|RSD|RUB|RWF|SAR|SEK|SGD|THB|TND|TRY|TTD|TWD|TZS|UAH|UGX|USD|UYU|VND|XAF|XCD|XOF|XPF|ZAR|ZMW"
@@ -701,7 +701,7 @@ def _statement_dates(l):
         return None, found[0][1]        # 'For the month ending December 31, 2024'
     if alone:
         # 'December 01 - December 31, 2024' on a line of its own
-        if len(found) == 2 and found[1][1][2] is not None and re.fullmatch(r'\W*(from|for|dates?|activity)?\W*', head, re.I) and found[1][0] + found[1][1][3] == len(l):
+        if len(found) == 2 and found[1][1][2] is not None and re.fullmatch(r'\W*(from|for|dates?|activity|((primary|your)\s+)?(account|acct)(\s+(number|no\.?|#))?\W+[\dxX*.…-]*\d[\dxX*.…-]*)?\W*', head, re.I) and found[1][0] + found[1][1][3] == len(l):
             between = l[found[0][0] + found[0][1][3]:found[1][0]]
             if between and all(_JOIN.match(w.t) for w in between):
                 return found[0][1], found[1][1]
@@ -860,7 +860,7 @@ def _period_order(periods, num_dates, text_dates, default):
     return score[True] > score[False], False
 
 
-_CARD_SURE = re.compile(r'minimum\s+payment\s+due|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
+_CARD_SURE = re.compile(r'balance\s+owed|minimum\s+payment\s+due|payment\s+due\s+date|new\s+balance\s+total|statement\s+closing\s+date|card\s*member', re.I)
 _CARD_HEAD = re.compile(r'^\W*(\w+\s+){0,4}credit\s+card\s+(statement|account)(\s+(summary|details|activity|number|ending)\b.*)?\W*$', re.I)
 _CARD_MAYBE = re.compile(r'credit\s+limit|available\s+credit|minimum\s+payment|credit\s+card\s+(statement|account)', re.I)
 _DEBIT_HEAD = re.compile(r'^\W*(\w+\s+){0,4}(prepaid|debit)\s+((?!your|the|this|my\b)\w+\s+)?(card|(master\s?card|visa)(\s+card)?)\s+(statements?|accounts?)\b', re.I)
@@ -3305,6 +3305,237 @@ def _headings(ws):
     return out
 
 
+_MONEY_END = r'(?=\W{0,3}(?:[A-Z]{0,3}[$€£₹]|(?:usd|gbp|eur|cad|aud|inr)\b)?\W{0,3}\d[\d., ]*[.,]\d\d(?!\d))'
+_LABELS = [(re.compile(a, re.I), b) for a, b in (
+    (r'(?<!\S)(?:previous|prior|last|opening|old)\s+(?:amount|total|sum)\s+(?:owed|owing|outstanding)\W*' + _MONEY_END, 'Previous balance owed'),
+    (r'(?<!\S)(?:new|current|closing|present)\s+(?:amount|total|sum)\s+(?:owed|owing|outstanding)\W*' + _MONEY_END, 'New balance owed'),
+    (r'(?<!\S)(?:ancien\s+montant\s+dû|montant\s+dû\s+précédent)\W*' + _MONEY_END, 'Previous balance owed'),
+    (r'(?<!\S)nouveau\s+montant\s+dû\W*' + _MONEY_END, 'New balance owed'),
+    (r'^opening(?::|\s)\s*(?=\W{0,3}(?:[A-Z]{0,3}[$€£₹]|(?:usd|gbp|eur|cad|aud|inr)\b)?\W{0,3}\d[\d., ]*[.,]\d\d\W?(?:\s?(?:CR|DR))?$)', 'Opening balance'),
+    (r'^closing(?::|\s)\s*(?=\W{0,3}(?:[A-Z]{0,3}[$€£₹]|(?:usd|gbp|eur|cad|aud|inr)\b)?\W{0,3}\d[\d., ]*[.,]\d\d\W?(?:\s?(?:CR|DR))?$)', 'Closing balance'),
+    (r'(?<!\S)opening:?\s*' + _MONEY_END + r'(?=.*(?<!\S)closing\b)', 'Opening balance'),
+    (r'(?<=\d)\W+(?:\S+\s+/\s+)?closing:?\s*' + _MONEY_END + r'(?<=\W)', 'Closing balance'),
+    (r'^(?:daily|day|day\W?s|end\s+of\s+day)\s+(?:closing|ending|end)(?:\s+balance)?\W*' + _MONEY_END, 'Balance c/f'),
+    (r'^balance\s+(?:on|at|as\s+of)\s+\d{4}-\d\d-\d\d\W*' + _MONEY_END, 'Balance c/f'),
+    (r'(?<!\S)(?:anfangssaldo|anfangsbestand|alter\s+(?:konto)?(?:saldo|stand))\W*' + _MONEY_END + '|(?<!\\S)anfangssaldo(?=.*endsaldo)', 'Opening balance'),
+    (r'(?<!\S)(?:endsaldo|endbestand|neuer\s+(?:konto)?(?:saldo|stand))\W*' + _MONEY_END, 'Closing balance'),
+    (r'^übertrag\b\W*' + _MONEY_END, 'Page total'),
+    (r'^summe\s+eingänge\b' , 'Total deposits'), (r'^summe\s+ausgänge\b' , 'Total withdrawals'), (r'^summe\s+' , 'Total '))]
+_ALONE = [(re.compile(a, re.I), b) for a, b in ((r'eingänge|gutschriften', 'Deposits'), (r'ausgänge|lastschriften', 'Withdrawals'), (r'gebühren', 'Fees'), (r'zinsen', 'Interest'))]
+_PAGE_OF = re.compile(r'(?:page|seite|página|pagina)\s+(\d+)\s+(?:of|von|de|di)\s+(\d+)', re.I)
+_MONTH_WORD = r'(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?'
+_WHOLE_DATE = r'(?:\d{1,2}\s+%s\s+\d{4}|%s\s+\d{1,2},?\s+\d{4}|\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|\d{4}-\d\d-\d\d)' % (_MONTH_WORD, _MONTH_WORD)
+_DAY_ALONE = re.compile(r'(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+)?' + _WHOLE_DATE, re.I)
+_LEAD_DATE = re.compile(r'\W*(?:\d{1,2}[/.-]\d{1,2}(?=[/.-]\d{2,4}\b|\s+[^\W\d_]|\s+\d{1,2}[/-]\d{1,2}\b|\s*$)|\d{4}-\d\d|\d{1,2}\s+%s\b|%s\s+\d{1,2}\b)' % (_MONTH_WORD, _MONTH_WORD), re.I)
+_FIGURES = re.compile(r'((?:(?!\S*\d[.,]\d\d)\S+\s+){0,3}?)((?:[-–−+(]?\s?[$€£₹]?[-–−]?(?:\d{1,3}(?:[., ]\d{3})+|\d+)[.,]\d\d\)?[-–−]?(?:\s?(?:CR|DR))?(?:\s+|$)){1,2})')
+_FIELD_MONEY = r'[-–−+(]?\s?(?:[$€£₹]|(?:EUR|USD|GBP|CAD|AUD|INR)\s)?\s?[-–−]?(?:\d{1,3}(?:[., ]\d{3})+|\d+)[.,]\d\d\)?(?:\s?(?:CR|DR))?(?!\S)'
+_FIELD_NAME = r'amount\s+owed|montant\s+dû|amount|montant|betrag|débit|debit|crédit|credit|paid\s+(?:out|in)|money\s+(?:out|in)|withdrawal|deposit|soll|haben|balance|solde|saldo'
+_FIELD = re.compile(r'(?<!\S)(%s):?(?:\s+(%s))?(?=\s|$)' % (_FIELD_NAME, _FIELD_MONEY), re.I)
+_FIELDS = re.compile(r'(?:(?:%s):?(?:\s+%s)?(?:\s+|$))+' % (_FIELD_NAME, _FIELD_MONEY), re.I)
+_FIELD_DATE = re.compile(r'(?:(?:date|datum|fecha|data):?\s+)?(%s)(?=\s|$)(?!\s+(?:to|through|bis|au|[-–—])\s)' % _WHOLE_DATE, re.I)
+_FIELD_TEXT = re.compile(r'(?:description|details|particulars|narrative|libellé|verwendungszweck|text|payee)\s*:\s*(?=\S)', re.I)
+_FIELD_ANY = re.compile(r'(?:amount|montant|betrag)$', re.I)
+_FIELD_OUT = re.compile(r'(?:débit|debit|soll|withdrawal|(?:paid|money)\s+out)$', re.I)
+_FIELD_IN = re.compile(r'(?:crédit|credit|haben|deposit|(?:paid|money)\s+in)$', re.I)
+_DAY_LABEL = r'(?:daily|day\W?s?|end\s+of\s+day|closing|opening|ending|previous|new)\s+(?:closing|ending|end|balance|total)s?\b|balance\b|(?:sub\W?)?total\W*(?:[\d$€£₹]|(?:paid|money|for|in|out|debits?|credits?|deposits?|withdrawals?|payments?)\b)|carried\s+f|brought\s+f|page\s+\d'
+_DAY_END = re.compile(r'(?:daily|day|day\W?s|end\s+of\s+day)\s+(?:closing|ending|end)(?:\s+balance)?\W*?\s([-–−]?[$€£₹]?\s?[-–−]?\d[\d., ]*[.,]\d\d)', re.I)
+_OWED_COL = re.compile(r'(?<!\S)(?:amount|balance|total)\s+(?:owed|owing|outstanding)(?!\S)', re.I)
+_COLWORD = re.compile(r'\b(date|description|details|particulars|transactions?|amounts?|debits?|credits?|charges|payments|purchases|paid|money|withdrawals?|deposits?|balance)\b', re.I)
+
+
+def _plain_labels(pages):
+    """Labels said another way, as the words both readers know: 'Previous amount owed' as 'Previous balance', '£ Paid out' as 'Paid out'.
+    Only labels: a line with a date keeps its words. pages: the lines (lists of words) of each page. -> {id of a word: words in its place}"""
+    out = _running_head(pages)
+    out.update(_field_rows(pages))
+    out.update(_day_blocks(pages, out))
+    out.update(_two_lines(pages, out))
+    for l in (l for ls in pages for l in ls):
+        if any(id(w) in out for w in l):
+            continue
+        t = ' '.join(w.t for w in l)
+        at, n = [], 0
+        for w in l:
+            at.append((n, n + len(w.t))); n += len(w.t) + 1
+        def put(a, z, new):
+            own = [k for k, (x, y) in enumerate(at) if x < z and y > a]
+            if own and not any(id(l[k]) in out for k in own):
+                w = l[own[0]]
+                out[id(w)] = [type(w)(w.x0, w.y0, l[own[-1]].x1, w.y1, new)]
+                out.update((id(l[k]), []) for k in own[1:])
+        if not re.search(r'\d', t):
+            for rx, new in _ALONE:
+                if rx.fullmatch(t):
+                    put(0, len(t), new)
+            if len(set(x.lower() for x in _COLWORD.findall(t))) >= 2:
+                for m in _OWED_COL.finditer(t):
+                    put(m.start(), m.end(), 'Balance')
+                named = [' '.join(v.t for v in l[k + 1:k + (3 if re.match('paid|money', l[k + 1].t, re.I) else 2)]).lower() for k, w in enumerate(l[:-1]) if re.fullmatch(r'\(?[$€£₹]\)?', w.t)]
+                for k, w in enumerate(l[:-1] if len(set(named)) == len(named) > 1 else []):      # the sign printed before the name of its column (twice the same name: two lists side by side)
+                    if re.fullmatch(r'\(?[$€£₹]\)?', w.t) and l[k + 1].t[:1].isalpha() and l[k + 1].x0 - w.x1 < 1.5 * (w.y1 - w.y0) and (not k or w.x0 - l[k - 1].x1 > l[k + 1].x0 - w.x1):
+                        out[id(w)] = []
+            continue
+        for rx, new in _LABELS:
+            for m in rx.finditer(t):
+                a, z = m.span()
+                while a < z and not t[a].isalpha():
+                    a += 1
+                while z > a and not t[z - 1].isalnum():
+                    z -= 1
+                put(a, z, new.strip())
+    return out
+
+
+def _running_head(pages):
+    """The heading a statement prints on every page, balances included: from 'Page 2 of 3' on it says nothing new, and it is no second account."""
+    out, first, last = {}, None, None
+    for ls in pages:
+        text = [' '.join(w.t for w in l) for l in ls]
+        at = next((k for k, t in enumerate(text[:25]) if _PAGE_OF.fullmatch(t)), None)
+        no = None if at is None else tuple(int(x) for x in _PAGE_OF.fullmatch(text[at]).groups())
+        if no and no[0] == 1:
+            first, last = text[:at], no
+        elif no and last and no == (last[0] + 1, last[1]) and text[:at] == first:
+            last = no
+            out.update((id(w), []) for l, t in zip(ls[:at], text) if re.search(r'\d[.,]\d\d(?!\d)', t) for w in l)
+        else:
+            first = last = None
+    return out
+
+
+def _two_lines(pages, gone):
+    """'02/02 ATM CASH' on one line and '3.75- 167.25 CR' on the next, all through the statement: the figures go up to their entry."""
+    out, all_, two = {}, 0, []
+    for ls in pages:
+        text = [' '.join(w.t for w in l) for l in ls]
+        for k, l in enumerate(ls):
+            if any(id(w) in gone for w in l) or not _LEAD_DATE.match(text[k]) or _DAY_ALONE.fullmatch(text[k]):
+                continue
+            all_ += 1
+            m = _FIGURES.fullmatch(text[k + 1]) if k + 1 < len(ls) and not re.search(r'\d[.,]\d\d(?!\d)', text[k]) and re.search(r'[^\W\d_]{2}', _LEAD_DATE.sub('', text[k])) else None
+            if m and not _LEAD_DATE.match(text[k + 1]) and not any(id(w) in gone for w in ls[k + 1]) and not re.match(_DAY_LABEL, text[k + 1], re.I):
+                two.append((ls, k, len(m[1].split())))
+    if len(two) < 4 or len(two) < 0.8 * all_:
+        return out
+    right = max(w.x1 for ls, k, n in two for l in ls[k:k + 2] for w in l)
+    for ls, k, n in two:
+        row, more = ls[k], ls[k + 1]
+        head = next((h for h in reversed(ls[:k]) if len(set(x.lower() for x in _COLWORD.findall(' '.join(w.t for w in h)))) >= 3 and not re.search(r'\d', ' '.join(w.t for w in h))), None)
+        cols = [w.x1 for w in head if re.fullmatch(r'amount|balance|debits?|credits?', w.t, re.I)] if head else []
+        figs, high = [], row[-1].y1 - row[-1].y0
+        for w in more[n:]:
+            if re.search(r'\d', w.t) or not figs:
+                figs.append([w])
+            else:
+                figs[-1].append(w)          # 'CR' behind its figure
+        need = row[-1].x1 + (more[n - 1].x1 - more[0].x0 + 0.4 * high * n if n else 0)
+        room = cols[0] - (figs[0][-1].x1 - figs[0][0].x0) - 2 * high if len(cols) == len(figs) else 0
+        text = next((w.x0 for w in row if re.search(r'[^\W\d_]{2}', w.t) and not re.fullmatch(_MONTH_WORD, w.t, re.I)), row[-1].x0)
+        if room < text + 40:
+            cols, room = [right + 200 + 100 * j for j in range(len(figs))], 1e9
+        if need > room:             # a long description would run into the figures: closer together, in the same order
+            tight = (room - text) / (need - text)
+            row = [w if w.x0 < text else type(w)(text + (w.x0 - text) * tight, w.y0, text + (w.x1 - text) * tight, w.y1, w.t) for w in row]
+            out.update((id(a), [b]) for a, b in zip(ls[k], row))
+            more = [type(w)(more[0].x0 + (w.x0 - more[0].x0) * tight, w.y0, more[0].x0 + (w.x1 - more[0].x0) * tight, w.y1, w.t) for w in more[:n]] + more[n:]
+        new, at = [row[-1]], row[-1].x1 + 0.3 * high
+        for w in more[:n]:
+            new.append(type(w)(at, row[-1].y0, at + w.x1 - w.x0, row[-1].y1, w.t)); at += w.x1 - w.x0 + 0.3 * high
+        for x1, f in zip(cols, figs):
+            d = x1 - f[0].x1        # the figure itself stands under its heading
+            new += [type(w)(w.x0 + d, row[-1].y0, w.x1 + d, row[-1].y1, w.t) for w in f]
+        out[id(ls[k][-1])] = new
+        out.update((id(w), []) for w in ls[k + 1])
+    return out
+
+
+def _field_rows(pages):
+    """Entries printed as a block of named fields, one block or two side by side: '29/04/2025 Rent' / 'Amount -60.78' /
+    'Balance 146.43', or 'Date: 01/03/2024' / 'Details: Rent' / 'Debit: 78.19 Credit:' / 'Balance: 2,205.41'. Each becomes one row."""
+    out, good, bad = {}, 0, 0
+    starts = [l[k].x0 for ls in pages for l in ls for k in range(1, len(l)) if l[k].x0 - l[k - 1].x1 > 3 * (l[k].y1 - l[k].y0) and _FIELD_DATE.match(' '.join(w.t for w in l[k:]))]
+    half = next((x for x in starts if sum(1 for y in starts if abs(x - y) < 3) > 2), 1e9) - 3
+    for ls in pages:
+        open_, base = {}, min((w.x0 for l in ls for w in l), default=0)
+        right = max((w.x1 for l in ls for w in l), default=0)
+        done = []
+        for l in ls:
+            for side, part in enumerate(([w for w in l if w.x0 < half], [w for w in l if w.x0 >= half])):
+                t = ' '.join(w.t for w in part)
+                if not part:
+                    continue
+                m = _FIELD_DATE.match(t)
+                if m:
+                    n = len(t[:m.end(1)].split()) - len(m[1].split())
+                    k = len(m[1].split())
+                    rec = open_[side] = {'date': part[n:n + k], 'text': part[n + k:], 'lines': [part], 'figs': [], 'bal': [], 'side': side, 'y': part[0]}
+                    done.append(rec)
+                    continue
+                rec = open_.get(side)
+                if not rec:
+                    continue
+                d = _FIELD_TEXT.match(t)
+                if d and not rec['text']:
+                    rec['text'] = part[len(d[0].split()):]; rec['lines'].append(part)
+                    continue
+                if not _FIELDS.fullmatch(t):
+                    open_.pop(side)
+                    continue
+                for g in _FIELD.finditer(t):
+                    if g[2]:
+                        way = '' if _FIELD_ANY.match(g[1]) else '-' if _FIELD_OUT.match(g[1]) else '+' if _FIELD_IN.match(g[1]) else None
+                        rec['bal' if way is None else 'figs'].append(('' if way is None else way) + g[2].replace(' ', ''))
+                if side and len(rec['lines']) == 1:
+                    rec['y'] = part[0]      # beside another one: a line lower, so that they stay two rows
+                rec['lines'].append(part)
+        for r in done:
+            if len(r['lines']) == 1:
+                bad += 1
+            elif not re.search(r'[^\W\d_]{2}', ' '.join(w.t for w in r['text'])) or len(r['figs']) != 1 or len(r['bal']) > 1:
+                bad += 5
+            else:
+                good += 1
+                y, high, at, row = r['y'], r['y'].y1 - r['y'].y0, base, []
+                for w in r['date'] + r['text']:
+                    row.append(type(w)(at, y.y0, at + w.x1 - w.x0, y.y1, w.t)); at += w.x1 - w.x0 + 0.3 * high
+                for x1, x in zip((right + 300, right + 400), r['figs'] + r['bal']):
+                    row.append(type(y)(x1 - 0.5 * high * len(x), y.y0, x1, y.y1, x))
+                out.update((id(w), []) for part in r['lines'] for w in part)
+                out[id(y)] = row
+    return out if good > 3 and bad * 10 <= good else {}
+
+
+def _day_blocks(pages, gone):
+    """A date alone on its line, the day's entries under it without one, and 'Daily closing: 1,234.56': each entry gets the
+    day's date, and the last one the day's balance."""
+    out, days = {}, 0
+    for ls in pages:
+        day, block, right = None, [], max((w.x1 for l in ls for w in l), default=0)
+        for l in ls:
+            t = ' '.join(w.t for w in l)
+            if _DAY_ALONE.fullmatch(t):
+                day, block = l, []
+                continue
+            if not day or any(id(w) in gone for w in l):
+                continue
+            end = _DAY_END.fullmatch(t)
+            if end and block:
+                days += 1
+                for b in block:
+                    w, step = b[0], (b[0].y1 - b[0].y0) * 6
+                    wide = step / len(day)
+                    out[id(w)] = [type(w)(w.x0 - 1.3 * step + k * wide, w.y0, w.x0 - 1.3 * step + (k + 0.9) * wide, w.y1, d.t) for k, d in enumerate(day)] + [w]
+                w, n = block[-1][-1], (l[-1].x1 - l[-1].x0)
+                out[id(w)] = [*out.get(id(w), [w]), type(w)(right + 30, w.y0, right + 30 + n, w.y1, end[1])]
+                out.update((id(w), []) for w in (*l, *day))
+                day = None
+            elif re.fullmatch(r'(?=.*[^\W\d_]{2}).*\s[-–−+(]?\s?[$€£₹]?\s?[-–−+]?\d[\d., ]*[.,]\d\d\)?-?', t) and not _LEAD_DATE.match(t) and not re.match(_DAY_LABEL, t, re.I):
+                block.append(l)
+            else:
+                day = None      # something else stands under the date: leave the page as it is printed
+    return out if days > 1 else {}
+
+
 def _spaced(lines, copy, groups=None, heads=None):
     """'1 235.00' is one amount: a statement can set its thousands apart with a space. Also '1,234·56', with a raised point, and '1,235 .25', a sum in two pieces.
     groups: what _groups found in all pages; heads: a list that the pages share, with the last headings. A number under a heading of its own ('Ref.') is no part of the amount beside it.
@@ -3472,6 +3703,9 @@ def _parse_pages(pages, page_width=612, ocr_pages=(), kinds=None):
     for n, p in enumerate(pages) if coded else ():
         new = _sort_codes(lines_of(p), lambda w, t: Word(w.x0, w.y0, w.x1, w.y1, t), seen, accounts)
         pages[n] = [new.get(id(w), w) for w in p]
+    new = _plain_labels([lines_of(p) for p in pages])
+    if new:
+        pages = [[x for w in p for x in new.get(id(w), [w])] for p in pages]
     groups = _groups([l for p in pages for l in lines_of(p)])
     heads = []
     for n, p in enumerate(pages):

@@ -121,10 +121,11 @@ export function questions(x, n) {
   const todo = open(x), out = [];
   x.boxed = false; // the row being corrected has its form in its question, or else in the table
   if (!todo.length) return '';
+  const box = (d, text, ...b) => out.push(`<div class="ask"><p>${text}</p><p>${b.join('')}</p>${view(x, n, d.page || (rowsOf(x, d)[0] || {}).page || 1)}</div>`);
+  for (const d of todo) if (d.kind === 'gap') box(d, `<b>${esc(d.text)}</b>`, btn(n, 'ok', keyOf(x, d), 'Go on without it'));      // first: a missing page explains sums that don't come out
   const sum = x.doubts.find((d) => d.kind === 'sum');
   if (sum) out.push(`<div class="ask"><p><b>${esc(sum.text)}</b> Correct the row that is wrong, add the one that is missing, or delete one that doesn't belong: the check runs again after every change.${sum.rows.length ? ' It goes wrong at the red row.' : ''}</p>${todo.some((d) => d.kind === 'sum') ? `<p>${btn(n, 'ok', keyOf(x, sum), 'I have compared every row, save it as it is', true)}</p>` : ''}</div>`);
-  const box = (d, text, ...b) => out.push(`<div class="ask"><p>${text}</p><p>${b.join('')}</p>${view(x, n, d.page || (rowsOf(x, d)[0] || {}).page || 1)}</div>`);
-  for (const d of todo.filter((q) => !byRow(q))) {
+  for (const d of todo.filter((q) => !byRow(q) && q.kind !== 'gap')) {
     const k = keyOf(x, d), t = rowsOf(x, d)[0];
     if (d.kind === 'order') {
       const a = d.read && !(x.r.summary.otherWay && x.fixed > (x.year ? x.year.length : 0)) ? ((of) => of.find((r) => other(r).slice(5) !== r.date.slice(5)) || of[0])(rowsOf(x, d).filter((r) => r.date && !r.dayByHand && other(r) && other(r) !== r.date)) : null;      // not '08/08', whose two readings only differ in the year: its answer would say nothing about the day of the others
@@ -309,7 +310,7 @@ export const waiting = (x) => !x.out && (!x.doubts || x.edit != null || open(x).
 // ---- one last look at what no sum can prove: whose account it is, its currency and its dates
 /** `list`: export.overview, with the places of the files as their names. */
 export function overview(files, list, fixing) {
-  const cell = (g) => `<td>${g.names.map((n) => esc(files[+n].name)).join('<br>')}</td><td>${g.ending ? `ends in <b>${esc(g.ending)}</b>` : '<b>no number found</b>'}${g.name ? `<br><span class="mut">${esc(g.name)}</span>` : ''}</td><td>${g.card ? 'Credit card' : { SAVINGS: 'Savings account', MONEYMRKT: 'Money market account', CHECKING: 'Checking or current account' }[g.kind] || 'Bank account'}</td><td>${g.currency ? esc(g.currency) : 'not shown'}</td><td>${esc(g.first || '?')}<br>to ${esc(g.last || '?')}</td><td class="n">${g.rows}${g.pending ? `<br><span class="mut">and ${g.pending} pending</span>` : ''}</td>`;
+  const cell = (g) => `<td>${g.names.map((n) => esc(files[+n].name)).join('<br>')}</td><td>${g.ending ? `ends in <b>${esc(g.ending)}</b>` : '<b>no number found</b>'}${g.name && !(g.card && !/\d/.test(g.name)) ? `<br><span class="mut">${esc(g.name)}</span>` : ''}</td><td>${g.card ? 'Credit card' : { SAVINGS: 'Savings account', MONEYMRKT: 'Money market account', CHECKING: 'Checking or current account' }[g.kind] || 'Bank account'}</td><td>${g.currency ? esc(g.currency) : 'not shown'}</td><td>${esc(g.first || '?')}<br>to ${esc(g.last || '?')}</td><td class="n">${g.rows}${g.pending ? `<br><span class="mut">and ${g.pending} pending</span>` : ''}</td>`;
   const form = (g, i) => `<tr><td colspan="6"><form data-whose="${i}" data-of="${esc(JSON.stringify(g.parts))}"><p>${g.parts.length > 1 ? `<button type="button" class="btn alt" data-apart="${i}">${g.names.length > 1 ? 'These files' : 'These rows'} are not one account: keep them apart</button> ` : ''}<label>Last four digits <input name="ending" inputmode="numeric" maxlength="4" size="5" value="${esc(g.ending || '')}"></label> <label>Currency <input name="currency" maxlength="3" size="4" value="${esc(g.currency || '')}" placeholder="USD"></label> <button class="btn">Save this</button></p><p class="bad" hidden></p></form></td></tr>`;
   return `<section class="res" id="whose" tabindex="-1"><div class="ask" role="group" aria-label="One last look"><p><b>One last look: does this match the top of your statement${files.length > 1 ? 's' : ''}?</b> No sum can prove an account number, a currency or a year, so compare them before you save.</p>
 <div class="wrap"><table><tr><th>File</th><th>Account</th><th>Kind</th><th>Currency</th><th>Dates</th><th class="n">Rows</th></tr>${list.map((g, i) => `<tr>${cell(g)}</tr>${fixing ? form(g, i) : ''}`).join('')}</table></div>
