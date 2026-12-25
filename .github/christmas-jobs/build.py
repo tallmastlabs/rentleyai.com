@@ -17,6 +17,10 @@ def when(v):
     return t.astimezone(NY)
 
 
+def firm(j):
+    return re.sub(r"\s+", " ", NAME.sub("", j[2])).strip() or j[0].split(":")[1].replace("-", " ").title()
+
+
 def choose(snaps, day):
     """The day's posts, oldest first. snaps: readings in time order."""
     d = dt.date.fromisoformat(day)
@@ -37,7 +41,15 @@ def choose(snaps, day):
             new = lever and base and j[0] in base["read"] and k not in had and t < start and early[-1] < i <= last
             if not (on and (not lever or i <= last) or new) or not re.match(r"https://[^\s@/]+/", str(j[6])) or re.search(r"\btest (job|post)\b", j[3], re.I):
                 continue
-            out[k] = {"id": "%s/%s" % k, "company": re.sub(r"\s+", " ", NAME.sub("", j[2])).strip() or j[0], "title": j[3], "place": j[4], "time": t if on else None, "url": j[6], "open": False}
+            out[k] = {"id": "%s/%s" % k, "company": firm(j), "title": j[3], "place": j[4], "time": t if on else None, "url": j[6], "open": False}
+    names = [collections.defaultdict(set) for _ in snaps]
+    for i, s in enumerate(snaps):
+        for j in s["jobs"]:
+            names[i][j[0]].add(firm(j))
+    for k, r in out.items():  # a board that changed its one name between readings: the newest name for all
+        used = [x[k[0]] for x in names if x[k[0]]]
+        if all(len(x) == 1 for x in used):
+            r["company"] = next(iter(used[-1]))
     now = {(j[0], j[1]) for j in snaps[-1]["jobs"]}
     for k, r in out.items():  # a board that could not be read last time proves nothing
         r["open"] = k in now or k[0] not in snaps[-1]["read"]
@@ -87,18 +99,30 @@ def asked(snaps, posts, boards, day):
     The times are 0 when no reading came after the day ended: then nobody can say it posted nothing."""
     d = dt.date.fromisoformat(day)
     start, end = (dt.datetime.combine(d + dt.timedelta(n), dt.time(), NY) for n in (0, 1))
-    called = {}
+    called = collections.defaultdict(list)  # every name a board has used; the newest one last
     for s in snaps:
         for j in s["jobs"]:
-            called[j[0]] = re.sub(r"\s+", " ", NAME.sub("", j[2])).strip() or pretty(j[0])
+            c = firm(j)
+            if c in called[j[0]]:
+                called[j[0]].remove(c)
+            called[j[0]].append(c)
     n = collections.Counter(p["company"] for p in posts)
     reads = collections.Counter(b for s in snaps if when(s["at"]) >= start for b in s["read"])
     after = {b for s in snaps if when(s["at"]) >= end for b in s["read"]}
-    out = {}
-    for b in sorted(set(boards) | set(reads)):
-        c = called.get(b) or pretty(b)
-        r = out.setdefault(c, [c, b.split(":")[1].lower(), 0, n[c]])
-        r[2] = max(r[2], reads[b] if b in after else 0)
+    out, words = {}, set()
+    for b in sorted(set(boards) | set(reads) | set(called)):
+        for c in (called[b] or [pretty(b)])[::-1]:
+            seen = reads[b] if b in after else 0
+            if c in out:  # one company on two boards: only as sure as the board read least
+                out[c][2] = min(out[c][2], seen)
+                continue
+            word = b.split(":")[1].lower()
+            if word in words:
+                word = re.sub(r"[^a-z0-9]+", "-", c.lower()).strip("-") or "company"
+            while word in words:
+                word += "-2"
+            words.add(word)
+            out[c] = [c, word, seen, n[c]]
     return sorted(out.values(), key=lambda r: r[0].lower())
 
 

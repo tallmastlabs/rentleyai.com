@@ -36,4 +36,15 @@ half = {r[0]: r for r in b.asked(snaps[:2] + [s("2026-12-26T05:30:00Z", [], [G])
 assert half["Bee"][2] == 0 and half["Acme"][2] == 2, half                                # not read after the day: no "none seen"
 abroad = b.make(snaps, "2026-12-25", {G + "/in2": ["Why", "Asia/Tokyo", "Tokyo"]}, t)[0]["index.html"]
 assert "1:59 p.m. in Tokyo" in abroad and "I follow 3 public" in page and page.count("This doesn't show that anyone was at work") == 2
+old_name, new_name = g("n1", "2026-12-25T10:00:00-05:00", c="Old Co"), g("n2", "2026-12-25T11:00:00-05:00", c="New Co")
+ren = [s("2026-12-25T18:00:00Z", [old_name]), s("2026-12-26T05:30:00Z", [new_name])]
+assert {x["company"] for x in b.choose(ren, "2026-12-25")} == {"New Co"}
+two = [s("2026-12-25T18:00:00Z", [old_name, new_name]), s("2026-12-26T05:30:00Z", [new_name])]    # two names on one board at once stay two
+rows = b.asked(two, b.choose(two, "2026-12-25"), [G], "2026-12-25")
+assert {r[0]: r[3] for r in rows if r[3]} == {"Old Co": 1, "New Co": 1} and len({r[1] for r in rows}) == 3, rows
+for x in (ren, two):
+    b.make(x, "2026-12-25", {}, t)
+G2 = "greenhouse:a2"
+twin = [s("2026-12-26T05:30:00Z", [before, [G2, "z", "Acme", "Z", "", "2026-12-20T09:00:00-05:00", "https://x.example/3"]], [G]), ]
+assert [r[2] for r in b.asked(twin, [], [G, G2], "2026-12-25")] == [0]                    # one of its two boards wasn't read
 print("all good")
