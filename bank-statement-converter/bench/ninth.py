@@ -161,7 +161,7 @@ Previous Balance                   500.00
 New Balance                        520.00
 """,[-20.0],None,'CAD','2026-03-13')
 
-if __name__ == '__main__':
+def judge(title):
     bad = 0
     for name, (texts, want) in C.items():
         files, doubts, asked = outcome(texts)
@@ -181,4 +181,8 @@ if __name__ == '__main__':
         if not ok or '-v' in sys.argv:
             print('right' if ok else 'WRONG', '|', name, '|', 'asked' if asked else 'silent', [t['amount'] for t in rows], s.get('accountEnding'), s.get('currency'), [t['date'] for t in rows][:1], [d['text'][:90] for d in doubts][:2])
         bad += not ok
-    print('ninth review:', f'{bad} wrong of {len(C)}' if bad else f'all {len(C)} right or asked about'); sys.exit(bool(bad))
+    print(title + ':', f'{bad} wrong of {len(C)}' if bad else f'all {len(C)} right or asked about'); sys.exit(bool(bad))
+
+
+if __name__ == '__main__':
+    judge('ninth review')

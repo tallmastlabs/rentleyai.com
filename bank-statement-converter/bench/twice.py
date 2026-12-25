@@ -60,6 +60,9 @@ a, b = f('a', ('2026-03-17', 'SHOP', -80.0, {'balance': 900.0})), f('b', ('2026-
 month = [{'account': 1, 'accountEnding': '3344'}, {'account': 2, 'accountEnding': '3344'}]
 a = f('a', (*C, {'account': 1}), (*DAY, {'account': 1}), (*DAY, {'account': 2}), ('2026-03-28', 'OWL INN', -9.0, {'account': 2}), accounts=month); case('two months of one account in a file', [a], ['once'], 1, ks(a, 2))
 a, b = f('a', C, A, B), f('b', C, A, B); case('one the same, two not', [a, b], ['each', 'once', 'both', 'both'], 4, ks(b, 0))
+for gap, day in ((31, '2026-04-03'), (28, '2026-02-28')):
+    a, b = f('a', ('2026-03-03', 'RENT', -500.0), ('2026-03-20', 'PAYROLL', 500.0), openingBalance=900.0, closingBalance=900.0, reconciled=True), f('b', (day if gap == 31 else '2026-02-03', 'RENT', -500.0), ('2026-04-20' if gap == 31 else '2026-02-20', 'PAYROLL', 500.0), openingBalance=900.0, closingBalance=900.0, reconciled=True)
+    case(f'rent and pay in two months, {gap} days apart', [a, b], ['once'], 0, [])
 bad = 0
 with tempfile.TemporaryDirectory() as t:
     js, data = os.path.join(t, 'a.mjs'), os.path.join(t, 'd.json')
