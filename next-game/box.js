@@ -2,9 +2,10 @@
    The page holds <button class="ng-line" id="nextgame" type="button"> and loads this file with
    data-game (what the counts and the list call this game). It opens a box with one email field and
    sends the address to Kit, our email service. No outside script. The promise: one email when the next
-   free game is out, then nothing more. So mail these people once, the ones whose field came_from in Kit is filled, and never again. */
+   free game is out, then nothing more. So these addresses go to a Kit form of their own, "Next free game: ONE email only" (10380853), with
+   confirmation switched on. General news goes only to people on form 10306076; this form gets one email a round. */
 (function () {
-  var me = document.currentScript, game = me.dataset.game, line = document.getElementById('nextgame'), KEY = 'rentley-next-game', ROUND = '1', KIT = 'https://app.kit.com/forms/10306076/subscriptions';
+  var me = document.currentScript, game = me.dataset.game, line = document.getElementById('nextgame'), KEY = 'rentley-next-game', ROUND = '1', KIT = 'https://app.kit.com/forms/10380853/subscriptions';
   var done = false, box, seen = 0, tried = 0; try { done = localStorage.getItem(KEY) === ROUND; } catch (e) { }
   function count(p, t, n) { if (window.goatcounter && goatcounter.count) { try { goatcounter.count({ path: game + '-next-' + p, title: t, event: true }); } catch (e) { } } else if ((n || 0) < 20) setTimeout(function () { count(p, t, (n || 0) + 1); }, 500); }
   function el(tag, props, kids) { var e = document.createElement(tag); for (var k in props) e[k] = props[k]; (kids || []).forEach(function (x) { e.append(x); }); return e; }
@@ -39,14 +40,14 @@
     document.body.append(box);
   }
   async function send(e) {
-    if (tried === 2) { count('sent', 'Sent an email address for our next free game'); return; } // second try after no answer: the plain form, which opens Kit in this window
+    if (tried === 2) { count('kitpage', 'Went on to Kit’s page for our next free game'); return; } // second try after no answer: the plain form, which opens Kit in this window
     e.preventDefault(); go.disabled = true; say.textContent = 'Sending…'; var ok = false, bad = false, stop = window.AbortController && new AbortController(), t = setTimeout(function () { stop && stop.abort(); }, 12000);
     try {
       var r = await fetch(KIT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form), signal: stop ? stop.signal : undefined }), a = await r.json();
       ok = r.ok && a.status === 'success'; bad = !ok && a.status === 'failed';
     } catch (x) { } clearTimeout(t); go.disabled = false;
     if (ok) {
-      count('sent', 'Sent an email address for our next free game'); done = true; try { localStorage.setItem(KEY, ROUND); } catch (x) { }
+      count('sent', 'Kit took the address and asked for confirmation'); done = true; try { localStorage.setItem(KEY, ROUND); } catch (x) { }
       form.querySelectorAll('p,div,h2').forEach(function (n) { if (n !== say && n !== head) n.remove(); }); go.remove(); head.textContent = 'Check your email'; say.textContent = 'Press the button in the message from Rentley, or I can’t write to you. If it isn’t there in a few minutes, look in your spam folder.';
       line.hidden = true; head.focus({ preventScroll: true }); return;
     }

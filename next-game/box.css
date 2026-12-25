@@ -1,5 +1,5 @@
 /* The box behind "Tell me when the next free game is out". Used by the free games, with next-game/box.js. */
-.ng-line{flex:none;min-height:44px;margin:0;padding:4px 8px;border:0;box-shadow:none;background:none;color:inherit;font:600 15px/1.25 system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ng-line{flex:none;min-height:44px;margin:0;padding:4px 8px;border:0;box-shadow:none;background:none;color:inherit;font:600 15px/1.25 system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;text-wrap:balance;cursor:pointer}
 .ng-line[hidden]{display:none}
 #ng{position:fixed;inset:12px 0 auto;width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);margin:0 auto;padding:18px;box-sizing:border-box;overflow:auto;z-index:99;border:0;border-radius:16px;background:#fffaf0;color:#24181d;box-shadow:0 18px 60px #000a;font:400 16px/1.4 system-ui,sans-serif;text-align:left;cursor:default;touch-action:auto;-webkit-user-select:text;user-select:text}
 #ng::backdrop{background:#0b0710b8}
