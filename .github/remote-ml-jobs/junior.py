@@ -156,7 +156,7 @@ def files(B, jobs, read, today, template):
         "<b>new</b> " if age(r) <= 7 else "", r["posted"], e(r["company"]), e(r["url"]), e(r["title"]), e(r["says"]),
         ' title="%s"' % e(" | ".join(r["places"])) if len(r["places"]) > 1 else "", e(where(r)), e(r["pay"] or ""))
     fill = {"N": format(len(jobs), ","), "C": str(len({r["company"].lower() for r in jobs})), "W": str(sum(age(r) <= 7 for r in jobs)), "M": str(sum(age(r) <= 30 for r in jobs)),
-            "ONE": str(sum(r["years"] < 2 for r in jobs)), "P": str(sum(bool(r["pay"]) for r in jobs)), "B": str(read), "MONTH": t.strftime("%b %Y"), "DAY": "%d %s" % (t.day, t.strftime("%b %Y")), "ROWS": "\n".join(map(row, jobs))}
+            "ONE": str(sum(r["years"] < 2 for r in jobs)), "P": str(sum(bool(r["pay"]) for r in jobs)), "B": str(read), "DATE": today, "MONTH": t.strftime("%b %Y"), "DAY": "%d %s" % (t.day, t.strftime("%b %Y")), "ROWS": "\n".join(map(row, jobs))}
     page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: fill[m[1]], template)
     sheet = io.StringIO()
     w = csv.writer(sheet)

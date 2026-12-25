@@ -240,7 +240,7 @@ def files(B, jobs, read, today, template):
         ' title="%s"' % e(r["location"]) if len(r["location"]) > 90 else "", e(B.short(r["location"])), e(r["pay"].replace("-", "\u2013")))
     count = lambda f: format(sum(map(bool, map(f, jobs))), ",")
     fill = {"N": count(lambda r: 1), "NEXT": NEXT, "T": count(lambda r: r["term"]), "U": count(lambda r: not r["term"]), "C": str(len({r["company"].lower() for r in jobs})), "US": count(lambda r: "US" in r["country"]), "CA": count(lambda r: "Canada" in r["country"]),
-            "W": count(lambda r: age(r) < 7), "P": count(lambda r: r["pay"]), "B": str(read), "MONTH": t.strftime("%b %Y"), "DAY": "%d %s" % (t.day, t.strftime("%b %Y")),
+            "W": count(lambda r: age(r) < 7), "P": count(lambda r: r["pay"]), "B": str(read), "DATE": today, "MONTH": t.strftime("%b %Y"), "DAY": "%d %s" % (t.day, t.strftime("%b %Y")),
             "KINDS": "".join("<option>%s</option>" % e(k) for k, _ in KINDS), "ROWS": "\n".join(map(row, jobs))}
     page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: fill[m[1]], template)
     sheet = io.StringIO()
