@@ -1,7 +1,7 @@
 // Free image to text (OCR), in the browser with tesseract.js. Nothing is uploaded.
 // MIT licensed. Rentley (rentleyai) / Tallmast Labs.
 'use strict';
-const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+const LIBS = new URL('/libs/', location.href).href, TESS = LIBS + 'tesseract-7.0.0/'; // our own copies: no other site is asked for anything
 const $ = (id) => document.getElementById(id);
 const ev = (path) => { try { window.goatcounter && window.goatcounter.count({ path, title: path, event: true }); } catch (e) {} };
 const IMG = /\.(png|jpe?g|webp|gif|bmp|tiff?)$/i;
@@ -20,8 +20,8 @@ async function worker(lang, onProgress) {
   if (workerP) { try { (await workerP).terminate(); } catch (e) {} }
   workerLang = lang;
   workerP = (async () => {
-    await loadScript(window.TESS_URL || TESS);
-    return window.Tesseract.createWorker(lang.split(','), 1, { logger: (m) => onProgress && onProgress(m) });
+    await loadScript(window.TESS_URL || TESS + 'tesseract.min.js');
+    return window.Tesseract.createWorker(lang.split(','), 1, { workerPath: TESS + 'worker.min.js', corePath: TESS.slice(0, -1), langPath: LIBS + 'tessdata', logger: (m) => onProgress && onProgress(m) });
   })();
   return workerP;
 }

@@ -1,8 +1,8 @@
 // Free PDF to Markdown, in the browser. Text-layer PDFs only; nothing is uploaded.
 // MIT licensed. Rentley (rentleyai) / Tallmast Labs.
 'use strict';
-const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs';
-const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs';
+const PDFJS = new URL('/libs/pdfjs-4.10.38/pdf.min.mjs', location.href).href;
+const PDFJS_WORKER = new URL('/libs/pdfjs-4.10.38/pdf.worker.min.mjs', location.href).href;
 const $ = (id) => document.getElementById(id);
 const ev = (path) => { try { window.goatcounter && window.goatcounter.count({ path, title: path, event: true }); } catch (e) {} };
 let pdfjs, result = null;
