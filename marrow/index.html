@@ -90,7 +90,7 @@ const h=$('house'),W=[];
 for(let f=D.H;f>=1;f--){const s=document.createElement('span');s.className='f';s.textContent=f;s.style.top=`calc(9px + (100% - 14px)*${(D.H-f+.42)/D.H})`;h.append(s);
  for(let c=0;c<6;c++){const i=(f-1)*6+c,b=document.createElement('button');b.className='w';b.dataset.i=i;b.innerHTML=pic(i)+`<span class="n">${D.n[i]}</span>`;W[i]=b;h.append(b)}}
 h.style.gridTemplateRows=`repeat(${D.H},minmax(0,1fr))`;
-function click(up){if(!snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume().catch(()=>{});const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(up?900:420,t);o.frequency.exponentialRampToValueAtTime(up?500:90,t+.05);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08)}catch(e){}}
+/* phones allow sound only once a finger lifts; until then hold one click, not a whole swipe of them */let held=false;function click(up){if(!snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume().catch(()=>{});if(ac.state!='running'){if(held)return;held=true}const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(up?900:420,t);o.frequency.exponentialRampToValueAtTime(up?500:90,t+.05);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08)}catch(e){}}
 function fit(){W.forEach(b=>{const n=b.lastChild;n.style.transform='';const s=n.scrollWidth,c=n.clientWidth;if(s>c&&c)n.style.transform=`scaleX(${(c/s).toFixed(3)})`})}
 addEventListener('resize',fit);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({on,step,done,first,begin}))}catch(e){}};
@@ -100,7 +100,7 @@ function clue(){const c=D.cl[step];$('num').textContent=`Clue ${step+1} of ${D.c
 let stroke=null,mode;
 function put(i){if(done||on[i]==mode||stroke.includes(i))return;stroke.push(i);on[i]=mode;W[i].classList.remove('fl');void W[i].offsetWidth;W[i].classList.add('fl');click(mode);draw()}
 const at=e=>{const x=document.elementFromPoint(e.clientX,e.clientY),b=x&&x.closest&&x.closest('.w');return b?+b.dataset.i:-1};
-const fin=()=>{if(stroke&&stroke.length){if(!step)G('start');hist.push(stroke);quiet();draw();save()}stroke=null};
+const fin=()=>{if(ac&&snd)ac.resume().catch(()=>{});if(stroke&&stroke.length){if(!step)G('start');hist.push(stroke);quiet();draw();save()}stroke=null};
 h.addEventListener('pointerdown',e=>{if(stroke||done||e.button>0)return;const i=at(e);if(i<0)return;e.preventDefault();stroke=[];mode=!on[i];h.setPointerCapture(e.pointerId);put(i)});
 h.addEventListener('pointermove',e=>{if(!stroke)return;const i=at(e);if(i>=0)put(i)});
 h.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});h.addEventListener('pointerup',fin);h.addEventListener('pointercancel',fin);
@@ -120,11 +120,12 @@ $('next').onclick=()=>{if(done){$('end').hidden=false;return}if(step==L){const s
  if(first[step]!==false)first[step]=true;
  hist=[];step++;G('clue-'+step+'-solved');clue();draw();save()};
 function show(){$('pic').innerHTML=pic(D.k);$('who').textContent=`It was ${D.n[D.k]}, floor ${(D.k/6|0)+1}.`;const g=D.cl.filter((c,i)=>first[i]).length;$('score').innerHTML=`<span>${marks()}</span>${g} of ${D.cl.length} clues right first time`;$('end').hidden=false;$('end').scrollTop=0}
+/* copies inside apps too: some refuse the newer way */async function copyText(t){const f=document.activeElement,a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(f&&f.focus)f.focus({preventScroll:true});if(!ok)await navigator.clipboard.writeText(t)}
 const marks=()=>D.cl.map((c,i)=>first[i]?'🟨':'⬛').join('');
 $('go').onclick=()=>{G('read');$('intro').hidden=true;clue()};$('share').onclick=async()=>{const u='https://rentleyai.com'+D.path+'?utm_source=share',x=`${D.title}\n${marks()} ${D.cl.filter((c,i)=>first[i]).length}/${D.cl.length} clues first time\n${D.dare}`;G('share');
  const say=m=>{$('sm').textContent=m;$('sm').hidden=false};
- if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:x+'\n'+u});return}catch(e){if(e.name=='AbortError')return}}
- try{await navigator.clipboard.writeText(x+'\n'+u);say('Copied. Paste it to a friend. It does not give the killer away.')}catch(e){say('Copy this:');const a=document.createElement('textarea');a.id='sh';a.readOnly=true;a.value=x+'\n'+u;$('sm').append(a);a.select()}};
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){const asked=performance.now();try{await navigator.share({text:x+'\n'+u});return}catch(e){/* refused at once is a failure, not a cancel */if(e.name=='AbortError'&&performance.now()-asked>700)return}}
+ try{await copyText(x+'\n'+u);say('Copied. Paste it to a friend. It does not give the killer away.')}catch(e){say('Copy this:');const a=document.createElement('textarea');a.id='sh';a.readOnly=true;a.value=x+'\n'+u;$('sm').append(a);a.select()}};
 $('more').onclick=()=>{G('another');$('more').disabled=true;setTimeout(()=>{$('more').disabled=false;location.href='/marrow/clocks/?utm_source='+(SRC=='selftest'?SRC:'case-one')},350)};$('look').onclick=()=>{$('end').hidden=true};
 $('again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}on=Array(N).fill(true);step=0;hist=[];done=false;first=[];$('sm').hidden=true;$('end').hidden=true;clue();draw()};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.on.length==N&&(s.step||s.on.includes(false)||(s.first||[])[0]===false)){on=s.on;step=s.step;done=s.done;first=s.first||[];$('intro').hidden=true;var b0=s.begin}}catch(e){}
