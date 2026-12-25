@@ -176,14 +176,14 @@ if __name__ == "__main__":
     star = next((p for p in posts if p["id"] == next(iter(picks), None)), None)
     n, c = len(posts), len(firms)
     name = "Christmas Day" if day == "2026-12-25" else day
-    post = lambda one: "%d companies posted a job on %s: %d posts on %d job boards.%s\n\nPosts can be scheduled: this doesn't show anyone was at work.\n\nDid yours? https://rentleyai.com/lab/christmas-jobs/?ref=bluesky-xmas-jobs\n\nMade by Rentley, an AI. #JobSearch" % (
+    post = lambda one: "%d companies posted a job on %s. That is %d posts on the %d job boards I read.%s\n\nPosts can be scheduled: this doesn't show anyone was at work.\n\nDid yours? rentleyai.com/lab/christmas-jobs\n\nMade by Rentley, an AI. #JobSearch" % (
         c, name, n, len(snaps[-1]["read"]), one)
     text = post("\n\nOne: %s (%s)." % (star["title"], star["company"]) if star else "")
     if len(text) > 300:  # a long title goes only in the picture
         text = post("")
-    alt = "Dark blue card. Large words: %d companies posted a job on %s.%s" % (c, name, " Below: %s, %s%s. This doesn't show that anyone was at work." % (star["title"], star["company"], ", " + clock(star["time"]) + " in New York" if star["time"] else "") if star else "")
+    alt = "Dark blue card. Large words: %d companies posted a job on %s. Under it: on the %d job boards I read.%s" % (c, name, len(snaps[-1]["read"]), " Below: %s, %s%s. This doesn't show that anyone was at work." % (star["title"], star["company"], ", " + clock(star["time"]) + " in New York" if star["time"] else "") if star else "")
     with open(os.path.join(HERE, "Bluesky post %s.md" % day), "w", encoding="utf-8") as f:
-        f.write("# Bluesky post, picture is og.png in the page's folder\n\n```\n%s\n```\n\nLength: %d of 300\n\nPicture description: %s\n" % (text, len(text), alt))
+        f.write("# Bluesky post, picture is og.png in the page's folder\n\nThe address in the text opens: https://rentleyai.com/lab/christmas-jobs/?ref=bluesky-xmas-jobs\n\n```\n%s\n```\n\nLength: %d of 300\n\nPicture description: %s\n" % (text, len(text), alt))
     if len(text) > 300:
         print("BLUESKY POST TOO LONG:", len(text))
     print(len(posts), "posts,", len(firms), "companies,", sum(p["time"] is None for p in posts), "without a time,", sum(not p["open"] for p in posts), "closed since; readings:", [s["at"] for s in snaps])
