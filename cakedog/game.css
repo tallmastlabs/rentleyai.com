@@ -2,9 +2,9 @@
 @font-face{font-family:Lilita;src:url(fonts/lil.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nun.woff2) format("woff2");font-display:swap}
 /* accented letters, fetched only when the page shows one */
-@font-face{font-family:Abril;src:url(fonts/abr2.woff2) format("woff2");font-display:swap;unicode-range:U+A1,U+AB,U+BB,U+BF-D6,U+D9-DC,U+E0-F6,U+F9-FC,U+104-107,U+118-119,U+11E-11F,U+130-131,U+141-144,U+15A-15B,U+15E-15F,U+179-17C}
-@font-face{font-family:Lilita;src:url(fonts/lil2.woff2) format("woff2");font-display:swap;unicode-range:U+A1,U+AB,U+BB,U+BF-D6,U+D9-DC,U+E0-F6,U+F9-FC,U+104-107,U+118-119,U+11E-11F,U+130-131,U+141-144,U+15A-15B,U+15E-15F,U+179-17C}
-@font-face{font-family:Nunito;src:url(fonts/nun2.woff2) format("woff2");font-display:swap;unicode-range:U+A1,U+AB,U+BB,U+BF-D6,U+D9-DC,U+E0-F6,U+F9-FC,U+104-107,U+118-119,U+11E-11F,U+130-131,U+141-144,U+15A-15B,U+15E-15F,U+179-17C}
+@font-face{font-family:Abril;src:url(fonts/abr2.woff2) format("woff2");font-display:swap;unicode-range:U+A1,U+AB,U+BB,U+BF-D6,U+D9-DC,U+E0-F6,U+F9-FC,U+104-107,U+118-119,U+11E-11F,U+130-131,U+141-144,U+15A-15B,U+15E-15F,U+179-17C,U+201E}
+@font-face{font-family:Lilita;src:url(fonts/lil2.woff2) format("woff2");font-display:swap;unicode-range:U+A1,U+AB,U+BB,U+BF-D6,U+D9-DC,U+E0-F6,U+F9-FC,U+104-107,U+118-119,U+11E-11F,U+130-131,U+141-144,U+15A-15B,U+15E-15F,U+179-17C,U+201E}
+@font-face{font-family:Nunito;src:url(fonts/nun2.woff2) format("woff2");font-display:swap;unicode-range:U+A1,U+AB,U+BB,U+BF-D6,U+D9-DC,U+E0-F6,U+F9-FC,U+104-107,U+118-119,U+11E-11F,U+130-131,U+141-144,U+15A-15B,U+15E-15F,U+179-17C,U+201E}
 :root{--ink:#2b1a20;--paper:#fffaf0;--red:#d7263d;--ease:cubic-bezier(.2,.9,.25,1)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0;background:#1f3a22;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
