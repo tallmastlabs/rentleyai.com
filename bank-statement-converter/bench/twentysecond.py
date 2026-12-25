@@ -66,6 +66,9 @@ def main(n=40, first=0):
         stops = 0
         for s in range(first, first + n):
             st = make(s, kind); v, asked = judge(st['pages'], st['rows'])
+            if kind.startswith('words last') and any(l[-1][0] == 500 and len(l[-2][1]) < 18 for p in st['pages'] for l in p):      # a note, or more of the description? Only the page's reader can say
+                if not asked: bad += 1; print('WORDS APART AND SILENT', kind, s)
+                asked = False
             if v == 'wrong' or asked:
                 stops += 1
                 P = [page(p) for p in st['pages']]

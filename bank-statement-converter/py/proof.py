@@ -3489,6 +3489,10 @@ class _Look:
             if miss:
                 self.doubt('text', 'Its description leaves out: ' + ' '.join(miss)[:80], [i], r['page'])
                 continue
+            tail = ls[t.line]['w'][max([u.n for u in self.at[t.page, t.line]], default=t.n) + 1:]
+            far = next((k for k in range(1, len(tail)) if tail[k].x0 - tail[k - 1].x1 > 3 * (tail[k].y1 - tail[k].y0)), 0)
+            if far and re.search(r'\w', ' '.join(w.t for w in tail[:far])):
+                self.doubt('text', '"%s" stands apart at the right of this row. We added it to the description, but it may be a note beside the table.' % ' '.join(w.t for w in tail[far:])[:60], [i], r['page']); continue
             # the lines right under it, set in the same column
             edge, h, prev = None, ls[t.line]['h'], ls[t.line]['m']
             after = [w for k, w in enumerate(ls[t.line]['w']) if not any(d[0] <= k < d[0] + d[1] for d in ds[t.line]) and k < t.n]
