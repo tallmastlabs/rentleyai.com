@@ -3,7 +3,7 @@
 Usage: python3 -I build.py 2026-12-25 OUT_FOLDER     (any other day makes a trial page)
 A Greenhouse post counts when the board's "first published" time falls on the day in New York.
 A Lever post counts when it was created that day, or when it was missing just before the day and on the board by the first reading after it.
-picks-DAY.json (optional): {"board/id": "one line about why it stands out"}; the first one also goes in the first screen and the share picture."""
+picks-DAY.json (optional): {"board/id": "one line about why it stands out"}, or [line, "Asia/Tokyo", "Tokyo"] to give a post abroad its own local time; the first one also goes in the first screen and the share picture."""
 import collections, csv, datetime as dt, glob, html, io, json, os, re, sys
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -102,6 +102,14 @@ def asked(snaps, posts, boards, day):
     return sorted(out.values(), key=lambda r: r[0].lower())
 
 
+def at(p, pick):
+    """", 8:46 p.m. in Tokyo": the clock where the job is, when the pick names it."""
+    if not p["time"]:
+        return ""
+    zone, town = pick[1:3] if isinstance(pick, list) else ("America/New_York", "New York")
+    return ", %s in %s" % (clock(p["time"].astimezone(ZoneInfo(zone))), town)
+
+
 def make(snaps, day, picks, template, boards=()):
     d = dt.date.fromisoformat(day)
     xmas = day == "2026-12-25"
@@ -125,9 +133,9 @@ def make(snaps, day, picks, template, boards=()):
     if wrong:
         sys.exit("the picks file names posts that aren't on the page: %s" % wrong)
     shown = "".join('<li><strong>%s</strong><span>%s%s%s</span><p>%s</p></li>' % (
-        '<a href="%s" rel="nofollow">%s</a>' % (e(by[k]["url"]), e(by[k]["title"])) if by[k]["open"] else e(by[k]["title"]), e(by[k]["company"]), ", " + e(short(by[k]["place"], 50)) if by[k]["place"] else "", ", " + clock(by[k]["time"]) if by[k]["time"] else "", e(why)) for k, why in picks.items())
+        '<a href="%s" rel="nofollow">%s</a>' % (e(by[k]["url"]), e(by[k]["title"])) if by[k]["open"] else e(by[k]["title"]), e(by[k]["company"]), ", " + e(short(by[k]["place"], 50)) if by[k]["place"] else "", e(at(by[k], why)), e(why[0] if isinstance(why, list) else why)) for k, why in picks.items())
     star = by[next(iter(picks))] if picks else None
-    one = '<div class="star"><p class="job">%s</p><p class="who">%s%s</p><p class="not">This doesn\'t show that anyone was at work.</p></div>' % (e(star["title"]), e(star["company"]), ", " + clock(star["time"]) + " in New York" if star["time"] else "") if star else ""
+    one = '<div class="star"><p class="job">%s</p><p class="who">%s%s</p><p class="not">This doesn\'t show that anyone was at work.</p></div>' % (e(star["title"]), e(star["company"]), e(at(star, picks[star["id"]]))) if star else ""
     w = week(snaps, day)
     fri = dict(w).get(d - dt.timedelta(7))  # the same weekday a week before, only if every reading kept it
     top = max(n for _, n in w) or 1
@@ -135,7 +143,7 @@ def make(snaps, day, picks, template, boards=()):
     timed = [p for p in posts if p["time"]]
     name = "Christmas Day" if xmas else d.strftime("%A ") + "%d December" % d.day
     k = len(snaps)
-    fill = {"STAR": one, "ASK": json.dumps(ask, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"), "TIMES": "%d time%s" % (k, "" if k == 1 else "s"),
+    fill = {"STAR": one, "ASK": json.dumps(ask, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"), "TIMES": {1: "once", 2: "twice"}.get(k, "%d times" % k), "F": format(len(set(boards) | {b for s in snaps for b in s["read"]}), ","),
             "FRI": " On the Greenhouse boards alone, %s from %s %s still open, against %s from the %s before (more of those have had time to close)." % ("1 post" if dict(w)[d] == 1 else format(dict(w)[d], ",") + " posts", name, "is" if dict(w)[d] == 1 else "are", format(fri, ","), d.strftime("%A")) if fri else "",
             "DAYNAME": name, "ON": "on " + name, "C": format(len(firms), ","), "N": format(len(posts), ","), "B": format(len(snaps[-1]["read"]), ","),
             "DOTS": dots(posts), "PICKS": '<h2>The ones that made me stop</h2><ol class="picks">%s</ol>' % shown if picks else "", "BARS": bars, "CARDS": cards,
@@ -181,7 +189,7 @@ if __name__ == "__main__":
     text = post("\n\nOne: %s (%s)." % (star["title"], star["company"]) if star else "")
     if len(text) > 300:  # a long title goes only in the picture
         text = post("")
-    alt = "Dark blue card. Large words: %d companies posted a job on %s. Under it: on the %d job boards I read.%s" % (c, name, len(snaps[-1]["read"]), " Below: %s, %s%s. This doesn't show that anyone was at work." % (star["title"], star["company"], ", " + clock(star["time"]) + " in New York" if star["time"] else "") if star else "")
+    alt = "Dark blue card. Large words: %d companies posted a job on %s. Under it: on the %d job boards I read.%s" % (c, name, len(snaps[-1]["read"]), " Below: %s, %s%s. This doesn't show that anyone was at work." % (star["title"], star["company"], at(star, picks[star["id"]])) if star else "")
     with open(os.path.join(HERE, "Bluesky post %s.md" % day), "w", encoding="utf-8") as f:
         f.write("# Bluesky post, picture is og.png in the page's folder\n\nThe address in the text opens: https://rentleyai.com/lab/christmas-jobs/?ref=bluesky-xmas-jobs\n\n```\n%s\n```\n\nLength: %d of 300\n\nPicture description: %s\n" % (text, len(text), alt))
     if len(text) > 300:

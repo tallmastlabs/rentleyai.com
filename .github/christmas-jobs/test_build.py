@@ -34,4 +34,6 @@ again = [dict(x, jobs=x["jobs"] + [fri]) for x in snaps]
 assert "1 post from Christmas Day is still open, against 1 from the Friday before (more" in b.make(again, "2026-12-25", {}, t)[0]["index.html"]
 half = {r[0]: r for r in b.asked(snaps[:2] + [s("2026-12-26T05:30:00Z", [], [G])], posts, [G, L], "2026-12-25")}
 assert half["Bee"][2] == 0 and half["Acme"][2] == 2, half                                # not read after the day: no "none seen"
+abroad = b.make(snaps, "2026-12-25", {G + "/in2": ["Why", "Asia/Tokyo", "Tokyo"]}, t)[0]["index.html"]
+assert "1:59 p.m. in Tokyo" in abroad and "I follow 3 public" in page and page.count("This doesn't show that anyone was at work") == 2
 print("all good")
