@@ -326,7 +326,6 @@ SB = 'Statement period 03/01/2026 - 03/31/2026 Account ending 2222'
 pay, book, fee = row('03/04', 'AUTOPAY PAYMENT', '-80.00'), row('03/09', 'BOOK SHOP', '60.00'), row('03/31', 'LATE FEE', '29.00')
 full = [row('03/04', 'PAYMENT RECEIVED THANK YOU', '-300.00'), row('03/09', 'BOOK SHOP', '45.10'), row('03/12', 'REFUND SHOE STORE', '-24.00'), row('03/21', 'AIRLINE TICKET', '412.35')]
 CARDS = {
-    'statement balance': (['EXAMPLE CARD SERVICES', SB, 'Previous Statement Balance $300.00', 'Statement Balance $433.45', HD[:3]], full, [300, -45.1, 24, -412.35]),
     'no summary': (['EXAMPLE REWARDS CARD', SB, 'Previous Balance $80.00', 'New Balance $89.00', HD[:3]], [pay, book, fee], [80, -60, -29]),
     'no balances': (['EXAMPLE VISA CARD', SB, HD[:3]], full, [300, -45.1, 24, -412.35]),
     'credit balance': (['EXAMPLE MASTERCARD', SB, 'Previous Balance -$50.00', 'New Balance $61.25', HD[:3]], [row('03/05', 'COFFEE BAR', '11.25'), row('03/19', 'HARDWARE STORE', '100.00')], [-11.25, -100]),
@@ -335,6 +334,8 @@ CARDS = {
     'purchases line': (['EXAMPLE CARD', SB, 'Previous Balance $80.00', 'Purchases +$60.00', 'New Balance $89.00', HD[:3]], [pay, book, fee], [80, -60, -29]),
     'fees line': (['EXAMPLE CARD', SB, 'Previous Balance $80.00', 'Fees +$29.00', 'New Balance $89.00', HD[:3]], [pay, book, fee], [80, -60, -29]),
 }
+r = b.parse_pages([page(['EXAMPLE CARD SERVICES', SB, 'Previous Statement Balance $300.00', 'Statement Balance $433.45', HD[:3]] + full)])
+ok('a statement balance and a payment received: a card', [t['amount'] for t in r['transactions']] == [300, -45.1, 24, -412.35] and r['summary']['statementType'] == 'credit card' and r['summary']['reconciled'], r)
 for name, (top, rows, want) in CARDS.items():
     r = b.with_readings(lambda kinds: b.parse_pages([page(top + rows)], kinds=kinds)); s = r['summary']
     am = lambda q: [t['amount'] for t in q['transactions']]

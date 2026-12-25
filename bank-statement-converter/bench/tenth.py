@@ -54,7 +54,7 @@ for n in ('Your balance includes card authorizations that have not yet posted.',
 for n in ('Pending transactions are not included in the balance.', 'The balance does not include authorizations.', 'Your balance excludes pending items.', 'Card authorizations that have not posted are not shown.', 'Your balance includes posted transactions only.'):
     plain('posted only: ' + n, inc(n, 'LAKE HOTEL') + 'Closing Balance 435.00\n', [-40.0, -25.0], '2233', 'USD')
 for h in ('POSTED TRANSACTIONS ONLY', 'Only posted transactions are included below.', 'This list shows posted transactions only.', 'Posted transactions'):
-    (either if h == 'Posted transactions' else plain)('available, but ' + h, f'{CH}\nOpening Balance 300.00\n{h}\n' + row('Posted Date', 'Description', 'Amount', 'Available Balance', w=(37, 8, 20)) + '\n' + row('03/16/2026', 'ATM WITHDRAWAL', '-40.00', '260.00', w=(37, 8, 20)) + '\n' + row('03/17/2026', 'RED HOTEL', '-70.00', '190.00', w=(37, 8, 20)) + '\n', [-40.0, -70.0], '2233', 'USD')
+    (either if h == 'Posted transactions' else plain)('available, but ' + h, f'{CH}\nOpening Balance 300.00\n{h}\n' + row('Posted Date', 'Description', 'Amount', 'Available Balance', w=(37, 8, 20)) + '\n' + row('03/16/2026', 'ATM WITHDRAWAL', '-40.00', '260.00', w=(37, 8, 20)) + '\n' + row('03/17/2026', 'RED HOTEL', '-70.00', '190.00', w=(37, 8, 20)) + '\nClosing Balance 190.00\n', [-40.0, -70.0], '2233', 'USD')
 
 # 06 the day of the purchase in a column further on
 for a in ('Date Posted', 'Posted', 'Post Dt', 'Posting Date', 'Date', 'Booked', 'Process Date', 'Entry Dt', 'Value Dt'):

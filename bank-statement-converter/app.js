@@ -1,8 +1,8 @@
 // Bank statement converter that runs entirely in the browser.
 // pdf.js reads the PDF, tesseract.js OCRs scanned pages, and the same Python parser the API uses
 // (bankparse.py, export.py) runs in Pyodide. The file is never uploaded anywhere.
-import { pageWords, pagePictures, textChars } from './words.js?v=20261225h';
-import * as review from './review.js?v=20261225h';
+import { pageWords, pagePictures, isScan } from './words.js?v=20261225i';
+import * as review from './review.js?v=20261225i';
 
 // Every library comes from this site (libs/README.md says where each one is from), so a conversion asks no other site for anything.
 const PDFJS = new URL('../libs/pdfjs-4.10.38/pdf.min.mjs', import.meta.url).href;
@@ -34,7 +34,7 @@ async function loadPyOnce(say) {
   say('Loading the converter (first time only, about 10 MB, then cached)...');
   if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
   const py = await loadPyodide({ indexURL: PYODIDE });
-  const [a, b, c] = await Promise.all(['py/bankparse.py?v=20261225h', 'py/export.py?v=20261225h', 'py/proof.py?v=20261225h'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
+  const [a, b, c] = await Promise.all(['py/bankparse.py?v=20261225i', 'py/export.py?v=20261225i', 'py/proof.py?v=20261225i'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`could not load ${f} (${r.status})`); return r.text(); })));
   py.FS.mkdirTree('/rentley');
   py.FS.writeFile('/rentley/bankparse.py', a);
   py.FS.writeFile('/rentley/export.py', b.replace('from . import', 'import'));
@@ -258,7 +258,7 @@ async function convert(file, live, open) {
     if (!live()) return null;
     const page = await doc.getPage(i);
     let ws = await pageWords(page);
-    if (textChars(ws) < 40) { say(`${file.name}: page ${i} is scanned, running OCR in your browser...`); ws = await ocrPage(page, 300, 'best', say); ocr.push(i - 1); }
+    if (await isScan(page, ws)) { say(`${file.name}: page ${i} is scanned, running OCR in your browser...`); ws = await ocrPage(page, 300, 'best', say); ocr.push(i - 1); }
     else pictures.push(...(await pagePictures(page)).map((b) => [i - 1, ...b]));
     pages.push(ws);
   }
@@ -311,7 +311,7 @@ async function sourceOf(doc) {
   const pages = [], ocr = [], pictures = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i), ws = await pageWords(page);
-    if (textChars(ws) < 40) { ocr.push(i - 1); pages.push([]); } else { pages.push(ws); pictures.push(...(await pagePictures(page)).map((b) => [i - 1, ...b])); }
+    if (await isScan(page, ws)) { ocr.push(i - 1); pages.push([]); } else { pages.push(ws); pictures.push(...(await pagePictures(page)).map((b) => [i - 1, ...b])); }
   }
   return { doc, pages, ocr, pictures };
 }
