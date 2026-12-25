@@ -1,5 +1,5 @@
-company,title,term,kind,locations,country,posted,pay,url
-Point72,Quantitative Researcher Intern,Spring/Summer 2027,Data and AI,"London, Paris, Hong Kong | Singapore",Other,2026-12-24,,https://boards.greenhouse.io/point72/jobs/8999284002?gh_jid=8999284002
+company,title,term,kind,location,country,posted,pay,url
+Point72,Quantitative Researcher Intern,Spring/Summer 2027,Data and AI,"London, Paris, Hong Kong",Other,2026-12-24,,https://boards.greenhouse.io/point72/jobs/8999284002?gh_jid=8999284002
 Point72,Quantitative Researcher Intern,,Data and AI,Singapore,Other,2026-12-24,,https://boards.greenhouse.io/point72/jobs/8999287002?gh_jid=8999287002
 Rubrik,Product Management Intern,,Product and design,Bangalore,Other,2026-12-24,,https://www.rubrik.com/company/careers/departments/job.8506024?gh_jid=8506024
 Engelhart,Quantitative Research Internship,2027,Data and AI,"Houston, Texas",US,2026-12-23,,https://job-boards.greenhouse.io/engelhart/jobs/8267059
@@ -23,7 +23,7 @@ Ambiq Micro,MCU Software Security Summer Intern,,Security and IT,"Austin, Texas,
 Braze,Application Security Intern,Summer 2027,Security and IT,New York City,US,2026-12-18,$60 an hour,https://job-boards.greenhouse.io/braze/jobs/8494675
 Eulerity,AI-First Product Manager Intern,2027,Data and AI,"New York, New York",US,2026-12-18,$18-$20 an hour,https://job-boards.greenhouse.io/eulerity/jobs/4737530006
 Eulerity,Forward Deployed Engineer Intern,2027,Software,"New York, New York",US,2026-12-18,$18-$20 an hour,https://job-boards.greenhouse.io/eulerity/jobs/4737533006
-GoFundMe,Infrastructure Security Intern (2027),2027,Security and IT,"San Francisco, CA",US,2026-12-18,$35 an hour,https://job-boards.greenhouse.io/gofundme/jobs/8380612
+GoFundMe,Infrastructure Security Intern (2027),Summer 2027,Security and IT,"San Francisco, CA",US,2026-12-18,$35 an hour,https://job-boards.greenhouse.io/gofundme/jobs/8380612
 Roblox,[2027] Analytics Data Product Intern,2027,Data and AI,"San Mateo, CA, United States",US,2026-12-18,$62 an hour,https://careers.roblox.com/jobs/8347779?gh_jid=8347779
 Rubrik,"Product Management Intern (Identity Resilience), Summer 2027",Summer 2027,Product and design,"Palo Alto, CA",US,2026-12-18,$60-$67 an hour,https://www.rubrik.com/company/careers/departments/job.8394140?gh_jid=8394140
 Rubrik,"Product Management Operations Intern (MBA), Summer 2027",Summer 2027,Product and design,"Palo Alto, CA",US,2026-12-18,$60-$67 an hour,https://www.rubrik.com/company/careers/departments/job.8306451?gh_jid=8306451
@@ -34,7 +34,7 @@ DMC Engineering,Electrical Engineering Co-op (UC Summer 2027),Summer 2027,Hardwa
 DMC Engineering,Electrical Engineering Co-op (UD Summer 2027),Summer 2027,Hardware and chips,Cincinnati,US,2026-12-17,$22-$25 an hour,https://job-boards.greenhouse.io/dmcengineering_campus/jobs/5513671008
 Motional,"Software Engineering Internship, Remote Vehicle Assistance (RVA)",,Software,"Singapore, Central, Singapore",Other,2026-12-17,,https://motional.com/open-positions/?gh_jid=8236919003#/8236919003
 Schonfeld,2027 Quantitative Research Intern,Summer 2027,Data and AI,"Greenwich, Connecticut, United States",US,2026-12-17,"$90,000-$120,000 a year",https://job-boards.greenhouse.io/schonfeld/jobs/8498386
-Schonfeld,2027 Software Engineering Intern,Summer 2027,Software,"Greenwich, Connecticut, United States | Hong Kong, Hong Kong | Singapore, Central, Singapore",US,2026-12-17,"$90,000-$120,000 a year",https://job-boards.greenhouse.io/schonfeld/jobs/8498389
+Schonfeld,2027 Software Engineering Intern,Summer 2027,Software,"Greenwich, Connecticut, United States",US,2026-12-17,"$90,000-$120,000 a year",https://job-boards.greenhouse.io/schonfeld/jobs/8498389
 Anduril Industries,2027 Software Engineer Intern - Connected Warfare,Summer 2027,Software,"Washington, District of Columbia, United States",US,2026-12-16,,https://boards.greenhouse.io/andurilindustries/jobs/5275839007?gh_jid=5275839007
 Figure,Developer Productivity Intern [Summer 2027],Summer 2027,Software,"San Jose, CA",US,2026-12-16,$40-$45 an hour,https://job-boards.greenhouse.io/figureai/jobs/4736955006
 Figure,Embedded Software Engineering Intern [Summer 2027],Summer 2027,Software,"San Jose, CA",US,2026-12-16,$40-$45 an hour,https://job-boards.greenhouse.io/figureai/jobs/4736969006
@@ -58,7 +58,9 @@ Eulerity,Web Development Engineer Intern,2027,Software,"New York, New York",US,2
 Rocket Lab Corporation,Flight Software Intern Summer 2027,Summer 2027,Software,"Long Beach, CA",US,2026-12-11,$30 an hour,https://job-boards.greenhouse.io/rocketlab/jobs/8232634003
 Toyota Research Institute,"Human-Centered AI Research Intern, Human Computer Interaction",Summer 2027,Data and AI,"Los Altos, CA",US,2026-12-11,$45-$70 an hour,https://jobs.lever.co/tri/84e8a9b2-9835-4e89-ab1a-f7915341237e
 Truveta,ML PhD Intern - LLMs & Generative AI,,Data and AI,"Seattle, WA",US,2026-12-11,$45 an hour,https://job-boards.greenhouse.io/truveta/jobs/6290567004
-Asana,Software Engineer Intern,Summer 2027,Software,"Vancouver, BC | Warsaw | Reykjavík",Canada,2026-12-10,$53 CAD an hour,https://www.asana.com/jobs/apply/8443370?gh_jid=8443370
+Asana,Software Engineer Intern,Summer 2027,Software,"Vancouver, BC",Canada,2026-12-10,$53 CAD an hour,https://www.asana.com/jobs/apply/8443370?gh_jid=8443370
+Asana,Software Engineer Intern,Summer 2027,Software,Warsaw,Other,2026-12-10,,https://www.asana.com/jobs/apply/8443383?gh_jid=8443383
+Asana,Software Engineer Intern,Summer 2027,Software,Reykjavík,Other,2026-12-10,,https://www.asana.com/jobs/apply/8443434?gh_jid=8443434
 Samsung Research America,"2027 Summer Intern, Software Engineer, Knox Security",Summer 2027,Software,"665 Clyde Avenue, Mountain View, CA, USA",US,2026-12-10,$44-$63 an hour,https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8976875002
 Waymo,"2027 Summer Intern, MS/PhD, Vehicle Dynamics Modeling and Simulation",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-12-10,$70 an hour,https://careers.withwaymo.com/jobs?gh_jid=8471060
 Workato,"Intern, Product Management",,Product and design,Singapore,Other,2026-12-10,,https://www.workato.com/careers?gh_jid=8971856002#open-roles
@@ -96,6 +98,7 @@ Samsung Research America,"2027 Summer Intern, AI Wireless Research",Summer 2027,
 Samsung Semiconductor,"Intern, AI Storage Systems Engineering",,Data and AI,"San Jose, California, United States",US,2026-12-02,$28-$68 an hour,https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8221383003
 Snorkel AI,Research Internship — RL,,Data and AI,"San Francisco, CA (Hybrid)",US,2026-12-02,$85 an hour,https://job-boards.greenhouse.io/snorkelai/jobs/6277005004?gh_jid=6277005004
 Tactile Medical,Product Engineer Intern,,Product and design,"New Brighton, Minnesota",US,2026-12-02,$24 an hour,https://job-boards.greenhouse.io/tactilemedical/jobs/4520765009
+Workato,"Intern, Product Management",,Product and design,Singapore,Other,2026-12-02,,https://www.workato.com/careers?gh_jid=8952408002#open-roles
 Bandwidth,Data Platform Engineer Intern - Summer 2027,Summer 2027,Software,"Raleigh, NC",US,2026-12-01,,https://job-boards.greenhouse.io/bandwidth/jobs/8432223
 Formlabs,Technology Operations Intern (Summer 2027),Summer 2027,Security and IT,"Somerville, MA",US,2026-12-01,,https://careers.formlabs.com/job/8434614/apply/?gh_jid=8434614
 GoFundMe,"Data Science Intern, Masters or PHD Summer 2027",Summer 2027,Data and AI,"San Francisco, CA",US,2026-12-01,$50 an hour,https://job-boards.greenhouse.io/gofundme/jobs/8380488
@@ -109,7 +112,7 @@ Robinhood,Product Design Intern (Summer 2027),Summer 2027,Product and design,"Ne
 Robinhood,"Software Engineering Intern, iOS (Summer 2027)",Summer 2027,Software,"Menlo Park, CA",US,2026-12-01,$60 an hour,https://boards.greenhouse.io/robinhood/jobs/8417735?t=gh_src=&gh_jid=8417735
 SharkNinja,Summer 2027: AI Sharks Applied AI & Analytics Intern (May to August),Summer 2027,Data and AI,"Needham, MA, United States",US,2026-12-01,$27-$34 an hour,https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4730382006
 Snorkel AI,Research Internship — Human AI Systems,,Data and AI,"San Francisco, CA (Hybrid)",US,2026-12-01,$85 an hour,https://job-boards.greenhouse.io/snorkelai/jobs/6275141004?gh_jid=6275141004
-Datadog,Research Science Intern (PhD),,Data and AI,"New York, New York, USA | New York, New York, USA; Pittsburgh, Pennsylvania, USA",US,2026-11-30,"$110,000-$135,000 a year",https://careers.datadoghq.com/detail/8288916/?gh_jid=8288916
+Datadog,Research Science Intern (PhD),,Data and AI,"New York, New York, USA",US,2026-11-30,"$110,000-$135,000 a year",https://careers.datadoghq.com/detail/8288916/?gh_jid=8288916
 Qube Research & Technologies,"2027 – Placement Year Internship, Networks Site Reliability Engineer",2027,Software,London,Other,2026-11-30,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8964939002
 Toyota Research Institute,"Robotics Intern, Mobile Manipulation",Summer 2027,Data and AI,"Los Altos, CA",US,2026-11-30,$45-$70 an hour,https://jobs.lever.co/tri/6bd01d1f-bad6-45f3-984a-4ec2eefa6b72
 Waymo,"2027 Summer Intern, PhD, Generative Sensor Simulation",Summer 2027,Data and AI,"Mountain View, California, United States",US,2026-11-30,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8414710
@@ -129,7 +132,8 @@ OpenSesame,Product Internship - Summer 2027,Summer 2027,Product and design,Remot
 OpenSesame,Software Engineering Internship - Summer 2027,Summer 2027,Software,Remote,,2026-11-25,$25 an hour,https://boards.greenhouse.io/opensesame/jobs/8418272?gh_jid=8418272
 Samsung Semiconductor,"Intern, LLM Inference Acceleration Architecture (MoE & Attention–FFN Disaggregation)",,Data and AI,"San Jose, California, United States",US,2026-11-25,$28-$68 an hour,https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8216717003
 Fanatics Collectibles,"Summer 2027 Internship - Product Management Intern, Card Tech",Summer 2027,Product and design,"New York, NY, United States",US,2026-11-24,$27 an hour,https://job-boards.greenhouse.io/fanaticscollectibles/jobs/4519886009
-Lightmatter,"Design Verification, Intern Summer 2027",Summer 2027,Hardware and chips,"Mountain View, CA | Boston, MA",US,2026-11-24,$53-$57 an hour,https://boards.greenhouse.io/lightmatter/jobs/5474684008?gh_jid=5474684008
+Lightmatter,"Design Verification, Intern Summer 2027",Summer 2027,Hardware and chips,"Mountain View, CA",US,2026-11-24,$53-$57 an hour,https://boards.greenhouse.io/lightmatter/jobs/5474684008?gh_jid=5474684008
+Lightmatter,"Design Verification, Intern Summer 2027",Summer 2027,Hardware and chips,"Boston, MA",US,2026-11-24,$50-$55 an hour,https://boards.greenhouse.io/lightmatter/jobs/5493962008?gh_jid=5493962008
 Neuralink,Electrical Test Engineer Intern,2027,Hardware and chips,"South San Francisco, California, United States",US,2026-11-24,$35 an hour,https://boards.greenhouse.io/neuralink/jobs/8197808003?gh_jid=8197808003
 Samsung Semiconductor,"Intern, RF Analog Circuit Design Engineer",,Hardware and chips,"San Jose, California, United States",US,2026-11-24,$28-$68 an hour,https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8213439003
 SharkNinja,"Summer 2027: Firmware Engineering Intern, Advanced Development (May to August)",Summer 2027,Software,"Needham, MA, United States",US,2026-11-24,$27-$34 an hour,https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4721682006
@@ -151,7 +155,7 @@ Deliveroo,Software Engineering Summer Internship 2027 (London),Summer 2027,Softw
 Pivotal,"Internship, Autonomy - Path Planning (Summer 2027)",Summer 2027,Data and AI,"Palo Alto, CA",US,2026-11-19,,https://jobs.lever.co/pivotal/092eb283-16ac-4f68-a6e9-b6a0a9564067
 Samsung Research America,"2027 Spring Intern, Memory Subsystem, SoC Architecture",Spring 2027,Hardware and chips,"665 Clyde Avenue, Mountain View, CA, USA",US,2026-11-19,$44-$63 an hour,https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8949357002
 Sigma Computing,Product Design Graduate Intern (Summer 2027),Summer 2027,Product and design,"San Francisco, CA",US,2026-11-19,$50 an hour,https://job-boards.greenhouse.io/sigmacomputing/jobs/8208914003
-Galaxy,"2027 Site Reliability Engineer Intern-Afton, Texas",2027,Software,"Afton, Texas",US,2026-11-18,,https://job-boards.greenhouse.io/galaxydigitalservices/jobs/6265138004
+Galaxy,"2027 Site Reliability Engineer Intern-Afton, Texas",Summer 2027,Software,"Afton, Texas",US,2026-11-18,,https://job-boards.greenhouse.io/galaxydigitalservices/jobs/6265138004
 iCapital,Data Solutions - Summer 2027 Intern,Summer 2027,Data and AI,"Stamford, Connecticut, United States",US,2026-11-18,$32.50 an hour,https://job-boards.greenhouse.io/icapitalnetwork/jobs/8945261002
 Roblox,"[Summer 2027 Canada] Software Engineer Intern, Engine",Summer 2027,Software,"Vancouver, British Columbia, Canada",Canada,2026-11-18,$52 CAD an hour,https://careers.roblox.com/jobs/8386080?gh_jid=8386080
 Samsung Semiconductor,"Intern, Architecture Research Engineer (Agentic AI Workload Characterization)",,Data and AI,"San Jose, California, United States",US,2026-11-18,$28-$68 an hour,https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8208600003
@@ -176,6 +180,7 @@ Pacific Fusion,Summer 2027 Modeling and Simulation Intern,Summer 2027,Data and A
 SharkNinja,Summer 2027: HW UX/UI Design Intern (May through August),Summer 2027,Product and design,"Needham, MA, United States",US,2026-11-16,$28-$34 an hour,https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4721309006
 Toyota Research Institute,"Robotics Intern, Spatial Intelligence for Robotics",Summer 2027,Data and AI,"Cambridge, MA",US,2026-11-16,$40-$63 an hour,https://jobs.lever.co/tri/2d65fd58-00bb-49bc-b4db-e381df1ebd1e
 Toyota Research Institute,"Robotics Intern, World Models, Multimodal Sensing",Summer 2027,Data and AI,"Cambridge, MA",US,2026-11-16,$40-$63 an hour,https://jobs.lever.co/tri/c6569529-4b6b-4229-b2c9-f97467c26cd3
+Workato,"Intern, Product Management",,Product and design,Singapore,Other,2026-11-16,,https://www.workato.com/careers?gh_jid=8938828002#open-roles
 Fanatics Collectibles,Summer 2027 Internship - Product Intern,Summer 2027,Product and design,"Coppell, TX, United States",US,2026-11-15,,https://job-boards.greenhouse.io/fanaticscollectibles/jobs/4507757009
 Fanatics Collectibles,Summer 2027 Internship - Product Management Intern,Summer 2027,Product and design,"Seattle, WA, United States",US,2026-11-15,$27 an hour,https://job-boards.greenhouse.io/fanaticscollectibles/jobs/4507819009
 Addepar,Product Analyst (Navigator) Intern - Summer 2027,Summer 2027,Product and design,"New York, NY",US,2026-11-13,$31 an hour,https://job-boards.greenhouse.io/addepar1/jobs/8910306002
@@ -201,7 +206,9 @@ Astranis,"Embedded Software Developer, Network/Payload Intern (Summer 2027)",Sum
 EP Wealth,Cybersecurity Intern,Summer 2027,Security and IT,Torrance CA,US,2026-11-11,$25 an hour,https://jobs.lever.co/epwealth/6f92e3ad-ab55-44bf-b2d6-395cdd4dc7a9
 EP Wealth,Data AI Engineering Intern,Summer 2027,Data and AI,Torrance CA | Austin TX,US,2026-11-11,$25 an hour,https://jobs.lever.co/epwealth/b9b8ce36-70e5-495e-8ec2-f06456b5851b
 EP Wealth,IT Service Desk Intern,Summer 2027,Security and IT,Torrance CA | Brighton MI,US,2026-11-11,$25 an hour,https://jobs.lever.co/epwealth/59bcae35-8a8c-4829-bede-8b9d4b9f10a6
-Lightmatter,Analog Engineering Intern - Summer 2027,Summer 2027,Hardware and chips,"Mountain View, CA | Boston, MA; Mountain View, CA",US,2026-11-11,$53-$57 an hour,https://boards.greenhouse.io/lightmatter/jobs/5473749008?gh_jid=5473749008
+Lightmatter,Analog Engineering Intern - Summer 2027,Summer 2027,Hardware and chips,"Mountain View, CA",US,2026-11-11,$53-$57 an hour,https://boards.greenhouse.io/lightmatter/jobs/5473749008?gh_jid=5473749008
+Lightmatter,Analog Engineering Intern - Summer 2027,Summer 2027,Hardware and chips,"Mountain View, CA",US,2026-11-11,$53-$57 an hour,https://boards.greenhouse.io/lightmatter/jobs/5473774008?gh_jid=5473774008
+Lightmatter,Analog Engineering Intern - Summer 2027,Summer 2027,Hardware and chips,"Boston, MA; Mountain View, CA",US,2026-11-11,$50-$57 an hour,https://boards.greenhouse.io/lightmatter/jobs/5475081008?gh_jid=5475081008
 Lightmatter,Chip Architecture Intern – Summer 2027,Summer 2027,Hardware and chips,"Boston, MA; Mountain View, CA",US,2026-11-11,$57-$67 an hour,https://boards.greenhouse.io/lightmatter/jobs/5468924008?gh_jid=5468924008
 Lightmatter,IT and Security Intern – Summer 2027,Summer 2027,Security and IT,"Boston, MA",US,2026-11-11,$40-$45 an hour,https://boards.greenhouse.io/lightmatter/jobs/5473539008?gh_jid=5473539008
 Minitab,Software Quality Engineer Intern,2027,Software,"State College, Pennsylvania, United States",US,2026-11-11,,https://job-boards.greenhouse.io/minitab/jobs/8200698003
@@ -210,6 +217,8 @@ Riot Games,Data Engineering Intern - Summer 2027,Summer 2027,Data and AI,"Los An
 Riot Games,Machine Learning Engineering Intern (Masters/PhD) - Summer 2027,Summer 2027,Data and AI,"Los Angeles, USA",US,2026-11-11,$80.77 an hour,https://www.riotgames.com/en/work-with-us/job/8356771?gh_jid=8356771
 Samsung Semiconductor,"Intern, AI System Architecture Research Scientist",,Data and AI,"San Jose, California, United States",US,2026-11-11,$28-$68 an hour,https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8197305003
 Schonfeld,2027 Enterprise Data Intern,Summer 2027,Data and AI,"Singapore, Central, Singapore",Other,2026-11-11,,https://job-boards.greenhouse.io/schonfeld/jobs/8356741
+Schonfeld,2027 Software Engineering Intern,Summer 2027,Software,"Hong Kong, Hong Kong",Other,2026-11-11,,https://job-boards.greenhouse.io/schonfeld/jobs/8346891
+Schonfeld,2027 Software Engineering Intern,Summer 2027,Software,"Singapore, Central, Singapore",Other,2026-11-11,,https://job-boards.greenhouse.io/schonfeld/jobs/8356747
 Toyota Research Institute,"Automated Driving Advanced Development Intern, Machine Learning Research",Summer 2027,Data and AI,"Los Altos, CA",US,2026-11-11,$45-$70 an hour,https://jobs.lever.co/tri/da4b4832-36e7-4703-9841-c319efd6d495
 Toyota Research Institute,"Future Product Innovation Research Intern, Human Computer Interaction",Summer 2027,Data and AI,"Los Altos, CA",US,2026-11-11,$45-$70 an hour,https://jobs.lever.co/tri/e01def2d-0ee0-4f24-bf38-0b52a8047ea7
 Toyota Research Institute,"Future Product Innovation Research Intern, Human-AI Computational Design",Summer 2027,Data and AI,"Los Altos, CA",US,2026-11-11,$45-$70 an hour,https://jobs.lever.co/tri/ad346610-e4a6-4cd2-a357-11d731b136a2
@@ -218,9 +227,10 @@ Addepar,Data Engineering Intern - Summer 2027,Summer 2027,Data and AI,"New York,
 Addepar,Data Projects Intern - Summer 2027,Summer 2027,Data and AI,"Edinburgh, UK",Other,2026-11-10,,https://job-boards.greenhouse.io/addepar1/jobs/8935678002
 Addepar,Portfolio Data Analyst Intern - Summer 2027,Summer 2027,Data and AI,"Edinburgh, UK",Other,2026-11-10,,https://job-boards.greenhouse.io/addepar1/jobs/8910310002
 Addepar,Product Design Intern - Summer 2027,Summer 2027,Product and design,"New York, NY",US,2026-11-10,$39 an hour,https://job-boards.greenhouse.io/addepar1/jobs/8927595002
-Addepar,Software Engineering Intern - Summer 2027,Summer 2027,Software,"Edinburgh, UK | New York, NY",US,2026-11-10,$48 an hour,https://job-boards.greenhouse.io/addepar1/jobs/8927507002
+Addepar,Software Engineering Intern - Summer 2027,Summer 2027,Software,"Edinburgh, UK",Other,2026-11-10,,https://job-boards.greenhouse.io/addepar1/jobs/8927507002
+Addepar,Software Engineering Intern - Summer 2027,Summer 2027,Software,"New York, NY",US,2026-11-10,$48 an hour,https://job-boards.greenhouse.io/addepar1/jobs/8927531002
 Minitab,Cybersecurity Intern (Summer 2027),Summer 2027,Security and IT,"State College, Pennsylvania, United States",US,2026-11-10,,https://job-boards.greenhouse.io/minitab/jobs/8200356003
-Palantir,"Software Engineer, Internship - Connectivity Platform and Product",,Software,"Denver, CO | New York, NY",US,2026-11-10,"$10,500 a month",https://jobs.lever.co/palantir/eb496d6a-a960-43d3-a09b-e3843052f54e
+Palantir,"Software Engineer, Internship - Connectivity Platform and Product",,Software,"Denver, CO",US,2026-11-10,"$10,500 a month",https://jobs.lever.co/palantir/eb496d6a-a960-43d3-a09b-e3843052f54e
 Toyota Research Institute,"Human-Centered AI Research Intern, Causal Reasoning Models (Summer 2027)",Summer 2027,Data and AI,"Los Altos, CA",US,2026-11-10,$45-$65 an hour,https://jobs.lever.co/tri/be41a03c-460e-4ff7-b817-f012aa1c4b37
 Brex,"Software Engineer, Internship - 2027",2027,Software,"São Paulo, São Paulo, Brazil",Other,2026-11-09,,https://www.brex.com/careers/8935242002?gh_jid=8935242002
 Enova International,Analytics Internship Summer 2027 (Hybrid),Summer 2027,Data and AI,"Chicago, IL",US,2026-11-09,$33 an hour,https://job-boards.greenhouse.io/enova/jobs/8366036
@@ -234,15 +244,16 @@ USAFacts,Data Storytelling Intern,,Data and AI,"Bellevue, WA",US,2026-11-09,$30 
 Zoox,"AI Engineering Intern, Operational Safety [Summer 2027]",Summer 2027,Data and AI,"Foster City, CA",US,2026-11-07,"$5,500-$9,500 a month",https://jobs.lever.co/zoox/0168ad29-2fd8-4c91-865c-b9fff8aa30c1
 Astranis,"Embedded Software Developer, Network/Payload Intern (Winter 2027)",Winter 2027,Software,San Francisco,US,2026-11-06,$29 an hour,https://job-boards.greenhouse.io/astranis/jobs/4704571006
 Duolingo,AI Research Intern (PhD),2027,Data and AI,"New York, NY; Pittsburgh, PA",US,2026-11-06,$67-$69 an hour,https://careers.duolingo.com/jobs/8928712002?gh_jid=8928712002
+Duolingo,AI Research Intern (PhD),2027,Data and AI,"New York, NY; Pittsburgh, PA",US,2026-11-06,$67-$69 an hour,https://job-boards.greenhouse.io/duolingounirecruitment/jobs/8928923002
 Galaxy,2027 Digital Infrastructure Intern - NYC,Summer 2027,Software,New York,US,2026-11-06,$55 an hour,https://job-boards.greenhouse.io/galaxydigitalservices/jobs/6250002004
-Match Group,Android Engineer Intern,2027,Software,"Los Angeles, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/f0e29495-4dd2-4bc5-9ceb-31d36f0b5a9d
-Match Group,Backend Engineer Intern,2027,Software,"Palo Alto, California | Los Angeles, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/54a814d1-9a73-43d7-a266-c933ffd99ce3
+Match Group,Android Engineer Intern,Summer 2027,Software,"Los Angeles, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/f0e29495-4dd2-4bc5-9ceb-31d36f0b5a9d
+Match Group,Backend Engineer Intern,Summer 2027,Software,"Palo Alto, California | Los Angeles, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/54a814d1-9a73-43d7-a266-c933ffd99ce3
 Match Group,Data Science Internship,,Data and AI,"Ghent, Belgium",Other,2026-11-06,,https://jobs.lever.co/matchgroup/72a9642b-a289-4c49-bc9b-53880c1dc870
-Match Group,Data Scientist Intern,2027,Data and AI,"San Francisco, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/573621f6-9931-4e39-840a-1d04171be2ff
-Match Group,iOS Engineer Intern,2027,Software,"Los Angeles, California | Palo Alto, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/cda906dd-c02a-4bbc-b533-1636d58958ef
-Match Group,Machine Learning Engineer Intern,2027,Data and AI,"Palo Alto, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/860a839a-5be3-44dc-916f-eb2e71d67d72
-Match Group,Product Design Intern,2027,Product and design,"Los Angeles, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/dff2b57b-17a7-4ac7-b193-1ca6f143cfc2
-Match Group,Technical Program Management Intern,2027,Product and design,"Los Angeles, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/107da1ee-5b8a-4a1b-9d75-5ba3d597116c
+Match Group,Data Scientist Intern,Summer 2027,Data and AI,"San Francisco, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/573621f6-9931-4e39-840a-1d04171be2ff
+Match Group,iOS Engineer Intern,Summer 2027,Software,"Los Angeles, California | Palo Alto, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/cda906dd-c02a-4bbc-b533-1636d58958ef
+Match Group,Machine Learning Engineer Intern,Summer 2027,Data and AI,"Palo Alto, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/860a839a-5be3-44dc-916f-eb2e71d67d72
+Match Group,Product Design Intern,Summer 2027,Product and design,"Los Angeles, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/dff2b57b-17a7-4ac7-b193-1ca6f143cfc2
+Match Group,Technical Program Management Intern,Summer 2027,Product and design,"Los Angeles, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/107da1ee-5b8a-4a1b-9d75-5ba3d597116c
 Match Group,User Experience Research Intern,Summer 2027,Product and design,"Los Angeles, California",US,2026-11-06,,https://jobs.lever.co/matchgroup/e2747122-5e35-4230-9d54-8d274dd0a713
 Point72,2027 MI Data Research & AI Intern - APAC,Summer 2027,Data and AI,"Hong Kong, Singapore, Japan",Other,2026-11-06,,https://boards.greenhouse.io/point72/jobs/8899753002?gh_jid=8899753002
 Raft,AI/ML Intern - Summer 2027,Summer 2027,Data and AI,"McLean, Virginia, United States",US,2026-11-06,$30-$40 an hour,https://job-boards.greenhouse.io/raft/jobs/6240555004
@@ -254,12 +265,16 @@ Waymo,"2027 Summer Intern, MS/PhD, Machine Learning, Simulation Realism (World M
 Waymo,"2027 Summer Intern, PhD, Machine Learning - Generative World Models & Controllable Simulation",Summer 2027,Data and AI,"Mountain View, California, United States",US,2026-11-06,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8351210
 Zoox,Data Science Intern [Summer 2027],Summer 2027,Data and AI,"Foster City, CA | Boston, MA",US,2026-11-06,"$6,500-$9,500 a month",https://jobs.lever.co/zoox/85c6aec7-8da2-445d-9c4d-812365dbce97
 Esri,Information Technology Internship - Service Delivery,Summer 2027,Security and IT,"Redlands, CA",US,2026-11-05,$22-$23 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5286580007
-Esri,"Software Development Engineer Internship - St. Louis, MO",2027,Software,"St. Louis, MO",US,2026-11-05,$38-$46 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5286753007
-Esri,UX Design Internship,2027,Product and design,"Redlands, CA",US,2026-11-05,$31-$35 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5286385007
+Esri,"Software Development Engineer Internship - St. Louis, MO",Summer 2027,Software,"St. Louis, MO",US,2026-11-05,$38-$46 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5286753007
+Esri,UX Design Internship,Summer 2027,Product and design,"Redlands, CA",US,2026-11-05,$31-$35 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5286385007
 Esri,UX Researcher Internship,Summer 2027,Product and design,"Redlands, CA",US,2026-11-05,$31-$35 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5286365007
-Palantir,"Software Engineer, Internship - Sovereign AI Systems",,Software,"London, United Kingdom | New York, NY",US,2026-11-05,"$10,500 a month",https://jobs.lever.co/palantir/40840cef-bbd7-4557-bb21-cbdcf4be616e
-Stripe,Product Design Intern,2027,Product and design,"San Francisco, Seattle, New York City | Toronto",US and Canada,2026-11-05,,https://stripe.com/jobs/search?gh_jid=8332681
+Palantir,"Software Engineer, Internship - Sovereign AI Systems",,Software,"London, United Kingdom",Other,2026-11-05,,https://jobs.lever.co/palantir/40840cef-bbd7-4557-bb21-cbdcf4be616e
+Palantir,"Software Engineer, Internship - Sovereign AI Systems",,Software,"New York, NY",US,2026-11-05,"$10,500 a month",https://jobs.lever.co/palantir/cd64bcd4-50bb-4aeb-a135-4e0487ffd312
+Stripe,Product Design Intern,Summer 2027,Product and design,"San Francisco, Seattle, New York City",US,2026-11-05,,https://stripe.com/jobs/search?gh_jid=8332681
+Stripe,Product Design Intern,Summer 2027,Product and design,Toronto,Canada,2026-11-05,,https://stripe.com/jobs/search?gh_jid=8332683
+Palantir,"Software Engineer, Internship - Connectivity Platform and Product",,Software,"New York, NY",US,2026-11-04,"$10,500 a month",https://jobs.lever.co/palantir/130ee501-bd22-4d44-b651-39581ef97743
 Palantir,"Software Engineer, Internship - Data Connectors",,Software,"New York, NY",US,2026-11-04,"$10,500 a month",https://jobs.lever.co/palantir/45e4617d-d658-4b30-8dc9-378ca84a027a
+Rubrik,Product Management Intern,,Product and design,Bangalore,Other,2026-11-04,,https://www.rubrik.com/company/careers/departments/job.8345283?gh_jid=8345283
 Samsung Research America,"2027 Spring Intern, Robotics Lab",Spring 2027,Data and AI,"665 Clyde Avenue, Mountain View, CA, USA",US,2026-11-04,$48-$63 an hour,https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8927812002
 Stratolaunch,IT Intern- Summer 2027,Summer 2027,Security and IT,"Mojave, California, United States",US,2026-11-04,$25-$28 an hour,https://job-boards.greenhouse.io/stratolaunch/jobs/5471933008
 Toyota Research Institute,"Automated Driving Advanced Development Intern, Machine Learning Research (Explainable AI)",Summer 2027,Data and AI,"Los Altos, CA",US,2026-11-04,$45-$65 an hour,https://jobs.lever.co/tri/e7cc38d2-2b08-4349-b322-4d56cac9fb1b
@@ -281,22 +296,25 @@ Zoox,Information Technology & Applications Intern [Summer 2027],Summer 2027,Secu
 Divergent,Summer 2027 Business Intelligence Intern,Summer 2027,Data and AI,"Torrance, California, United States",US,2026-10-30,$39-$45 an hour,https://job-boards.greenhouse.io/divergent/jobs/5393519008
 Garda Capital Partners,Infrastructure Engineer Intern,Summer 2027,Software,"Wayzata, Minnesota, United States",US,2026-10-30,$40 an hour,https://job-boards.greenhouse.io/gardacp/jobs/6239821004
 SharkNinja,Spring 2027: HW UX/UI Design Co-op (January through June),Spring 2027,Product and design,"Needham, MA, United States",US,2026-10-30,$28-$34 an hour,https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4721298006
-Stripe,"Master's Machine Learning Engineer, Intern",Summer 2027,Data and AI,"San Francisco, New York City, Seattle | Toronto",US and Canada,2026-10-30,,https://stripe.com/jobs/search?gh_jid=8333074
-Stripe,"PhD Machine Learning Engineer, Intern",Summer 2027,Data and AI,"San Francisco, New York City, Seattle | Toronto",US and Canada,2026-10-30,,https://stripe.com/jobs/search?gh_jid=8328662
+Stripe,"Master's Machine Learning Engineer, Intern",Summer 2027,Data and AI,"San Francisco, New York City, Seattle",US,2026-10-30,,https://stripe.com/jobs/search?gh_jid=8333074
+Stripe,"Master's Machine Learning Engineer, Intern",Summer 2027,Data and AI,Toronto,Canada,2026-10-30,,https://stripe.com/jobs/search?gh_jid=8333122
+Stripe,"PhD Machine Learning Engineer, Intern",Summer 2027,Data and AI,"San Francisco, New York City, Seattle",US,2026-10-30,,https://stripe.com/jobs/search?gh_jid=8328662
+Stripe,"PhD Machine Learning Engineer, Intern",Summer 2027,Data and AI,Toronto,Canada,2026-10-30,,https://stripe.com/jobs/search?gh_jid=8328664
 Toyota Research Institute,"Accelerated Science Intern, Machine Learning/Agentic AI",Summer 2027,Data and AI,"Cambridge, MA",US,2026-10-30,$40-$63 an hour,https://jobs.lever.co/tri/f8c9ed26-4574-4ad2-954b-b7f5ec365495
 Waymo,"2027 Summer Intern, PhD, Research Scientist",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-10-30,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8337719
 Zoox,"PhD Software Engineer Intern, Autonomy Software [Summer 2027]",Summer 2027,Software,"Foster City, CA",US,2026-10-30,"$6,500-$10,500 a month",https://jobs.lever.co/zoox/7b20b929-d9a4-4995-a472-16cd4925a877
 Zoox,"Software Engineer Intern, Software Platforms & Product [Summer 2027]",Summer 2027,Software,"Foster City, CA",US,2026-10-30,"$6,500-$9,500 a month",https://jobs.lever.co/zoox/88f6cb68-1534-44af-80db-10e43c203520
 Zoox,"Software Engineer Intern, Software Systems [Summer 2027]",Summer 2027,Software,"Foster City, CA",US,2026-10-30,"$6,500-$9,500 a month",https://jobs.lever.co/zoox/8b32157b-ab44-4078-85ea-1d8d7b747a20
-Cloudflare,"Product Manager Intern (2027) - Austin, TX",2027,Product and design,In-Office,US,2026-10-29,,https://boards.greenhouse.io/cloudflare/jobs/8274790?gh_jid=8274790
-Cloudflare,"Product Manager Intern (2027) - Lisbon, PT",2027,Product and design,In-Office,,2026-10-29,,https://boards.greenhouse.io/cloudflare/jobs/8332008?gh_jid=8332008
-Cloudflare,"Product Manager Intern (2027) - London, UK",2027,Product and design,In-Office,Other,2026-10-29,,https://boards.greenhouse.io/cloudflare/jobs/8328914?gh_jid=8328914
-Figma,"PhD Intern, Security Engineer (2027)",2027,Security and IT,"San Francisco, CA • New York, NY",US,2026-10-29,$74 an hour,https://boards.greenhouse.io/figma/jobs/6238015004?gh_jid=6238015004
+Cloudflare,"Product Manager Intern (2027) - Austin, TX",Summer 2027,Product and design,In-Office,US,2026-10-29,,https://boards.greenhouse.io/cloudflare/jobs/8274790?gh_jid=8274790
+Cloudflare,"Product Manager Intern (2027) - Lisbon, PT",Summer 2027,Product and design,In-Office,,2026-10-29,,https://boards.greenhouse.io/cloudflare/jobs/8332008?gh_jid=8332008
+Cloudflare,"Product Manager Intern (2027) - London, UK",Summer 2027,Product and design,In-Office,Other,2026-10-29,,https://boards.greenhouse.io/cloudflare/jobs/8328914?gh_jid=8328914
+Figma,"PhD Intern, Security Engineer (2027)",Summer 2027,Security and IT,"San Francisco, CA • New York, NY",US,2026-10-29,$74 an hour,https://boards.greenhouse.io/figma/jobs/6238015004?gh_jid=6238015004
 Stratolaunch,Security Intern- Summer 2027,Summer 2027,Security and IT,"Mojave, California, United States",US,2026-10-29,$20 an hour,https://job-boards.greenhouse.io/stratolaunch/jobs/5466978008
 Toyota Research Institute,"Human Interactive Driving Research Intern, Learning-Based Control for Safe Autonomous Driving",Summer 2027,Data and AI,"Los Altos, CA",US,2026-10-29,$45-$70 an hour,https://jobs.lever.co/tri/e67d9f3e-f731-4f66-ab87-bdc45fe45d88
 Toyota Research Institute,"Human Interactive Driving Research Intern, Perception for Driving at the Limits",Summer 2027,Data and AI,"Los Altos, CA",US,2026-10-29,$45-$70 an hour,https://jobs.lever.co/tri/33c33641-756d-4cd1-8238-0100af2224b8
 Toyota Research Institute,"Human Interactive Driving Research Intern, World Models",Summer 2027,Data and AI,"Los Altos, CA",US,2026-10-29,$45-$70 an hour,https://jobs.lever.co/tri/828d98d0-f914-404f-b537-5d05236128bb
 Toyota Research Institute,"Robotics Intern, Human-Machine Interaction Research",Summer 2027,Data and AI,"Los Altos, CA",US,2026-10-29,$45-$70 an hour,https://jobs.lever.co/tri/16336213-1880-482f-87d0-b15fa4141047
+Toyota Research Institute,"Robotics Intern, Human-Machine Interaction Research",Summer 2027,Data and AI,"Los Altos, CA",US,2026-10-29,$45-$70 an hour,https://jobs.lever.co/tri/dcc68e06-e6a6-4cb5-b0a9-282ab9c16dc8
 Two Six Technologies,Systems Software Engineering Intern,,Software,"Arlington, Virginia",US,2026-10-29,$25-$40 an hour,https://job-boards.greenhouse.io/twosixtechnologies/jobs/6236518004
 USAFacts,AI & Software Engineering Intern,,Software,"Bellevue, WA",US,2026-10-29,$38 an hour,https://job-boards.greenhouse.io/usafacts/jobs/4472154009
 Vestmark,Cloud Engineer Co-op,Spring 2027,Software,"Wakefield, MA (Hybrid)",US,2026-10-29,$19-$22 an hour,https://job-boards.greenhouse.io/internrecruiting/jobs/8310712
@@ -312,7 +330,7 @@ Hive Financial Systems,Software Internship-2027,Summer 2027,Software,"Atlanta, G
 Toyota Research Institute,"Robotics Intern, Post-Training and Continual Learning",Summer 2027,Data and AI,"Los Altos, CA",US,2026-10-26,$45-$70 an hour,https://jobs.lever.co/tri/f6541d1f-b72f-456f-829f-bf118ac10c43
 Toyota Research Institute,"Robotics Intern, Trustworthy Learning under Uncertainty",Summer 2027,Data and AI,"Los Altos, CA",US,2026-10-26,$45-$70 an hour,https://jobs.lever.co/tri/6f60ff79-c902-466a-912c-7ab849ce6424
 Toyota Research Institute,"Robotics Intern, World Foundation Models",Summer 2027,Data and AI,"Los Altos, CA",US,2026-10-26,$45-$70 an hour,https://jobs.lever.co/tri/016bbb58-857a-4367-b1aa-0cdc9f818478
-Waymo,"2027 Summer Intern, MS/PhD, Machine Learning, Driver Refinement Foundations",Summer 2027,Data and AI,"San Francisco, CA, USA | Mountain View, CA, USA",US,2026-10-24,$70 an hour,https://careers.withwaymo.com/jobs?gh_jid=8304574
+Waymo,"2027 Summer Intern, MS/PhD, Machine Learning, Driver Refinement Foundations",Summer 2027,Data and AI,"San Francisco, CA, USA",US,2026-10-24,$70 an hour,https://careers.withwaymo.com/jobs?gh_jid=8304574
 ID.me,Summer Intern 2027 - Analytics Engineer Intern,Summer 2027,Data and AI,"Mountain View, CA",US,2026-10-23,,https://job-boards.greenhouse.io/idmeuniversityrecruiting/jobs/8041991003
 MongoDB,"2027 - Summer Software Engineer Intern, Dublin",Summer 2027,Software,Dublin,Other,2026-10-23,,https://www.mongodb.com/careers/job/?gh_jid=8267099
 Upscale AI,Advanced SerDes & Analog/Mixed-Signal IC Design Intern – Summer 2027,Summer 2027,Hardware and chips,"US - Santa Clara, CA",US,2026-10-23,,https://jobs.lever.co/upscale-ai/2bad3e47-6c00-4ec2-94b5-feb4009619c9
@@ -327,7 +345,7 @@ Waymo,"2027 Summer Intern, PhD, AI Foundations - Recipes",Summer 2027,Data and A
 Waymo,"2027 Summer Intern, PhD, Research, Multimodal Foundation Models",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-10-22,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8306867
 Waymo,"2027 Summer Intern, PhD, Research, RSI for Autonomous Driving",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-10-22,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8306779
 GoFundMe,"MBA Product Management Internship, Summer 2027",Summer 2027,Product and design,"San Francisco, CA",US,2026-10-21,$50 an hour,https://job-boards.greenhouse.io/gofundme/jobs/8304644
-OneEthos,Product Management Intern (Fall 2026/Spring- Summer 2027),Spring/Summer/Fall 2027,Product and design,United States - Remote,US,2026-10-21,,https://job-boards.greenhouse.io/oneethos/jobs/4459298009
+OneEthos,Product Management Intern (Fall 2026/Spring- Summer 2027),Spring/Summer 2027,Product and design,United States - Remote,US,2026-10-21,,https://job-boards.greenhouse.io/oneethos/jobs/4459298009
 Graphcore,AI Technology PhD Research Internship,,Data and AI,"Bristol, UK; Cambridge, UK; London, UK",Other,2026-10-20,,https://job-boards.greenhouse.io/graphcore/jobs/8894738002
 ISO New England,Student Internship - AI Assisted Modeling of Energy Storage,,Data and AI,"Holyoke, Massachusetts, United States",US,2026-10-20,$19-$36 an hour,https://job-boards.greenhouse.io/studentinternships/jobs/4456494009
 ISO New England,Student Internship - Market Data Analyst,,Data and AI,"Holyoke, Massachusetts, United States",US,2026-10-20,$19-$36 an hour,https://job-boards.greenhouse.io/studentinternships/jobs/4454673009
@@ -336,7 +354,8 @@ Braze,"Intern, Software Engineering",,Software,New York City,US,2026-10-19,$60 a
 DoorDash,"Operations Research Intern (PhD), Summer 2027",Summer 2027,Data and AI,"Sunnyvale, CA",US,2026-10-19,"$130,600-$192,000 a year",https://job-boards.greenhouse.io/doordashusa/jobs/8273965
 Graviton Research Capital LLP,Quantitative Researcher PhD - 2027 Internship,Summer 2027,Data and AI,"Amsterdam, North Holland, Netherlands; London, England, United Kingdom; Singapore",Other,2026-10-19,,https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8899671002
 Inversion,Vehicle Software Engineer - Summer Internship 2027,Summer 2027,Software,"Playa Vista, California, United States",US,2026-10-19,$38-$41 an hour,https://job-boards.greenhouse.io/inversionspace/jobs/4745083005
-Palantir,"Software Engineer, Internship - Query Engines",,Software,"London, United Kingdom | New York, NY",US,2026-10-19,"$10,500 a month",https://jobs.lever.co/palantir/3e59369e-1392-42f2-8d03-86648e87e963
+Palantir,"Software Engineer, Internship - Query Engines",,Software,"London, United Kingdom",Other,2026-10-19,"$10,500 a month",https://jobs.lever.co/palantir/3e59369e-1392-42f2-8d03-86648e87e963
+Palantir,"Software Engineer, Internship - Query Engines",,Software,"New York, NY",US,2026-10-19,"$10,500 a month",https://jobs.lever.co/palantir/da774f81-c98c-4dcf-9b9c-949fd7d90a13
 Scale AI,Machine Learning Research Intern (Summer 2027),Summer 2027,Data and AI,"New York, NY; San Francisco, CA",US,2026-10-19,"$120,000-$150,000 a year",https://job-boards.greenhouse.io/scaleai/jobs/4735665005
 The Allen Institute for Artificial Intelligence,"Research Internship, AI for Science",,Data and AI,"Seattle, WA",US,2026-10-19,"$94,320 a year",https://job-boards.greenhouse.io/thealleninstitute/jobs/8293615
 The Allen Institute for Artificial Intelligence,"Research Internship, Robotics",Spring/Summer 2027,Data and AI,"Seattle, WA",US,2026-10-19,"$94,320 a year",https://job-boards.greenhouse.io/thealleninstitute/jobs/8293641
@@ -345,14 +364,16 @@ Waymo,"2027 Summer Intern, PhD, Research Scientist, Visual Reasoning",Summer 202
 Waymo,"2027 Summer Intern, PhD, Research, VLM Harnesses for AV Planning",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-10-19,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8301854
 Eulerity,AI Intern - Office of CEO & Head of Product,,Data and AI,"New York, NY",US,2026-10-17,$18-$20 an hour,https://job-boards.greenhouse.io/eulerity/jobs/4722871006
 AiDASH,"Software Engineering Intern, Backend",,Software,"Palo Alto, California, United States",US,2026-10-16,,https://job-boards.greenhouse.io/aidashinc/jobs/4436057009
-Duolingo,"Data Scientist, Intern (PhD)",,Data and AI,"New York, NY; Pittsburgh, PA | Pittsburgh, PA; New York, NY",US,2026-10-15,$63-$65 an hour,https://careers.duolingo.com/jobs/8888848002?gh_jid=8888848002
+Duolingo,"Data Scientist, Intern (PhD)",,Data and AI,"New York, NY; Pittsburgh, PA",US,2026-10-15,$63-$65 an hour,https://careers.duolingo.com/jobs/8888848002?gh_jid=8888848002
+Duolingo,"Data Scientist, Intern (PhD)",,Data and AI,"Pittsburgh, PA; New York, NY",US,2026-10-15,$63-$65 an hour,https://job-boards.greenhouse.io/duolingounirecruitment/jobs/8893030002
 General Matter,Summer 2027 Internship - Information Security Engineer,Summer 2027,Security and IT,"Los Angeles, CA",US,2026-10-15,$32-$46 an hour,https://job-boards.greenhouse.io/generalmatter/jobs/5448019008
 Inversion,Avionics Embedded Software Engineer - Summer Internship 2027,Summer 2027,Software,"Playa Vista, California, United States",US,2026-10-15,$38-$41 an hour,https://job-boards.greenhouse.io/inversionspace/jobs/4744391005
 Quest Analytics,"Software Engineer Intern - C#, ASP.NET - Summer 2027 in Kansas City",Summer 2027,Software,"Overland Park, KS",US,2026-10-15,,https://jobs.lever.co/questanalytics/8e5758b7-6945-4c22-9f89-3d029ca9716f
 Formlabs,Hardware Systems Integration Intern (Summer 2027),Summer 2027,Hardware and chips,"Somerville, MA",US,2026-10-14,,https://careers.formlabs.com/job/8212683/apply/?gh_jid=8212683
 Point72,"2027 Summer Internship - MS/PhD Data Scientist, Proprietary Research",Summer 2027,Data and AI,"New York, NY",US,2026-10-14,"$130,000-$175,000 a year",https://boards.greenhouse.io/point72/jobs/8885299002?gh_jid=8885299002
 Point72,2027 Summer Internship – Software Engineer,Summer 2027,Software,"New York, NY",US,2026-10-14,"$130,000 a year",https://boards.greenhouse.io/point72/jobs/8885733002?gh_jid=8885733002
-Sigma Computing,Technical Writer Intern (Summer 2027),Summer 2027,Product and design,"San Francisco, CA | New York, NY",US,2026-10-14,$36-$42 an hour,https://job-boards.greenhouse.io/sigmacomputing/jobs/8034168003
+Sigma Computing,Technical Writer Intern (Summer 2027),Summer 2027,Product and design,"San Francisco, CA",US,2026-10-14,$36-$42 an hour,https://job-boards.greenhouse.io/sigmacomputing/jobs/8034168003
+Sigma Computing,Technical Writer Intern (Summer 2027),Summer 2027,Product and design,"New York, NY",US,2026-10-14,$36-$42 an hour,https://job-boards.greenhouse.io/sigmacomputing/jobs/8034205003
 Anduril Industries,2027 Firmware Engineer Intern,Summer 2027,Software,"Costa Mesa, California, United States",US,2026-10-13,$42-$50 an hour,https://boards.greenhouse.io/andurilindustries/jobs/5265158007?gh_jid=5265158007
 Astera Labs,AMS Design Verification Engineer Intern,2027,Hardware and chips,"San Jose, CA",US,2026-10-13,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4743360005
 Astera Labs,AMS Digital Design Engineer Intern,2027,Hardware and chips,"San Jose, CA",US,2026-10-13,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4739915005
@@ -378,36 +399,39 @@ SoloPulse,Software Engineer Intern/Co-op - Spring 2027,Spring 2027,Software,"Pea
 Waymo,"2027 Summer Intern, PhD, Machine Learning, Planning/Prediction",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-10-08,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8262154
 Waymo,"2027 Summer Intern, PhD, Research, World Modeling Evaluation",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-10-08,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8265173
 PDT Partners,Summer 2027 Quantitative Research Intern - PhD/Postdoctoral,Summer 2027,Data and AI,"New York, NY",US,2026-10-07,,https://job-boards.greenhouse.io/pdtpartners/jobs/8263031
-Sigma Computing,AI/ML PhD Intern (Summer 2027),Summer 2027,Data and AI,"New York, New York | San Francisco, CA",US,2026-10-07,$80-$90 an hour,https://job-boards.greenhouse.io/sigmacomputing/jobs/8015269003
+Sigma Computing,AI/ML PhD Intern (Summer 2027),Summer 2027,Data and AI,"New York, New York",US,2026-10-07,$80-$90 an hour,https://job-boards.greenhouse.io/sigmacomputing/jobs/8015269003
 Waymo,"2027 Summer Intern, MS/PhD, Research, Perception Foundation Models",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-10-07,$70 an hour,https://careers.withwaymo.com/jobs?gh_jid=8257801
 Cloudflare,Software Engineer Intern (2027),2027,Software,In-Office,,2026-10-06,,https://boards.greenhouse.io/cloudflare/jobs/8245197?gh_jid=8245197
 Cloudflare,"Software Engineer Intern (2027) - London, UK",2027,Software,In-Office,Other,2026-10-06,,https://boards.greenhouse.io/cloudflare/jobs/8245211?gh_jid=8245211
 Courier Health,Software Engineering Intern (Summer 2027),Summer 2027,Software,"New York, New York, United States",US,2026-10-06,$45 an hour,https://job-boards.greenhouse.io/courierhealth/jobs/5258913007
 Everpure,Software Engineer Intern (Summer 2027),Summer 2027,Software,"Santa Clara, California",US,2026-10-06,,https://job-boards.greenhouse.io/purestorage/jobs/8249749
 Lyft,PhD Machine Learning Software Engineer Intern (Summer 2027),Summer 2027,Software,"San Francisco, CA",US,2026-10-06,$65-$68 an hour,https://app.careerpuck.com/job-board/lyft/job/8817974002?gh_jid=8817974002
+Sigma Computing,AI/ML PhD Intern (Summer 2027),Summer 2027,Data and AI,"San Francisco, CA",US,2026-10-06,$80-$90 an hour,https://job-boards.greenhouse.io/sigmacomputing/jobs/7861424003
 Astera Labs,Hardware Electrical Validation Intern,2027,Hardware and chips,"San Jose, CA",US,2026-10-05,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4740145005
 Figma,"PhD Intern, AI Applied Scientist (2027)",2027,Data and AI,"San Francisco, CA • New York, NY",US,2026-10-05,$74 an hour,https://boards.greenhouse.io/figma/jobs/6207801004?gh_jid=6207801004
 General Matter,Summer 2027 Internship - Information Technology,Summer 2027,Security and IT,"Los Angeles, CA",US,2026-10-05,$28-$36 an hour,https://job-boards.greenhouse.io/generalmatter/jobs/5440483008
-Pinterest,Machine Learning Intern 2027 (Dublin),2027,Data and AI,"Dublin, IE",Other,2026-10-05,,https://www.pinterestcareers.com/jobs/?gh_jid=8244922
+Pinterest,Machine Learning Intern 2027 (Dublin),Summer 2027,Data and AI,"Dublin, IE",Other,2026-10-05,,https://www.pinterestcareers.com/jobs/?gh_jid=8244922
 Waymo,"2027 Summer Intern, BS/MS/PhD, Software Engineer, Eval Data Infra",Summer 2027,Software,"Mountain View, CA, USA",US,2026-10-05,$60 an hour,https://careers.withwaymo.com/jobs?gh_jid=8257205
 Affirm,"Software Engineer Intern (Summer 2027), Early Career",Summer 2027,Software,"San Francisco, California, United States",US,2026-10-02,$60.58 an hour,https://job-boards.greenhouse.io/affirm/jobs/8011590003
 Databricks,Product Management Intern (2027) - Belgrade,2027,Product and design,"Belgrade, Serbia",Other,2026-10-02,,https://databricks.com/company/careers/open-positions/job?gh_jid=8863328002
 Databricks,Software Engineering Intern (2027 Start) - London,2027,Software,"London, United Kingdom",Other,2026-10-02,,https://databricks.com/company/careers/open-positions/job?gh_jid=8847738002
 Lyft,Hardware Field Quality Engineer Intern (Summer 2027),Summer 2027,Hardware and chips,"Longueuil, Canada",Canada,2026-10-02,$34-$36 an hour,https://app.careerpuck.com/job-board/lyft/job/8862215002?gh_jid=8862215002
 Muon Space,Electrical Engineering Intern (Summer 2027),Summer 2027,Hardware and chips,"San Jose, CA",US,2026-10-02,$40 an hour,https://job-boards.greenhouse.io/muonspace/jobs/5255112007
-ShopBack,Software Engineer Intern,,Software,"San Francisco, California | New York City, New York",US,2026-10-02,,https://jobs.lever.co/shopback-2/640ac3fb-dae5-4738-95b9-9cb80cc7ad15
+ShopBack,Software Engineer Intern,,Software,"San Francisco, California",US,2026-10-02,,https://jobs.lever.co/shopback-2/640ac3fb-dae5-4738-95b9-9cb80cc7ad15
+ShopBack,Software Engineer Intern,,Software,"New York City, New York",US,2026-10-02,,https://jobs.lever.co/shopback-2/e5f5e276-e7f7-43e0-a224-5259d242fe98
 Pinterest,Machine Learning Intern 2027 (Zurich),2027,Data and AI,"Zurich, CH",Other,2026-10-01,,https://www.pinterestcareers.com/jobs/?gh_jid=8214757
 Pinterest,Master's Data Science Internship 2027 (USA),Summer 2027,Data and AI,"San Francisco, CA, US; Palo Alto, CA, US; Seattle, WA, US; New York, NY, US",US,2026-10-01,"$11,000 a month",https://www.pinterestcareers.com/jobs/?gh_jid=8138097
 Pinterest,Master's Machine Learning Internship 2027 (USA),Summer 2027,Data and AI,"San Francisco, CA, US; Palo Alto, CA, US; Seattle, WA, US; New York, NY, US",US,2026-10-01,"$11,000 a month",https://www.pinterestcareers.com/jobs/?gh_jid=8138090
 Pinterest,PhD Data Science Internship 2027 (USA),Summer 2027,Data and AI,"San Francisco, CA, US; Palo Alto, CA, US; Seattle, WA, US; New York, NY, US",US,2026-10-01,"$12,100 a month",https://www.pinterestcareers.com/jobs/?gh_jid=8140169
 Pinterest,PhD Machine Learning Internship 2027 (USA),Summer 2027,Data and AI,"San Francisco, CA, US; Palo Alto, CA, US; Seattle, WA, US; New York, NY, US",US,2026-10-01,"$12,100 a month",https://www.pinterestcareers.com/jobs/?gh_jid=8140140
-Pinterest,Software Engineering Intern 2027 (Dublin),2027,Software,"Dublin, IE",Other,2026-10-01,,https://www.pinterestcareers.com/jobs/?gh_jid=8138034
+Pinterest,Software Engineering Intern 2027 (Dublin),Summer 2027,Software,"Dublin, IE",Other,2026-10-01,,https://www.pinterestcareers.com/jobs/?gh_jid=8138034
 Pinterest,Software Engineering Intern 2027 (Toronto),2027,Software,"Toronto, ON, CA",Canada,2026-10-01,"$6,000-$7,500 CAD a month",https://www.pinterestcareers.com/jobs/?gh_jid=8138039
 Pinterest,Software Engineering Intern 2027 (Zurich),2027,Software,"Zurich, CH",Other,2026-10-01,,https://www.pinterestcareers.com/jobs/?gh_jid=8214745
 Pinterest,UX Quantitative Research Intern (USA),2027,Data and AI,"Remote, US; San Francisco, CA, US; Seattle, WA, US; New York, NY, US",US,2026-10-01,"$11,000 a month",https://www.pinterestcareers.com/jobs/?gh_jid=8140217
 Varda Space Industries,Avionics Engineering Internship - Summer 2027,Summer 2027,Hardware and chips,"El Segundo, California, United States",US,2026-10-01,$33 an hour,https://job-boards.greenhouse.io/vardaspace/jobs/8010158003?gh_jid=8010158003
 Varda Space Industries,Cybersecurity Internship - Summer 2027,Summer 2027,Security and IT,"El Segundo, California, United States",US,2026-10-01,$33 an hour,https://job-boards.greenhouse.io/vardaspace/jobs/8005821003?gh_jid=8005821003
 Varda Space Industries,Flight Software Internship - Summer 2027,Summer 2027,Software,"El Segundo, California, United States",US,2026-10-01,$37 an hour,https://job-boards.greenhouse.io/vardaspace/jobs/8010159003?gh_jid=8010159003
+Waymo,"2027 Summer Intern, MS/PhD, Machine Learning, Driver Refinement Foundations",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-10-01,$70 an hour,https://careers.withwaymo.com/jobs?gh_jid=8243556
 Muon Space,Flight Software Engineering Intern (Summer 2027),Summer 2027,Software,"San Jose, CA",US,2026-09-30,$40 an hour,https://job-boards.greenhouse.io/muonspace/jobs/5247725007
 Stripe,"High School Internship, Software Engineering (Summer 2027)",Summer 2027,Software,"Seattle, San Francisco",US,2026-09-30,$60 an hour,https://stripe.com/jobs/search?gh_jid=8241260
 Xcimer,Summer 2027 Internship - Electrical Engineering,Summer 2027,Hardware and chips,"Denver, CO",US,2026-09-30,,https://jobs.lever.co/xcimer/87bceb04-faeb-4365-9fed-d8f5cd3fb8ac
@@ -417,8 +441,8 @@ Moloco,Software Engineer Intern (3 months),,Software,"Seoul, Korea",Other,2026-0
 Schonfeld,2027 Quantitative C++ Developer Intern,Summer 2027,Software,"Hong Kong, Hong Kong",Other,2026-09-29,,https://job-boards.greenhouse.io/schonfeld/jobs/8238451
 Astera Labs,Firmware Engineering Intern (Optical),2027,Software,"San Jose, CA",US,2026-09-28,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4738565005
 Lyft,"Applied Scientist Intern, PhD (Summer 2027)",Summer 2027,Data and AI,"San Francisco, CA",US,2026-09-28,$64-$68 an hour,https://app.careerpuck.com/job-board/lyft/job/8843341002?gh_jid=8843341002
-Voyager Technologies,2027 Electrical Engineer Intern,2027,Hardware and chips,Long Beach,US,2026-09-28,$27-$37 an hour,https://job-boards.greenhouse.io/voyagertechnologiesinc/jobs/4423280009
-Voyager Technologies,2027 Software Engineering Intern,2027,Software,Long Beach,US,2026-09-28,$23.50-$30 an hour,https://job-boards.greenhouse.io/voyagertechnologiesinc/jobs/4423330009
+Voyager Technologies,2027 Electrical Engineer Intern,Summer 2027,Hardware and chips,Long Beach,US,2026-09-28,$27-$37 an hour,https://job-boards.greenhouse.io/voyagertechnologiesinc/jobs/4423280009
+Voyager Technologies,2027 Software Engineering Intern,Summer 2027,Software,Long Beach,US,2026-09-28,$23.50-$30 an hour,https://job-boards.greenhouse.io/voyagertechnologiesinc/jobs/4423330009
 Waymo,"2027 Summer Intern, PhD, Machine Learning Research, Planning/Prediction",Summer 2027,Data and AI,"Mountain View, CA, USA",US,2026-09-28,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8237997
 Field AI,"Robotics Research, Humanoid Manipulation Intern (Spring 2027) | PhD",Spring 2027,Data and AI,"Boston, MA",US,2026-09-27,,https://jobs.lever.co/field-ai/40a22216-c73b-4ec1-bfc1-dc0e1938eaba
 Field AI,"Robotics Research, Humanoid Manipulation Intern (Summer 2027) | PhD",Summer 2027,Data and AI,"Boston, MA",US,2026-09-27,,https://jobs.lever.co/field-ai/ada8184d-153b-4172-8f55-2b0ae74c6820
@@ -446,7 +470,7 @@ Astranis,Flight Software Intern (Winter 2027),Winter 2027,Software,San Francisco
 Astranis,Hardware Test Intern (Winter 2027),Winter 2027,Hardware and chips,San Francisco,US,2026-09-22,$29 an hour,https://job-boards.greenhouse.io/astranis/jobs/4707012006
 Astranis,Software Engineer Backend Intern (Summer 2027),Summer 2027,Software,"San Francisco, CA",US,2026-09-22,$29 an hour,https://job-boards.greenhouse.io/astranis/jobs/4705214006
 DV Trading,Security Engineer Intern - Summer 2027,Summer 2027,Security and IT,London,Other,2026-09-22,,https://job-boards.greenhouse.io/dvtrading/jobs/4736603005
-Esri,Enterprise Business Intelligence Internship,2027,Data and AI,"Redlands, CA",US,2026-09-22,$26-$30 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5246028007
+Esri,Enterprise Business Intelligence Internship,Summer 2027,Data and AI,"Redlands, CA",US,2026-09-22,$26-$30 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5246028007
 Geneva Trading,Python Developer Intern,,Software,Chicago Office,US,2026-09-22,$35-$40 an hour,https://job-boards.greenhouse.io/genevatrading/jobs/5242196007
 Tanium,Security Engineering Intern,2027,Security and IT,"Durham, NC (Hybrid)",US,2026-09-22,$55 an hour,https://job-boards.greenhouse.io/tanium/jobs/8176398
 Waymo,"2027 Summer Intern, PhD, Data Science",Summer 2027,Data and AI,"Mountain View, CA, USA; San Francisco, CA, USA",US,2026-09-22,$85 an hour,https://careers.withwaymo.com/jobs?gh_jid=8221956
@@ -456,13 +480,14 @@ Waymo,"2027 Summer Intern, MS/PhD, Software/ML Engineer, Simulation",Summer 2027
 Acronaviation,Software Engineer Intern - St. Pete Site,,Software,"St Petersburg, FL",US,2026-09-18,,https://jobs.lever.co/acronaviation/19dbac7d-b4fb-4d21-9247-dc610bf55fed
 Upstart,Applied Scientist Intern,,Data and AI,United States | Remote,US,2026-09-18,"$141,000-$150,000 a year",https://careers.upstart.com/jobs?gh_jid=8213476
 Cloudflare,"Software Engineer Intern (2027) - Austin, TX",2027,Software,In-Office,US,2026-09-17,,https://boards.greenhouse.io/cloudflare/jobs/8199958?gh_jid=8199958
-Rocket Lab Corporation,Electrical Engineering Intern Summer 2027,Summer 2027,Hardware and chips,"Pasadena, CA | Long Beach, CA | Toronto, CAN",US and Canada,2026-09-17,$28 an hour,https://job-boards.greenhouse.io/rocketlab/jobs/7998598003
+Rocket Lab Corporation,Electrical Engineering Intern Summer 2027,Summer 2027,Hardware and chips,"Pasadena, CA",US,2026-09-17,$28 an hour,https://job-boards.greenhouse.io/rocketlab/jobs/7998598003
 SharkNinja,"Applied AI, Analytics & Data Science Intern Summer Opportunities (May-Aug 2027)",Summer 2027,Data and AI,"Miami, Florida, United States; Needham, MA, United States",US,2026-09-17,$26-$35 an hour,https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4713808006
 DV Trading,2027 Quantitative Research Intern (DV QES),2027,Data and AI,Hong Kong,Other,2026-09-16,,https://job-boards.greenhouse.io/dvtrading/jobs/4733877005
 DV Trading,2027 Software Developer Intern (DV QES),Summer 2027,Software,Hong Kong,Other,2026-09-16,,https://job-boards.greenhouse.io/dvtrading/jobs/4733880005
 Toyota Research Institute,"Human-Centered AI Research Intern, Causal Reasoning Models (Winter 2027)",Winter 2027,Data and AI,"Los Altos, CA",US,2026-09-16,$45-$65 an hour,https://jobs.lever.co/tri/6433edb6-76be-409f-9a73-9b9d9c207f9f
 Anduril Industries,Winter 2027 Electrical Engineer Co-op,Winter 2027,Hardware and chips,"Costa Mesa, California, United States; Quincy, Massachusetts, United States",US,2026-09-15,$34-$50 an hour,https://boards.greenhouse.io/andurilindustries/jobs/5236565007?gh_jid=5236565007
 Anduril Industries,Winter 2027 Software Engineer Co-op,Winter 2027,Software,"Quincy, Massachusetts, United States",US,2026-09-15,$42-$60 an hour,https://boards.greenhouse.io/andurilindustries/jobs/5236563007?gh_jid=5236563007
+Datadog,Research Science Intern (PhD),,Data and AI,"New York, New York, USA; Pittsburgh, Pennsylvania, USA",US,2026-09-15,"$110,000-$140,000 a year",https://careers.datadoghq.com/detail/8203657/?gh_jid=8203657
 Instawork,Quality Check Intern - Hardware,,Hardware and chips,"Bengaluru, Karnataka, India",Other,2026-09-15,,https://job-boards.greenhouse.io/instawork/jobs/4712960006
 SingleStore,Software Engineer Intern- Helios- 2027,2027,Software,United States,US,2026-09-15,,https://job-boards.greenhouse.io/singlestore/jobs/8205514
 Waymo,"2027 Summer Intern, MBA, Salesforce Product Owner",Summer 2027,Product and design,"Los Angeles, California, United States",US,2026-09-15,$50 an hour,https://careers.withwaymo.com/jobs?gh_jid=8198582
@@ -481,7 +506,8 @@ Workshop,Software Engineer Intern (Summer 2027),Summer 2027,Software,"Omaha, Neb
 DV Trading,Quantitative Research Intern - Summer 2027 (DV Equities),Summer 2027,Data and AI,New York,US,2026-09-11,$50 an hour,https://job-boards.greenhouse.io/dvtrading/jobs/4733133005
 DV Trading,Quantitative Trading Intern - Summer 2027 (DV Equities),Summer 2027,Data and AI,New York,US,2026-09-11,$50 an hour,https://job-boards.greenhouse.io/dvtrading/jobs/4702083005
 DV Trading,Software Developer Intern - Summer 2027 (DV Equities),Summer 2027,Software,New York,US,2026-09-11,$50 an hour,https://job-boards.greenhouse.io/dvtrading/jobs/4733138005
-Lyft,"Data Science Intern, Algorithms (Summer 2027 - SF/NYC)",Summer 2027,Data and AI,"San Francisco, CA | New York, NY",US,2026-09-11,$58-$62 an hour,https://app.careerpuck.com/job-board/lyft/job/8767723002?gh_jid=8767723002
+Lyft,"Data Science Intern, Algorithms (Summer 2027 - SF/NYC)",Summer 2027,Data and AI,"San Francisco, CA",US,2026-09-11,$58-$62 an hour,https://app.careerpuck.com/job-board/lyft/job/8767723002?gh_jid=8767723002
+Lyft,"Data Science Intern, Algorithms (Summer 2027 - SF/NYC)",Summer 2027,Data and AI,"New York, NY",US,2026-09-11,$58-$62 an hour,https://app.careerpuck.com/job-board/lyft/job/8796124002?gh_jid=8796124002
 Lyft,"Data Science Intern, Algorithms (Summer 2027 - Toronto)",Summer 2027,Data and AI,"Toronto, Canada",Canada,2026-09-11,$45-$48 CAD an hour,https://app.careerpuck.com/job-board/lyft/job/8767697002?gh_jid=8767697002
 Lyft,"Software Engineer Intern, Frontend (Summer 2027)",Summer 2027,Software,"Mexico City, Mexico",Other,2026-09-11,,https://app.careerpuck.com/job-board/lyft/job/8797819002?gh_jid=8797819002
 Lyft,"Software Engineer Intern, Fullstack (Summer 2027 - Toronto)",Summer 2027,Software,"Toronto, Canada",Canada,2026-09-11,$40-$45 CAD an hour,https://app.careerpuck.com/job-board/lyft/job/8797859002?gh_jid=8797859002
@@ -492,9 +518,10 @@ Nex,Summer 2027 | Software Engineer Intern (Platform),Summer 2027,Software,Hong 
 Nex,Summer 2027 | Software Engineer Intern - Game Development (Sports & Multiplayer),Summer 2027,Software,Hong Kong,Other,2026-09-11,,https://job-boards.greenhouse.io/nex/jobs/5420802008
 Xcimer,Summer 2027 Internship - Computational and Software Engineering,Summer 2027,Software,"Denver, CO",US,2026-09-11,,https://jobs.lever.co/xcimer/fee9965c-8040-4614-8fd1-10bddfe3b911
 DV Trading,Client Platforms Engineer Intern - Summer 2027,Summer 2027,Software,London,Other,2026-09-10,,https://job-boards.greenhouse.io/dvtrading/jobs/4732700005
-Esri,Information Technology Internship - Business Analyst,2027,Security and IT,"Redlands, CA",US,2026-09-10,$26-$30 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5230671007
-Esri,Information Technology Internship - Systems Engineer,2027,Security and IT,"Redlands, CA",US,2026-09-10,$30-$34 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5230680007
+Esri,Information Technology Internship - Business Analyst,Summer 2027,Security and IT,"Redlands, CA",US,2026-09-10,$26-$30 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5230671007
+Esri,Information Technology Internship - Systems Engineer,Summer 2027,Security and IT,"Redlands, CA",US,2026-09-10,$30-$34 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5230680007
 National Information Solutions Cooperative (NISC),Intern - Technical (IT) Services,Summer 2027,Security and IT,Any NISC Location,Other,2026-09-10,,https://job-boards.greenhouse.io/nisc/jobs/8191366
+Rocket Lab Corporation,Electrical Engineering Intern Summer 2027,Summer 2027,Hardware and chips,"Long Beach, CA",US,2026-09-10,$28 an hour,https://job-boards.greenhouse.io/rocketlab/jobs/7990683003
 Tanium,Software Engineering Intern – Summer 2027,Summer 2027,Software,"Durham, NC (Hybrid); Walnut Creek, CA (Hybrid)",US,2026-09-10,$55 an hour,https://job-boards.greenhouse.io/tanium/jobs/8181017
 Astera Labs,Design Verification Engineer Intern (Toronto),2027,Hardware and chips,"Toronto, Ontario, Canada",Canada,2026-09-09,,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4731392005
 Astera Labs,Digital Design Engineer Intern (Toronto),2027,Hardware and chips,"Toronto, Ontario, Canada",Canada,2026-09-09,,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4731399005
@@ -505,6 +532,7 @@ DV Trading,AI Engineer Intern - Summer 2027,Summer 2027,Data and AI,Chicago,US,2
 Hermeus,Avionics Electrical Engineering Intern - Summer 2027,Summer 2027,Hardware and chips,"Atlanta, GA",US,2026-09-09,,https://jobs.lever.co/hermeus/b7babdb5-64ee-49ad-a193-918d6a31c462
 Immuta,Platform & Site Reliability Engineering Internship - Summer 2027,Summer 2027,Software,"Columbus, OH",US,2026-09-09,,https://jobs.lever.co/immuta/3c4cb235-6138-4a50-add2-666a5216427e
 Qube Research & Technologies,"2027 - Internship, Data Engineering",2027,Data and AI,"Paris, London",Other,2026-09-09,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8623972002
+Rocket Lab Corporation,Electrical Engineering Intern Summer 2027,Summer 2027,Hardware and chips,"Toronto, CAN",Canada,2026-09-09,"$60,008 CAD a year",https://job-boards.greenhouse.io/rocketlab/jobs/7990043003
 Astera Labs,Advanced DV Engineer Intern,2027,Hardware and chips,"San Jose, CA",US,2026-09-08,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4731412005
 Astera Labs,ATE Engineer Intern,2027,Hardware and chips,"San Jose, CA",US,2026-09-08,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4731409005
 Astera Labs,Design Architecture Engineer Intern,2027,Hardware and chips,"San Jose, CA",US,2026-09-08,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4731413005
@@ -515,23 +543,28 @@ Astera Labs,Platform Solutions Product Management Intern,2027,Product and design
 Astera Labs,Product Engineering Intern,2027,Product and design,"San Jose, CA",US,2026-09-08,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4731410005
 Astera Labs,Serdes Failure Analysis Intern,2027,Hardware and chips,"San Jose, CA",US,2026-09-08,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4731668005
 Coinbase,Machine Learning Engineer Intern,Summer 2027,Data and AI,"Hybrid - San Francisco, CA",US,2026-09-08,$60 an hour,https://www.coinbase.com/careers/positions/8175441?gh_jid=8175441
-Datadog,Software Engineering Intern,2027,Software,"Madrid, Spain | Paris, France",Other,2026-09-08,,https://careers.datadoghq.com/detail/8114161/?gh_jid=8114161
+Datadog,Software Engineering Intern,2027,Software,"Madrid, Spain",Other,2026-09-08,,https://careers.datadoghq.com/detail/8114161/?gh_jid=8114161
+Datadog,Software Engineering Intern,2027,Software,"Paris, France",Other,2026-09-08,,https://careers.datadoghq.com/detail/8114186/?gh_jid=8114186
 Formlabs,Hardware Reliability Intern (Summer 2027),Summer 2027,Hardware and chips,"Somerville, MA",US,2026-09-08,,https://careers.formlabs.com/job/8186619/apply/?gh_jid=8186619
 FUTO,Software Engineer - Internship 2027,Summer 2027,Software,"Austin, TX",US,2026-09-08,,https://jobs.lever.co/futo-org/7dd9877a-9009-408d-aa50-623cd5153f70
 ID.me,Summer Intern 2027 - Product Intern,Summer 2027,Product and design,"Mountain View, CA",US,2026-09-08,$55 an hour,https://job-boards.greenhouse.io/idmeuniversityrecruiting/jobs/7986695003
 Qube Research & Technologies,"2027 - Internship, Quantitative Research and Trading",2027,Data and AI,"Aarhus, Budapest, Dubai, London, Paris, Zurich",Other,2026-09-08,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8785833002
 Qube Research & Technologies,"2027 - Internship, Software Engineering and Quantitative Development",2027,Software,"London, Paris, Wrocław, Zurich, Dubai, Amsterdam",Other,2026-09-08,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8773084002
 Qube Research & Technologies,2027 Internship – Security Engineer,2027,Security and IT,"London, Paris",Other,2026-09-08,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8777760002
-Qube Research & Technologies,"2027 – Internship or Graduate, FPGA Engineering",2027,Hardware and chips,"London, Paris, New York",Other,2026-09-08,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8777855002
+Qube Research & Technologies,"2027 – Internship or Graduate, FPGA Engineering",2027,Hardware and chips,"London, Paris, New York",US and Other,2026-09-08,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8777855002
 Qube Research & Technologies,"2027 – Internship, Infrastructure Engineer",2027,Software,"London, Paris",Other,2026-09-08,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8773447002
-Syska Hennessy Group,Electrical Engineer Summer Intern,,Hardware and chips,"San Francisco, CA | Boston, MA | Charlotte, NC",US,2026-09-08,$25-$27 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8177291
+Syska Hennessy Group,Electrical Engineer Summer Intern,,Hardware and chips,"San Francisco, CA",US,2026-09-08,$25-$27 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8177291
+Syska Hennessy Group,Electrical Engineer Summer Intern,,Hardware and chips,"Boston, MA",US,2026-09-08,$24-$28 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8177537
+Syska Hennessy Group,Electrical Engineer Summer Intern,,Hardware and chips,"Charlotte, NC",US,2026-09-08,$22-$26 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8177987
 Syska Hennessy Group,Electrical Engineering Summer Intern,,Hardware and chips,"Tampa, FL",US,2026-09-08,$22-$28 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8178057
-Syska Hennessy Group,ICT Summer Intern,,Security and IT,"Los Angeles, CA | New York, NY | Charlotte, NC",US,2026-09-08,$24-$27 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8175613
+Syska Hennessy Group,ICT Summer Intern,,Security and IT,"Los Angeles, CA",US,2026-09-08,$24-$27 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8175613
+Syska Hennessy Group,ICT Summer Intern,,Security and IT,"New York, NY",US,2026-09-08,$26-$28 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8177878
+Syska Hennessy Group,ICT Summer Intern,,Security and IT,"Charlotte, NC",US,2026-09-08,$23-$27 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8178032
 Syska Hennessy Group,Software Developer (Innovation) Summer Intern,,Software,"New York, NY",US,2026-09-08,$25-$28 an hour,https://job-boards.greenhouse.io/syskahennessy/jobs/8177938
 Astera Labs,Electrical Validation Engineer Intern,2027,Hardware and chips,"San Jose, CA",US,2026-09-07,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4724534005
 Astera Labs,Physical Design Engineer Intern,2027,Hardware and chips,"San Jose, CA, United States",US,2026-09-07,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4727569005
 Astera Labs,Signal Integrity Engineer Intern (Fall 2027),Fall 2027,Hardware and chips,"San Jose, CA, United States",US,2026-09-07,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4728581005
-Stripe,"Software Engineer, Intern",,Software,Singapore | Bucharest | London,Other,2026-09-07,,https://stripe.com/jobs/search?gh_jid=8130883
+Stripe,"Software Engineer, Intern",,Software,Singapore,Other,2026-09-07,,https://stripe.com/jobs/search?gh_jid=8130883
 Rubrik,Software Engineer (CPD) - Winter Intern,Winter 2027,Software,Bangalore,Other,2026-09-06,,https://www.rubrik.com/company/careers/departments/job.8166537?gh_jid=8166537
 Astera Labs,Design Verification Engineer Intern,2027,Hardware and chips,"San Jose, CA",US,2026-09-04,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4722012005
 Astera Labs,DFT Engineering Intern,2027,Hardware and chips,"San Jose, CA",US,2026-09-04,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4728387005
@@ -548,16 +581,19 @@ Hermeus,Software Engineering Intern (HIL) - Spring/Summer 2027,Spring/Summer 202
 Hermeus,Software Engineering Intern (Modeling & Simulation) - Spring/Summer 2027,Spring/Summer 2027,Software,"Los Angeles, CA",US,2026-09-01,,https://jobs.lever.co/hermeus/445db430-6f81-41cf-847a-56a947afb936
 Freeform,Electrical Engineering Intern (Spring 2027),Spring 2027,Hardware and chips,"Los Angeles, CA (On-site)",US,2026-08-31,$32 an hour,https://job-boards.greenhouse.io/freeformfuturecorp/jobs/7982398003
 HP IQ,"Software Engineering Intern, AML Platform (Summer 2027)",Summer 2027,Software,"San Francisco, CA",US,2026-08-31,$40-$50 an hour,https://job-boards.greenhouse.io/hpiq/jobs/6114781004
-Stripe,"Software Engineer, Intern (Summer)",,Software,"San Francisco, Seattle, New York City | Toronto",US and Canada,2026-08-31,,https://stripe.com/jobs/search?gh_jid=8128745
+Stripe,"Software Engineer, Intern",,Software,Bucharest,Other,2026-08-31,,https://stripe.com/jobs/search?gh_jid=8130807
+Stripe,"Software Engineer, Intern",,Software,London,Other,2026-08-31,,https://stripe.com/jobs/search?gh_jid=8130867
+Stripe,"Software Engineer, Intern (Summer)",,Software,"San Francisco, Seattle, New York City",US,2026-08-31,,https://stripe.com/jobs/search?gh_jid=8128745
+Stripe,"Software Engineer, Intern (Summer)",,Software,Toronto,Canada,2026-08-31,,https://stripe.com/jobs/search?gh_jid=8130805
 Astera Labs,Hardware Design Engineer Intern,2027,Hardware and chips,"San Jose, CA",US,2026-08-28,,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4728560005
 Astera Labs,Applied AI Engineer Intern (Silicon Engineering),2027,Hardware and chips,"San Jose, CA",US,2026-08-27,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4727602005
 Astera Labs,Platform Software Diagnostics Intern,2027,Software,"San Jose, California",US,2026-08-27,$35-$55 an hour,https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4724492005
 Qube Research & Technologies,"2027 - Internship, Security Engineer",2027,Security and IT,Hong Kong,Other,2026-08-26,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8749942002
 Qube Research & Technologies,"2027 – Internship, Data Engineering",2027,Data and AI,"Hong Kong, Singapore",Other,2026-08-26,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8749947002
 Qube Research & Technologies,"2027 – Internship, Infrastructure Engineering",2027,Software,"Hong Kong, Singapore, Shanghai",Other,2026-08-26,,https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8749918002
-Esri,ArcGIS Product Engineering Internship,2027,Product and design,"Redlands, CA",US,2026-08-25,$33-$38 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5217878007
-Esri,GIS Engineering Internship,2027,Software,"Redlands, CA",US,2026-08-25,$31-$36 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5217904007
-Esri,Software Development Internship,2027,Software,"Redlands, CA",US,2026-08-25,$38-$46 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5217883007
+Esri,ArcGIS Product Engineering Internship,Summer 2027,Product and design,"Redlands, CA",US,2026-08-25,$33-$38 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5217878007
+Esri,GIS Engineering Internship,Summer 2027,Software,"Redlands, CA",US,2026-08-25,$31-$36 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5217904007
+Esri,Software Development Internship,Summer 2027,Software,"Redlands, CA",US,2026-08-25,$38-$46 an hour,https://job-boards.greenhouse.io/studentprogram/jobs/5217883007
 Verkada,Backend Software Engineering Intern 2027,Summer 2027,Software,"San Mateo, CA United States",US,2026-08-25,$55-$65 an hour,https://job-boards.greenhouse.io/verkada/jobs/5210813007
 Verkada,Embedded Software Engineering Intern 2027,Summer 2027,Software,"San Mateo, CA United States",US,2026-08-25,$55-$65 an hour,https://job-boards.greenhouse.io/verkada/jobs/5211595007
 Verkada,Frontend Software Engineering Intern 2027,Summer 2027,Software,"San Mateo, CA United States",US,2026-08-25,$55-$65 an hour,https://job-boards.greenhouse.io/verkada/jobs/5210942007
@@ -572,12 +608,16 @@ Sezzle,IT Operations Intern,,Security and IT,Peru,Other,2026-08-19,,https://job-
 Sezzle,Software Engineer Intern,,Software,Peru,Other,2026-08-19,,https://job-boards.greenhouse.io/sezzle/jobs/7906408003
 Stripe,"Software Engineer, Intern (Summer or Winter)",,Software,Dublin,Other,2026-08-17,,https://stripe.com/jobs/search?gh_jid=8097801
 Freeform,Software Engineering Intern (Summer 2027),Summer 2027,Software,"Los Angeles, CA (On-site)",US,2026-08-15,$34 an hour,https://job-boards.greenhouse.io/freeformfuturecorp/jobs/7872198003
-Veeva,Intern Software Engineer (Summer 2027),Summer 2027,Software,Massachusetts - Boston | California - Pleasanton,US,2026-08-13,$35 an hour,https://jobs.lever.co/veeva/4738ae75-9f7b-4082-b129-69fb82f6d7b2
+Veeva,Intern Software Engineer (Summer 2027),Summer 2027,Software,Massachusetts - Boston,US,2026-08-13,$35 an hour,https://jobs.lever.co/veeva/4738ae75-9f7b-4082-b129-69fb82f6d7b2
+Veeva,Intern Software Engineer (Summer 2027),Summer 2027,Software,California - Pleasanton,US,2026-08-13,$40 an hour,https://jobs.lever.co/veeva/f277bc52-1dd6-4447-ac3b-a6127e625ec7
 ATOMS,ML PhD Software Engineer Intern,,Software,Multiple Locations Available,,2026-08-10,$70 an hour,https://job-boards.greenhouse.io/cssmerge/jobs/8693034002
-DV Trading,Software Engineer Intern - Summer 2027 (DV Commodities),Summer 2027,Software,New York | London,US,2026-08-10,$50 an hour,https://job-boards.greenhouse.io/dvtrading/jobs/4719119005
+DV Trading,Software Engineer Intern - Summer 2027 (DV Commodities),Summer 2027,Software,New York,US,2026-08-10,$50 an hour,https://job-boards.greenhouse.io/dvtrading/jobs/4719119005
+DV Trading,Software Engineer Intern - Summer 2027 (DV Commodities),Summer 2027,Software,London,Other,2026-08-10,,https://job-boards.greenhouse.io/dvtrading/jobs/4719125005
 Palantir,"Forward Deployed Software Engineer, Internship - Commercial",,Software,"Seoul, South Korea",Other,2026-08-10,,https://jobs.lever.co/palantir/2ad0ab10-34c3-410d-883b-8052864a95cd
 Axon,2027 US Electrical Engineering Internship,2027,Hardware and chips,"Scottsdale, Arizona, United States",US,2026-08-07,$35 an hour,https://job-boards.greenhouse.io/axontalentcommunity/jobs/7837252003
-Epic Games,Machine Learning Intern,2027,Data and AI,"London,England,United Kingdom | BLANK,BLANK,Multiple Locations | Montreal,Quebec,Canada",Canada,2026-08-07,"$139,029-$166,834 a year",https://epicgames.com/careers/jobs/5708589004?gh_jid=5708589004
+Epic Games,Machine Learning Intern,2027,Data and AI,"London,England,United Kingdom",Other,2026-08-07,,https://epicgames.com/careers/jobs/5708589004?gh_jid=5708589004
+Epic Games,Machine Learning Intern,2027,Data and AI,"BLANK,BLANK,Multiple Locations",,2026-08-07,"$139,029-$166,834 a year",https://epicgames.com/careers/jobs/6138134004?gh_jid=6138134004
+Epic Games,Machine Learning Intern,2027,Data and AI,"Montreal,Quebec,Canada",Canada,2026-08-07,,https://epicgames.com/careers/jobs/6138140004?gh_jid=6138140004
 Samsara,Software Engineering Internship - London,,Software,London - UK2,Other,2026-08-03,,https://www.samsara.com/company/careers/roles/8082093?gh_jid=8082093
 SpaceX,Spring 2027 Silicon Engineering Internship/Co-op,Spring 2027,Hardware and chips,Flexible - Any SpaceX Site,US,2026-08-03,$30 an hour,https://boards.greenhouse.io/spacex/jobs/8636134002?gh_jid=8636134002
 SpaceX,Spring 2027 Software Engineering Internship/Co-op,Spring 2027,Software,Flexible - Any SpaceX Site,US,2026-08-03,$30 an hour,https://boards.greenhouse.io/spacex/jobs/8621756002?gh_jid=8621756002
@@ -593,4 +633,5 @@ Labelbox,Cyber Security Intern (contract),,Security and IT,"Remote, United State
 ShopBack,Data Analyst (Internship) (H1 2027),2027,Data and AI,"Singapore, Singapore",Other,2026-06-22,,https://jobs.lever.co/shopback-2/b216d68c-48b0-4fa5-8f1e-9e0375b993e1
 Anduril Industries,2027 Electrical Engineer Intern,Summer 2027,Hardware and chips,"Atlanta, Georgia, United States; Boston, Massachusetts, United States; Broomfield, Colorado, United States; Colorado Springs, Colorado, United States; Costa Mesa, California, United States; Fort Collins, Colorado, United States; Irvine, California, United States; Reston, Virginia, United States; Seattle, Washington, United States",US,2026-06-11,$30-$45 an hour,https://boards.greenhouse.io/andurilindustries/jobs/5148101007?gh_jid=5148101007
 Anduril Industries,2027 Software Engineer Intern,Summer 2027,Software,"Atlanta, Georgia, United States; Boston, Massachusetts, United States; Broomfield, Colorado, United States; Colorado Springs, Colorado, United States; Costa Mesa, California, United States; Fort Collins, Colorado, United States; Irvine, California, United States; Reston, Virginia, United States; Seattle, Washington, United States",US,2026-06-10,$40-$55 an hour,https://boards.greenhouse.io/andurilindustries/jobs/5148079007?gh_jid=5148079007
-Octaura,"Intern, Security Engineering",2027,Security and IT,New York,US,2026-01-05,,https://job-boards.greenhouse.io/octaura/jobs/4960463007
+Point72,Quantitative Researcher Intern,Spring/Summer 2027,Data and AI,Singapore,Other,2026-03-31,,https://boards.greenhouse.io/point72/jobs/8486835002?gh_jid=8486835002
+Octaura,"Intern, Security Engineering",Summer 2027,Security and IT,New York,US,2026-01-05,,https://job-boards.greenhouse.io/octaura/jobs/4960463007
