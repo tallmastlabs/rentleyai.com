@@ -4,6 +4,7 @@ import importlib.util, os, sys
 sys.dont_write_bytecode = True
 H = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("build", os.path.join(H, "build.py")); b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
+b.FEW = 0  # the full page first; the short one for a quiet day is checked at the end
 G, L = "greenhouse:a", "lever:b"
 ms = lambda s: int(b.dt.datetime.fromisoformat(s).timestamp() * 1000)
 g = lambda i, t, title="Job", url="https://x.example/1", c="Acme Job Board": [G, i, c, title, "Oslo", t, url]
@@ -35,7 +36,7 @@ assert "1 post from Christmas Day is still open, against 1 from the Friday befor
 half = {r[0]: r for r in b.asked(snaps[:2] + [s("2026-12-26T05:30:00Z", [], [G])], posts, [G, L], "2026-12-25")}
 assert half["Bee"][2] == 0 and half["Acme"][2] == 2, half                                # not read after the day: no "none seen"
 abroad = b.make(snaps, "2026-12-25", {G + "/in2": ["Why", "Asia/Tokyo", "Tokyo"]}, t)[0]["index.html"]
-assert "1:59 p.m. in Tokyo" in abroad and "I follow 3 public" in page and page.count("This doesn't show that anyone was at work") == 2
+assert "1:59 p.m. on Saturday in Tokyo" in abroad and "I follow 3 public" in page and page.count("This doesn't show that anyone was at work") == 2
 old_name, new_name = g("n1", "2026-12-25T10:00:00-05:00", c="Old Co"), g("n2", "2026-12-25T11:00:00-05:00", c="New Co")
 ren = [s("2026-12-25T18:00:00Z", [old_name]), s("2026-12-26T05:30:00Z", [new_name])]
 assert {x["company"] for x in b.choose(ren, "2026-12-25")} == {"New Co"}
@@ -47,4 +48,10 @@ for x in (ren, two):
 G2 = "greenhouse:a2"
 twin = [s("2026-12-26T05:30:00Z", [before, [G2, "z", "Acme", "Z", "", "2026-12-20T09:00:00-05:00", "https://x.example/3"]], [G]), ]
 assert [r[2] for r in b.asked(twin, [], [G, G2], "2026-12-25")] == [0]                    # one of its two boards wasn't read
+b.FEW = 20
+lines = {x["id"]: "Line " + x["id"] for x in b.choose(snaps, "2026-12-25")}
+lines[G + "/in2"] = ["Late there", "Asia/Tokyo", "Tokyo"]
+quiet = b.make(snaps, "2026-12-25", lines, t)[0]["index.html"]
+assert "{{" not in quiet and "Only <em>2</em> companies" in quiet and "<circle" not in quiet and "All 4 of them" in quiet and quiet.count("<p>Line ") == 3 and "1:59 p.m. on Saturday in Tokyo" in quiet
+assert quiet.index("Beside the days") < quiet.index("All 4 of them") and quiet.count("Beside the days") == 1 and 'class="firms" hidden' in quiet
 print("all good")

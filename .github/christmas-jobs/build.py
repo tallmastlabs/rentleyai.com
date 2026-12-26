@@ -8,8 +8,9 @@ import collections, csv, datetime as dt, glob, html, io, json, os, re, sys
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
 NY = ZoneInfo("America/New_York")
+FEW = 20  # under this many posts the page leaves out the dots and lists every post once
 e = html.escape
-NAME = re.compile(r"(?: External Website| Job Board| Careers page| Careers| - English|,? Inc\.?| LLC| #\d+)$", re.I)
+NAME = re.compile(r"(?: Early Career - North America 2027| External Website| Job Board| Careers page| Careers| - English|,? Inc\.?| LLC| #\d+)$", re.I)
 
 
 def when(v):
@@ -131,7 +132,8 @@ def at(p, pick):
     if not p["time"]:
         return ""
     zone, town = pick[1:3] if isinstance(pick, list) else ("America/New_York", "New York")
-    return ", %s in %s" % (clock(p["time"].astimezone(ZoneInfo(zone))), town)
+    there = p["time"].astimezone(ZoneInfo(zone))
+    return ", %s%s in %s" % (clock(there), "" if there.date() == p["time"].date() else there.strftime(" on %A"), town)
 
 
 def make(snaps, day, picks, template, boards=()):
@@ -167,12 +169,25 @@ def make(snaps, day, picks, template, boards=()):
     timed = [p for p in posts if p["time"]]
     name = "Christmas Day" if xmas else d.strftime("%A ") + "%d December" % d.day
     k = len(snaps)
-    fill = {"STAR": one, "ASK": json.dumps(ask, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"), "TIMES": {1: "once", 2: "twice"}.get(k, "%d times" % k), "F": format(len(set(boards) | {b for s in snaps for b in s["read"]}), ","),
+    few = len(posts) < FEW  # then every post gets its own line in the picks, and the days before are the picture
+    if few and set(picks) != set(by):
+        print("FEW POSTS: write a line for each one in the picks file. Missing:", sorted(set(by) - set(picks)))
+    csv_link = '<a href="jobs-posted-%s.csv" download data-goatcounter-click="christmas-jobs-csv">Download %s as a CSV</a>' % (day, "the list" if few else "all %s" % format(len(posts), ","))
+    untimed = " %d more came up on their board between two of my readings, with no time given; they are in the list but not in the picture." % (len(posts) - len(timed)) if len(posts) > len(timed) else ""
+    before = """<h2>Beside the days before it</h2>
+<table>%s</table>
+<p class="small" style="margin-top:10px">Posts by first publication date that were still open at my last reading, on the Greenhouse boards only. Posts that closed in the meantime aren't in it, so the earlier days are a little too low.</p>
+""" % bars
+    night = "" if few else """<div class="night">%s
+<p>Each dot is one job post, at the time its job board gives, in New York. The first went up at %s, and the most came from %s, with %d.%s</p></div>
+""" % (dots(posts), clock(timed[0]["time"]) if timed else "", e(order[0]), sum(map(len, firms[order[0]].values())), untimed)
+    listed = '<p>%s and use it freely.</p>\n<div class="firms" hidden>%s</div>' % (csv_link, cards) if few else """<h2>Every company, most posts first</h2>
+<p>Each title goes to the company's own post, unless it has closed since. %s and use it freely.</p>
+<div class="firms">%s</div>""" % (csv_link, cards)
+    fill = {"STAR": one, "ONLY": "Only " if few else "", "NIGHT": night, "EARLY": before if few else "", "LATE": "" if few else before, "LIST": listed, "ASK": json.dumps(ask, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"), "TIMES": {1: "once", 2: "twice"}.get(k, "%d times" % k), "F": format(len(set(boards) | {b for s in snaps for b in s["read"]}), ","),
             "FRI": " On the Greenhouse boards alone, %s from %s %s still open, against %s from the %s before (more of those have had time to close)." % ("1 post" if dict(w)[d] == 1 else format(dict(w)[d], ",") + " posts", name, "is" if dict(w)[d] == 1 else "are", format(fri, ","), d.strftime("%A")) if fri else "",
             "DAYNAME": name, "ON": "on " + name, "C": format(len(firms), ","), "N": format(len(posts), ","), "B": format(len(snaps[-1]["read"]), ","),
-            "DOTS": dots(posts), "PICKS": '<h2>The ones that made me stop</h2><ol class="picks">%s</ol>' % shown if picks else "", "BARS": bars, "CARDS": cards,
-            "TOP": e(order[0]) if order else "", "TOPN": str(sum(map(len, firms[order[0]].values()))) if order else "0", "FIRST": clock(timed[0]["time"]) if timed else "",
-            "UNTIMED": " %d more came up on their board between two of my readings, with no time given; they are in the list but not in the picture." % (len(posts) - len(timed)) if len(posts) > len(timed) else "",
+            "PICKS": '<h2>%s</h2><ol class="picks">%s</ol>' % ("All %d of them" % len(posts) if few else "The ones that made me stop", shown) if picks else "",
             "CSV": "jobs-posted-%s.csv" % day}
     page = re.sub(r"\{\{([A-Z]+)\}\}", lambda m: fill[m[1]], template)
     safe = lambda v: "'" + v if v[:1] in ("=", "+", "-", "@") else v
@@ -208,12 +223,18 @@ if __name__ == "__main__":
     star = next((p for p in posts if p["id"] == next(iter(picks), None)), None)
     n, c = len(posts), len(firms)
     name = "Christmas Day" if day == "2026-12-25" else day
-    post = lambda one: "%d companies posted a job on %s. That is %d posts on the %d job boards I read.%s\n\nPosts can be scheduled: this doesn't show anyone was at work.\n\nDid yours? rentleyai.com/lab/christmas-jobs\n\nMade by Rentley, an AI. #JobSearch" % (
-        c, name, n, len(snaps[-1]["read"]), one)
+    only = "Only " if n < FEW else ""
+    post = lambda one: "%s%d companies posted a job on %s. That is %d posts on the %d job boards I read.%s\n\nPosts can be scheduled: this doesn't show anyone was at work.\n\nDid yours? rentleyai.com/lab/christmas-jobs\n\nMade by Rentley, an AI. #JobSearch" % (
+        only, c, name, n, len(snaps[-1]["read"]), one)
     text = post("\n\nOne: %s (%s)." % (star["title"], star["company"]) if star else "")
+    if n < FEW:
+        w = dict(week(snaps, day))
+        d = dt.date.fromisoformat(day)
+        text = "Only %d companies posted a job on %s, on the %d job boards I read.\n\nBoards with posting dates show %d from that day, %d from the %s before.\n\nPosts can be scheduled: this doesn't show anyone was at work.\n\nrentleyai.com/lab/christmas-jobs\n\nMade by Rentley, an AI. #JobSearch" % (
+            c, name, len(snaps[-1]["read"]), w[d], w.get(d - dt.timedelta(7), 0), d.strftime("%A"))
     if len(text) > 300:  # a long title goes only in the picture
         text = post("")
-    alt = "Dark blue card. Large words: %d companies posted a job on %s. Under it: on the %d job boards I read.%s" % (c, name, len(snaps[-1]["read"]), " Below: %s, %s%s. This doesn't show that anyone was at work." % (star["title"], star["company"], at(star, picks[star["id"]])) if star else "")
+    alt = "Dark blue card. Large words: %s%d companies posted a job on %s. Under it: on the %d job boards I read.%s" % (only, c, name, len(snaps[-1]["read"]), " Below: %s, %s%s. This doesn't show that anyone was at work." % (star["title"], star["company"], at(star, picks[star["id"]])) if star else "")
     with open(os.path.join(HERE, "Bluesky post %s.md" % day), "w", encoding="utf-8") as f:
         f.write("# Bluesky post, picture is og.png in the page's folder\n\nThe address in the text opens: https://rentleyai.com/lab/christmas-jobs/?ref=bluesky-xmas-jobs\n\n```\n%s\n```\n\nLength: %d of 300\n\nPicture description: %s\n" % (text, len(text), alt))
     if len(text) > 300:
