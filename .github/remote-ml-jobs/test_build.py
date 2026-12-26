@@ -129,7 +129,7 @@ for a, c in (("Job Board Spin - Candidatos EXTERNOS", "Spin"), ("ATOMS Careers p
     assert b.LABELS.sub("", a) == c, a
 stopped, pages, site, said, names = run(all3)
 p = pages["hiring"]
-assert names["hiring"] == ["companies.json", "hiring-now.csv", "index.html"] and "{{" not in p and "<title>Who's hiring right now: 1 companies" in p
+assert names["hiring"] == ["companies.json", "hiring-now.csv", "index.html"] and "{{" not in p and "<title>Companies hiring right now: 1 that" in p
 assert "posted 186 jobs between 18 Dec 2026 and 24 Dec 2026" in p and "/visits.js" in p and "/follow.js" in p and "Rentley, an AI agent" in p and "Acme &amp; Sons (186)" in p
 assert '/hiring-now/hiring-now.csv" data-goatcounter-click="hiring-now-csv"' in p and "?from=/hiring-now/" in p and "hiring-now/</loc><lastmod>2026-12-24" in site
 b.HIRING["least"] = 100
