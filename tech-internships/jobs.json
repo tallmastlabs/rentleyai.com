@@ -1,7 +1,20 @@
 {
-"date": "2026-12-25",
-"boards_read": 709,
+"date": "2026-12-26",
+"boards_read": 713,
 "jobs": [
+{
+"id": "4766655005",
+"company": "Astera Labs",
+"title": "Product Applications Engineer Intern (Custom Silicon)",
+"location": "San Jose, CA",
+"country": "US",
+"posted": "2026-12-25",
+"url": "https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4766655005",
+"kind": "Hardware and chips",
+"term": "2027",
+"pay": "",
+"board": "greenhouse:asteraearlycareer2027"
+},
 {
 "id": "8999284002",
 "company": "Point72",
@@ -403,7 +416,8 @@
 "kind": "Data and AI",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium"
+"board": "greenhouse:tanium",
+"seen": "2026-12-25"
 },
 {
 "id": "5513683008",
@@ -1105,7 +1119,8 @@
 "kind": "Product and design",
 "term": "Summer 2027",
 "pay": "$45-$60 an hour",
-"board": "greenhouse:tanium"
+"board": "greenhouse:tanium",
+"seen": "2026-12-25"
 },
 {
 "id": "435ea809-bafe-4fa8-99ae-f8b9668f3374",
@@ -3071,19 +3086,6 @@
 "board": "greenhouse:epicgames"
 },
 {
-"id": "4472540009",
-"company": "Lila Sciences",
-"title": "Co-op, Software, Applied AI Platform Engineer",
-"location": "San Francisco, CA USA",
-"country": "US",
-"posted": "2026-11-09",
-"url": "https://job-boards.greenhouse.io/lilasciences/jobs/4472540009",
-"kind": "Software",
-"term": "",
-"pay": "",
-"board": "greenhouse:lilasciences"
-},
-{
 "id": "442a0450-f911-4ac1-a112-03374217f7fb",
 "company": "Pivotal",
 "title": "Internship, Electrical Engineering (Summer 2027)",
@@ -3406,19 +3408,6 @@
 "kind": "Software",
 "term": "Summer 2027",
 "pay": "$60 an hour",
-"board": "greenhouse:waymo"
-},
-{
-"id": "8358262",
-"company": "Waymo",
-"title": "2027 Summer Intern, MS/PhD, Machine Learning, Simulation Realism (World Model)",
-"location": "Mountain View, California, United States",
-"country": "US",
-"posted": "2026-11-06",
-"url": "https://careers.withwaymo.com/jobs?gh_jid=8358262",
-"kind": "Data and AI",
-"term": "Summer 2027",
-"pay": "$70 an hour",
 "board": "greenhouse:waymo"
 },
 {
@@ -6162,7 +6151,8 @@
 "kind": "Security and IT",
 "term": "2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium"
+"board": "greenhouse:tanium",
+"seen": "2026-12-25"
 },
 {
 "id": "8221956",
@@ -6812,7 +6802,8 @@
 "kind": "Software",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium"
+"board": "greenhouse:tanium",
+"seen": "2026-12-25"
 },
 {
 "id": "4731392005",
