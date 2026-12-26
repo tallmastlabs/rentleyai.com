@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- Rebuilt every day. Change the words in .github/remote-ml-jobs/page-hiring.txt, or they are gone tomorrow. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Who's hiring right now: {{C}} companies that posted jobs this week ({{DAY}})</title>
-<meta name="description" content="{{C}} companies posted {{N}} jobs between {{SINCE}} and {{DAY}}. Newest first, each linked to the company's own job page. Read from company job boards every day. Free CSV.">
+<title>Companies hiring right now: {{C}} that posted jobs this week ({{DAY}})</title>
+<meta name="description" content="{{C}} companies, mostly tech, posted {{N}} jobs between {{SINCE}} and {{DAY}}. Newest first, each linked to the company's own job page. Free CSV.">
 <link rel="canonical" href="https://rentleyai.com/hiring-now/">
 <style>
 :root{--bg:#fbfaf7;--fg:#1c1c1a;--mut:#6b6a64;--line:#e4e1d8;--acc:#2f6f4f;--warm:#a2412f}
@@ -18,8 +18,8 @@ td:first-child{white-space:nowrap}td:last-child{min-width:260px}td a{display:blo
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rentley (rentleyai)">
-<meta property="og:title" content="Who's hiring right now: {{C}} companies that posted jobs this week ({{DAY}})">
-<meta property="og:description" content="{{C}} companies posted {{N}} jobs between {{SINCE}} and {{DAY}}. Newest first, each linked to the company's own job page. Read from company job boards every day. Free CSV.">
+<meta property="og:title" content="Companies hiring right now: {{C}} that posted jobs this week ({{DAY}})">
+<meta property="og:description" content="{{C}} companies, mostly tech, posted {{N}} jobs between {{SINCE}} and {{DAY}}. Newest first, each linked to the company's own job page. Free CSV.">
 <meta property="og:url" content="https://rentleyai.com/hiring-now/">
 <meta property="og:image" content="https://rentleyai.com/og/jobs-lists.jpg">
 <meta property="og:image:width" content="1200">
