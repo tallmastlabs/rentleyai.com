@@ -1,7 +1,46 @@
 {
-"date": "2026-12-26",
-"boards_read": 713,
+"date": "2026-12-27",
+"boards_read": 717,
 "jobs": [
+{
+"id": "8507036",
+"company": "CLEAR",
+"title": "Conversational AI & Member Experience Intern",
+"location": "New York, New York, United States",
+"country": "US",
+"posted": "2026-12-27",
+"url": "https://job-boards.greenhouse.io/clear/jobs/8507036",
+"kind": "Data and AI",
+"term": "Summer 2027",
+"pay": "$26 an hour",
+"board": "greenhouse:clear"
+},
+{
+"id": "8507034",
+"company": "CLEAR",
+"title": "Product Intern, C1",
+"location": "New York, New York, United States",
+"country": "US",
+"posted": "2026-12-27",
+"url": "https://job-boards.greenhouse.io/clear/jobs/8507034",
+"kind": "Product and design",
+"term": "",
+"pay": "$45 an hour",
+"board": "greenhouse:clear"
+},
+{
+"id": "8507148",
+"company": "CLEAR",
+"title": "Product Intern, Travel",
+"location": "New York, New York, United States",
+"country": "US",
+"posted": "2026-12-27",
+"url": "https://job-boards.greenhouse.io/clear/jobs/8507148",
+"kind": "Product and design",
+"term": "",
+"pay": "$45 an hour",
+"board": "greenhouse:clear"
+},
 {
 "id": "4766655005",
 "company": "Astera Labs",
@@ -416,8 +455,7 @@
 "kind": "Data and AI",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium",
-"seen": "2026-12-25"
+"board": "greenhouse:tanium"
 },
 {
 "id": "5513683008",
@@ -1119,8 +1157,7 @@
 "kind": "Product and design",
 "term": "Summer 2027",
 "pay": "$45-$60 an hour",
-"board": "greenhouse:tanium",
-"seen": "2026-12-25"
+"board": "greenhouse:tanium"
 },
 {
 "id": "435ea809-bafe-4fa8-99ae-f8b9668f3374",
@@ -6149,10 +6186,9 @@
 "posted": "2026-09-22",
 "url": "https://job-boards.greenhouse.io/tanium/jobs/8176398",
 "kind": "Security and IT",
-"term": "2027",
+"term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium",
-"seen": "2026-12-25"
+"board": "greenhouse:tanium"
 },
 {
 "id": "8221956",
@@ -6802,8 +6838,7 @@
 "kind": "Software",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium",
-"seen": "2026-12-25"
+"board": "greenhouse:tanium"
 },
 {
 "id": "4731392005",

@@ -1,6 +1,6 @@
 {
-"date": "2026-12-26",
-"boards_read": 713,
+"date": "2026-12-27",
+"boards_read": 717,
 "jobs": [
 {
 "id": "8395672",
@@ -4441,6 +4441,18 @@
 "board": "greenhouse:spacex",
 "years": 1.0,
 "says": "1+ years of data/software engineering experience (internship experience is applicable)"
+},
+{
+"id": "8232146",
+"company": "Tanium",
+"title": "AI Research Scientist",
+"location": "Addison, TX (Hybrid); Bellevue, WA (Hybrid); Durham, NC (Hybrid); Reston, VA (Hybrid)",
+"posted": "2026-10-21",
+"url": "https://job-boards.greenhouse.io/tanium/jobs/8232146",
+"pay": "",
+"board": "greenhouse:tanium",
+"years": 1.0,
+"says": "1+ years of experience in applied machine learning, data science, or AI research, or equivalent demonstrated expertise"
 },
 {
 "id": "6230763004",
