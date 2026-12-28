@@ -1,14 +1,176 @@
 {
-"date": "2026-12-27",
-"since": "2026-12-21",
-"boards_read": 717,
+"date": "2026-12-28",
+"since": "2026-12-22",
+"boards_read": 709,
 "companies": [
 {
-"company": "Everpure",
+"company": "Carvana",
+"posted": "2026-12-28",
+"new": 103,
+"open": 1495,
+"jobs": [
+{
+"title": "Customer Service Delivery Driver - Bronx, NY",
+"location": "Bronx, NY",
+"posted": "2026-12-28",
+"url": "https://www.carvana.com/careers/apply?gh_jid=8511880"
+},
+{
+"title": "Automotive Technician - 1st Shift - Bonus: $6,000 A Level",
+"location": "University Park, IL",
 "posted": "2026-12-27",
-"new": 21,
+"url": "https://www.carvana.com/careers/apply?gh_jid=8516965"
+},
+{
+"title": "Automotive Mechanic Technician 2nd Shift Bonus: $6000 A level",
+"location": "University Park, IL",
+"posted": "2026-12-27",
+"url": "https://www.carvana.com/careers/apply?gh_jid=8516962"
+}
+]
+},
+{
+"company": "Databricks",
+"posted": "2026-12-28",
+"new": 18,
+"open": 716,
+"jobs": [
+{
+"title": "Enterprise Hunter Account Executive - Malaysia",
+"location": "Singapore",
+"posted": "2026-12-28",
+"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8910828002"
+},
+{
+"title": "Solutions Architect (Pre-sales) – Manufacturing & Automotive",
+"location": "Tokyo, Japan",
+"posted": "2026-12-24",
+"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8974241002"
+},
+{
+"title": "Specialist Solutions Architect (Data Warehousing)",
+"location": "Tokyo, Japan",
+"posted": "2026-12-24",
+"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8999628002"
+}
+]
+},
+{
+"company": "MongoDB",
+"posted": "2026-12-28",
+"new": 17,
+"open": 439,
+"jobs": [
+{
+"title": "Manager, Workplace",
+"location": "Gurugram",
+"posted": "2026-12-28",
+"url": "https://www.mongodb.com/careers/job/?gh_jid=8500341"
+},
+{
+"title": "Field Marketing Manager",
+"location": "Gurugram",
+"posted": "2026-12-24",
+"url": "https://www.mongodb.com/careers/job/?gh_jid=8507403"
+},
+{
+"title": "Associate Technical Services Engineer",
+"location": "Vancouver",
+"posted": "2026-12-23",
+"url": "https://www.mongodb.com/careers/job/?gh_jid=8474124"
+}
+]
+},
+{
+"company": "Fin",
+"posted": "2026-12-28",
+"new": 15,
+"open": 170,
+"jobs": [
+{
+"title": "Account Executive, Enterprise",
+"location": "Chicago, Illinois",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/intercom/jobs/8517194"
+},
+{
+"title": "Senior Forward Deployed Data Scientist",
+"location": "Sydney, Australia",
+"posted": "2026-12-27",
+"url": "https://job-boards.greenhouse.io/intercom/jobs/8508889"
+},
+{
+"title": "Staff Product Designer, Web Foundations",
+"location": "Berlin, Germany; Dublin, Ireland; London, England",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/intercom/jobs/8509526"
+}
+]
+},
+{
+"company": "Cloudflare",
+"posted": "2026-12-28",
+"new": 13,
+"open": 540,
+"jobs": [
+{
+"title": "Senior People Team Business Partner",
+"location": "Hybrid",
+"posted": "2026-12-28",
+"url": "https://boards.greenhouse.io/cloudflare/jobs/8511152?gh_jid=8511152"
+},
+{
+"title": "Senior Public Policy Manager, North Asia",
+"location": "Hybrid",
+"posted": "2026-12-24",
+"url": "https://boards.greenhouse.io/cloudflare/jobs/8510984?gh_jid=8510984"
+},
+{
+"title": "Senior Recruiting Coordinator",
+"location": "Hybrid",
+"posted": "2026-12-24",
+"url": "https://boards.greenhouse.io/cloudflare/jobs/8510561?gh_jid=8510561"
+}
+]
+},
+{
+"company": "NICE",
+"posted": "2026-12-28",
+"new": 13,
+"open": 157,
+"jobs": [
+{
+"title": "Solutions Architect",
+"location": "Philippines - Manila",
+"posted": "2026-12-28",
+"url": "https://boards.eu.greenhouse.io/nice/jobs/5089450101?gh_jid=5089450101"
+},
+{
+"title": "Workforce Real-Time Analyst",
+"location": "Philippines - Manila",
+"posted": "2026-12-28",
+"url": "https://boards.eu.greenhouse.io/nice/jobs/5084362101?gh_jid=5084362101"
+},
+{
+"title": "Specialist Professional Services Engineer",
+"location": "India - Pune",
+"posted": "2026-12-24",
+"url": "https://boards.eu.greenhouse.io/nice/jobs/5088401101?gh_jid=5088401101"
+}
+]
+},
+{
+"company": "Everpure",
+"posted": "2026-12-28",
+"new": 12,
 "open": 455,
 "jobs": [
+{
+"title": "Distribution Account Manager - Thailand & Vietnam",
+"location": "Bangkok, Thailand",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/purestorage/jobs/8419346"
+},
 {
 "title": "Member of Technical Staff, Kernel",
 "location": "Bangalore, India",
@@ -20,19 +182,315 @@
 "location": "Tokyo, Japan",
 "posted": "2026-12-26",
 "url": "https://job-boards.greenhouse.io/purestorage/jobs/8492781"
+}
+]
 },
 {
-"title": "Systems Engineer, Public Sector, Japan",
-"location": "Tokyo, Japan",
-"posted": "2026-12-25",
-"url": "https://job-boards.greenhouse.io/purestorage/jobs/8416308"
+"company": "JFrog",
+"posted": "2026-12-28",
+"new": 9,
+"open": 90,
+"jobs": [
+{
+"title": "Backend Engineer (Java)",
+"location": "Bangalore",
+"posted": "2026-12-28",
+"url": "https://join.jfrog.com/job/?job=8512733&gh_jid=8512733"
+},
+{
+"title": "Full Stack Engineer",
+"location": "Bangalore",
+"posted": "2026-12-28",
+"url": "https://join.jfrog.com/job/?job=8512732&gh_jid=8512732"
+},
+{
+"title": "Software Engineer (Java/Go)",
+"location": "Bangalore",
+"posted": "2026-12-28",
+"url": "https://join.jfrog.com/job/?job=8512731&gh_jid=8512731"
+}
+]
+},
+{
+"company": "Wolt",
+"posted": "2026-12-28",
+"new": 9,
+"open": 186,
+"jobs": [
+{
+"title": "Enterprise Ad Sales Manager – Wolt Ads",
+"location": "Vilnius, Lithuania",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/wolt/jobs/8511436"
+},
+{
+"title": "Senior Software Engineer, Backend Frameworks",
+"location": "Berlin, Germany; London, United Kingdom",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/wolt/jobs/8511292"
+},
+{
+"title": "Identity and Account Integrity Team Lead",
+"location": "Tbilisi, Georgia",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/wolt/jobs/8510036"
+}
+]
+},
+{
+"company": "Lyra Health",
+"posted": "2026-12-28",
+"new": 8,
+"open": 424,
+"jobs": [
+{
+"title": "Affiliate Psychologist (In person counsellor) - Faridabad",
+"location": "Faridabad",
+"posted": "2026-12-28",
+"url": "https://jobs.lever.co/lyrahealth/14b7f0ef-ab1c-4564-883f-c88558d3f336"
+},
+{
+"title": "Affiliate Psychologist (In person counsellor) - Jasola",
+"location": "Jasola",
+"posted": "2026-12-28",
+"url": "https://jobs.lever.co/lyrahealth/521d262a-1d02-4250-914f-d9551f14b163"
+},
+{
+"title": "Affiliate Psychologist (In person counsellor) - Maragondahalli",
+"location": "Maragondahalli",
+"posted": "2026-12-28",
+"url": "https://jobs.lever.co/lyrahealth/bd9a8a15-3aa3-4e86-a859-aae448ced1a9"
+}
+]
+},
+{
+"company": "Anaplan",
+"posted": "2026-12-28",
+"new": 7,
+"open": 122,
+"jobs": [
+{
+"title": "Customer Success Business Partner",
+"location": "Tokyo",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/anaplan/jobs/8992074002"
+},
+{
+"title": "Senior Solution Consultant II - CPG",
+"location": "Texas-Remote, United States",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/anaplan/jobs/8999102002"
+},
+{
+"title": "Transformation & Process Program Manager",
+"location": "Minneapolis, United States",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/anaplan/jobs/8997307002"
+}
+]
+},
+{
+"company": "Stone",
+"posted": "2026-12-28",
+"new": 5,
+"open": 210,
+"jobs": [
+{
+"title": "Coordenador(a) de PLD-FTP I | Remoto",
+"location": "Remoto",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/stone/jobs/8240274003"
+},
+{
+"title": "Agente Stone - Consultor(a) Comercial Externo | Ji-Paraná/RO",
+"location": "Ji-Parana, Rondonia, Brasil",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/stone/jobs/8240581003"
+},
+{
+"title": "Agente Stone - Executivo(a) Comercial Externo (6 horas)| Rolândia/PR",
+"location": "Rolandia, Parana, Brasil",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/stone/jobs/8241529003"
+}
+]
+},
+{
+"company": "Meesho",
+"posted": "2026-12-28",
+"new": 4,
+"open": 63,
+"jobs": [
+{
+"title": "Manager - HR : CoE",
+"location": "Bangalore, Karnataka",
+"posted": "2026-12-28",
+"url": "https://jobs.lever.co/meesho/cbc9971c-64e0-4a4c-89e1-1734b2565c91"
+},
+{
+"title": "Senior Manager - Business Advisory",
+"location": "Bangalore, Karnataka",
+"posted": "2026-12-28",
+"url": "https://jobs.lever.co/meesho/d1aa34f0-3db4-4ba0-bf2b-896bc77f2b1d"
+},
+{
+"title": "Senior Manager- Direct Taxation",
+"location": "Bangalore, Karnataka",
+"posted": "2026-12-28",
+"url": "https://jobs.lever.co/meesho/3601cbe1-9945-4b56-bd38-be35dbe68ee2"
+}
+]
+},
+{
+"company": "New Relic",
+"posted": "2026-12-28",
+"new": 3,
+"open": 34,
+"jobs": [
+{
+"title": "Senior Software Engineer - Networking",
+"location": "Bangalore, India",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/newrelic/jobs/5414835008"
+},
+{
+"title": "Account Executive - Enterprise Sales (Greenfield)",
+"location": "Denver, Colorado, USA; Las Vegas, Nevada, USA; Phoenix, Arizona, USA; Salt Lake City, Utah, USA",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/newrelic/jobs/5519497008"
+},
+{
+"title": "Senior Privacy Counsel",
+"location": "Dublin, Ireland",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/newrelic/jobs/5515245008"
+}
+]
+},
+{
+"company": "Cloudinary",
+"posted": "2026-12-28",
+"new": 2,
+"open": 16,
+"jobs": [
+{
+"title": "Senior Data Analyst, GTM",
+"location": "Israel",
+"posted": "2026-12-28",
+"url": "https://jobs.lever.co/cloudinary/c01b9a55-c7a6-45b0-828d-71e25b860d04"
+},
+{
+"title": "Staff Backend Engineer – Platform",
+"location": "Israel",
+"posted": "2026-12-27",
+"url": "https://jobs.lever.co/cloudinary/b5ab94b1-655c-4fe1-a1d7-1a1a15b504d9"
+}
+]
+},
+{
+"company": "Parallel Wireless",
+"posted": "2026-12-28",
+"new": 2,
+"open": 56,
+"jobs": [
+{
+"title": "Radio System Engineer",
+"location": "Kfar Saba",
+"posted": "2026-12-28",
+"url": "https://jobs.lever.co/parallelwireless/d5501fb2-78a5-412e-bb2d-b81e797864bc"
+},
+{
+"title": "Principal Engineer, RF Services",
+"location": "Nashua, NH",
+"posted": "2026-12-22",
+"url": "https://jobs.lever.co/parallelwireless/72aec0c4-e98e-48d1-b121-c24a468b14ce"
+}
+]
+},
+{
+"company": "Reformation",
+"posted": "2026-12-28",
+"new": 2,
+"open": 131,
+"jobs": [
+{
+"title": "Sales Supervisor, Full-Time - Tysons Corner",
+"location": "Virginia",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/reformation/jobs/8516976"
+},
+{
+"title": "Operations Associate, Temporary Part-Time - Hamptons",
+"location": "Hamptons, New York",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/reformation/jobs/8509530"
+}
+]
+},
+{
+"company": "Smartsheet",
+"posted": "2026-12-28",
+"new": 2,
+"open": 77,
+"jobs": [
+{
+"title": "Customer Success Manager (Japanese Language Fluency)",
+"location": "Bangalore, INDIA",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/smartsheet/jobs/8517213"
+},
+{
+"title": "Senior Product Manager I – Finance & Procurement Systems (Remote Eligible)",
+"location": "-REMOTE, USA-",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/smartsheet/jobs/8512098"
+}
+]
+},
+{
+"company": "Druva",
+"posted": "2026-12-28",
+"new": 1,
+"open": 16,
+"jobs": [
+{
+"title": "Director, Information Security",
+"location": "Pune, Maharashtra, India",
+"posted": "2026-12-28",
+"url": "https://www.druva.com/why-druva/explore/careers/jobs/8958152002/?gh_jid=8958152002"
+}
+]
+},
+{
+"company": "HelloFresh",
+"posted": "2026-12-27",
+"new": 20,
+"open": 330,
+"jobs": [
+{
+"title": "Lifecycle Marketing Manager, Reactivations (all genders)",
+"location": "Berlin, Berlin, Germany",
+"posted": "2026-12-27",
+"url": "https://careers.hellofresh.com/global/en/job/8511820?gh_jid=8511820"
+},
+{
+"title": "Quality Control Associate (15 months contract)",
+"location": "Abbotsford, British Columbia, Canada",
+"posted": "2026-12-23",
+"url": "https://careers.hellofresh.com/global/en/job/8499409?gh_jid=8499409"
+},
+{
+"title": "[CA DC FACTOR-AB] Production Supervisor",
+"location": "Calgary, Alberta, Canada",
+"posted": "2026-12-23",
+"url": "https://careers.hellofresh.com/global/en/job/8511835?gh_jid=8511835"
 }
 ]
 },
 {
 "company": "CLEAR",
 "posted": "2026-12-27",
-"new": 13,
+"new": 12,
 "open": 74,
 "jobs": [
 {
@@ -56,10 +514,36 @@
 ]
 },
 {
+"company": "Celonis",
+"posted": "2026-12-27",
+"new": 11,
+"open": 254,
+"jobs": [
+{
+"title": "Senior Value Engineer - Public Sector",
+"location": "Remote, Germany, Berlin",
+"posted": "2026-12-27",
+"url": "https://job-boards.greenhouse.io/celonis/jobs/8243589003?gh_jid=8243589003"
+},
+{
+"title": "Senior PreSales and Solution Consultant - Polizei / Bundeswehr",
+"location": "Remote, Germany, Berlin",
+"posted": "2026-12-27",
+"url": "https://job-boards.greenhouse.io/celonis/jobs/8243587003?gh_jid=8243587003"
+},
+{
+"title": "Senior Management & Technology Consultant (AI-focus) - Polizei / Bundeswehr",
+"location": "Remote, Germany, Berlin",
+"posted": "2026-12-27",
+"url": "https://job-boards.greenhouse.io/celonis/jobs/8243584003?gh_jid=8243584003"
+}
+]
+},
+{
 "company": "Scale AI",
 "posted": "2026-12-27",
-"new": 6,
-"open": 150,
+"new": 7,
+"open": 151,
 "jobs": [
 {
 "title": "Strategic Projects Lead, Superintelligence",
@@ -78,58 +562,6 @@
 "location": "San Francisco, CA; New York, NY",
 "posted": "2026-12-27",
 "url": "https://job-boards.greenhouse.io/scaleai/jobs/4767070005"
-}
-]
-},
-{
-"company": "JFrog",
-"posted": "2026-12-27",
-"new": 5,
-"open": 86,
-"jobs": [
-{
-"title": "Senior Manager Solutions Engineering - Enterprise",
-"location": "london",
-"posted": "2026-12-27",
-"url": "https://join.jfrog.com/job/?job=8512877&gh_jid=8512877"
-},
-{
-"title": "PlatformOps Engineer",
-"location": "Bangalore",
-"posted": "2026-12-23",
-"url": "https://join.jfrog.com/job/?job=8509030&gh_jid=8509030"
-},
-{
-"title": "Strategic Account Executive, New Logo",
-"location": "germany",
-"posted": "2026-12-22",
-"url": "https://join.jfrog.com/job/?job=8505972&gh_jid=8505972"
-}
-]
-},
-{
-"company": "Axonius",
-"posted": "2026-12-27",
-"new": 4,
-"open": 19,
-"jobs": [
-{
-"title": "Strategic Account Executive (m/f/d)",
-"location": "Germany",
-"posted": "2026-12-27",
-"url": "https://www.axonius.com/company/careers/open-jobs?gh_jid=8227791003"
-},
-{
-"title": "Senior Security Operations Engineer",
-"location": "Tel Aviv, Israel",
-"posted": "2026-12-24",
-"url": "https://www.axonius.com/company/careers/open-jobs?gh_jid=8242541003"
-},
-{
-"title": "Senior NPI Project Manager (Product)",
-"location": "Tel Aviv, Israel",
-"posted": "2026-12-21",
-"url": "https://www.axonius.com/company/careers/open-jobs?gh_jid=8239837003"
 }
 ]
 },
@@ -160,6 +592,26 @@
 ]
 },
 {
+"company": "Axonius",
+"posted": "2026-12-27",
+"new": 2,
+"open": 19,
+"jobs": [
+{
+"title": "Strategic Account Executive (m/f/d)",
+"location": "Germany",
+"posted": "2026-12-27",
+"url": "https://www.axonius.com/company/careers/open-jobs?gh_jid=8227791003"
+},
+{
+"title": "Senior Security Operations Engineer",
+"location": "Tel Aviv, Israel",
+"posted": "2026-12-24",
+"url": "https://www.axonius.com/company/careers/open-jobs?gh_jid=8242541003"
+}
+]
+},
+{
 "company": "Nium",
 "posted": "2026-12-27",
 "new": 2,
@@ -182,8 +634,8 @@
 {
 "company": "Anthropic",
 "posted": "2026-12-26",
-"new": 34,
-"open": 736,
+"new": 23,
+"open": 735,
 "jobs": [
 {
 "title": "Compute & Infrastructure Counsel, Hardware",
@@ -208,7 +660,7 @@
 {
 "company": "Varda Space Industries",
 "posted": "2026-12-26",
-"new": 15,
+"new": 14,
 "open": 110,
 "jobs": [
 {
@@ -234,8 +686,8 @@
 {
 "company": "Flexport",
 "posted": "2026-12-26",
-"new": 12,
-"open": 229,
+"new": 8,
+"open": 230,
 "jobs": [
 {
 "title": "Senior Manager, Trucking Procurement",
@@ -260,7 +712,7 @@
 {
 "company": "Scopely",
 "posted": "2026-12-26",
-"new": 8,
+"new": 6,
 "open": 159,
 "jobs": [
 {
@@ -306,8 +758,8 @@
 {
 "company": "SpaceX",
 "posted": "2026-12-25",
-"new": 113,
-"open": 3635,
+"new": 77,
+"open": 3616,
 "jobs": [
 {
 "title": "Principal DFT Engineer (Silicon Engineering)",
@@ -332,7 +784,7 @@
 {
 "company": "Apptronik",
 "posted": "2026-12-25",
-"new": 7,
+"new": 6,
 "open": 84,
 "jobs": [
 {
@@ -370,35 +822,9 @@
 ]
 },
 {
-"company": "Carvana",
-"posted": "2026-12-24",
-"new": 156,
-"open": 1495,
-"jobs": [
-{
-"title": "Brake and Tire Technician-2nd Shift",
-"location": "Rocklin, CA",
-"posted": "2026-12-24",
-"url": "https://www.carvana.com/careers/apply?gh_jid=8512993"
-},
-{
-"title": "Experienced Auto Body Technician - $4,000 Bonus",
-"location": "Tracy, CA",
-"posted": "2026-12-24",
-"url": "https://www.carvana.com/careers/apply?gh_jid=8512962"
-},
-{
-"title": "Mid-Level Auto Painter - 2nd Shift -$4,000 Bonus",
-"location": "Rocklin, CA",
-"posted": "2026-12-24",
-"url": "https://www.carvana.com/careers/apply?gh_jid=8512957"
-}
-]
-},
-{
 "company": "Voyager Technologies",
 "posted": "2026-12-24",
-"new": 36,
+"new": 27,
 "open": 229,
 "jobs": [
 {
@@ -424,8 +850,8 @@
 {
 "company": "GitLab",
 "posted": "2026-12-24",
-"new": 33,
-"open": 246,
+"new": 24,
+"open": 245,
 "jobs": [
 {
 "title": "Solutions Architect (SMB)",
@@ -448,61 +874,9 @@
 ]
 },
 {
-"company": "SharkNinja",
-"posted": "2026-12-24",
-"new": 26,
-"open": 202,
-"jobs": [
-{
-"title": "NPD Quality Engineer - Medical Device",
-"location": "Needham, MA, United States",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4738671006"
-},
-{
-"title": "Lab Technician, PI Lab (Medical Devices)",
-"location": "Needham, MA, United States",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4738643006"
-},
-{
-"title": "Post-MP Engineer, PI Lab (Medical Devices)",
-"location": "Needham, MA, United States",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4738641006"
-}
-]
-},
-{
-"company": "DoorDash USA",
-"posted": "2026-12-24",
-"new": 25,
-"open": 395,
-"jobs": [
-{
-"title": "Campaign Manager, B2B, Brand & Creative Operations",
-"location": "New York, NY; San Francisco, CA; Seattle, WA; Los Angeles, CA; Sunnyvale, CA; Chicago, IL; Austin, TX; Denver, CO; Atlanta, GA; Miami, FL; Boston, MA; Washington, DC",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8473949"
-},
-{
-"title": "Manager, Strategic Sourcing - Marketing, Creative & Production",
-"location": "United States - Remote",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8512872"
-},
-{
-"title": "Associate Manager - Dashmart, Operational Analytics",
-"location": "Chicago, IL; Los Angeles, CA; New York City, NY; Phoenix, AZ; San Francisco, CA; Seattle, WA; Washington D.C.",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8509031"
-}
-]
-},
-{
 "company": "Axon",
 "posted": "2026-12-24",
-"new": 23,
+"new": 22,
 "open": 447,
 "jobs": [
 {
@@ -526,36 +900,62 @@
 ]
 },
 {
-"company": "MongoDB",
+"company": "DoorDash USA",
 "posted": "2026-12-24",
-"new": 23,
-"open": 440,
+"new": 21,
+"open": 395,
 "jobs": [
 {
-"title": "Field Marketing Manager",
-"location": "Gurugram",
+"title": "Campaign Manager, B2B, Brand & Creative Operations",
+"location": "New York, NY; San Francisco, CA; Seattle, WA; Los Angeles, CA; Sunnyvale, CA; Chicago, IL; Austin, TX; Denver, CO; Atlanta, GA; Miami, FL; Boston, MA; Washington, DC",
 "posted": "2026-12-24",
-"url": "https://www.mongodb.com/careers/job/?gh_jid=8507403"
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8473949"
 },
 {
-"title": "Associate Technical Services Engineer",
-"location": "Vancouver",
-"posted": "2026-12-23",
-"url": "https://www.mongodb.com/careers/job/?gh_jid=8474124"
+"title": "Manager, Strategic Sourcing - Marketing, Creative & Production",
+"location": "United States - Remote",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8512872"
 },
 {
-"title": "Senior Deal Strategy Manager",
-"location": "Dublin",
-"posted": "2026-12-23",
-"url": "https://www.mongodb.com/careers/job/?gh_jid=8507425"
+"title": "Associate Manager - Dashmart, Operational Analytics",
+"location": "Chicago, IL; Los Angeles, CA; New York City, NY; Phoenix, AZ; San Francisco, CA; Seattle, WA; Washington D.C.",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/doordashusa/jobs/8509031"
+}
+]
+},
+{
+"company": "SharkNinja",
+"posted": "2026-12-24",
+"new": 21,
+"open": 202,
+"jobs": [
+{
+"title": "NPD Quality Engineer - Medical Device",
+"location": "Needham, MA, United States",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4738671006"
+},
+{
+"title": "Lab Technician, PI Lab (Medical Devices)",
+"location": "Needham, MA, United States",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4738643006"
+},
+{
+"title": "Post-MP Engineer, PI Lab (Medical Devices)",
+"location": "Needham, MA, United States",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4738641006"
 }
 ]
 },
 {
 "company": "ATOMS",
 "posted": "2026-12-24",
-"new": 22,
-"open": 305,
+"new": 20,
+"open": 304,
 "jobs": [
 {
 "title": "Physical Security Manager",
@@ -578,35 +978,9 @@
 ]
 },
 {
-"company": "Brex",
-"posted": "2026-12-24",
-"new": 21,
-"open": 283,
-"jobs": [
-{
-"title": "Senior Product Marketing Manager",
-"location": "San Francisco, California, United States",
-"posted": "2026-12-24",
-"url": "https://www.brex.com/careers/8999765002?gh_jid=8999765002"
-},
-{
-"title": "Senior Manager, Enterprise Customer Success",
-"location": "Vancouver, British Columbia, Canada",
-"posted": "2026-12-24",
-"url": "https://www.brex.com/careers/8999727002?gh_jid=8999727002"
-},
-{
-"title": "Sales Enablement Manager",
-"location": "New York, New York, United States",
-"posted": "2026-12-23",
-"url": "https://www.brex.com/careers/8999285002?gh_jid=8999285002"
-}
-]
-},
-{
 "company": "Pinterest",
 "posted": "2026-12-24",
-"new": 21,
+"new": 19,
 "open": 135,
 "jobs": [
 {
@@ -632,8 +1006,8 @@
 {
 "company": "Aledade",
 "posted": "2026-12-24",
-"new": 19,
-"open": 87,
+"new": 16,
+"open": 85,
 "jobs": [
 {
 "title": "Technical Product Manager, EHR Rules Engine",
@@ -656,140 +1030,36 @@
 ]
 },
 {
-"company": "Cloudflare",
+"company": "Brex",
 "posted": "2026-12-24",
-"new": 19,
-"open": 541,
+"new": 13,
+"open": 283,
 "jobs": [
 {
-"title": "Senior Public Policy Manager, North Asia",
-"location": "Hybrid",
+"title": "Senior Product Marketing Manager",
+"location": "San Francisco, California, United States",
 "posted": "2026-12-24",
-"url": "https://boards.greenhouse.io/cloudflare/jobs/8510984?gh_jid=8510984"
+"url": "https://www.brex.com/careers/8999765002?gh_jid=8999765002"
 },
 {
-"title": "Senior Recruiting Coordinator",
-"location": "Hybrid",
+"title": "Senior Manager, Enterprise Customer Success",
+"location": "Vancouver, British Columbia, Canada",
 "posted": "2026-12-24",
-"url": "https://boards.greenhouse.io/cloudflare/jobs/8510561?gh_jid=8510561"
+"url": "https://www.brex.com/careers/8999727002?gh_jid=8999727002"
 },
 {
-"title": "Senior Customer Engineer, Enterprise - South Carolina",
-"location": "Hybrid",
+"title": "Sales Enablement Manager",
+"location": "New York, New York, United States",
 "posted": "2026-12-23",
-"url": "https://boards.greenhouse.io/cloudflare/jobs/8508389?gh_jid=8508389"
-}
-]
-},
-{
-"company": "Databricks",
-"posted": "2026-12-24",
-"new": 19,
-"open": 717,
-"jobs": [
-{
-"title": "Solutions Architect (Pre-sales) – Manufacturing & Automotive",
-"location": "Tokyo, Japan",
-"posted": "2026-12-24",
-"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8974241002"
-},
-{
-"title": "Specialist Solutions Architect (Data Warehousing)",
-"location": "Tokyo, Japan",
-"posted": "2026-12-24",
-"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8999628002"
-},
-{
-"title": "Workday Integration Developer",
-"location": "Bengaluru, India",
-"posted": "2026-12-24",
-"url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8998855002"
-}
-]
-},
-{
-"company": "Elastic",
-"posted": "2026-12-24",
-"new": 19,
-"open": 316,
-"jobs": [
-{
-"title": "Portfolio Analyst",
-"location": "Barcelona, Spain",
-"posted": "2026-12-24",
-"url": "https://jobs.elastic.co/jobs?gh_jid=8502498&gh_jid=8502498"
-},
-{
-"title": "Public Sector Account Executive",
-"location": "Italy",
-"posted": "2026-12-24",
-"url": "https://jobs.elastic.co/jobs?gh_jid=8500531&gh_jid=8500531"
-},
-{
-"title": "Senior Solutions Architect - Mexico City (Technical Presales)",
-"location": "Mexico",
-"posted": "2026-12-23",
-"url": "https://jobs.elastic.co/jobs?gh_jid=8495283&gh_jid=8495283"
-}
-]
-},
-{
-"company": "OneTrust",
-"posted": "2026-12-24",
-"new": 19,
-"open": 114,
-"jobs": [
-{
-"title": "Account Executive",
-"location": "Bengaluru, India",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/onetrust/jobs/8506993"
-},
-{
-"title": "Account Executive, Strategic",
-"location": "Bengaluru, India",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/onetrust/jobs/8506987"
-},
-{
-"title": "Senior Principal Risk Strategist",
-"location": "London, United Kingdom",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/onetrust/jobs/8498795"
-}
-]
-},
-{
-"company": "Toast",
-"posted": "2026-12-24",
-"new": 19,
-"open": 307,
-"jobs": [
-{
-"title": "Software Engineer II, Backend",
-"location": "Remote - Canada",
-"posted": "2026-12-24",
-"url": "https://careers.toasttab.com/jobs?gh_jid=8395672"
-},
-{
-"title": "Principal Technical Risk Analyst",
-"location": "Bangalore, Karnataka, India",
-"posted": "2026-12-24",
-"url": "https://careers.toasttab.com/jobs?gh_jid=8508589"
-},
-{
-"title": "Senior Customer Success Manager I, Emerging Markets - Regional Mid-Market (Spanish)",
-"location": "Remote",
-"posted": "2026-12-23",
-"url": "https://careers.toasttab.com/jobs?gh_jid=8501857"
+"url": "https://www.brex.com/careers/8999285002?gh_jid=8999285002"
 }
 ]
 },
 {
 "company": "Rubrik",
 "posted": "2026-12-24",
-"new": 16,
-"open": 231,
+"new": 12,
+"open": 230,
 "jobs": [
 {
 "title": "Product Management Intern",
@@ -808,214 +1078,6 @@
 "location": "Tokyo, Japan",
 "posted": "2026-12-23",
 "url": "https://www.rubrik.com/company/careers/departments/job.8486962?gh_jid=8486962"
-}
-]
-},
-{
-"company": "NICE",
-"posted": "2026-12-24",
-"new": 15,
-"open": 160,
-"jobs": [
-{
-"title": "Specialist Professional Services Engineer",
-"location": "India - Pune",
-"posted": "2026-12-24",
-"url": "https://boards.eu.greenhouse.io/nice/jobs/5088401101?gh_jid=5088401101"
-},
-{
-"title": "Account Executive",
-"location": "USA - Remote",
-"posted": "2026-12-23",
-"url": "https://boards.eu.greenhouse.io/nice/jobs/5087444101?gh_jid=5087444101"
-},
-{
-"title": "Lead Software Engineer",
-"location": "United Kingdom - Southampton",
-"posted": "2026-12-23",
-"url": "https://boards.eu.greenhouse.io/nice/jobs/5057452101?gh_jid=5057452101"
-}
-]
-},
-{
-"company": "Fin",
-"posted": "2026-12-24",
-"new": 14,
-"open": 168,
-"jobs": [
-{
-"title": "Staff Product Designer, Web Foundations",
-"location": "Berlin, Germany; Dublin, Ireland; London, England",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/intercom/jobs/8509526"
-},
-{
-"title": "Staff Forward Deployed Product Manager",
-"location": "Sydney, Australia",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/intercom/jobs/8508873"
-},
-{
-"title": "Renewals Operations Manager",
-"location": "San Francisco, California",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/intercom/jobs/8509699"
-}
-]
-},
-{
-"company": "Zscaler",
-"posted": "2026-12-24",
-"new": 13,
-"open": 320,
-"jobs": [
-{
-"title": "Principal DevOps Engineer",
-"location": "Bangalore, IND",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/zscaler/jobs/5298621007"
-},
-{
-"title": "Associate Sales Development Specialist",
-"location": "Singapore, SGP",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/zscaler/jobs/5330774007"
-},
-{
-"title": "Sr. Threat Researcher",
-"location": "Bangalore, IND",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/zscaler/jobs/5316968007"
-}
-]
-},
-{
-"company": "Lyra Health",
-"posted": "2026-12-24",
-"new": 12,
-"open": 423,
-"jobs": [
-{
-"title": "Coordinador(a) de Instalaciones y Oficina",
-"location": "Mexico City",
-"posted": "2026-12-24",
-"url": "https://jobs.lever.co/lyrahealth/71f16ce1-ba55-4e46-b0f3-27301de0f585"
-},
-{
-"title": "Director, Corporate Strategy",
-"location": "United States",
-"posted": "2026-12-22",
-"url": "https://jobs.lever.co/lyrahealth/0907d8b9-08ff-4d01-821f-9971c0bef7a0"
-},
-{
-"title": "[Contract] Senior Fraud, Waste, and Abuse Operations Associate",
-"location": "United States",
-"posted": "2026-12-22",
-"url": "https://jobs.lever.co/lyrahealth/f8be6a09-a0c0-4292-8029-acf9e33bab70"
-}
-]
-},
-{
-"company": "Okta",
-"posted": "2026-12-24",
-"new": 12,
-"open": 311,
-"jobs": [
-{
-"title": "Enterprise Account Executive, Auth0",
-"location": "Tokyo",
-"posted": "2026-12-24",
-"url": "https://www.okta.com/company/careers/job-listing/?gh_jid=8512465"
-},
-{
-"title": "Senior Business Operations Manager (Auth0)",
-"location": "Toronto, ON, Canada",
-"posted": "2026-12-23",
-"url": "https://www.okta.com/company/careers/job-listing/?gh_jid=8498492"
-},
-{
-"title": "Staff Software Engineer TS/SCI Fullscope Poly",
-"location": "Washington, District of Columbia, United States",
-"posted": "2026-12-23",
-"url": "https://www.okta.com/company/careers/job-listing/?gh_jid=8397966"
-}
-]
-},
-{
-"company": "Payoneer",
-"posted": "2026-12-24",
-"new": 12,
-"open": 106,
-"jobs": [
-{
-"title": "DevSecOps Engineer",
-"location": "Herzliya, Tel Aviv District, Israel",
-"posted": "2026-12-24",
-"url": "https://www.payoneer.com/careers/position/8508791/?gh_jid=8508791"
-},
-{
-"title": "Cyber Security GRC Specialist",
-"location": "Herzliya, Tel Aviv District, Israel",
-"posted": "2026-12-24",
-"url": "https://www.payoneer.com/careers/position/8508793/?gh_jid=8508793"
-},
-{
-"title": "Cyber Security GRC Program Manager",
-"location": "Herzliya, Tel Aviv District, Israel",
-"posted": "2026-12-24",
-"url": "https://www.payoneer.com/careers/position/8508795/?gh_jid=8508795"
-}
-]
-},
-{
-"company": "Stoke Space",
-"posted": "2026-12-24",
-"new": 12,
-"open": 79,
-"jobs": [
-{
-"title": "Hardware In the Loop- Manager",
-"location": "Kent, Washington",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/stokespacetechnologies/jobs/6306449004"
-},
-{
-"title": "Director, Talent Acquisition",
-"location": "Kent, Washington",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/stokespacetechnologies/jobs/6306679004"
-},
-{
-"title": "Launch Technician - Vehicle Integration",
-"location": "Cape Canaveral, Florida",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/stokespacetechnologies/jobs/6306098004"
-}
-]
-},
-{
-"company": "AlphaSense",
-"posted": "2026-12-24",
-"new": 11,
-"open": 151,
-"jobs": [
-{
-"title": "Pre-Sales Consultant, Financial Services (Japanese Speaker)",
-"location": "Singapore, Central, Singapore",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/alphasense/jobs/8999452002"
-},
-{
-"title": "Solutions Engineer",
-"location": "APAC; Singapore, Central, Singapore",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/alphasense/jobs/8999446002"
-},
-{
-"title": "Sales Enablement Lead - Financial Services",
-"location": "Singapore, Central, Singapore",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/alphasense/jobs/8999445002"
 }
 ]
 },
@@ -1046,54 +1108,28 @@
 ]
 },
 {
-"company": "Vast",
+"company": "Stoke Space",
 "posted": "2026-12-24",
 "new": 10,
-"open": 204,
+"open": 79,
 "jobs": [
 {
-"title": "Manufacturing Process Specialist II",
-"location": "Hawthorne, California, United States",
+"title": "Hardware In the Loop- Manager",
+"location": "Kent, Washington",
 "posted": "2026-12-24",
-"url": "https://boards.greenhouse.io/vast/jobs/4738680006?gh_jid=4738680006"
+"url": "https://job-boards.greenhouse.io/stokespacetechnologies/jobs/6306449004"
 },
 {
-"title": "Sensor Development Test Engineer",
-"location": "Long Beach, California, United States",
+"title": "Director, Talent Acquisition",
+"location": "Kent, Washington",
 "posted": "2026-12-24",
-"url": "https://boards.greenhouse.io/vast/jobs/4738576006?gh_jid=4738576006"
+"url": "https://job-boards.greenhouse.io/stokespacetechnologies/jobs/6306679004"
 },
 {
-"title": "Welding Engineer",
-"location": "Long Beach, California, United States",
+"title": "Launch Technician - Vehicle Integration",
+"location": "Cape Canaveral, Florida",
 "posted": "2026-12-24",
-"url": "https://boards.greenhouse.io/vast/jobs/4738567006?gh_jid=4738567006"
-}
-]
-},
-{
-"company": "Via",
-"posted": "2026-12-24",
-"new": 10,
-"open": 191,
-"jobs": [
-{
-"title": "Assistant Controller",
-"location": "Tel Aviv",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/via/jobs/8999623002"
-},
-{
-"title": "Principal Product Manager",
-"location": "San Francisco",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/via/jobs/8999719002"
-},
-{
-"title": "Partner Enablement Manager, Remix",
-"location": "Paris",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/via/jobs/8999607002"
+"url": "https://job-boards.greenhouse.io/stokespacetechnologies/jobs/6306098004"
 }
 ]
 },
@@ -1124,32 +1160,6 @@
 ]
 },
 {
-"company": "Deliveroo",
-"posted": "2026-12-24",
-"new": 9,
-"open": 182,
-"jobs": [
-{
-"title": "Senior Security Engineer, Proactive Security",
-"location": "London, United Kingdom - Deliveroo",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/deliveroo/jobs/8512600"
-},
-{
-"title": "Merchant Support Team Lead",
-"location": "Manchester, United Kingdom",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/deliveroo/jobs/8511912"
-},
-{
-"title": "Account manager Grocery & Retail",
-"location": "Paris, France",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/deliveroo/jobs/8512224"
-}
-]
-},
-{
 "company": "Oasis Physical Therapy",
 "posted": "2026-12-24",
 "new": 9,
@@ -1176,61 +1186,165 @@
 ]
 },
 {
-"company": "Twilio",
+"company": "OneTrust",
 "posted": "2026-12-24",
 "new": 9,
-"open": 111,
+"open": 114,
 "jobs": [
 {
-"title": "Strategic Account Executive",
-"location": "Remote - United Kingdom",
+"title": "Account Executive",
+"location": "Bengaluru, India",
 "posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/twilio/jobs/8511690"
+"url": "https://job-boards.greenhouse.io/onetrust/jobs/8506993"
 },
 {
-"title": "Digital Sales Representative",
-"location": "Remote - UK, Spain, Ireland",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/twilio/jobs/8506509"
+"title": "Account Executive, Strategic",
+"location": "Bengaluru, India",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/onetrust/jobs/8506987"
 },
 {
-"title": "Software Engineer (L3)",
-"location": "Remote - US",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/twilio/jobs/8476928"
+"title": "Senior Principal Risk Strategist",
+"location": "London, United Kingdom",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/onetrust/jobs/8498795"
 }
 ]
 },
 {
-"company": "Wolt",
+"company": "Via",
 "posted": "2026-12-24",
 "new": 9,
-"open": 185,
+"open": 191,
 "jobs": [
 {
-"title": "Identity and Account Integrity Team Lead",
-"location": "Tbilisi, Georgia",
+"title": "Assistant Controller",
+"location": "Tel Aviv",
 "posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/wolt/jobs/8510036"
+"url": "https://job-boards.greenhouse.io/via/jobs/8999623002"
 },
 {
-"title": "Enterprise Ad Sales Manager - Wolt Ads",
-"location": "Helsinki, Finland",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/wolt/jobs/8511270"
+"title": "Principal Product Manager",
+"location": "San Francisco",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/via/jobs/8999719002"
 },
 {
-"title": "Customer Success & Growth Manager, DashOS",
-"location": "Copenhagen, Denmark",
+"title": "Partner Enablement Manager, Remix",
+"location": "Paris",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/via/jobs/8999607002"
+}
+]
+},
+{
+"company": "Zscaler",
+"posted": "2026-12-24",
+"new": 9,
+"open": 315,
+"jobs": [
+{
+"title": "Principal DevOps Engineer",
+"location": "Bangalore, IND",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5298621007"
+},
+{
+"title": "Associate Sales Development Specialist",
+"location": "Singapore, SGP",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5330774007"
+},
+{
+"title": "Sr. Threat Researcher",
+"location": "Bangalore, IND",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/wolt/jobs/8508987"
+"url": "https://job-boards.greenhouse.io/zscaler/jobs/5316968007"
+}
+]
+},
+{
+"company": "Deliveroo",
+"posted": "2026-12-24",
+"new": 8,
+"open": 180,
+"jobs": [
+{
+"title": "Senior Security Engineer, Proactive Security",
+"location": "London, United Kingdom - Deliveroo",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/deliveroo/jobs/8512600"
+},
+{
+"title": "Merchant Support Team Lead",
+"location": "Manchester, United Kingdom",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/deliveroo/jobs/8511912"
+},
+{
+"title": "Account Manager - Bordeaux (CDI)",
+"location": "Bordeaux, France",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/deliveroo/jobs/8511240"
+}
+]
+},
+{
+"company": "AlphaSense",
+"posted": "2026-12-24",
+"new": 7,
+"open": 150,
+"jobs": [
+{
+"title": "Pre-Sales Consultant, Financial Services (Japanese Speaker)",
+"location": "Singapore, Central, Singapore",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8999452002"
+},
+{
+"title": "Solutions Engineer",
+"location": "APAC; Singapore, Central, Singapore",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8999446002"
+},
+{
+"title": "Sales Enablement Lead - Financial Services",
+"location": "Singapore, Central, Singapore",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/alphasense/jobs/8999445002"
+}
+]
+},
+{
+"company": "Tailscale",
+"posted": "2026-12-24",
+"new": 7,
+"open": 102,
+"jobs": [
+{
+"title": "Software Engineer, Infrastructure & Tooling",
+"location": "Remote (United States)",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/tailscale/jobs/4766957005"
+},
+{
+"title": "Senior Solutions Engineer, Enterprise",
+"location": "Remote (United Kingdom)",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/tailscale/jobs/4766955005"
+},
+{
+"title": "Software Engineer, Privileged Access Management and Proxies",
+"location": "Remote (United States)",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/tailscale/jobs/4766344005"
 }
 ]
 },
 {
 "company": "Asana",
 "posted": "2026-12-24",
-"new": 8,
+"new": 6,
 "open": 117,
 "jobs": [
 {
@@ -1254,9 +1368,55 @@
 ]
 },
 {
+"company": "Culture Amp",
+"posted": "2026-12-24",
+"new": 6,
+"open": 24,
+"jobs": [
+{
+"title": "Senior Account Manager",
+"location": "Austin, TX",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/cultureamp/jobs/8512918"
+},
+{
+"title": "Senior Events Marketing Manager, North America",
+"location": "Austin TX",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/cultureamp/jobs/8512913"
+}
+]
+},
+{
+"company": "Elastic",
+"posted": "2026-12-24",
+"new": 6,
+"open": 315,
+"jobs": [
+{
+"title": "Portfolio Analyst",
+"location": "Barcelona, Spain",
+"posted": "2026-12-24",
+"url": "https://jobs.elastic.co/jobs?gh_jid=8502498&gh_jid=8502498"
+},
+{
+"title": "Public Sector Account Executive",
+"location": "Italy",
+"posted": "2026-12-24",
+"url": "https://jobs.elastic.co/jobs?gh_jid=8500531&gh_jid=8500531"
+},
+{
+"title": "Senior Solutions Architect - Mexico City (Technical Presales)",
+"location": "Mexico",
+"posted": "2026-12-23",
+"url": "https://jobs.elastic.co/jobs?gh_jid=8495283&gh_jid=8495283"
+}
+]
+},
+{
 "company": "Everbridge",
 "posted": "2026-12-24",
-"new": 8,
+"new": 6,
 "open": 26,
 "jobs": [
 {
@@ -1282,7 +1442,7 @@
 {
 "company": "Gusto",
 "posted": "2026-12-24",
-"new": 8,
+"new": 6,
 "open": 80,
 "jobs": [
 {
@@ -1306,87 +1466,87 @@
 ]
 },
 {
-"company": "Samsara",
+"company": "Payoneer",
 "posted": "2026-12-24",
-"new": 8,
-"open": 320,
+"new": 6,
+"open": 105,
 "jobs": [
 {
-"title": "Program Manager, Finance – Order-to-Cash Escalations",
-"location": "Remote - UK",
+"title": "DevSecOps Engineer",
+"location": "Herzliya, Tel Aviv District, Israel",
 "posted": "2026-12-24",
-"url": "https://www.samsara.com/company/careers/roles/8433718?gh_jid=8433718"
+"url": "https://www.payoneer.com/careers/position/8508791/?gh_jid=8508791"
 },
 {
-"title": "Counsel",
-"location": "London - UK2",
+"title": "Cyber Security GRC Specialist",
+"location": "Herzliya, Tel Aviv District, Israel",
 "posted": "2026-12-24",
-"url": "https://www.samsara.com/company/careers/roles/8487570?gh_jid=8487570"
+"url": "https://www.payoneer.com/careers/position/8508793/?gh_jid=8508793"
 },
 {
-"title": "Sr. Automation Engineer",
-"location": "Remote - CA; San Francisco - SF9",
+"title": "Cyber Security GRC Program Manager",
+"location": "Herzliya, Tel Aviv District, Israel",
 "posted": "2026-12-24",
-"url": "https://www.samsara.com/company/careers/roles/8393895?gh_jid=8393895"
+"url": "https://www.payoneer.com/careers/position/8508795/?gh_jid=8508795"
 }
 ]
 },
 {
-"company": "Tailscale",
+"company": "Twilio",
 "posted": "2026-12-24",
-"new": 8,
-"open": 102,
+"new": 6,
+"open": 111,
 "jobs": [
 {
-"title": "Software Engineer, Infrastructure & Tooling",
-"location": "Remote (United States)",
+"title": "Strategic Account Executive",
+"location": "Remote - United Kingdom",
 "posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/tailscale/jobs/4766957005"
+"url": "https://job-boards.greenhouse.io/twilio/jobs/8511690"
 },
 {
-"title": "Senior Solutions Engineer, Enterprise",
-"location": "Remote (United Kingdom)",
+"title": "Digital Sales Representative",
+"location": "Remote - UK, Spain, Ireland",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/tailscale/jobs/4766955005"
+"url": "https://job-boards.greenhouse.io/twilio/jobs/8506509"
 },
 {
-"title": "Software Engineer, Privileged Access Management and Proxies",
-"location": "Remote (United States)",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/tailscale/jobs/4766344005"
+"title": "Software Engineer (L3)",
+"location": "Remote - US",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/twilio/jobs/8476928"
 }
 ]
 },
 {
-"company": "Zocdoc",
+"company": "Vast",
 "posted": "2026-12-24",
-"new": 7,
-"open": 60,
+"new": 6,
+"open": 204,
 "jobs": [
 {
-"title": "Senior Associate, Community Management",
-"location": "New York, NY",
+"title": "Manufacturing Process Specialist II",
+"location": "Hawthorne, California, United States",
 "posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/zocdoc/jobs/8496933"
+"url": "https://boards.greenhouse.io/vast/jobs/4738680006?gh_jid=4738680006"
 },
 {
-"title": "Partnership & Product Communications Manager",
-"location": "New York, NY",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/zocdoc/jobs/8511542"
+"title": "Sensor Development Test Engineer",
+"location": "Long Beach, California, United States",
+"posted": "2026-12-24",
+"url": "https://boards.greenhouse.io/vast/jobs/4738576006?gh_jid=4738576006"
 },
 {
-"title": "Technical Implementation Specialist II",
-"location": "New York, NY",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/zocdoc/jobs/8503389"
+"title": "Welding Engineer",
+"location": "Long Beach, California, United States",
+"posted": "2026-12-24",
+"url": "https://boards.greenhouse.io/vast/jobs/4738567006?gh_jid=4738567006"
 }
 ]
 },
 {
 "company": "Alpaca",
 "posted": "2026-12-24",
-"new": 6,
+"new": 5,
 "open": 72,
 "jobs": [
 {
@@ -1412,7 +1572,7 @@
 {
 "company": "CHAOS Industries",
 "posted": "2026-12-24",
-"new": 6,
+"new": 5,
 "open": 180,
 "jobs": [
 {
@@ -1432,52 +1592,6 @@
 "location": "Washington, District of Columbia, United States",
 "posted": "2026-12-24",
 "url": "https://job-boards.greenhouse.io/chaosindustries/jobs/5336443007"
-}
-]
-},
-{
-"company": "Culture Amp",
-"posted": "2026-12-24",
-"new": 6,
-"open": 24,
-"jobs": [
-{
-"title": "Senior Account Manager",
-"location": "Austin, TX",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/cultureamp/jobs/8512918"
-},
-{
-"title": "Senior Events Marketing Manager, North America",
-"location": "Austin TX",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/cultureamp/jobs/8512913"
-}
-]
-},
-{
-"company": "Chime Financial",
-"posted": "2026-12-24",
-"new": 5,
-"open": 75,
-"jobs": [
-{
-"title": "Senior Enterprise Security Engineer",
-"location": "San Francisco, CA, USA",
-"posted": "2026-12-24",
-"url": "https://boards.greenhouse.io/chime/jobs/8987748002?gh_jid=8987748002"
-},
-{
-"title": "Software Engineer, Membership Experience",
-"location": "San Francisco, CA, USA",
-"posted": "2026-12-23",
-"url": "https://boards.greenhouse.io/chime/jobs/8662237002?gh_jid=8662237002"
-},
-{
-"title": "Sr. CRM Operations Manager",
-"location": "San Francisco, CA, USA",
-"posted": "2026-12-22",
-"url": "https://boards.greenhouse.io/chime/jobs/8997410002?gh_jid=8997410002"
 }
 ]
 },
@@ -1508,28 +1622,28 @@
 ]
 },
 {
-"company": "Podium",
+"company": "Okta",
 "posted": "2026-12-24",
 "new": 5,
-"open": 72,
+"open": 310,
 "jobs": [
 {
-"title": "Senior Executive Recruiter",
-"location": "Remote, US",
+"title": "Enterprise Account Executive, Auth0",
+"location": "Tokyo",
 "posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/podium81/jobs/8512481"
+"url": "https://www.okta.com/company/careers/job-listing/?gh_jid=8512465"
 },
 {
-"title": "AI Customer Success Manager - (Automotive) Ohio",
-"location": "Remote, US",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/podium81/jobs/8509782"
+"title": "Senior Business Operations Manager (Auth0)",
+"location": "Toronto, ON, Canada",
+"posted": "2026-12-23",
+"url": "https://www.okta.com/company/careers/job-listing/?gh_jid=8498492"
 },
 {
-"title": "AI Customer Success Manager - (Automotive) Houston",
-"location": "Remote, US",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/podium81/jobs/8509726"
+"title": "Staff Software Engineer TS/SCI Fullscope Poly",
+"location": "Washington, District of Columbia, United States",
+"posted": "2026-12-23",
+"url": "https://www.okta.com/company/careers/job-listing/?gh_jid=8397966"
 }
 ]
 },
@@ -1560,32 +1674,6 @@
 ]
 },
 {
-"company": "Qualtrics",
-"posted": "2026-12-24",
-"new": 5,
-"open": 207,
-"jobs": [
-{
-"title": "Enterprise Account Executive",
-"location": "India (Remote)",
-"posted": "2026-12-24",
-"url": "https://www.qualtrics.com/careers/us/en/job/8510521?gh_jid=8510521"
-},
-{
-"title": "Senior Account Executive - Account Management Organisation",
-"location": "Sydney, New South Wales, Australia",
-"posted": "2026-12-24",
-"url": "https://www.qualtrics.com/careers/us/en/job/8510512?gh_jid=8510512"
-},
-{
-"title": "Technical Escalation Engineering: System Developer",
-"location": "Provo, Utah, United States",
-"posted": "2026-12-24",
-"url": "https://www.qualtrics.com/careers/us/en/job/8510143?gh_jid=8510143"
-}
-]
-},
-{
 "company": "Redwood Materials",
 "posted": "2026-12-24",
 "new": 5,
@@ -1608,6 +1696,32 @@
 "location": "Ridgeville, South Carolina, United States",
 "posted": "2026-12-22",
 "url": "https://boards.greenhouse.io/redwoodmaterials/jobs/6304467004?gh_jid=6304467004"
+}
+]
+},
+{
+"company": "Samsara",
+"posted": "2026-12-24",
+"new": 5,
+"open": 321,
+"jobs": [
+{
+"title": "Program Manager, Finance – Order-to-Cash Escalations",
+"location": "Remote - UK",
+"posted": "2026-12-24",
+"url": "https://www.samsara.com/company/careers/roles/8433718?gh_jid=8433718"
+},
+{
+"title": "Counsel",
+"location": "London - UK2",
+"posted": "2026-12-24",
+"url": "https://www.samsara.com/company/careers/roles/8487570?gh_jid=8487570"
+},
+{
+"title": "Sr. Automation Engineer",
+"location": "Remote - CA; San Francisco - SF9",
+"posted": "2026-12-24",
+"url": "https://www.samsara.com/company/careers/roles/8393895?gh_jid=8393895"
 }
 ]
 },
@@ -1638,36 +1752,10 @@
 ]
 },
 {
-"company": "Yubico",
-"posted": "2026-12-24",
-"new": 5,
-"open": 24,
-"jobs": [
-{
-"title": "Electronics Sustaining & Industrialisation Engineer",
-"location": "Stockholm, Sweden",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/yubico/jobs/4568699009"
-},
-{
-"title": "Operational Purchaser",
-"location": "Stockholm, Sweden",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/yubico/jobs/4568691009"
-},
-{
-"title": "Senior Quality Engineer",
-"location": "Stockholm, Sweden",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/yubico/jobs/4568704009"
-}
-]
-},
-{
 "company": "ŌURA",
 "posted": "2026-12-24",
 "new": 5,
-"open": 98,
+"open": 96,
 "jobs": [
 {
 "title": "Senior Retail Account Manager",
@@ -1686,32 +1774,6 @@
 "location": "Hybrid - Helsinki, Uusimaa; Hybrid - Oulu, North Ostrobothnia",
 "posted": "2026-12-23",
 "url": "https://job-boards.greenhouse.io/oura/jobs/4561526009"
-}
-]
-},
-{
-"company": "AllTrails",
-"posted": "2026-12-24",
-"new": 4,
-"open": 5,
-"jobs": [
-{
-"title": "Outdoor Data Operations Contractor",
-"location": "Remote",
-"posted": "2026-12-24",
-"url": "https://jobs.lever.co/alltrails/d7389e57-253f-4e10-9fd7-cc4eac13e6d1"
-},
-{
-"title": "International Trail Data Contractor, France",
-"location": "REMOTE",
-"posted": "2026-12-24",
-"url": "https://jobs.lever.co/alltrails/2b412445-f3ed-4fb6-aa1d-b6b8a9e2c0fe"
-},
-{
-"title": "International Trail Data Contractor, Italy",
-"location": "Italy, Remote",
-"posted": "2026-12-24",
-"url": "https://jobs.lever.co/alltrails/4ccf605f-2947-4ec5-98bf-19351953ea4b"
 }
 ]
 },
@@ -1742,28 +1804,54 @@
 ]
 },
 {
-"company": "iCapital",
+"company": "Chime Financial",
 "posted": "2026-12-24",
 "new": 4,
-"open": 213,
+"open": 75,
 "jobs": [
 {
-"title": "Technology Delivery Lead - Assistant Vice President / Vice President",
-"location": "New York, New York, United States",
+"title": "Senior Enterprise Security Engineer",
+"location": "San Francisco, CA, USA",
 "posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/icapitalnetwork/jobs/8967567002"
+"url": "https://boards.greenhouse.io/chime/jobs/8987748002?gh_jid=8987748002"
 },
 {
-"title": "Fund Finance Central Services, Fund Operations - Associate",
-"location": "Salt Lake City, Utah, United States",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/icapitalnetwork/jobs/8972788002"
+"title": "Software Engineer, Membership Experience",
+"location": "San Francisco, CA, USA",
+"posted": "2026-12-23",
+"url": "https://boards.greenhouse.io/chime/jobs/8662237002?gh_jid=8662237002"
 },
 {
-"title": "Middle Office Associate, Fund Operations - Associate",
-"location": "Salt Lake City, Utah, United States",
+"title": "Sr. CRM Operations Manager",
+"location": "San Francisco, CA, USA",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/icapitalnetwork/jobs/8972804002"
+"url": "https://boards.greenhouse.io/chime/jobs/8997410002?gh_jid=8997410002"
+}
+]
+},
+{
+"company": "Qualtrics",
+"posted": "2026-12-24",
+"new": 4,
+"open": 207,
+"jobs": [
+{
+"title": "Enterprise Account Executive",
+"location": "India (Remote)",
+"posted": "2026-12-24",
+"url": "https://www.qualtrics.com/careers/us/en/job/8510521?gh_jid=8510521"
+},
+{
+"title": "Senior Account Executive - Account Management Organisation",
+"location": "Sydney, New South Wales, Australia",
+"posted": "2026-12-24",
+"url": "https://www.qualtrics.com/careers/us/en/job/8510512?gh_jid=8510512"
+},
+{
+"title": "Technical Escalation Engineering: System Developer",
+"location": "Provo, Utah, United States",
+"posted": "2026-12-24",
+"url": "https://www.qualtrics.com/careers/us/en/job/8510143?gh_jid=8510143"
 }
 ]
 },
@@ -1794,6 +1882,58 @@
 ]
 },
 {
+"company": "Yubico",
+"posted": "2026-12-24",
+"new": 4,
+"open": 23,
+"jobs": [
+{
+"title": "Electronics Sustaining & Industrialisation Engineer",
+"location": "Stockholm, Sweden",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/yubico/jobs/4568699009"
+},
+{
+"title": "Operational Purchaser",
+"location": "Stockholm, Sweden",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/yubico/jobs/4568691009"
+},
+{
+"title": "Senior Quality Engineer",
+"location": "Stockholm, Sweden",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/yubico/jobs/4568704009"
+}
+]
+},
+{
+"company": "Zocdoc",
+"posted": "2026-12-24",
+"new": 4,
+"open": 61,
+"jobs": [
+{
+"title": "Senior Associate, Community Management",
+"location": "New York, NY",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/zocdoc/jobs/8496933"
+},
+{
+"title": "Partnership & Product Communications Manager",
+"location": "New York, NY",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/zocdoc/jobs/8511542"
+},
+{
+"title": "Technical Implementation Specialist II",
+"location": "New York, NY",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/zocdoc/jobs/8503389"
+}
+]
+},
+{
 "company": "Achievers",
 "posted": "2026-12-24",
 "new": 3,
@@ -1816,6 +1956,32 @@
 "location": "Toronto",
 "posted": "2026-12-22",
 "url": "https://jobs.lever.co/achievers/530d6c2d-4d3a-4cf6-8352-530f1fa1eef2"
+}
+]
+},
+{
+"company": "AllTrails",
+"posted": "2026-12-24",
+"new": 3,
+"open": 5,
+"jobs": [
+{
+"title": "Outdoor Data Operations Contractor",
+"location": "Remote",
+"posted": "2026-12-24",
+"url": "https://jobs.lever.co/alltrails/d7389e57-253f-4e10-9fd7-cc4eac13e6d1"
+},
+{
+"title": "International Trail Data Contractor, France",
+"location": "REMOTE",
+"posted": "2026-12-24",
+"url": "https://jobs.lever.co/alltrails/2b412445-f3ed-4fb6-aa1d-b6b8a9e2c0fe"
+},
+{
+"title": "International Trail Data Contractor, Italy",
+"location": "Italy, Remote",
+"posted": "2026-12-24",
+"url": "https://jobs.lever.co/alltrails/4ccf605f-2947-4ec5-98bf-19351953ea4b"
 }
 ]
 },
@@ -1846,54 +2012,54 @@
 ]
 },
 {
-"company": "Monzo",
+"company": "iCapital",
 "posted": "2026-12-24",
 "new": 3,
-"open": 62,
+"open": 213,
 "jobs": [
 {
-"title": "Disputes Expert",
-"location": "Remote (UK)",
+"title": "Technology Delivery Lead - Assistant Vice President / Vice President",
+"location": "New York, New York, United States",
 "posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/monzo/jobs/8405454"
+"url": "https://job-boards.greenhouse.io/icapitalnetwork/jobs/8967567002"
 },
 {
-"title": "Senior Financial Crime Investigator, EU (Spanish Speaking)",
-"location": "Remote (UK)",
+"title": "Fund Finance Central Services, Fund Operations - Associate",
+"location": "Salt Lake City, Utah, United States",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/monzo/jobs/8485370"
+"url": "https://job-boards.greenhouse.io/icapitalnetwork/jobs/8972788002"
 },
 {
-"title": "Principal, Business Borrowing & Underwriting",
-"location": "London; Remote (UK)",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/monzo/jobs/8498913"
+"title": "Middle Office Associate, Fund Operations - Associate",
+"location": "Salt Lake City, Utah, United States",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/icapitalnetwork/jobs/8972804002"
 }
 ]
 },
 {
-"company": "Paytm",
+"company": "Podium",
 "posted": "2026-12-24",
 "new": 3,
-"open": 188,
+"open": 72,
 "jobs": [
 {
-"title": "Product Management - Product Manager | Experience :2 - 5 yrs",
-"location": "Noida, Uttar Pradesh",
+"title": "Senior Executive Recruiter",
+"location": "Remote, US",
 "posted": "2026-12-24",
-"url": "https://jobs.lever.co/paytm/54bf71dc-4496-4d3d-a6db-24d7e71f54b9"
+"url": "https://job-boards.greenhouse.io/podium81/jobs/8512481"
 },
 {
-"title": "Product Management - Corporate Travel(Exp : 5-7 yrs)",
-"location": "Gurugram, Haryana",
-"posted": "2026-12-24",
-"url": "https://jobs.lever.co/paytm/ebb76d2d-56a4-44b1-ad2d-861bf926ce49"
+"title": "AI Customer Success Manager - (Automotive) Ohio",
+"location": "Remote, US",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/podium81/jobs/8509782"
 },
 {
-"title": "Product Management - Lending Product(Flexi loan) | Experience : 3 -6 yrs",
-"location": "Bengaluru, Karnataka | Noida, Uttar Pradesh",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/paytm/ad86b3f8-98f6-4bbe-b36e-46bd33308f0a"
+"title": "AI Customer Success Manager - (Automotive) Houston",
+"location": "Remote, US",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/podium81/jobs/8509726"
 }
 ]
 },
@@ -1924,26 +2090,6 @@
 ]
 },
 {
-"company": "Buildkite",
-"posted": "2026-12-24",
-"new": 2,
-"open": 14,
-"jobs": [
-{
-"title": "Staff Developer Advocate",
-"location": "United States",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/buildkite/jobs/5519971008"
-},
-{
-"title": "Manager, Solutions Architecture",
-"location": "United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/buildkite/jobs/5517381008"
-}
-]
-},
-{
 "company": "DiDi Labs",
 "posted": "2026-12-24",
 "new": 2,
@@ -1960,26 +2106,6 @@
 "location": "San Jose, CA",
 "posted": "2026-12-24",
 "url": "https://job-boards.greenhouse.io/didi/jobs/8512533"
-}
-]
-},
-{
-"company": "Graphcore",
-"posted": "2026-12-24",
-"new": 2,
-"open": 135,
-"jobs": [
-{
-"title": "Staff Silicon Physical Design Engineer",
-"location": "Bengaluru, India",
-"posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/graphcore/jobs/8648272002"
-},
-{
-"title": "Staff Software Engineer in Test - Firmware & Systems",
-"location": "Gdańsk, Pomeranian Voivodeship, Poland",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/graphcore/jobs/8988070002"
 }
 ]
 },
@@ -2004,42 +2130,42 @@
 ]
 },
 {
-"company": "Neuralink",
+"company": "Monzo",
 "posted": "2026-12-24",
 "new": 2,
-"open": 78,
+"open": 62,
 "jobs": [
 {
-"title": "Mechanical Engineer, Pathfinding",
-"location": "South San Francisco, California, United States",
+"title": "Disputes Expert",
+"location": "Remote (UK)",
 "posted": "2026-12-24",
-"url": "https://boards.greenhouse.io/neuralink/jobs/8242806003?gh_jid=8242806003"
+"url": "https://job-boards.greenhouse.io/monzo/jobs/8405454"
 },
 {
-"title": "Field Engineer",
-"location": "Austin, Texas, United States; South San Francisco, California, United States",
-"posted": "2026-12-21",
-"url": "https://boards.greenhouse.io/neuralink/jobs/8240989003?gh_jid=8240989003"
+"title": "Senior Financial Crime Investigator, EU (Spanish Speaking)",
+"location": "Remote (UK)",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/monzo/jobs/8485370"
 }
 ]
 },
 {
-"company": "Starburst",
+"company": "Paytm",
 "posted": "2026-12-24",
 "new": 2,
-"open": 29,
+"open": 187,
 "jobs": [
 {
-"title": "Partner & Alliances Manager",
-"location": "US, Remote",
+"title": "Product Management - Product Manager | Experience :2 - 5 yrs",
+"location": "Noida, Uttar Pradesh",
 "posted": "2026-12-24",
-"url": "https://job-boards.greenhouse.io/starburst/jobs/5515597008"
+"url": "https://jobs.lever.co/paytm/54bf71dc-4496-4d3d-a6db-24d7e71f54b9"
 },
 {
-"title": "Partner Solution Architect",
-"location": "United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/starburst/jobs/5507848008"
+"title": "Product Management - Corporate Travel(Exp : 5-7 yrs)",
+"location": "Gurugram, Haryana",
+"posted": "2026-12-24",
+"url": "https://jobs.lever.co/paytm/ebb76d2d-56a4-44b1-ad2d-861bf926ce49"
 }
 ]
 },
@@ -2067,7 +2193,7 @@
 "company": "Agicap",
 "posted": "2026-12-24",
 "new": 1,
-"open": 28,
+"open": 27,
 "jobs": [
 {
 "title": "Team Lead Implementation Consultant",
@@ -2088,6 +2214,20 @@
 "location": "Remote (US)",
 "posted": "2026-12-24",
 "url": "https://job-boards.greenhouse.io/atbay/jobs/8242975003"
+}
+]
+},
+{
+"company": "Buildkite",
+"posted": "2026-12-24",
+"new": 1,
+"open": 14,
+"jobs": [
+{
+"title": "Staff Developer Advocate",
+"location": "United States",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/buildkite/jobs/5519971008"
 }
 ]
 },
@@ -2148,16 +2288,30 @@
 ]
 },
 {
-"company": "Meesho",
+"company": "Graphcore",
 "posted": "2026-12-24",
 "new": 1,
-"open": 63,
+"open": 135,
 "jobs": [
 {
-"title": "Product Manager II - Mall",
-"location": "Bangalore, Karnataka",
+"title": "Staff Silicon Physical Design Engineer",
+"location": "Bengaluru, India",
 "posted": "2026-12-24",
-"url": "https://jobs.lever.co/meesho/e7f700a1-9d17-4cd5-ba42-1a6c3a8dbe3a"
+"url": "https://job-boards.greenhouse.io/graphcore/jobs/8648272002"
+}
+]
+},
+{
+"company": "Neuralink",
+"posted": "2026-12-24",
+"new": 1,
+"open": 78,
+"jobs": [
+{
+"title": "Mechanical Engineer, Pathfinding",
+"location": "South San Francisco, California, United States",
+"posted": "2026-12-24",
+"url": "https://boards.greenhouse.io/neuralink/jobs/8242806003?gh_jid=8242806003"
 }
 ]
 },
@@ -2172,6 +2326,20 @@
 "location": "Frankfurt",
 "posted": "2026-12-24",
 "url": "https://job-boards.greenhouse.io/solarisbank/jobs/8589323002"
+}
+]
+},
+{
+"company": "Starburst",
+"posted": "2026-12-24",
+"new": 1,
+"open": 29,
+"jobs": [
+{
+"title": "Partner & Alliances Manager",
+"location": "US, Remote",
+"posted": "2026-12-24",
+"url": "https://job-boards.greenhouse.io/starburst/jobs/5515597008"
 }
 ]
 },
@@ -2206,7 +2374,7 @@
 {
 "company": "Anduril Industries",
 "posted": "2026-12-23",
-"new": 101,
+"new": 73,
 "open": 2646,
 "jobs": [
 {
@@ -2232,7 +2400,7 @@
 {
 "company": "Rocket Lab Corporation",
 "posted": "2026-12-23",
-"new": 69,
+"new": 44,
 "open": 583,
 "jobs": [
 {
@@ -2256,35 +2424,9 @@
 ]
 },
 {
-"company": "Formlabs",
-"posted": "2026-12-23",
-"new": 36,
-"open": 302,
-"jobs": [
-{
-"title": "3D Printing Specialist, Hero Parts",
-"location": "Somerville, MA",
-"posted": "2026-12-23",
-"url": "https://careers.formlabs.com/job/8511386/apply/?gh_jid=8511386"
-},
-{
-"title": "Tradeshow Events Logistics Coordinator - EMEA",
-"location": "Budapest, Hungary",
-"posted": "2026-12-23",
-"url": "https://careers.formlabs.com/job/8511130/apply/?gh_jid=8511130"
-},
-{
-"title": "Junior Event Marketing Specialist",
-"location": "Budapest, Hungary",
-"posted": "2026-12-23",
-"url": "https://careers.formlabs.com/job/8511123/apply/?gh_jid=8511123"
-}
-]
-},
-{
 "company": "Braze",
 "posted": "2026-12-23",
-"new": 35,
+"new": 33,
 "open": 386,
 "jobs": [
 {
@@ -2308,36 +2450,10 @@
 ]
 },
 {
-"company": "HelloFresh",
-"posted": "2026-12-23",
-"new": 21,
-"open": 331,
-"jobs": [
-{
-"title": "Quality Control Associate (15 months contract)",
-"location": "Abbotsford, British Columbia, Canada",
-"posted": "2026-12-23",
-"url": "https://careers.hellofresh.com/global/en/job/8499409?gh_jid=8499409"
-},
-{
-"title": "[CA DC FACTOR-AB] Production Supervisor",
-"location": "Calgary, Alberta, Canada",
-"posted": "2026-12-23",
-"url": "https://careers.hellofresh.com/global/en/job/8511835?gh_jid=8511835"
-},
-{
-"title": "Director of Engineering, Supply Chain Technology (all genders)",
-"location": "Berlin, Berlin, Germany",
-"posted": "2026-12-23",
-"url": "https://careers.hellofresh.com/global/en/job/8506327?gh_jid=8506327"
-}
-]
-},
-{
 "company": "Lyft",
 "posted": "2026-12-23",
-"new": 20,
-"open": 154,
+"new": 18,
+"open": 152,
 "jobs": [
 {
 "title": "Senior Manager, Finance M&A Integration",
@@ -2360,113 +2476,9 @@
 ]
 },
 {
-"company": "Airbnb",
-"posted": "2026-12-23",
-"new": 19,
-"open": 198,
-"jobs": [
-{
-"title": "Support Specialist, Regulatory Response",
-"location": "Montreal, Quebec, Canada / Toronto, Ontario, Canada",
-"posted": "2026-12-23",
-"url": "https://careers.airbnb.com/positions/8510957?gh_jid=8510957"
-},
-{
-"title": "Spécialiste du soutien, Réponse réglementaire",
-"location": "Montreal, Quebec, Canada",
-"posted": "2026-12-23",
-"url": "https://careers.airbnb.com/positions/8510955?gh_jid=8510955"
-},
-{
-"title": "Superviseur(e), Réponse réglementaire",
-"location": "Montreal, Quebec, Canada",
-"posted": "2026-12-23",
-"url": "https://careers.airbnb.com/positions/8510573?gh_jid=8510573"
-}
-]
-},
-{
-"company": "Zoox",
-"posted": "2026-12-23",
-"new": 19,
-"open": 284,
-"jobs": [
-{
-"title": "Staff Marketing Manager, Content Storytelling Job Description",
-"location": "Foster City, CA",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/zoox/b0aa386c-d380-456b-9898-3a98d4a73bfb"
-},
-{
-"title": "Manager of Brand & Storytelling",
-"location": "Foster City, CA",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/zoox/d5c44595-b467-488b-b9dc-7767724df3de"
-},
-{
-"title": "Senior Manager, High Voltage Battery Design",
-"location": "Foster City, CA",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/zoox/62099f6a-134c-416c-805f-ba37e47c24a8"
-}
-]
-},
-{
-"company": "Stripe",
-"posted": "2026-12-23",
-"new": 18,
-"open": 721,
-"jobs": [
-{
-"title": "Legal AI & Technology Partner",
-"location": "Chicago, IL",
-"posted": "2026-12-23",
-"url": "https://stripe.com/jobs/search?gh_jid=8509491"
-},
-{
-"title": "Enterprise Account Executive: Platforms (Hunter) - French Speaking",
-"location": "Paris",
-"posted": "2026-12-23",
-"url": "https://stripe.com/jobs/search?gh_jid=8485428"
-},
-{
-"title": "Account Executive, AI Startups - Grower",
-"location": "San Francisco",
-"posted": "2026-12-23",
-"url": "https://stripe.com/jobs/search?gh_jid=8404665"
-}
-]
-},
-{
-"company": "CoreWeave",
-"posted": "2026-12-23",
-"new": 17,
-"open": 332,
-"jobs": [
-{
-"title": "Technical Deployment Lead East - Tiger Team",
-"location": "Kenilworth, NJ / Allentown PA / Chester, VA / Lowell, MA / Lithia Springs, GA",
-"posted": "2026-12-23",
-"url": "https://coreweave.com/careers/job?4738274006&board=coreweave&gh_jid=4738274006"
-},
-{
-"title": "Data Center Technician - Cincinnati, OH",
-"location": "Cincinnati, OH",
-"posted": "2026-12-23",
-"url": "https://coreweave.com/careers/job?4738259006&board=coreweave&gh_jid=4738259006"
-},
-{
-"title": "Senior Business Systems Engineer - Demand & Supply Planning Systems",
-"location": "Sunnyvale, CA",
-"posted": "2026-12-22",
-"url": "https://coreweave.com/careers/job?4738244006&board=coreweave&gh_jid=4738244006"
-}
-]
-},
-{
 "company": "Fivetran",
 "posted": "2026-12-23",
-"new": 16,
+"new": 15,
 "open": 169,
 "jobs": [
 {
@@ -2490,80 +2502,28 @@
 ]
 },
 {
-"company": "Motional",
+"company": "Formlabs",
 "posted": "2026-12-23",
 "new": 15,
-"open": 76,
+"open": 302,
 "jobs": [
 {
-"title": "Head of Technical Program Management",
-"location": "Remote U.S.",
+"title": "3D Printing Specialist, Hero Parts",
+"location": "Somerville, MA",
 "posted": "2026-12-23",
-"url": "https://motional.com/open-positions/?gh_jid=8242620003#/8242620003"
+"url": "https://careers.formlabs.com/job/8511386/apply/?gh_jid=8511386"
 },
 {
-"title": "Senior Commercial Partnerships Manager, Fleet Partnerships",
-"location": "Las Vegas, Nevada, United States",
+"title": "Tradeshow Events Logistics Coordinator - EMEA",
+"location": "Budapest, Hungary",
 "posted": "2026-12-23",
-"url": "https://motional.com/open-positions/?gh_jid=8242615003#/8242615003"
+"url": "https://careers.formlabs.com/job/8511130/apply/?gh_jid=8511130"
 },
 {
-"title": "Principal Product Manager, Operations Tooling (On-Mission)",
-"location": "Pittsburgh, Pennsylvania, United States",
+"title": "Junior Event Marketing Specialist",
+"location": "Budapest, Hungary",
 "posted": "2026-12-23",
-"url": "https://motional.com/open-positions/?gh_jid=8242596003#/8242596003"
-}
-]
-},
-{
-"company": "Robinhood",
-"posted": "2026-12-23",
-"new": 15,
-"open": 218,
-"jobs": [
-{
-"title": "Finance & Strategy Senior Analyst",
-"location": "Chicago, IL; Menlo Park, CA; New York, NY; Washington, DC",
-"posted": "2026-12-23",
-"url": "https://boards.greenhouse.io/robinhood/jobs/8458051?t=gh_src=&gh_jid=8458051"
-},
-{
-"title": "Market Risk Senior Analyst",
-"location": "Chicago, IL; Denver, CO; Lake Mary, FL; New York, NY; Westlake, TX",
-"posted": "2026-12-23",
-"url": "https://boards.greenhouse.io/robinhood/jobs/8442877?t=gh_src=&gh_jid=8442877"
-},
-{
-"title": "Markets & Risk Operations Specialist",
-"location": "Singapore",
-"posted": "2026-12-23",
-"url": "https://boards.greenhouse.io/robinhood/jobs/8512420?t=gh_src=&gh_jid=8512420"
-}
-]
-},
-{
-"company": "Natera",
-"posted": "2026-12-23",
-"new": 14,
-"open": 207,
-"jobs": [
-{
-"title": "Sr Phlebotomist - Rockville, MD",
-"location": "Maryland",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/natera/jobs/6303710004"
-},
-{
-"title": "Sr Regulatory Affairs Specialist",
-"location": "US Remote",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/natera/jobs/6298571004"
-},
-{
-"title": "Phlebotomist Test Coordinator",
-"location": "San Antonio, TX",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/natera/jobs/6301996004"
+"url": "https://careers.formlabs.com/job/8511123/apply/?gh_jid=8511123"
 }
 ]
 },
@@ -2594,54 +2554,54 @@
 ]
 },
 {
-"company": "Xometry",
+"company": "Stripe",
 "posted": "2026-12-23",
-"new": 12,
-"open": 275,
+"new": 11,
+"open": 721,
 "jobs": [
 {
-"title": "Senior Analyst, Data Science & Ops Analytics",
-"location": "Lexington, KY",
+"title": "Legal AI & Technology Partner",
+"location": "Chicago, IL",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/xometry/jobs/5336062007"
+"url": "https://stripe.com/jobs/search?gh_jid=8509491"
 },
 {
-"title": "Principal Product Manager, Strategic Partnerships Platform",
-"location": "Waltham, MA",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/xometry/jobs/5334874007"
+"title": "Enterprise Account Executive: Platforms (Hunter) - French Speaking",
+"location": "Paris",
+"posted": "2026-12-23",
+"url": "https://stripe.com/jobs/search?gh_jid=8485428"
 },
 {
-"title": "Credit Specialist",
-"location": "Bangalore, India",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/xometry/jobs/5334434007"
+"title": "Account Executive, AI Startups - Grower",
+"location": "San Francisco",
+"posted": "2026-12-23",
+"url": "https://stripe.com/jobs/search?gh_jid=8404665"
 }
 ]
 },
 {
-"company": "Langan Engineering & Environmental Services",
+"company": "Zoox",
 "posted": "2026-12-23",
-"new": 10,
-"open": 581,
+"new": 11,
+"open": 284,
 "jobs": [
 {
-"title": "Office Services Assistant",
-"location": "Philadelphia, PA",
+"title": "Staff Marketing Manager, Content Storytelling Job Description",
+"location": "Foster City, CA",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/langanengineeringandenvironmentalservicesllc/jobs/4567044009"
+"url": "https://jobs.lever.co/zoox/b0aa386c-d380-456b-9898-3a98d4a73bfb"
 },
 {
-"title": "Senior Project Manager – Geotechnical Engineering",
-"location": "Detroit, MI",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/langanengineeringandenvironmentalservicesllc/jobs/4560444009"
+"title": "Manager of Brand & Storytelling",
+"location": "Foster City, CA",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/zoox/d5c44595-b467-488b-b9dc-7767724df3de"
 },
 {
-"title": "Staff Civil Engineer - Hydraulics and Hydrology",
-"location": "Milwaukee, WI",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/langanengineeringandenvironmentalservicesllc/jobs/4564793009"
+"title": "Senior Manager, High Voltage Battery Design",
+"location": "Foster City, CA",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/zoox/62099f6a-134c-416c-805f-ba37e47c24a8"
 }
 ]
 },
@@ -2666,54 +2626,28 @@
 ]
 },
 {
-"company": "Celonis",
+"company": "Langan Engineering & Environmental Services",
 "posted": "2026-12-23",
 "new": 9,
-"open": 249,
+"open": 581,
 "jobs": [
 {
-"title": "Associate Applied (AI) Value Engineer (Nordics) - Orbit Program",
-"location": "Madrid, Spain",
+"title": "Office Services Assistant",
+"location": "Philadelphia, PA",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/celonis/jobs/7627660003?gh_jid=7627660003"
+"url": "https://job-boards.greenhouse.io/langanengineeringandenvironmentalservicesllc/jobs/4567044009"
 },
 {
-"title": "People Operations Partner",
-"location": "Raleigh, US, North Carolina",
+"title": "Senior Project Manager – Geotechnical Engineering",
+"location": "Detroit, MI",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/celonis/jobs/8235653003?gh_jid=8235653003"
+"url": "https://job-boards.greenhouse.io/langanengineeringandenvironmentalservicesllc/jobs/4560444009"
 },
 {
-"title": "Working Student - Query Engine / Database Systems",
-"location": "Munich, Germany",
+"title": "Staff Civil Engineer - Hydraulics and Hydrology",
+"location": "Milwaukee, WI",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/celonis/jobs/8068499003?gh_jid=8068499003"
-}
-]
-},
-{
-"company": "Hudl",
-"posted": "2026-12-23",
-"new": 9,
-"open": 54,
-"jobs": [
-{
-"title": "Customer Success Manager II - Multi-Sport",
-"location": "Lincoln, NE, United States",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/hudl/jobs/8496747"
-},
-{
-"title": "Solutions Consultant I",
-"location": "Barcelona, Spain",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/hudl/jobs/8493210"
-},
-{
-"title": "Solutions Consultant II",
-"location": "Chiavari, Italy",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/hudl/jobs/8493211"
+"url": "https://job-boards.greenhouse.io/langanengineeringandenvironmentalservicesllc/jobs/4564793009"
 }
 ]
 },
@@ -2744,28 +2678,54 @@
 ]
 },
 {
-"company": "Anaplan",
+"company": "Robinhood",
 "posted": "2026-12-23",
-"new": 8,
-"open": 122,
+"new": 9,
+"open": 218,
 "jobs": [
 {
-"title": "Senior Solution Consultant II - CPG",
-"location": "Texas-Remote, United States",
+"title": "Finance & Strategy Senior Analyst",
+"location": "Chicago, IL; Menlo Park, CA; New York, NY; Washington, DC",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/anaplan/jobs/8999102002"
+"url": "https://boards.greenhouse.io/robinhood/jobs/8458051?t=gh_src=&gh_jid=8458051"
 },
 {
-"title": "Transformation & Process Program Manager",
-"location": "Minneapolis, United States",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/anaplan/jobs/8997307002"
+"title": "Market Risk Senior Analyst",
+"location": "Chicago, IL; Denver, CO; Lake Mary, FL; New York, NY; Westlake, TX",
+"posted": "2026-12-23",
+"url": "https://boards.greenhouse.io/robinhood/jobs/8442877?t=gh_src=&gh_jid=8442877"
 },
 {
-"title": "System Engineering I",
-"location": "Gurugram",
+"title": "Markets & Risk Operations Specialist",
+"location": "Singapore",
+"posted": "2026-12-23",
+"url": "https://boards.greenhouse.io/robinhood/jobs/8512420?t=gh_src=&gh_jid=8512420"
+}
+]
+},
+{
+"company": "CoreWeave",
+"posted": "2026-12-23",
+"new": 8,
+"open": 332,
+"jobs": [
+{
+"title": "Technical Deployment Lead East - Tiger Team",
+"location": "Kenilworth, NJ / Allentown PA / Chester, VA / Lowell, MA / Lithia Springs, GA",
+"posted": "2026-12-23",
+"url": "https://coreweave.com/careers/job?4738274006&board=coreweave&gh_jid=4738274006"
+},
+{
+"title": "Data Center Technician - Cincinnati, OH",
+"location": "Cincinnati, OH",
+"posted": "2026-12-23",
+"url": "https://coreweave.com/careers/job?4738259006&board=coreweave&gh_jid=4738259006"
+},
+{
+"title": "Senior Business Systems Engineer - Demand & Supply Planning Systems",
+"location": "Sunnyvale, CA",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/anaplan/jobs/8918622002"
+"url": "https://coreweave.com/careers/job?4738244006&board=coreweave&gh_jid=4738244006"
 }
 ]
 },
@@ -2796,28 +2756,80 @@
 ]
 },
 {
-"company": "Mach Industries",
+"company": "Natera",
 "posted": "2026-12-23",
 "new": 8,
-"open": 202,
+"open": 207,
 "jobs": [
 {
-"title": "Design and Prototyping Engineer",
-"location": "Huntington Beach, California, United States",
+"title": "Sr Phlebotomist - Rockville, MD",
+"location": "Maryland",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/machindustries/jobs/4567849009"
+"url": "https://job-boards.greenhouse.io/natera/jobs/6303710004"
 },
 {
-"title": "Lead Network Engineer",
-"location": "Huntington Beach, California, United States",
+"title": "Sr Regulatory Affairs Specialist",
+"location": "US Remote",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/machindustries/jobs/4566741009"
+"url": "https://job-boards.greenhouse.io/natera/jobs/6298571004"
 },
 {
-"title": "Senior People Operations Partner",
-"location": "Huntington Beach, California, United States",
+"title": "Phlebotomist Test Coordinator",
+"location": "San Antonio, TX",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/natera/jobs/6301996004"
+}
+]
+},
+{
+"company": "Xometry",
+"posted": "2026-12-23",
+"new": 8,
+"open": 275,
+"jobs": [
+{
+"title": "Senior Analyst, Data Science & Ops Analytics",
+"location": "Lexington, KY",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5336062007"
+},
+{
+"title": "Principal Product Manager, Strategic Partnerships Platform",
+"location": "Waltham, MA",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/machindustries/jobs/4566218009"
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5334874007"
+},
+{
+"title": "Credit Specialist",
+"location": "Bangalore, India",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/xometry/jobs/5334434007"
+}
+]
+},
+{
+"company": "Airbnb",
+"posted": "2026-12-23",
+"new": 7,
+"open": 198,
+"jobs": [
+{
+"title": "Support Specialist, Regulatory Response",
+"location": "Montreal, Quebec, Canada / Toronto, Ontario, Canada",
+"posted": "2026-12-23",
+"url": "https://careers.airbnb.com/positions/8510957?gh_jid=8510957"
+},
+{
+"title": "Spécialiste du soutien, Réponse réglementaire",
+"location": "Montreal, Quebec, Canada",
+"posted": "2026-12-23",
+"url": "https://careers.airbnb.com/positions/8510955?gh_jid=8510955"
+},
+{
+"title": "Superviseur(e), Réponse réglementaire",
+"location": "Montreal, Quebec, Canada",
+"posted": "2026-12-23",
+"url": "https://careers.airbnb.com/positions/8510573?gh_jid=8510573"
 }
 ]
 },
@@ -2874,58 +2886,6 @@
 ]
 },
 {
-"company": "Peloton",
-"posted": "2026-12-23",
-"new": 7,
-"open": 56,
-"jobs": [
-{
-"title": "Senior Manufacturing Quality Engineer",
-"location": "Linden, New Jersey",
-"posted": "2026-12-23",
-"url": "https://careers.onepeloton.com/en/all-jobs/?gh_jid=8511962"
-},
-{
-"title": "Join Team Peloton: San Francisco Hiring Event!",
-"location": "Santa Clara, California",
-"posted": "2026-12-23",
-"url": "https://careers.onepeloton.com/en/all-jobs/?gh_jid=8509803"
-},
-{
-"title": "Peloton Expert (Part-Time) - Minneapolis Ridgedale",
-"location": "Minneapolis, Minnesota",
-"posted": "2026-12-22",
-"url": "https://careers.onepeloton.com/en/all-jobs/?gh_jid=8509026"
-}
-]
-},
-{
-"company": "Quince",
-"posted": "2026-12-23",
-"new": 7,
-"open": 145,
-"jobs": [
-{
-"title": "Director, IT Infrastructure & Operations Technology",
-"location": "United States",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/quince/jobs/5518863008"
-},
-{
-"title": "Customer Service Team Manager",
-"location": "London, England, United Kingdom",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/quince/jobs/5499008008"
-},
-{
-"title": "People Operations Manager, EMEA",
-"location": "United Kingdom",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/quince/jobs/5511678008"
-}
-]
-},
-{
 "company": "Sigma Computing",
 "posted": "2026-12-23",
 "new": 7,
@@ -2952,158 +2912,28 @@
 ]
 },
 {
-"company": "sweetgreen",
-"posted": "2026-12-23",
-"new": 7,
-"open": 59,
-"jobs": [
-{
-"title": "Restaurant General Manager",
-"location": "3070 Washtenaw Ave Suite D107, Ann Arbor, MI 48104",
-"posted": "2026-12-23",
-"url": "https://careers.sweetgreen.com/jobs/8511871?gh_jid=8511871"
-},
-{
-"title": "Assistant Restaurant Manager",
-"location": "575 Broad St., Shrewsbury, NJ 07702",
-"posted": "2026-12-22",
-"url": "https://careers.sweetgreen.com/jobs/8510069?gh_jid=8510069"
-},
-{
-"title": "District Manager",
-"location": "New York, NY",
-"posted": "2026-12-22",
-"url": "https://careers.sweetgreen.com/jobs/8508759?gh_jid=8508759"
-}
-]
-},
-{
-"company": "Tanium",
-"posted": "2026-12-23",
-"new": 7,
-"open": 70,
-"jobs": [
-{
-"title": "Quoting Operations Analyst",
-"location": "Addison, TX (Hybrid); Bellevue, WA (Hybrid); Durham, NC (Hybrid); Reston, VA (Hybrid); Walnut Creek, CA (Hybrid)",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/tanium/jobs/8510284"
-},
-{
-"title": "Campaigns Manager",
-"location": "Durham, NC (Hybrid); Reston, VA (Hybrid)",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/tanium/jobs/8489175"
-},
-{
-"title": "Director of Strategic Accounts - Toronto",
-"location": "Toronto, Canada",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/tanium/jobs/8507049"
-}
-]
-},
-{
-"company": "Uber Freight",
-"posted": "2026-12-23",
-"new": 7,
-"open": 88,
-"jobs": [
-{
-"title": "Logistics Specialist II",
-"location": "Greensboro, NC 27455, United States",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/uberfreight/jobs/5498947008"
-},
-{
-"title": "Logistics Specialist II (Onsite at Bayer)",
-"location": "St. Louis, MO 63141, United States",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/uberfreight/jobs/5485747008"
-},
-{
-"title": "IT Specialist II",
-"location": "Rogers, AR 72758, United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/uberfreight/jobs/5517746008"
-}
-]
-},
-{
-"company": "Axios",
+"company": "Mach Industries",
 "posted": "2026-12-23",
 "new": 6,
-"open": 46,
+"open": 202,
 "jobs": [
 {
-"title": "Reporter, Tech Policy",
-"location": "Washington, D.C. - Remote",
+"title": "Design and Prototyping Engineer",
+"location": "Huntington Beach, California, United States",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/axios/jobs/8511717"
+"url": "https://job-boards.greenhouse.io/machindustries/jobs/4567849009"
 },
 {
-"title": "Senior Manager, Axios Live Marketing",
-"location": "Remote",
+"title": "Lead Network Engineer",
+"location": "Huntington Beach, California, United States",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/axios/jobs/8510182"
+"url": "https://job-boards.greenhouse.io/machindustries/jobs/4566741009"
 },
 {
-"title": "Director, Axios Live Marketing",
-"location": "Remote",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/axios/jobs/8510188"
-}
-]
-},
-{
-"company": "Emburse",
-"posted": "2026-12-23",
-"new": 6,
-"open": 46,
-"jobs": [
-{
-"title": "Director of Marketing Analytics, Tagging & Attribution",
-"location": "Toronto, ON",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/emburse/9c4d69a2-f9e5-4bb3-9bd0-9d5a2d3c5b95"
-},
-{
-"title": "Strategic Partner Manager",
-"location": "Canada",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/emburse/97eabe56-4b06-4041-8bda-6b87d0108cd6"
-},
-{
-"title": "Data Engineer (AWS)",
-"location": "Barcelona",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/emburse/0fd5ef8c-58de-4179-a2be-0f6d9acf30ff"
-}
-]
-},
-{
-"company": "Gopuff",
-"posted": "2026-12-23",
-"new": 6,
-"open": 759,
-"jobs": [
-{
-"title": "Key Holder, Bowling Green",
-"location": "Bowling Green, KY",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/gopuff/a19f0655-7b8b-4c5b-b7f0-c821bf7c4ffe"
-},
-{
-"title": "Junior Operations Supervisor",
-"location": "Greenwich, London, England",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/gopuff/1df422a2-fc77-4037-b40d-8a5e7a859ab3"
-},
-{
-"title": "Growth Specialist",
-"location": "London, England",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/gopuff/5b768c2d-bf5d-4fd0-b5d2-81374070095a"
+"title": "Senior People Operations Partner",
+"location": "Huntington Beach, California, United States",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/machindustries/jobs/4566218009"
 }
 ]
 },
@@ -3128,87 +2958,61 @@
 ]
 },
 {
-"company": "StackAdapt",
+"company": "Motional",
 "posted": "2026-12-23",
 "new": 6,
-"open": 68,
+"open": 76,
 "jobs": [
 {
-"title": "Contracts Manager",
-"location": "Canada; United States",
+"title": "Head of Technical Program Management",
+"location": "Remote U.S.",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/stackadapt/jobs/4565948009"
+"url": "https://motional.com/open-positions/?gh_jid=8242620003#/8242620003"
 },
 {
-"title": "Engineering Manager I, Creatives AI",
-"location": "Canada",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/stackadapt/jobs/4565962009"
+"title": "Senior Commercial Partnerships Manager, Fleet Partnerships",
+"location": "Las Vegas, Nevada, United States",
+"posted": "2026-12-23",
+"url": "https://motional.com/open-positions/?gh_jid=8242615003#/8242615003"
 },
 {
-"title": "Senior Solutions Analyst - Performance",
-"location": "United Kingdom",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/stackadapt/jobs/4556020009"
+"title": "Principal Product Manager, Operations Tooling (On-Mission)",
+"location": "Pittsburgh, Pennsylvania, United States",
+"posted": "2026-12-23",
+"url": "https://motional.com/open-positions/?gh_jid=8242596003#/8242596003"
 }
 ]
 },
 {
-"company": "SumUp",
+"company": "Quince",
 "posted": "2026-12-23",
-"new": 6,
-"open": 311,
+"new": 5,
+"open": 145,
 "jobs": [
 {
-"title": "People Operations & Payroll Lead",
-"location": "Berlin, Germany",
+"title": "Director, IT Infrastructure & Operations Technology",
+"location": "United States",
 "posted": "2026-12-23",
-"url": "https://sumup.com/careers/positions/8998621002?gh_jid=8998621002"
+"url": "https://job-boards.greenhouse.io/quince/jobs/5518863008"
 },
 {
-"title": "Senior Partnerships Marketing Manager (B2C)",
+"title": "Customer Service Team Manager",
 "location": "London, England, United Kingdom",
-"posted": "2026-12-22",
-"url": "https://sumup.com/careers/positions/8996630002?gh_jid=8996630002"
-},
-{
-"title": "Head of People Tech & Analytics",
-"location": "Berlin, Germany",
-"posted": "2026-12-22",
-"url": "https://sumup.com/careers/positions/8996579002?gh_jid=8996579002"
-}
-]
-},
-{
-"company": "Tactile Medical",
 "posted": "2026-12-23",
-"new": 6,
-"open": 77,
-"jobs": [
-{
-"title": "Patient Education Consultant",
-"location": "Queens, New York",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/tactilemedical/jobs/4558375009"
+"url": "https://job-boards.greenhouse.io/quince/jobs/5499008008"
 },
 {
-"title": "Supervisor, Patient Support",
-"location": "Minneapolis, Minnesota",
+"title": "People Operations Manager, EMEA",
+"location": "United Kingdom",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/tactilemedical/jobs/4562099009"
-},
-{
-"title": "Senior Electrical Engineer",
-"location": "Minneapolis, Minnesota; New Brighton, Minnesota",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/tactilemedical/jobs/4528807009"
+"url": "https://job-boards.greenhouse.io/quince/jobs/5511678008"
 }
 ]
 },
 {
 "company": "Woolpert",
 "posted": "2026-12-23",
-"new": 6,
+"new": 5,
 "open": 85,
 "jobs": [
 {
@@ -3232,110 +3036,6 @@
 ]
 },
 {
-"company": "Instacart",
-"posted": "2026-12-23",
-"new": 5,
-"open": 67,
-"jobs": [
-{
-"title": "Senior Executive Assistant",
-"location": "United States - Remote",
-"posted": "2026-12-23",
-"url": "https://instacart.careers/job/?gh_jid=8512382"
-},
-{
-"title": "Senior Product Manager - Agentic Commerce",
-"location": "Canada - Remote (ON, AB, BC, or NS Only)",
-"posted": "2026-12-22",
-"url": "https://instacart.careers/job/?gh_jid=8509125"
-},
-{
-"title": "Senior/Principal Product Manager - Consumer",
-"location": "Canada - Remote (ON, AB, BC, or NS Only)",
-"posted": "2026-12-21",
-"url": "https://instacart.careers/job/?gh_jid=8506347"
-}
-]
-},
-{
-"company": "Lattice",
-"posted": "2026-12-23",
-"new": 5,
-"open": 14,
-"jobs": [
-{
-"title": "Creative Director",
-"location": "Remote",
-"posted": "2026-12-23",
-"url": "https://lattice.com/job?gh_jid=8989537002"
-},
-{
-"title": "Head of Revenue Marketing",
-"location": "Remote - U.S.",
-"posted": "2026-12-23",
-"url": "https://lattice.com/job?gh_jid=8995387002"
-},
-{
-"title": "Head of Product Marketing",
-"location": "Remote",
-"posted": "2026-12-23",
-"url": "https://lattice.com/job?gh_jid=8984077002"
-}
-]
-},
-{
-"company": "Nuro",
-"posted": "2026-12-23",
-"new": 5,
-"open": 99,
-"jobs": [
-{
-"title": "Staff Product Manager, Autonomous Vehicle Routing",
-"location": "Mountain View, California (HQ)",
-"posted": "2026-12-23",
-"url": "https://nuro.ai/careersitem?gh_jid=8510389"
-},
-{
-"title": "Director of Product, Autonomy",
-"location": "Mountain View, California (HQ)",
-"posted": "2026-12-23",
-"url": "https://nuro.ai/careersitem?gh_jid=8510370"
-},
-{
-"title": "Senior Machine Learning Engineer, Unusual Scenes",
-"location": "Mountain View, California (HQ)",
-"posted": "2026-12-22",
-"url": "https://nuro.ai/careersitem?gh_jid=8357717"
-}
-]
-},
-{
-"company": "Waymo",
-"posted": "2026-12-23",
-"new": 5,
-"open": 303,
-"jobs": [
-{
-"title": "Tech Lead, Waymo Driver Metrics & Query Infrastructure",
-"location": "Mountain View, CA, USA",
-"posted": "2026-12-23",
-"url": "https://careers.withwaymo.com/jobs?gh_jid=8489731"
-},
-{
-"title": "2027 Summer Intern, MS/PhD, Machine Learning Intern",
-"location": "Mountain View, California",
-"posted": "2026-12-22",
-"url": "https://careers.withwaymo.com/jobs?gh_jid=8508232"
-},
-{
-"title": "Software Engineer, Motion Control",
-"location": "Mountain View, CA, USA",
-"posted": "2026-12-21",
-"url": "https://careers.withwaymo.com/jobs?gh_jid=8504748"
-}
-]
-},
-{
 "company": "Wrike",
 "posted": "2026-12-23",
 "new": 5,
@@ -3352,110 +3052,6 @@
 "location": "Prague",
 "posted": "2026-12-22",
 "url": "https://job-boards.greenhouse.io/wrike/jobs/4766478005"
-}
-]
-},
-{
-"company": "AssemblyAI",
-"posted": "2026-12-23",
-"new": 4,
-"open": 22,
-"jobs": [
-{
-"title": "IT Operations Engineer",
-"location": "San Francisco",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/assemblyai/jobs/4766950005"
-},
-{
-"title": "Business Development Representative",
-"location": "London",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/assemblyai/jobs/4766325005"
-},
-{
-"title": "Senior Research Engineer, On-Device",
-"location": "New York City",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/assemblyai/jobs/4766170005"
-}
-]
-},
-{
-"company": "BILL",
-"posted": "2026-12-23",
-"new": 4,
-"open": 41,
-"jobs": [
-{
-"title": "Senior Manager Demand Generation",
-"location": "United States",
-"posted": "2026-12-23",
-"url": "https://www.bill.com/job?6301481004&gh_jid=6301481004"
-},
-{
-"title": "People Technology Consultant, Staff",
-"location": "United States",
-"posted": "2026-12-23",
-"url": "https://www.bill.com/job?6301448004&gh_jid=6301448004"
-},
-{
-"title": "Customer Care Specialist",
-"location": "United States",
-"posted": "2026-12-21",
-"url": "https://www.bill.com/job?6217278004&gh_jid=6217278004"
-}
-]
-},
-{
-"company": "Checkr",
-"posted": "2026-12-23",
-"new": 4,
-"open": 33,
-"jobs": [
-{
-"title": "VP, Mortgage Customer Success, Solutions and Partnerships",
-"location": "Remote, United States",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/checkr/jobs/8510246"
-},
-{
-"title": "Staff Workday HRIS Technical Analyst",
-"location": "San Francisco, California, United States",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/checkr/jobs/8509781"
-},
-{
-"title": "Staff Product Manager, Client Activation & Onboarding (Truv Government)",
-"location": "San Francisco, California, United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/checkr/jobs/8506852"
-}
-]
-},
-{
-"company": "Faire",
-"posted": "2026-12-23",
-"new": 4,
-"open": 69,
-"jobs": [
-{
-"title": "Strategic Finance Senior Associate",
-"location": "San Francisco, CA",
-"posted": "2026-12-23",
-"url": "https://boards.greenhouse.io/faire/jobs/8999409002?gh_jid=8999409002"
-},
-{
-"title": "Sr. Program Manager",
-"location": "San Francisco, CA",
-"posted": "2026-12-23",
-"url": "https://boards.greenhouse.io/faire/jobs/8999197002?gh_jid=8999197002"
-},
-{
-"title": "Senior Account Manager - Fulfillment",
-"location": "New York City, NY; San Francisco, CA",
-"posted": "2026-12-21",
-"url": "https://boards.greenhouse.io/faire/jobs/8996109002?gh_jid=8996109002"
 }
 ]
 },
@@ -3515,7 +3111,7 @@
 "company": "Five9",
 "posted": "2026-12-23",
 "new": 4,
-"open": 96,
+"open": 95,
 "jobs": [
 {
 "title": "VP, Net New Sales",
@@ -3538,106 +3134,80 @@
 ]
 },
 {
-"company": "Justworks",
+"company": "Gopuff",
 "posted": "2026-12-23",
 "new": 4,
-"open": 90,
+"open": 759,
 "jobs": [
 {
-"title": "Senior Corporate Counsel",
-"location": "New York, New York",
+"title": "Key Holder, Bowling Green",
+"location": "Bowling Green, KY",
 "posted": "2026-12-23",
-"url": "https://boards.greenhouse.io/justworks/jobs/8512214?gh_jid=8512214"
+"url": "https://jobs.lever.co/gopuff/a19f0655-7b8b-4c5b-b7f0-c821bf7c4ffe"
 },
 {
-"title": "Senior Analyst, People Systems (Core HCM, Compensation, Performance + Talent)",
-"location": "New York, New York",
-"posted": "2026-12-22",
-"url": "https://boards.greenhouse.io/justworks/jobs/8334077?gh_jid=8334077"
+"title": "Junior Operations Supervisor",
+"location": "Greenwich, London, England",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/gopuff/1df422a2-fc77-4037-b40d-8a5e7a859ab3"
 },
 {
-"title": "International Specialist, Sales",
-"location": "New York, New York",
-"posted": "2026-12-21",
-"url": "https://boards.greenhouse.io/justworks/jobs/8507126?gh_jid=8507126"
+"title": "Growth Specialist",
+"location": "London, England",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/gopuff/5b768c2d-bf5d-4fd0-b5d2-81374070095a"
 }
 ]
 },
 {
-"company": "Navan",
+"company": "Hudl",
 "posted": "2026-12-23",
 "new": 4,
-"open": 232,
+"open": 54,
 "jobs": [
 {
-"title": "Senior Manager, Client Experience",
-"location": "London, UK",
+"title": "Customer Success Manager II - Multi-Sport",
+"location": "Lincoln, NE, United States",
 "posted": "2026-12-23",
-"url": "https://navan.com/careers/openings?gh_jid=8509040"
+"url": "https://job-boards.greenhouse.io/hudl/jobs/8496747"
 },
 {
-"title": "Fraud Decision Scientist",
-"location": "Bengaluru, IN",
-"posted": "2026-12-23",
-"url": "https://navan.com/careers/openings?gh_jid=8489856"
-},
-{
-"title": "Senior Product Manager",
-"location": "Tel-Aviv, Israel",
+"title": "Solutions Consultant I",
+"location": "Barcelona, Spain",
 "posted": "2026-12-22",
-"url": "https://navan.com/careers/openings?gh_jid=8468674"
+"url": "https://job-boards.greenhouse.io/hudl/jobs/8493210"
+},
+{
+"title": "Solutions Consultant II",
+"location": "Chiavari, Italy",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/hudl/jobs/8493211"
 }
 ]
 },
 {
-"company": "Netskope",
+"company": "Lattice",
 "posted": "2026-12-23",
 "new": 4,
-"open": 130,
+"open": 14,
 "jobs": [
 {
-"title": "Principal Engineer, AI Command Center",
-"location": "India",
+"title": "Creative Director",
+"location": "Remote",
 "posted": "2026-12-23",
-"url": "https://www.netskope.com/company/careers/open-positions/?gh_jid=8511324"
+"url": "https://lattice.com/job?gh_jid=8989537002"
 },
 {
-"title": "Partner Sales Manager",
-"location": "Paris, Paris, France",
+"title": "Head of Revenue Marketing",
+"location": "Remote - U.S.",
 "posted": "2026-12-23",
-"url": "https://www.netskope.com/company/careers/open-positions/?gh_jid=8511103"
+"url": "https://lattice.com/job?gh_jid=8995387002"
 },
 {
-"title": "Professional Services Delivery Manager",
-"location": "Japan",
-"posted": "2026-12-22",
-"url": "https://www.netskope.com/company/careers/open-positions/?gh_jid=8509000"
-}
-]
-},
-{
-"company": "PagerDuty",
+"title": "Head of Product Marketing",
+"location": "Remote",
 "posted": "2026-12-23",
-"new": 4,
-"open": 44,
-"jobs": [
-{
-"title": "Senior Sales and Strategy Operations Analyst",
-"location": "San Francisco",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/pagerduty/jobs/6269286004"
-},
-{
-"title": "Senior Executive Assistant",
-"location": "San Francisco",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/pagerduty/jobs/6304938004"
-},
-{
-"title": "Event Marketing Manager",
-"location": "San Francisco",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/pagerduty/jobs/6293828004"
+"url": "https://lattice.com/job?gh_jid=8984077002"
 }
 ]
 },
@@ -3662,6 +3232,84 @@
 ]
 },
 {
+"company": "StackAdapt",
+"posted": "2026-12-23",
+"new": 4,
+"open": 68,
+"jobs": [
+{
+"title": "Contracts Manager",
+"location": "Canada; United States",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/stackadapt/jobs/4565948009"
+},
+{
+"title": "Engineering Manager I, Creatives AI",
+"location": "Canada",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/stackadapt/jobs/4565962009"
+},
+{
+"title": "Senior Solutions Analyst - Performance",
+"location": "United Kingdom",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/stackadapt/jobs/4556020009"
+}
+]
+},
+{
+"company": "SumUp",
+"posted": "2026-12-23",
+"new": 4,
+"open": 311,
+"jobs": [
+{
+"title": "People Operations & Payroll Lead",
+"location": "Berlin, Germany",
+"posted": "2026-12-23",
+"url": "https://sumup.com/careers/positions/8998621002?gh_jid=8998621002"
+},
+{
+"title": "Senior Partnerships Marketing Manager (B2C)",
+"location": "London, England, United Kingdom",
+"posted": "2026-12-22",
+"url": "https://sumup.com/careers/positions/8996630002?gh_jid=8996630002"
+},
+{
+"title": "Head of People Tech & Analytics",
+"location": "Berlin, Germany",
+"posted": "2026-12-22",
+"url": "https://sumup.com/careers/positions/8996579002?gh_jid=8996579002"
+}
+]
+},
+{
+"company": "Tactile Medical",
+"posted": "2026-12-23",
+"new": 4,
+"open": 77,
+"jobs": [
+{
+"title": "Patient Education Consultant",
+"location": "Queens, New York",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/tactilemedical/jobs/4558375009"
+},
+{
+"title": "Supervisor, Patient Support",
+"location": "Minneapolis, Minnesota",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/tactilemedical/jobs/4562099009"
+},
+{
+"title": "Senior Electrical Engineer",
+"location": "Minneapolis, Minnesota; New Brighton, Minnesota",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/tactilemedical/jobs/4528807009"
+}
+]
+},
+{
 "company": "Tatari",
 "posted": "2026-12-23",
 "new": 4,
@@ -3678,32 +3326,6 @@
 "location": "New York, New York, United States",
 "posted": "2026-12-23",
 "url": "https://job-boards.greenhouse.io/tatari/jobs/8999161002"
-}
-]
-},
-{
-"company": "Turing",
-"posted": "2026-12-23",
-"new": 4,
-"open": 31,
-"jobs": [
-{
-"title": "Product Owner, Client Data & Analytics",
-"location": "New York, New York, United States",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/turing/jobs/6304770004"
-},
-{
-"title": "Engineering Lead",
-"location": "Mumbai, Maharashtra, India",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/turing/jobs/6301865004"
-},
-{
-"title": "Senior Backend Engineer",
-"location": "Mumbai, Maharashtra, India",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/turing/jobs/6301875004"
 }
 ]
 },
@@ -3730,32 +3352,6 @@
 "location": "Washington D.C.",
 "posted": "2026-12-23",
 "url": "https://ursamajor.com/careers/?gh_jid=4766851005"
-}
-]
-},
-{
-"company": "Wing",
-"posted": "2026-12-23",
-"new": 4,
-"open": 43,
-"jobs": [
-{
-"title": "Senior Hardware Reliability Engineer",
-"location": "Palo Alto, California",
-"posted": "2026-12-23",
-"url": "https://wing.com/careers/8991995002?gh_jid=8991995002"
-},
-{
-"title": "Aviation Safety Specialist (Flight Operations)",
-"location": "Palo Alto, California",
-"posted": "2026-12-22",
-"url": "https://wing.com/careers/8992001002?gh_jid=8992001002"
-},
-{
-"title": "Systems Safety Specialist",
-"location": "Palo Alto, California",
-"posted": "2026-12-22",
-"url": "https://wing.com/careers/8991999002?gh_jid=8991999002"
 }
 ]
 },
@@ -3806,10 +3402,36 @@
 ]
 },
 {
+"company": "Axios",
+"posted": "2026-12-23",
+"new": 3,
+"open": 46,
+"jobs": [
+{
+"title": "Reporter, Tech Policy",
+"location": "Washington, D.C. - Remote",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/axios/jobs/8511717"
+},
+{
+"title": "Senior Manager, Axios Live Marketing",
+"location": "Remote",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/axios/jobs/8510182"
+},
+{
+"title": "Director, Axios Live Marketing",
+"location": "Remote",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/axios/jobs/8510188"
+}
+]
+},
+{
 "company": "Coupa",
 "posted": "2026-12-23",
 "new": 3,
-"open": 41,
+"open": 39,
 "jobs": [
 {
 "title": "Sr Lead Software Engineer - (10+yrs - Ruby on Rails, Java, GO or Python expertise)",
@@ -3858,26 +3480,6 @@
 ]
 },
 {
-"company": "DISCO",
-"posted": "2026-12-23",
-"new": 3,
-"open": 54,
-"jobs": [
-{
-"title": "Key Account Sales Executive, Law Firms",
-"location": "New York City, New York",
-"posted": "2026-12-23",
-"url": "https://www.csdisco.com/careers-listing?gh_jid=8999072002"
-},
-{
-"title": "Software Engineer III - India",
-"location": "Gurugram, Haryana, India",
-"posted": "2026-12-21",
-"url": "https://www.csdisco.com/careers-listing?gh_jid=8994967002"
-}
-]
-},
-{
 "company": "Discord",
 "posted": "2026-12-23",
 "new": 3,
@@ -3904,100 +3506,42 @@
 ]
 },
 {
-"company": "Engelhart",
+"company": "Emburse",
 "posted": "2026-12-23",
 "new": 3,
-"open": 5,
+"open": 43,
 "jobs": [
 {
-"title": "Quantitative Research Internship",
-"location": "Houston, Texas",
+"title": "Director of Marketing Analytics, Tagging & Attribution",
+"location": "Toronto, ON",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/engelhart/jobs/8267059"
+"url": "https://jobs.lever.co/emburse/9c4d69a2-f9e5-4bb3-9bd0-9d5a2d3c5b95"
 },
 {
-"title": "NA Power & Gas Research Internship",
-"location": "Houston, Texas",
+"title": "Data Engineer (AWS)",
+"location": "Barcelona",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/engelhart/jobs/8511545"
-},
-{
-"title": "Treasury and Trading Operations Analyst",
-"location": "東京都, Tokyo Prefecture, Japan",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/engelhart/jobs/8505965"
+"url": "https://jobs.lever.co/emburse/0fd5ef8c-58de-4179-a2be-0f6d9acf30ff"
 }
 ]
 },
 {
-"company": "Greenhouse",
+"company": "Instacart",
 "posted": "2026-12-23",
 "new": 3,
-"open": 23,
+"open": 67,
 "jobs": [
 {
-"title": "Director, Account Management",
-"location": "Anywhere in the United States",
+"title": "Senior Executive Assistant",
+"location": "United States - Remote",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/greenhouse/jobs/8501508?gh_jid=8501508"
+"url": "https://instacart.careers/job/?gh_jid=8512382"
 },
 {
-"title": "Senior Security Engineer",
-"location": "British Columbia",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/greenhouse/jobs/8502451?gh_jid=8502451"
-}
-]
-},
-{
-"company": "Harbor",
-"posted": "2026-12-23",
-"new": 3,
-"open": 38,
-"jobs": [
-{
-"title": "Director, Corporate Legal Solutions Advisory",
-"location": "Remote, United States",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/harborglobal/jobs/5327260007"
-},
-{
-"title": "Learning and Development Facilitator",
-"location": "Remote, United States",
+"title": "Senior Product Manager - Agentic Commerce",
+"location": "Canada - Remote (ON, AB, BC, or NS Only)",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/harborglobal/jobs/5334760007"
-},
-{
-"title": "Contracts Lawyer",
-"location": "Remote, United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/harborglobal/jobs/5333968007"
-}
-]
-},
-{
-"company": "Kavak",
-"posted": "2026-12-23",
-"new": 3,
-"open": 5,
-"jobs": [
-{
-"title": "Semi-Senior Software Engineer",
-"location": "Buenos Aires",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/kavak/3a57f2c1-b1db-4c40-849a-b7dfa3d3bea0"
-},
-{
-"title": "Senior Software Engineer",
-"location": "Buenos Aires",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/kavak/e1eff065-95a5-4c64-84c8-b973d9dee0d9"
-},
-{
-"title": "Tech Lead",
-"location": "Mexico City",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/kavak/57856887-0c80-4df6-bce7-462dd36cfd22"
+"url": "https://instacart.careers/job/?gh_jid=8509125"
 }
 ]
 },
@@ -4028,22 +3572,132 @@
 ]
 },
 {
-"company": "Mom's Meals",
+"company": "Navan",
 "posted": "2026-12-23",
 "new": 3,
-"open": 36,
+"open": 232,
 "jobs": [
 {
-"title": "2nd Shift Inventory & Warehouse Supervisor",
-"location": "North Jackson, OH",
+"title": "Senior Manager, Client Experience",
+"location": "London, UK",
 "posted": "2026-12-23",
-"url": "https://jobs.lever.co/momsmeals/49aa063d-d350-4f04-80bf-ba10858ea884"
+"url": "https://navan.com/careers/openings?gh_jid=8509040"
 },
 {
-"title": "Home Delivery Driver",
-"location": "Boise, ID",
+"title": "Fraud Decision Scientist",
+"location": "Bengaluru, IN",
+"posted": "2026-12-23",
+"url": "https://navan.com/careers/openings?gh_jid=8489856"
+},
+{
+"title": "Senior Product Manager",
+"location": "Tel-Aviv, Israel",
 "posted": "2026-12-22",
-"url": "https://jobs.lever.co/momsmeals/856dd262-2d10-4eeb-b1ca-876dee5bca6a"
+"url": "https://navan.com/careers/openings?gh_jid=8468674"
+}
+]
+},
+{
+"company": "Netskope",
+"posted": "2026-12-23",
+"new": 3,
+"open": 130,
+"jobs": [
+{
+"title": "Principal Engineer, AI Command Center",
+"location": "India",
+"posted": "2026-12-23",
+"url": "https://www.netskope.com/company/careers/open-positions/?gh_jid=8511324"
+},
+{
+"title": "Partner Sales Manager",
+"location": "Paris, Paris, France",
+"posted": "2026-12-23",
+"url": "https://www.netskope.com/company/careers/open-positions/?gh_jid=8511103"
+},
+{
+"title": "Professional Services Delivery Manager",
+"location": "Japan",
+"posted": "2026-12-22",
+"url": "https://www.netskope.com/company/careers/open-positions/?gh_jid=8509000"
+}
+]
+},
+{
+"company": "Nuro",
+"posted": "2026-12-23",
+"new": 3,
+"open": 99,
+"jobs": [
+{
+"title": "Staff Product Manager, Autonomous Vehicle Routing",
+"location": "Mountain View, California (HQ)",
+"posted": "2026-12-23",
+"url": "https://nuro.ai/careersitem?gh_jid=8510389"
+},
+{
+"title": "Director of Product, Autonomy",
+"location": "Mountain View, California (HQ)",
+"posted": "2026-12-23",
+"url": "https://nuro.ai/careersitem?gh_jid=8510370"
+},
+{
+"title": "Senior Machine Learning Engineer, Unusual Scenes",
+"location": "Mountain View, California (HQ)",
+"posted": "2026-12-22",
+"url": "https://nuro.ai/careersitem?gh_jid=8357717"
+}
+]
+},
+{
+"company": "PagerDuty",
+"posted": "2026-12-23",
+"new": 3,
+"open": 44,
+"jobs": [
+{
+"title": "Senior Sales and Strategy Operations Analyst",
+"location": "San Francisco",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/pagerduty/jobs/6269286004"
+},
+{
+"title": "Senior Executive Assistant",
+"location": "San Francisco",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/pagerduty/jobs/6304938004"
+},
+{
+"title": "Event Marketing Manager",
+"location": "San Francisco",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/pagerduty/jobs/6293828004"
+}
+]
+},
+{
+"company": "Peloton",
+"posted": "2026-12-23",
+"new": 3,
+"open": 56,
+"jobs": [
+{
+"title": "Senior Manufacturing Quality Engineer",
+"location": "Linden, New Jersey",
+"posted": "2026-12-23",
+"url": "https://careers.onepeloton.com/en/all-jobs/?gh_jid=8511962"
+},
+{
+"title": "Join Team Peloton: San Francisco Hiring Event!",
+"location": "Santa Clara, California",
+"posted": "2026-12-23",
+"url": "https://careers.onepeloton.com/en/all-jobs/?gh_jid=8509803"
+},
+{
+"title": "Peloton Expert (Part-Time) - Minneapolis Ridgedale",
+"location": "Minneapolis, Minnesota",
+"posted": "2026-12-22",
+"url": "https://careers.onepeloton.com/en/all-jobs/?gh_jid=8509026"
 }
 ]
 },
@@ -4074,28 +3728,28 @@
 ]
 },
 {
-"company": "Sumo Logic",
+"company": "sweetgreen",
 "posted": "2026-12-23",
 "new": 3,
-"open": 26,
+"open": 59,
 "jobs": [
 {
-"title": "Senior Solutions Engineer",
-"location": "Sydney, New South Wales, Australia",
+"title": "Restaurant General Manager",
+"location": "3070 Washtenaw Ave Suite D107, Ann Arbor, MI 48104",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/sumologic/jobs/8510603"
+"url": "https://careers.sweetgreen.com/jobs/8511871?gh_jid=8511871"
 },
 {
-"title": "Sales Development Representative II",
-"location": "Sydney, New South Wales, Australia",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/sumologic/jobs/8505840"
+"title": "Assistant Restaurant Manager",
+"location": "575 Broad St., Shrewsbury, NJ 07702",
+"posted": "2026-12-22",
+"url": "https://careers.sweetgreen.com/jobs/8510069?gh_jid=8510069"
 },
 {
-"title": "Enterprise Account Executive III",
-"location": "Sydney, New South Wales, Australia",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/sumologic/jobs/8505833"
+"title": "District Manager",
+"location": "New York, NY",
+"posted": "2026-12-22",
+"url": "https://careers.sweetgreen.com/jobs/8508759?gh_jid=8508759"
 }
 ]
 },
@@ -4126,88 +3780,54 @@
 ]
 },
 {
-"company": "Ultima Genomics",
+"company": "Tanium",
 "posted": "2026-12-23",
 "new": 3,
-"open": 23,
+"open": 70,
 "jobs": [
 {
-"title": "Senior Systems Engineer",
-"location": "Fremont, California, United States",
+"title": "Quoting Operations Analyst",
+"location": "Addison, TX (Hybrid); Bellevue, WA (Hybrid); Durham, NC (Hybrid); Reston, VA (Hybrid); Walnut Creek, CA (Hybrid)",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/ultimagenomics/jobs/6305340004"
+"url": "https://job-boards.greenhouse.io/tanium/jobs/8510284"
 },
 {
-"title": "Systems Engineer II",
-"location": "Fremont, California, United States",
+"title": "Campaigns Manager",
+"location": "Durham, NC (Hybrid); Reston, VA (Hybrid)",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/ultimagenomics/jobs/6304790004"
+"url": "https://job-boards.greenhouse.io/tanium/jobs/8489175"
 },
 {
-"title": "Field Service Engineer II, Singapore",
-"location": "Singapore",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/ultimagenomics/jobs/6301955004"
+"title": "Director of Strategic Accounts - Toronto",
+"location": "Toronto, Canada",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/tanium/jobs/8507049"
 }
 ]
 },
 {
-"company": "Wellhub",
+"company": "Wing",
 "posted": "2026-12-23",
 "new": 3,
-"open": 63,
-"jobs": [
-{
-"title": "Director, SMB Sales & Success- Benelux & France",
-"location": "Netherlands (Amsterdam - Hybrid)",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/gympass/jobs/8998702002"
-},
-{
-"title": "Client Sales Sr. Manager",
-"location": "Mexico (CDMX - Hybrid)",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/gympass/jobs/8997140002"
-},
-{
-"title": "Business Development Representative (m/f/d)",
-"location": "Germany (Berlin- hybrid)",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/gympass/jobs/8994999002"
-}
-]
-},
-{
-"company": "ABACUS",
-"posted": "2026-12-23",
-"new": 2,
 "open": 43,
 "jobs": [
 {
-"title": "Senior Engineer, Virtual Technology Management",
-"location": "London, England, United Kingdom",
+"title": "Senior Hardware Reliability Engineer",
+"location": "Palo Alto, California",
 "posted": "2026-12-23",
-"url": "https://abacustechnology.com/about/careers/current-vacancies/?gh_jid=8242580003"
+"url": "https://wing.com/careers/8991995002?gh_jid=8991995002"
 },
 {
-"title": "Manager, Site Services",
-"location": "London, England, United Kingdom",
-"posted": "2026-12-21",
-"url": "https://abacustechnology.com/about/careers/current-vacancies/?gh_jid=8240097003"
-}
-]
+"title": "Aviation Safety Specialist (Flight Operations)",
+"location": "Palo Alto, California",
+"posted": "2026-12-22",
+"url": "https://wing.com/careers/8992001002?gh_jid=8992001002"
 },
 {
-"company": "Acronaviation",
-"posted": "2026-12-23",
-"new": 2,
-"open": 39,
-"jobs": [
-{
-"title": "Production Quality Engineer",
-"location": "Grand Rapids, MI",
-"posted": "2026-12-23",
-"url": "https://jobs.lever.co/acronaviation/88428e77-00d0-4da0-a391-0ab3ebc89cfd"
+"title": "Systems Safety Specialist",
+"location": "Palo Alto, California",
+"posted": "2026-12-22",
+"url": "https://wing.com/careers/8991999002?gh_jid=8991999002"
 }
 ]
 },
@@ -4232,6 +3852,26 @@
 ]
 },
 {
+"company": "BILL",
+"posted": "2026-12-23",
+"new": 2,
+"open": 41,
+"jobs": [
+{
+"title": "Senior Manager Demand Generation",
+"location": "United States",
+"posted": "2026-12-23",
+"url": "https://www.bill.com/job?6301481004&gh_jid=6301481004"
+},
+{
+"title": "People Technology Consultant, Staff",
+"location": "United States",
+"posted": "2026-12-23",
+"url": "https://www.bill.com/job?6301448004&gh_jid=6301448004"
+}
+]
+},
+{
 "company": "BlaBlaCar",
 "posted": "2026-12-23",
 "new": 2,
@@ -4248,26 +3888,6 @@
 "location": "Paris, France",
 "posted": "2026-12-22",
 "url": "https://jobs.lever.co/blablacar/9a538d4d-02d2-48a2-bd49-75e1f3078dd9"
-}
-]
-},
-{
-"company": "Bombas",
-"posted": "2026-12-23",
-"new": 2,
-"open": 8,
-"jobs": [
-{
-"title": "Manager, FP&A",
-"location": "New York, New York",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/bombas/jobs/8512048"
-},
-{
-"title": "Director, Wholesale Compliance & Fulfillment",
-"location": "New York, NY or Los Angeles, CA",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/bombas/jobs/8476677"
 }
 ]
 },
@@ -4306,22 +3926,22 @@
 ]
 },
 {
-"company": "Carta",
+"company": "Checkr",
 "posted": "2026-12-23",
 "new": 2,
-"open": 59,
+"open": 33,
 "jobs": [
 {
-"title": "Paralegal, Compliance (Analyst)",
-"location": "Hamilton, NJ; Seattle,WA",
+"title": "VP, Mortgage Customer Success, Solutions and Partnerships",
+"location": "Remote, United States",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/carta/jobs/8242399003"
+"url": "https://job-boards.greenhouse.io/checkr/jobs/8510246"
 },
 {
-"title": "Events Marketing Manager",
-"location": "San Francisco, CA",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/carta/jobs/8238288003"
+"title": "Staff Workday HRIS Technical Analyst",
+"location": "San Francisco, California, United States",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/checkr/jobs/8509781"
 }
 ]
 },
@@ -4386,6 +4006,20 @@
 ]
 },
 {
+"company": "DISCO",
+"posted": "2026-12-23",
+"new": 2,
+"open": 54,
+"jobs": [
+{
+"title": "Key Account Sales Executive, Law Firms",
+"location": "New York City, New York",
+"posted": "2026-12-23",
+"url": "https://www.csdisco.com/careers-listing?gh_jid=8999072002"
+}
+]
+},
+{
 "company": "Dropbox",
 "posted": "2026-12-23",
 "new": 2,
@@ -4396,6 +4030,26 @@
 "location": "Remote - US: Select locations",
 "posted": "2026-12-23",
 "url": "https://jobs.dropbox.com/listing/8494967?gh_jid=8494967"
+}
+]
+},
+{
+"company": "Engelhart",
+"posted": "2026-12-23",
+"new": 2,
+"open": 5,
+"jobs": [
+{
+"title": "Quantitative Research Internship",
+"location": "Houston, Texas",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/engelhart/jobs/8267059"
+},
+{
+"title": "NA Power & Gas Research Internship",
+"location": "Houston, Texas",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/engelhart/jobs/8511545"
 }
 ]
 },
@@ -4420,36 +4074,62 @@
 ]
 },
 {
-"company": "GoDaddy",
+"company": "Faire",
 "posted": "2026-12-23",
 "new": 2,
-"open": 18,
+"open": 69,
 "jobs": [
 {
-"title": "Sales Development Representative II",
-"location": "Bulgaria",
+"title": "Strategic Finance Senior Associate",
+"location": "San Francisco, CA",
 "posted": "2026-12-23",
-"url": "https://careers.godaddy/jobs?gh_jid=8240811003"
+"url": "https://boards.greenhouse.io/faire/jobs/8999409002?gh_jid=8999409002"
+},
+{
+"title": "Sr. Program Manager",
+"location": "San Francisco, CA",
+"posted": "2026-12-23",
+"url": "https://boards.greenhouse.io/faire/jobs/8999197002?gh_jid=8999197002"
 }
 ]
 },
 {
-"company": "Island",
+"company": "Harbor",
 "posted": "2026-12-23",
 "new": 2,
-"open": 24,
+"open": 38,
 "jobs": [
 {
-"title": "Technical Account Manager",
-"location": "Florida",
+"title": "Director, Corporate Legal Solutions Advisory",
+"location": "Remote, United States",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/island/jobs/4566964009"
+"url": "https://job-boards.greenhouse.io/harborglobal/jobs/5327260007"
 },
 {
-"title": "Senior Financial Analyst, FP&A",
-"location": "Dallas",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/island/jobs/4559922009"
+"title": "Learning and Development Facilitator",
+"location": "Remote, United States",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/harborglobal/jobs/5334760007"
+}
+]
+},
+{
+"company": "Justworks",
+"posted": "2026-12-23",
+"new": 2,
+"open": 90,
+"jobs": [
+{
+"title": "Senior Corporate Counsel",
+"location": "New York, New York",
+"posted": "2026-12-23",
+"url": "https://boards.greenhouse.io/justworks/jobs/8512214?gh_jid=8512214"
+},
+{
+"title": "Senior Analyst, People Systems (Core HCM, Compensation, Performance + Talent)",
+"location": "New York, New York",
+"posted": "2026-12-22",
+"url": "https://boards.greenhouse.io/justworks/jobs/8334077?gh_jid=8334077"
 }
 ]
 },
@@ -4468,22 +4148,22 @@
 ]
 },
 {
-"company": "New Relic",
+"company": "Mom's Meals",
 "posted": "2026-12-23",
 "new": 2,
-"open": 33,
+"open": 36,
 "jobs": [
 {
-"title": "Account Executive - Enterprise Sales (Greenfield)",
-"location": "Denver, Colorado, USA; Las Vegas, Nevada, USA; Phoenix, Arizona, USA; Salt Lake City, Utah, USA",
+"title": "2nd Shift Inventory & Warehouse Supervisor",
+"location": "North Jackson, OH",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/newrelic/jobs/5519497008"
+"url": "https://jobs.lever.co/momsmeals/49aa063d-d350-4f04-80bf-ba10858ea884"
 },
 {
-"title": "Senior Privacy Counsel",
-"location": "Dublin, Ireland",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/newrelic/jobs/5515245008"
+"title": "Home Delivery Driver",
+"location": "Boise, ID",
+"posted": "2026-12-22",
+"url": "https://jobs.lever.co/momsmeals/856dd262-2d10-4eeb-b1ca-876dee5bca6a"
 }
 ]
 },
@@ -4542,82 +4222,102 @@
 ]
 },
 {
-"company": "Qube Research & Technologies",
+"company": "Turing",
 "posted": "2026-12-23",
 "new": 2,
-"open": 204,
+"open": 31,
 "jobs": [
 {
-"title": "2027 - Internship, Quantitative Research",
-"location": "Houston",
+"title": "Product Owner, Client Data & Analytics",
+"location": "New York, New York, United States",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8998828002"
+"url": "https://job-boards.greenhouse.io/turing/jobs/6304770004"
 },
 {
-"title": "Content & Brand Officer - External Communications",
-"location": "London",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8964687002"
+"title": "Engineering Lead",
+"location": "Mumbai, Maharashtra, India",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/turing/jobs/6301865004"
 }
 ]
 },
 {
-"company": "Saviynt",
+"company": "Uber Freight",
 "posted": "2026-12-23",
 "new": 2,
-"open": 59,
+"open": 86,
 "jobs": [
 {
-"title": "Senior Director, Product Management - Foundation Services",
-"location": "Milpitas, California",
+"title": "Logistics Specialist II",
+"location": "Greensboro, NC 27455, United States",
 "posted": "2026-12-23",
-"url": "https://jobs.lever.co/saviynt/a654e470-2de4-4c1f-a6dc-df94d8ed9379"
+"url": "https://job-boards.greenhouse.io/uberfreight/jobs/5498947008"
 },
 {
-"title": "Advisory Solutions Engineer (Pre-Sales)",
-"location": "Delhi",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/saviynt/a9a0dcb9-42e5-405f-a5eb-1dd61209672c"
+"title": "Logistics Specialist II (Onsite at Bayer)",
+"location": "St. Louis, MO 63141, United States",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/uberfreight/jobs/5485747008"
 }
 ]
 },
 {
-"company": "Tecovas",
+"company": "Ultima Genomics",
 "posted": "2026-12-23",
 "new": 2,
-"open": 36,
+"open": 23,
 "jobs": [
 {
-"title": "Full Time Assistant Store Manager - Charlotte, NC",
-"location": "Charlotte, NC",
+"title": "Senior Systems Engineer",
+"location": "Fremont, California, United States",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/tecovas/jobs/8998858002"
+"url": "https://job-boards.greenhouse.io/ultimagenomics/jobs/6305340004"
 },
 {
-"title": "Team Lead - 5th&Broadway",
-"location": "Nashville, TN",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/tecovas/jobs/8994827002"
+"title": "Systems Engineer II",
+"location": "Fremont, California, United States",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/ultimagenomics/jobs/6304790004"
 }
 ]
 },
 {
-"company": "VTEX",
+"company": "Waymo",
 "posted": "2026-12-23",
 "new": 2,
-"open": 33,
+"open": 302,
 "jobs": [
 {
-"title": "Sales Leader",
-"location": "Buenos Aires; Santiago",
+"title": "Tech Lead, Waymo Driver Metrics & Query Infrastructure",
+"location": "Mountain View, CA, USA",
 "posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/vtex/jobs/6305611004"
+"url": "https://careers.withwaymo.com/jobs?gh_jid=8489731"
 },
 {
-"title": "Sales Account Executive",
-"location": "Barcelona",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/vtex/jobs/6300132004"
+"title": "2027 Summer Intern, MS/PhD, Machine Learning Intern",
+"location": "Mountain View, California",
+"posted": "2026-12-22",
+"url": "https://careers.withwaymo.com/jobs?gh_jid=8508232"
+}
+]
+},
+{
+"company": "Wellhub",
+"posted": "2026-12-23",
+"new": 2,
+"open": 63,
+"jobs": [
+{
+"title": "Director, SMB Sales & Success- Benelux & France",
+"location": "Netherlands (Amsterdam - Hybrid)",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/gympass/jobs/8998702002"
+},
+{
+"title": "Client Sales Sr. Manager",
+"location": "Mexico (CDMX - Hybrid)",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/gympass/jobs/8997140002"
 }
 ]
 },
@@ -4636,10 +4336,38 @@
 ]
 },
 {
+"company": "ABACUS",
+"posted": "2026-12-23",
+"new": 1,
+"open": 43,
+"jobs": [
+{
+"title": "Senior Engineer, Virtual Technology Management",
+"location": "London, England, United Kingdom",
+"posted": "2026-12-23",
+"url": "https://abacustechnology.com/about/careers/current-vacancies/?gh_jid=8242580003"
+}
+]
+},
+{
+"company": "Acronaviation",
+"posted": "2026-12-23",
+"new": 1,
+"open": 39,
+"jobs": [
+{
+"title": "Production Quality Engineer",
+"location": "Grand Rapids, MI",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/acronaviation/88428e77-00d0-4da0-a391-0ab3ebc89cfd"
+}
+]
+},
+{
 "company": "Affirm",
 "posted": "2026-12-23",
 "new": 1,
-"open": 202,
+"open": 199,
 "jobs": [
 {
 "title": "Product Marketing Lead",
@@ -4660,6 +4388,20 @@
 "location": "Bergen, Norway",
 "posted": "2026-12-23",
 "url": "https://jobs.lever.co/aquabyte/0088b151-08c8-4e36-8c4e-641b721d48e6"
+}
+]
+},
+{
+"company": "AssemblyAI",
+"posted": "2026-12-23",
+"new": 1,
+"open": 22,
+"jobs": [
+{
+"title": "IT Operations Engineer",
+"location": "San Francisco",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/assemblyai/jobs/4766950005"
 }
 ]
 },
@@ -4706,10 +4448,24 @@
 ]
 },
 {
+"company": "Bombas",
+"posted": "2026-12-23",
+"new": 1,
+"open": 8,
+"jobs": [
+{
+"title": "Manager, FP&A",
+"location": "New York, New York",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/bombas/jobs/8512048"
+}
+]
+},
+{
 "company": "Boulevard",
 "posted": "2026-12-23",
 "new": 1,
-"open": 13,
+"open": 12,
 "jobs": [
 {
 "title": "AI Engineer, Customer Experience",
@@ -4730,6 +4486,20 @@
 "location": "Nashville, TN (Onsite) or Remote",
 "posted": "2026-12-23",
 "url": "https://job-boards.greenhouse.io/getbuilt/jobs/4766952005"
+}
+]
+},
+{
+"company": "Carta",
+"posted": "2026-12-23",
+"new": 1,
+"open": 59,
+"jobs": [
+{
+"title": "Paralegal, Compliance (Analyst)",
+"location": "Hamilton, NJ; Seattle,WA",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/carta/jobs/8242399003"
 }
 ]
 },
@@ -4849,7 +4619,7 @@
 "company": "Fireblocks",
 "posted": "2026-12-23",
 "new": 1,
-"open": 37,
+"open": 36,
 "jobs": [
 {
 "title": "Product Operations Manager - Wallet (Maternity Leave Replacement - One year)",
@@ -4874,6 +4644,20 @@
 ]
 },
 {
+"company": "GoDaddy",
+"posted": "2026-12-23",
+"new": 1,
+"open": 18,
+"jobs": [
+{
+"title": "Sales Development Representative II",
+"location": "Bulgaria",
+"posted": "2026-12-23",
+"url": "https://careers.godaddy/jobs?gh_jid=8240811003"
+}
+]
+},
+{
 "company": "GoodLeap",
 "posted": "2026-12-23",
 "new": 1,
@@ -4884,6 +4668,20 @@
 "location": "West Roseville, CA",
 "posted": "2026-12-23",
 "url": "https://jobs.lever.co/goodleap/f53d8d70-dc8f-4610-b431-bcc0b25abf20"
+}
+]
+},
+{
+"company": "Greenhouse",
+"posted": "2026-12-23",
+"new": 1,
+"open": 23,
+"jobs": [
+{
+"title": "Director, Account Management",
+"location": "Anywhere in the United States",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/greenhouse/jobs/8501508?gh_jid=8501508"
 }
 ]
 },
@@ -4916,6 +4714,34 @@
 ]
 },
 {
+"company": "Island",
+"posted": "2026-12-23",
+"new": 1,
+"open": 24,
+"jobs": [
+{
+"title": "Technical Account Manager",
+"location": "Florida",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/island/jobs/4566964009"
+}
+]
+},
+{
+"company": "Kavak",
+"posted": "2026-12-23",
+"new": 1,
+"open": 5,
+"jobs": [
+{
+"title": "Semi-Senior Software Engineer",
+"location": "Buenos Aires",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/kavak/3a57f2c1-b1db-4c40-849a-b7dfa3d3bea0"
+}
+]
+},
+{
 "company": "Otter",
 "posted": "2026-12-23",
 "new": 1,
@@ -4944,6 +4770,34 @@
 ]
 },
 {
+"company": "Qube Research & Technologies",
+"posted": "2026-12-23",
+"new": 1,
+"open": 204,
+"jobs": [
+{
+"title": "2027 - Internship, Quantitative Research",
+"location": "Houston",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8998828002"
+}
+]
+},
+{
+"company": "Saviynt",
+"posted": "2026-12-23",
+"new": 1,
+"open": 59,
+"jobs": [
+{
+"title": "Senior Director, Product Management - Foundation Services",
+"location": "Milpitas, California",
+"posted": "2026-12-23",
+"url": "https://jobs.lever.co/saviynt/a654e470-2de4-4c1f-a6dc-df94d8ed9379"
+}
+]
+},
+{
 "company": "ShopBack",
 "posted": "2026-12-23",
 "new": 1,
@@ -4954,20 +4808,6 @@
 "location": "Singapore, Singapore",
 "posted": "2026-12-23",
 "url": "https://jobs.lever.co/shopback-2/1daf5329-6b5c-4404-a3c2-727e210fbb7d"
-}
-]
-},
-{
-"company": "Smartsheet",
-"posted": "2026-12-23",
-"new": 1,
-"open": 76,
-"jobs": [
-{
-"title": "Senior Product Manager I – Finance & Procurement Systems (Remote Eligible)",
-"location": "-REMOTE, USA-",
-"posted": "2026-12-23",
-"url": "https://job-boards.greenhouse.io/smartsheet/jobs/8512098"
 }
 ]
 },
@@ -5014,6 +4854,34 @@
 ]
 },
 {
+"company": "Sumo Logic",
+"posted": "2026-12-23",
+"new": 1,
+"open": 26,
+"jobs": [
+{
+"title": "Senior Solutions Engineer",
+"location": "Sydney, New South Wales, Australia",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/sumologic/jobs/8510603"
+}
+]
+},
+{
+"company": "Tecovas",
+"posted": "2026-12-23",
+"new": 1,
+"open": 36,
+"jobs": [
+{
+"title": "Full Time Assistant Store Manager - Charlotte, NC",
+"location": "Charlotte, NC",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/tecovas/jobs/8998858002"
+}
+]
+},
+{
 "company": "Two Six Technologies",
 "posted": "2026-12-23",
 "new": 1,
@@ -5028,6 +4896,20 @@
 ]
 },
 {
+"company": "VTEX",
+"posted": "2026-12-23",
+"new": 1,
+"open": 33,
+"jobs": [
+{
+"title": "Sales Leader",
+"location": "Buenos Aires; Santiago",
+"posted": "2026-12-23",
+"url": "https://job-boards.greenhouse.io/vtex/jobs/6305611004"
+}
+]
+},
+{
 "company": "XPENG",
 "posted": "2026-12-23",
 "new": 1,
@@ -5038,58 +4920,6 @@
 "location": "Mexico City, Mexico",
 "posted": "2026-12-23",
 "url": "https://job-boards.greenhouse.io/xpengmotors/jobs/8999385002"
-}
-]
-},
-{
-"company": "Stone",
-"posted": "2026-12-22",
-"new": 13,
-"open": 209,
-"jobs": [
-{
-"title": "Agente Stone - Consultor(a) Comercial Externo | Ji-Paraná/RO",
-"location": "Ji-Parana, Rondonia, Brasil",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/stone/jobs/8240581003"
-},
-{
-"title": "Agente Stone - Executivo(a) Comercial Externo (6 horas)| Rolândia/PR",
-"location": "Rolandia, Parana, Brasil",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/stone/jobs/8241529003"
-},
-{
-"title": "Agente Stone - Executivo(a) Comercial Externo (6 horas)| Ibiporã/PR",
-"location": "Ibipora, Parana, Brasil",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/stone/jobs/8241526003"
-}
-]
-},
-{
-"company": "Datadog",
-"posted": "2026-12-22",
-"new": 12,
-"open": 375,
-"jobs": [
-{
-"title": "Senior Field Marketing Manager",
-"location": "New York, New York, USA",
-"posted": "2026-12-22",
-"url": "https://careers.datadoghq.com/detail/8499679/?gh_jid=8499679"
-},
-{
-"title": "Senior Sales Engineer - Key Accounts",
-"location": "New York, USA, Remote",
-"posted": "2026-12-22",
-"url": "https://careers.datadoghq.com/detail/8443104/?gh_jid=8443104"
-},
-{
-"title": "Enterprise Sales Engineer - Canada",
-"location": "Ontario, Canada, Remote",
-"posted": "2026-12-22",
-"url": "https://careers.datadoghq.com/detail/8500889/?gh_jid=8500889"
 }
 ]
 },
@@ -5122,7 +4952,7 @@
 {
 "company": "Corelight",
 "posted": "2026-12-22",
-"new": 7,
+"new": 6,
 "open": 15,
 "jobs": [
 {
@@ -5146,61 +4976,9 @@
 ]
 },
 {
-"company": "Relativity Space",
-"posted": "2026-12-22",
-"new": 7,
-"open": 342,
-"jobs": [
-{
-"title": "Avionics Mechanical Design Engineer II",
-"location": "Long Beach, California, United States",
-"posted": "2026-12-22",
-"url": "https://boards.greenhouse.io/relativity/jobs/8994215002?gh_jid=8994215002"
-},
-{
-"title": "Staff Avionics Integration Engineer",
-"location": "Long Beach, California, United States",
-"posted": "2026-12-22",
-"url": "https://boards.greenhouse.io/relativity/jobs/8997933002?gh_jid=8997933002"
-},
-{
-"title": "Senior Global Trade Compliance Counsel",
-"location": "Long Beach, California, United States",
-"posted": "2026-12-21",
-"url": "https://boards.greenhouse.io/relativity/jobs/8994260002?gh_jid=8994260002"
-}
-]
-},
-{
-"company": "SoFi",
-"posted": "2026-12-22",
-"new": 7,
-"open": 70,
-"jobs": [
-{
-"title": "People Operations Transformation & M&A Lead",
-"location": "New York City - NY; Cottonwood Heights - UT; San Francisco - CA",
-"posted": "2026-12-22",
-"url": "https://sofi.com/careers/job/8232865003?gh_jid=8232865003"
-},
-{
-"title": "Senior Manager, SOX BP Testing PMO",
-"location": "United States",
-"posted": "2026-12-22",
-"url": "https://sofi.com/careers/job/8241700003?gh_jid=8241700003"
-},
-{
-"title": "Principal Product Manager",
-"location": "WA - Seattle; CA - San Francisco; NY - New York City",
-"posted": "2026-12-21",
-"url": "https://sofi.com/careers/job/8236589003?gh_jid=8236589003"
-}
-]
-},
-{
 "company": "Coinbase",
 "posted": "2026-12-22",
-"new": 6,
+"new": 5,
 "open": 214,
 "jobs": [
 {
@@ -5220,162 +4998,6 @@
 "location": "Remote - USA",
 "posted": "2026-12-22",
 "url": "https://www.coinbase.com/careers/positions/8507335?gh_jid=8507335"
-}
-]
-},
-{
-"company": "Gymshark",
-"posted": "2026-12-22",
-"new": 6,
-"open": 10,
-"jobs": [
-{
-"title": "Store Manager",
-"location": "Los Angeles, California, United States",
-"posted": "2026-12-22",
-"url": "https://job-boards.eu.greenhouse.io/gymshark/jobs/5082014101"
-},
-{
-"title": "Facilities Manager",
-"location": "New York, New York, United States",
-"posted": "2026-12-22",
-"url": "https://job-boards.eu.greenhouse.io/gymshark/jobs/5087200101"
-},
-{
-"title": "Midweight Copywriter",
-"location": "Solihull, England, United Kingdom; Solihull, England, United Kingdom",
-"posted": "2026-12-22",
-"url": "https://job-boards.eu.greenhouse.io/gymshark/jobs/5087110101"
-}
-]
-},
-{
-"company": "Range",
-"posted": "2026-12-22",
-"new": 6,
-"open": 26,
-"jobs": [
-{
-"title": "Senior BI Developer – Executive Analytics & Fabric Platform",
-"location": "Toronto, ON, Canada",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/range/jobs/5334427007"
-},
-{
-"title": "Receptionist & Office Administrator",
-"location": "Toronto, ON, Canada",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/range/jobs/5334411007"
-},
-{
-"title": "Sr. Manager, B2B Marketing (Travel)",
-"location": "Toronto, ON, Canada",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/range/jobs/5334397007"
-}
-]
-},
-{
-"company": "Reformation",
-"posted": "2026-12-22",
-"new": 6,
-"open": 132,
-"jobs": [
-{
-"title": "Operations Associate, Temporary Part-Time - Hamptons",
-"location": "Hamptons, New York",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/reformation/jobs/8509530"
-},
-{
-"title": "International Digital Growth Manager",
-"location": "London",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/reformation/jobs/8414991"
-},
-{
-"title": "Sales Associate, Part-Time - Valencia",
-"location": "San Francisco, CA",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/reformation/jobs/8506846"
-}
-]
-},
-{
-"company": "Adyen",
-"posted": "2026-12-22",
-"new": 5,
-"open": 193,
-"jobs": [
-{
-"title": "Compensation Manager, APAC",
-"location": "Singapore",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/adyen/jobs/8508632"
-},
-{
-"title": "Senior Product Manager, Uplift",
-"location": "San Francisco",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/adyen/jobs/8245563"
-},
-{
-"title": "Senior Commercial Finance Business Partner",
-"location": "San Francisco",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/adyen/jobs/8485437"
-}
-]
-},
-{
-"company": "EBANX",
-"posted": "2026-12-22",
-"new": 5,
-"open": 47,
-"jobs": [
-{
-"title": "Payments & Partnership Operations Senior Analyst",
-"location": "Curitiba",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/ebanx/jobs/8235736003"
-},
-{
-"title": "Treasury Specialist- APAC",
-"location": "Singapore",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/ebanx/jobs/8217816003"
-},
-{
-"title": "Sales Engineering Specialist - APAC",
-"location": "Singapore",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/ebanx/jobs/8177615003"
-}
-]
-},
-{
-"company": "Lila Sciences",
-"posted": "2026-12-22",
-"new": 5,
-"open": 87,
-"jobs": [
-{
-"title": "Director, Business Systems Data & Integration",
-"location": "Cambridge, MA USA",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/lilasciences/jobs/4551680009"
-},
-{
-"title": "Associate Director, Physical Science Product, Domain AI",
-"location": "Cambridge, MA USA",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/lilasciences/jobs/4562631009"
-},
-{
-"title": "Director, Lila Foundries",
-"location": "Cambridge, MA USA",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/lilasciences/jobs/4552349009"
 }
 ]
 },
@@ -5406,6 +5028,58 @@
 ]
 },
 {
+"company": "Datadog",
+"posted": "2026-12-22",
+"new": 4,
+"open": 374,
+"jobs": [
+{
+"title": "Senior Field Marketing Manager",
+"location": "New York, New York, USA",
+"posted": "2026-12-22",
+"url": "https://careers.datadoghq.com/detail/8499679/?gh_jid=8499679"
+},
+{
+"title": "Senior Sales Engineer - Key Accounts",
+"location": "New York, USA, Remote",
+"posted": "2026-12-22",
+"url": "https://careers.datadoghq.com/detail/8443104/?gh_jid=8443104"
+},
+{
+"title": "Enterprise Sales Engineer - Canada",
+"location": "Ontario, Canada, Remote",
+"posted": "2026-12-22",
+"url": "https://careers.datadoghq.com/detail/8500889/?gh_jid=8500889"
+}
+]
+},
+{
+"company": "EBANX",
+"posted": "2026-12-22",
+"new": 4,
+"open": 47,
+"jobs": [
+{
+"title": "Payments & Partnership Operations Senior Analyst",
+"location": "Curitiba",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/ebanx/jobs/8235736003"
+},
+{
+"title": "Treasury Specialist- APAC",
+"location": "Singapore",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/ebanx/jobs/8217816003"
+},
+{
+"title": "Sales Engineering Specialist - APAC",
+"location": "Singapore",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/ebanx/jobs/8177615003"
+}
+]
+},
+{
 "company": "Grupo QuintoAndar",
 "posted": "2026-12-22",
 "new": 4,
@@ -5432,80 +5106,28 @@
 ]
 },
 {
-"company": "Oscar Health",
+"company": "Gymshark",
 "posted": "2026-12-22",
 "new": 4,
-"open": 159,
+"open": 10,
 "jobs": [
 {
-"title": "Senior Director, Lucie Strategy & Marketplace Growth",
+"title": "Store Manager",
+"location": "Los Angeles, California, United States",
+"posted": "2026-12-22",
+"url": "https://job-boards.eu.greenhouse.io/gymshark/jobs/5082014101"
+},
+{
+"title": "Facilities Manager",
 "location": "New York, New York, United States",
 "posted": "2026-12-22",
-"url": "https://oscarhealth.com/careers/jobs?gh_jid=8510208"
+"url": "https://job-boards.eu.greenhouse.io/gymshark/jobs/5087200101"
 },
 {
-"title": "Bilingual Registered Nurse - Oscar Virtual Care",
-"location": "Remote",
+"title": "Midweight Copywriter",
+"location": "Solihull, England, United Kingdom; Solihull, England, United Kingdom",
 "posted": "2026-12-22",
-"url": "https://oscarhealth.com/careers/jobs?gh_jid=8471265"
-},
-{
-"title": "Associate Director, Member Experience Strategy",
-"location": "Remote",
-"posted": "2026-12-21",
-"url": "https://oscarhealth.com/careers/jobs?gh_jid=8499009"
-}
-]
-},
-{
-"company": "Addepar",
-"posted": "2026-12-22",
-"new": 3,
-"open": 106,
-"jobs": [
-{
-"title": "Data Onboarding Specialist (EDI)",
-"location": "Edinburgh, UK",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/addepar1/jobs/8996414002"
-},
-{
-"title": "Senior Product Manager - Platform Infrastructure",
-"location": "New York, NY",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/addepar1/jobs/8996399002"
-},
-{
-"title": "Client Support Analyst",
-"location": "Pune, India",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/addepar1/jobs/8968283002"
-}
-]
-},
-{
-"company": "Celigo",
-"posted": "2026-12-22",
-"new": 3,
-"open": 12,
-"jobs": [
-{
-"title": "Account Manager",
-"location": "Philippines",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/celigo/jobs/8485643"
-},
-{
-"title": "Payroll Accountant",
-"location": "Hyderabad",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/celigo/jobs/8508765"
-},
-{
-"title": "Senior Solutions Consultant",
-"location": "Australia",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/celigo/jobs/8495471"
+"url": "https://job-boards.eu.greenhouse.io/gymshark/jobs/5087110101"
 }
 ]
 },
@@ -5536,100 +5158,28 @@
 ]
 },
 {
-"company": "Cloudbeds",
+"company": "Range",
 "posted": "2026-12-22",
 "new": 3,
-"open": 59,
+"open": 26,
 "jobs": [
 {
-"title": "Sales Manager",
-"location": "Thailand",
+"title": "Senior BI Developer – Executive Analytics & Fabric Platform",
+"location": "Toronto, ON, Canada",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/cloudbeds/jobs/4760832005"
+"url": "https://job-boards.greenhouse.io/range/jobs/5334427007"
 },
 {
-"title": "Customer Solutions Director",
-"location": "Florida, United States",
+"title": "Receptionist & Office Administrator",
+"location": "Toronto, ON, Canada",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/cloudbeds/jobs/4764875005"
+"url": "https://job-boards.greenhouse.io/range/jobs/5334411007"
 },
 {
-"title": "Advanced Support Specialist, Reports",
-"location": "Latin America",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/cloudbeds/jobs/4764419005"
-}
-]
-},
-{
-"company": "Filevine",
+"title": "Sr. Manager, B2B Marketing (Travel)",
+"location": "Toronto, ON, Canada",
 "posted": "2026-12-22",
-"new": 3,
-"open": 70,
-"jobs": [
-{
-"title": "Customer Marketing Manager",
-"location": "Remote",
-"posted": "2026-12-22",
-"url": "https://jobs.lever.co/filevine/54118729-5d48-4ca1-a0ae-4f2c004a5792"
-},
-{
-"title": "Senior Social Media Content Manager",
-"location": "Salt Lake City, Utah",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/filevine/69f24bf2-eb3a-4344-81e3-046a757d0434"
-}
-]
-},
-{
-"company": "Verkada",
-"posted": "2026-12-22",
-"new": 3,
-"open": 364,
-"jobs": [
-{
-"title": "Sales Recruiter, Mid-Market (NYC)",
-"location": "New York City, NY United States",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/verkada/jobs/5334094007"
-},
-{
-"title": "Supply Chain Internship - Taiwan",
-"location": "Taipei, Taiwan",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/verkada/jobs/5331169007"
-},
-{
-"title": "Hardware Engineer (Summer Co-Op 2027)",
-"location": "San Mateo, CA United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/verkada/jobs/5331186007"
-}
-]
-},
-{
-"company": "Wikimedia Foundation",
-"posted": "2026-12-22",
-"new": 3,
-"open": 17,
-"jobs": [
-{
-"title": "Program Manager, Affiliate Ecosystem Support (Contract)",
-"location": "Remote",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/wikimedia/jobs/8501752"
-},
-{
-"title": "Committee Support Specialist, Affiliations Committee (Contract)",
-"location": "Remote",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/wikimedia/jobs/8501766"
-},
-{
-"title": "Data Scientist II, Community Growth",
-"location": "Remote",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/wikimedia/jobs/8506527"
+"url": "https://job-boards.greenhouse.io/range/jobs/5334397007"
 }
 ]
 },
@@ -5654,22 +5204,42 @@
 ]
 },
 {
-"company": "Appian Corporation",
+"company": "Addepar",
 "posted": "2026-12-22",
 "new": 2,
-"open": 157,
+"open": 105,
 "jobs": [
 {
-"title": "Regional Vice President - Public Sector",
-"location": "Canberra, Australia; Sydney, Australia",
+"title": "Data Onboarding Specialist (EDI)",
+"location": "Edinburgh, UK",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/appian/jobs/8497385"
+"url": "https://job-boards.greenhouse.io/addepar1/jobs/8996414002"
 },
 {
-"title": "Director, Field Marketing",
-"location": "London, United Kingdom",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/appian/jobs/8505981"
+"title": "Senior Product Manager - Platform Infrastructure",
+"location": "New York, NY",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/addepar1/jobs/8996399002"
+}
+]
+},
+{
+"company": "Adyen",
+"posted": "2026-12-22",
+"new": 2,
+"open": 197,
+"jobs": [
+{
+"title": "Compensation Manager, APAC",
+"location": "Singapore",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/adyen/jobs/8508632"
+},
+{
+"title": "Senior Product Manager, Uplift",
+"location": "San Francisco",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/adyen/jobs/8245563"
 }
 ]
 },
@@ -5694,62 +5264,42 @@
 ]
 },
 {
-"company": "Attentive",
+"company": "Celigo",
 "posted": "2026-12-22",
 "new": 2,
-"open": 35,
+"open": 12,
 "jobs": [
 {
-"title": "Account Executive I, Mid-Market",
-"location": "New York, NY (Hybrid)",
+"title": "Account Manager",
+"location": "Philippines",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/attentive/jobs/4566484009"
+"url": "https://job-boards.greenhouse.io/celigo/jobs/8485643"
 },
 {
-"title": "Strategic Account Director (West)",
-"location": "United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/attentive/jobs/4562248009"
+"title": "Payroll Accountant",
+"location": "Hyderabad",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/celigo/jobs/8508765"
 }
 ]
 },
 {
-"company": "Bloom",
+"company": "Cloudbeds",
 "posted": "2026-12-22",
 "new": 2,
-"open": 18,
+"open": 59,
 "jobs": [
 {
-"title": "Creative Director | Poppy & Peonies",
-"location": "Remote | Remote Role",
+"title": "Sales Manager",
+"location": "Thailand",
 "posted": "2026-12-22",
-"url": "https://jobs.lever.co/bloom/04f9bb14-5b91-4128-b800-92d17e623768"
+"url": "https://job-boards.greenhouse.io/cloudbeds/jobs/4760832005"
 },
 {
-"title": "Fractional HR & Talent Advisor (Contract)",
-"location": "Ontario",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/bloom/04ac49f2-948e-4e8f-8c18-c116cd15892a"
-}
-]
-},
-{
-"company": "Coalition",
+"title": "Customer Solutions Director",
+"location": "Florida, United States",
 "posted": "2026-12-22",
-"new": 2,
-"open": 33,
-"jobs": [
-{
-"title": "Cyber Underwriter - Zurich (m/w/d)",
-"location": "Any location, Switzerland",
-"posted": "2026-12-22",
-"url": "https://www.coalitioninc.com/job-posting?gh_jid=4766438005"
-},
-{
-"title": "Senior Incident Response Analyst",
-"location": "Any location, United States",
-"posted": "2026-12-21",
-"url": "https://www.coalitioninc.com/job-posting?gh_jid=4762696005"
+"url": "https://job-boards.greenhouse.io/cloudbeds/jobs/4764875005"
 }
 ]
 },
@@ -5790,26 +5340,6 @@
 "location": "Washington, District of Columbia, United States",
 "posted": "2026-12-22",
 "url": "https://job-boards.greenhouse.io/divergent/jobs/5510181008"
-}
-]
-},
-{
-"company": "Fieldwire",
-"posted": "2026-12-22",
-"new": 2,
-"open": 23,
-"jobs": [
-{
-"title": "Deployment Specialist",
-"location": "United States (Remote)",
-"posted": "2026-12-22",
-"url": "https://www.fieldwire.com/job/8993367002?gh_jid=8993367002"
-},
-{
-"title": "Account Executive",
-"location": "Australia (Remote)",
-"posted": "2026-12-21",
-"url": "https://www.fieldwire.com/job/8987658002?gh_jid=8987658002"
 }
 ]
 },
@@ -5874,42 +5404,42 @@
 ]
 },
 {
-"company": "Mercury",
+"company": "Lila Sciences",
 "posted": "2026-12-22",
 "new": 2,
-"open": 54,
+"open": 87,
 "jobs": [
 {
-"title": "VP of Engineering - Platform",
-"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+"title": "Director, Business Systems Data & Integration",
+"location": "Cambridge, MA USA",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/mercury/jobs/6304825004"
+"url": "https://job-boards.greenhouse.io/lilasciences/jobs/4551680009"
 },
 {
-"title": "Marketing Compliance Specialist",
-"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/mercury/jobs/6292903004"
+"title": "Associate Director, Physical Science Product, Domain AI",
+"location": "Cambridge, MA USA",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/lilasciences/jobs/4562631009"
 }
 ]
 },
 {
-"company": "Misfits Market",
+"company": "Oscar Health",
 "posted": "2026-12-22",
 "new": 2,
-"open": 40,
+"open": 159,
 "jobs": [
 {
-"title": "2nd Shift CHI - Forklift Receiving Associate",
-"location": "Northlake, IL",
+"title": "Senior Director, Lucie Strategy & Marketplace Growth",
+"location": "New York, New York, United States",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/misfitsmarket/jobs/8237206003"
+"url": "https://oscarhealth.com/careers/jobs?gh_jid=8510208"
 },
 {
-"title": "Class C Truck Driver Wonder - Refrigerated & Frozen Food Distribution",
-"location": "Hanover, MD",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/misfitsmarket/jobs/8238264003"
+"title": "Bilingual Registered Nurse - Oscar Virtual Care",
+"location": "Remote",
+"posted": "2026-12-22",
+"url": "https://oscarhealth.com/careers/jobs?gh_jid=8471265"
 }
 ]
 },
@@ -5934,22 +5464,22 @@
 ]
 },
 {
-"company": "Salesloft",
+"company": "Relativity Space",
 "posted": "2026-12-22",
 "new": 2,
-"open": 17,
+"open": 342,
 "jobs": [
 {
-"title": "Senior Director, Commercial Account Management",
-"location": "United States, Remote",
+"title": "Avionics Mechanical Design Engineer II",
+"location": "Long Beach, California, United States",
 "posted": "2026-12-22",
-"url": "https://www.salesloft.com/company/careers?gh_jid=8509815"
+"url": "https://boards.greenhouse.io/relativity/jobs/8994215002?gh_jid=8994215002"
 },
 {
-"title": "Software Engineer",
-"location": "Guadalajara, Mexico",
-"posted": "2026-12-21",
-"url": "https://www.salesloft.com/company/careers?gh_jid=8501702"
+"title": "Staff Avionics Integration Engineer",
+"location": "Long Beach, California, United States",
+"posted": "2026-12-22",
+"url": "https://boards.greenhouse.io/relativity/jobs/8997933002?gh_jid=8997933002"
 }
 ]
 },
@@ -5970,6 +5500,26 @@
 "location": "San Francisco, CA (Hybrid)",
 "posted": "2026-12-22",
 "url": "https://job-boards.greenhouse.io/snorkelai/jobs/6304233004?gh_jid=6304233004"
+}
+]
+},
+{
+"company": "SoFi",
+"posted": "2026-12-22",
+"new": 2,
+"open": 70,
+"jobs": [
+{
+"title": "People Operations Transformation & M&A Lead",
+"location": "New York City - NY; Cottonwood Heights - UT; San Francisco - CA",
+"posted": "2026-12-22",
+"url": "https://sofi.com/careers/job/8232865003?gh_jid=8232865003"
+},
+{
+"title": "Senior Manager, SOX BP Testing PMO",
+"location": "United States",
+"posted": "2026-12-22",
+"url": "https://sofi.com/careers/job/8241700003?gh_jid=8241700003"
 }
 ]
 },
@@ -6014,22 +5564,22 @@
 ]
 },
 {
-"company": "Tide",
+"company": "Verkada",
 "posted": "2026-12-22",
 "new": 2,
-"open": 81,
+"open": 364,
 "jobs": [
 {
-"title": "Senior Commercial Finance Specialist",
-"location": "United Kingdom",
+"title": "Sales Recruiter, Mid-Market (NYC)",
+"location": "New York City, NY United States",
 "posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/tide/jobs/8229502003"
+"url": "https://job-boards.greenhouse.io/verkada/jobs/5334094007"
 },
 {
-"title": "Senior Legal Counsel - Commercial Contracts (Mat cover)",
-"location": "Bulgaria",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/tide/jobs/8237888003"
+"title": "Supply Chain Internship - Taiwan",
+"location": "Taipei, Taiwan",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/verkada/jobs/5331169007"
 }
 ]
 },
@@ -6050,6 +5600,26 @@
 "location": "Pittsburgh, PA | Remote US & Canada",
 "posted": "2026-12-22",
 "url": "https://jobs.lever.co/waabi/524ef6fc-0869-4c0a-8d8f-b234ff3cd8fe"
+}
+]
+},
+{
+"company": "Wikimedia Foundation",
+"posted": "2026-12-22",
+"new": 2,
+"open": 17,
+"jobs": [
+{
+"title": "Program Manager, Affiliate Ecosystem Support (Contract)",
+"location": "Remote",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/wikimedia/jobs/8501752"
+},
+{
+"title": "Committee Support Specialist, Affiliations Committee (Contract)",
+"location": "Remote",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/wikimedia/jobs/8501766"
 }
 ]
 },
@@ -6096,6 +5666,34 @@
 ]
 },
 {
+"company": "Appian Corporation",
+"posted": "2026-12-22",
+"new": 1,
+"open": 157,
+"jobs": [
+{
+"title": "Regional Vice President - Public Sector",
+"location": "Canberra, Australia; Sydney, Australia",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/appian/jobs/8497385"
+}
+]
+},
+{
+"company": "Attentive",
+"posted": "2026-12-22",
+"new": 1,
+"open": 35,
+"jobs": [
+{
+"title": "Account Executive I, Mid-Market",
+"location": "New York, NY (Hybrid)",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/attentive/jobs/4566484009"
+}
+]
+},
+{
 "company": "Bitwarden",
 "posted": "2026-12-22",
 "new": 1,
@@ -6110,6 +5708,20 @@
 ]
 },
 {
+"company": "Bloom",
+"posted": "2026-12-22",
+"new": 1,
+"open": 18,
+"jobs": [
+{
+"title": "Creative Director | Poppy & Peonies",
+"location": "Remote | Remote Role",
+"posted": "2026-12-22",
+"url": "https://jobs.lever.co/bloom/04f9bb14-5b91-4128-b800-92d17e623768"
+}
+]
+},
+{
 "company": "Brightedge",
 "posted": "2026-12-22",
 "new": 1,
@@ -6120,6 +5732,20 @@
 "location": "London",
 "posted": "2026-12-22",
 "url": "https://jobs.lever.co/brightedge/5a66872d-80a1-4f0a-b355-6a4bef7fc25c"
+}
+]
+},
+{
+"company": "Coalition",
+"posted": "2026-12-22",
+"new": 1,
+"open": 33,
+"jobs": [
+{
+"title": "Cyber Underwriter - Zurich (m/w/d)",
+"location": "Any location, Switzerland",
+"posted": "2026-12-22",
+"url": "https://www.coalitioninc.com/job-posting?gh_jid=4766438005"
 }
 ]
 },
@@ -6180,6 +5806,20 @@
 ]
 },
 {
+"company": "Fieldwire",
+"posted": "2026-12-22",
+"new": 1,
+"open": 23,
+"jobs": [
+{
+"title": "Deployment Specialist",
+"location": "United States (Remote)",
+"posted": "2026-12-22",
+"url": "https://www.fieldwire.com/job/8993367002?gh_jid=8993367002"
+}
+]
+},
+{
 "company": "Figure Lending",
 "posted": "2026-12-22",
 "new": 1,
@@ -6190,6 +5830,20 @@
 "location": "Remote",
 "posted": "2026-12-22",
 "url": "https://job-boards.greenhouse.io/figure/jobs/8993324002"
+}
+]
+},
+{
+"company": "Filevine",
+"posted": "2026-12-22",
+"new": 1,
+"open": 70,
+"jobs": [
+{
+"title": "Customer Marketing Manager",
+"location": "Remote",
+"posted": "2026-12-22",
+"url": "https://jobs.lever.co/filevine/54118729-5d48-4ca1-a0ae-4f2c004a5792"
 }
 ]
 },
@@ -6320,6 +5974,34 @@
 ]
 },
 {
+"company": "Mercury",
+"posted": "2026-12-22",
+"new": 1,
+"open": 54,
+"jobs": [
+{
+"title": "VP of Engineering - Platform",
+"location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/mercury/jobs/6304825004"
+}
+]
+},
+{
+"company": "Misfits Market",
+"posted": "2026-12-22",
+"new": 1,
+"open": 40,
+"jobs": [
+{
+"title": "2nd Shift CHI - Forklift Receiving Associate",
+"location": "Northlake, IL",
+"posted": "2026-12-22",
+"url": "https://job-boards.greenhouse.io/misfitsmarket/jobs/8237206003"
+}
+]
+},
+{
 "company": "Moloco",
 "posted": "2026-12-22",
 "new": 1,
@@ -6348,20 +6030,6 @@
 ]
 },
 {
-"company": "Parallel Wireless",
-"posted": "2026-12-22",
-"new": 1,
-"open": 55,
-"jobs": [
-{
-"title": "Principal Engineer, RF Services",
-"location": "Nashua, NH",
-"posted": "2026-12-22",
-"url": "https://jobs.lever.co/parallelwireless/72aec0c4-e98e-48d1-b121-c24a468b14ce"
-}
-]
-},
-{
 "company": "Patch",
 "posted": "2026-12-22",
 "new": 1,
@@ -6386,6 +6054,20 @@
 "location": "Raleigh, NC",
 "posted": "2026-12-22",
 "url": "https://job-boards.greenhouse.io/pendo/jobs/8979170002"
+}
+]
+},
+{
+"company": "Plume",
+"posted": "2026-12-22",
+"new": 1,
+"open": 25,
+"jobs": [
+{
+"title": "Senior Director, ODM Business Partner",
+"location": "United States",
+"posted": "2026-12-22",
+"url": "https://www.plume.ai/careers?gh_jid=8988271002"
 }
 ]
 },
@@ -6432,6 +6114,20 @@
 ]
 },
 {
+"company": "Salesloft",
+"posted": "2026-12-22",
+"new": 1,
+"open": 17,
+"jobs": [
+{
+"title": "Senior Director, Commercial Account Management",
+"location": "United States, Remote",
+"posted": "2026-12-22",
+"url": "https://www.salesloft.com/company/careers?gh_jid=8509815"
+}
+]
+},
+{
 "company": "Stitch Fix",
 "posted": "2026-12-22",
 "new": 1,
@@ -6456,34 +6152,6 @@
 "location": "Remote - Portugal",
 "posted": "2026-12-22",
 "url": "https://job-boards.greenhouse.io/swordhealth/jobs/4562247009"
-}
-]
-},
-{
-"company": "TerraPower LLC.",
-"posted": "2026-12-22",
-"new": 1,
-"open": 94,
-"jobs": [
-{
-"title": "Senior Export Control Program Manager",
-"location": "Bellevue, WA",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/terrapowerllc/jobs/4566276009"
-}
-]
-},
-{
-"company": "Tines",
-"posted": "2026-12-22",
-"new": 1,
-"open": 30,
-"jobs": [
-{
-"title": "Enterprise Account Executive - BeNeLux / RoEMEA",
-"location": "Dublin, Ireland (Hybrid)",
-"posted": "2026-12-22",
-"url": "https://job-boards.greenhouse.io/tines/jobs/6301289004"
 }
 ]
 },
@@ -6568,500 +6236,6 @@
 "location": "Sunnyvale, CA",
 "posted": "2026-12-22",
 "url": "https://job-boards.greenhouse.io/yugabyte/jobs/4738153006"
-}
-]
-},
-{
-"company": "Mozilla",
-"posted": "2026-12-21",
-"new": 7,
-"open": 129,
-"jobs": [
-{
-"title": "Staff Product Manager – Firefox Enterprise",
-"location": "Remote UK",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/mozilla/jobs/8502654"
-}
-]
-},
-{
-"company": "Komodo Health",
-"posted": "2026-12-21",
-"new": 4,
-"open": 21,
-"jobs": [
-{
-"title": "Analytic Product Owner, Marmot Commercial Analytics",
-"location": "United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/komodohealth/jobs/8982133002"
-},
-{
-"title": "Data Product Owner, Remittances",
-"location": "United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/komodohealth/jobs/8987199002"
-},
-{
-"title": "Data Product Owner, Patient Mastering & Linkage",
-"location": "United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/komodohealth/jobs/8981248002"
-}
-]
-},
-{
-"company": "ZoomInfo Technologies",
-"posted": "2026-12-21",
-"new": 4,
-"open": 76,
-"jobs": [
-{
-"title": "Sales Development Representative III",
-"location": "Bethesda, Maryland, United States; Vancouver, Washington, United States; Waltham, Massachusetts, United States",
-"posted": "2026-12-21",
-"url": "https://www.zoominfo.com/careers?gh_jid=8995643002"
-},
-{
-"title": "Sales Development Representative II",
-"location": "Bethesda, Maryland, United States; Vancouver, Washington, United States; Waltham, Massachusetts, United States",
-"posted": "2026-12-21",
-"url": "https://www.zoominfo.com/careers?gh_jid=8995601002"
-},
-{
-"title": "Sales Development Representative I",
-"location": "Bethesda, Maryland, United States; Vancouver, Washington, United States; Waltham, Massachusetts, United States",
-"posted": "2026-12-21",
-"url": "https://www.zoominfo.com/careers?gh_jid=8995585002"
-}
-]
-},
-{
-"company": "Dotmatics",
-"posted": "2026-12-21",
-"new": 3,
-"open": 34,
-"jobs": [
-{
-"title": "QA Scientist",
-"location": "Auckland, NZ",
-"posted": "2026-12-21",
-"url": "https://www.dotmatics.com/jobs/apply?gh_jid=4753559005"
-},
-{
-"title": "Product Configuration Team Lead | Luma",
-"location": "Remote - Canada",
-"posted": "2026-12-21",
-"url": "https://www.dotmatics.com/jobs/apply?gh_jid=4764847005"
-},
-{
-"title": "Software Engineer | Luma",
-"location": "Remote - São Paulo, Brazil",
-"posted": "2026-12-21",
-"url": "https://www.dotmatics.com/jobs/apply?gh_jid=4766172005"
-}
-]
-},
-{
-"company": "Loadsmart",
-"posted": "2026-12-21",
-"new": 3,
-"open": 20,
-"jobs": [
-{
-"title": "Customer Success Manager",
-"location": "Chicago",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/loadsmart/d6742eae-96e4-40b8-85fa-bf5f0f76ff56"
-},
-{
-"title": "Senior Front End Engineer - Vue.JS/Typescript (Remote Brazil)",
-"location": "São Paulo / Remote",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/loadsmart/d1b8ea20-ff3c-45a2-a254-b342b9a48787"
-},
-{
-"title": "Senior Full Stack Engineer - Nest.JS/Vue.JS (Remote Brazil)",
-"location": "São Paulo / Remote",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/loadsmart/b7445d29-dc0d-4949-9fb1-e64684ae04d5"
-}
-]
-},
-{
-"company": "AngelList",
-"posted": "2026-12-21",
-"new": 2,
-"open": 31,
-"jobs": [
-{
-"title": "Fund Operations Senior Associate, Distributions",
-"location": "San Francisco, CA | New York City, NY",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/angellist/f3d16cd9-a0b8-460d-81a9-2b2f67b083d6"
-},
-{
-"title": "Assurance Analyst",
-"location": "San Francisco, CA | New York City, NY",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/angellist/6a9e3c16-15c7-4fa5-91ab-9862005479c1"
-}
-]
-},
-{
-"company": "Flowcode",
-"posted": "2026-12-21",
-"new": 2,
-"open": 18,
-"jobs": [
-{
-"title": "Staff Product Manager",
-"location": "New York, Hybrid",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/flowcode/jobs/4766264005"
-},
-{
-"title": "Staff Software Engineer: PLG & Self-Serve",
-"location": "New York, Hybrid",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/flowcode/jobs/4766304005"
-}
-]
-},
-{
-"company": "Attain Partners",
-"posted": "2026-12-21",
-"new": 1,
-"open": 13,
-"jobs": [
-{
-"title": "Director, Research Security & Export Controls",
-"location": "United States - Remote",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/attainpartners/jobs/5517304008"
-}
-]
-},
-{
-"company": "Chainguard",
-"posted": "2026-12-21",
-"new": 1,
-"open": 83,
-"jobs": [
-{
-"title": "Enterprise Account Executive, UK",
-"location": "United Kingdom - Remote",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/chainguard/jobs/4708853006"
-}
-]
-},
-{
-"company": "Cleo (US)",
-"posted": "2026-12-21",
-"new": 1,
-"open": 11,
-"jobs": [
-{
-"title": "Senior Manager, Channel Marketing",
-"location": "Chicago",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/cleo/jobs/4766257005"
-}
-]
-},
-{
-"company": "Customer.io",
-"posted": "2026-12-21",
-"new": 1,
-"open": 12,
-"jobs": [
-{
-"title": "Customer Success Manager, Scale",
-"location": "Americas Remote",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/customerio/jobs/8505928"
-}
-]
-},
-{
-"company": "Datarails",
-"posted": "2026-12-21",
-"new": 1,
-"open": 8,
-"jobs": [
-{
-"title": "Sr. Director of Revenue Operations",
-"location": "United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/datarails/jobs/4541539009"
-}
-]
-},
-{
-"company": "Enova International",
-"posted": "2026-12-21",
-"new": 1,
-"open": 29,
-"jobs": [
-{
-"title": "Social Media Manager (Hybrid)",
-"location": "Chicago, IL",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/enova/jobs/8507152"
-}
-]
-},
-{
-"company": "Figure",
-"posted": "2026-12-21",
-"new": 1,
-"open": 116,
-"jobs": [
-{
-"title": "Firmware Engineer",
-"location": "San Jose, CA",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/figureai/jobs/4737891006"
-}
-]
-},
-{
-"company": "Galaxy",
-"posted": "2026-12-21",
-"new": 1,
-"open": 58,
-"jobs": [
-{
-"title": "Senior Director, AI Security",
-"location": "Dallas, TX",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/galaxydigitalservices/jobs/6302992004"
-}
-]
-},
-{
-"company": "GoCardless",
-"posted": "2026-12-21",
-"new": 1,
-"open": 27,
-"jobs": [
-{
-"title": "Transaction Monitoring Specialist I",
-"location": "Riga, Latvia",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/gocardless/jobs/8485038"
-}
-]
-},
-{
-"company": "Grafana Labs",
-"posted": "2026-12-21",
-"new": 1,
-"open": 97,
-"jobs": [
-{
-"title": "Senior Solutions Engineer | France | Remote",
-"location": "France (Remote)",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6302324004"
-}
-]
-},
-{
-"company": "Huntress Labs",
-"posted": "2026-12-21",
-"new": 1,
-"open": 45,
-"jobs": [
-{
-"title": "Senior GTM Engineer",
-"location": "United States of America",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/huntress/jobs/8219943003"
-}
-]
-},
-{
-"company": "InterSystems",
-"posted": "2026-12-21",
-"new": 1,
-"open": 73,
-"jobs": [
-{
-"title": "Technical Analyst",
-"location": "Boston, MA",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/intersystems/jobs/8221688003"
-}
-]
-},
-{
-"company": "LaunchDarkly",
-"posted": "2026-12-21",
-"new": 1,
-"open": 29,
-"jobs": [
-{
-"title": "Recruiting Coordinator",
-"location": "Hybrid - Bangalore",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/launchdarkly/jobs/8237456003"
-}
-]
-},
-{
-"company": "Malt",
-"posted": "2026-12-21",
-"new": 1,
-"open": 29,
-"jobs": [
-{
-"title": "VP Product Enterprise & Freelance Management System",
-"location": "Paris | London",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/malt/8535db49-c626-4e10-8fe0-b8507267f10a"
-}
-]
-},
-{
-"company": "Matillion",
-"posted": "2026-12-21",
-"new": 1,
-"open": 10,
-"jobs": [
-{
-"title": "FP&A Manager",
-"location": "Manchester | United Kingdom",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/matillion/94e9b47c-1e91-426c-83d5-e0ebc1caccfb"
-}
-]
-},
-{
-"company": "Newsela",
-"posted": "2026-12-21",
-"new": 1,
-"open": 4,
-"jobs": [
-{
-"title": "Educational Data Analyst",
-"location": "Remote - US",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/newsela/jobs/8501236"
-}
-]
-},
-{
-"company": "Nex",
-"posted": "2026-12-21",
-"new": 1,
-"open": 47,
-"jobs": [
-{
-"title": "Supply Delivery Manager",
-"location": "Hong Kong",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/nex/jobs/5516725008"
-}
-]
-},
-{
-"company": "Pattern",
-"posted": "2026-12-21",
-"new": 1,
-"open": 79,
-"jobs": [
-{
-"title": "Social Commerce Customer Support Account Lead",
-"location": "Lehi, UT, US",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/pattern/d60859f0-6722-4565-abd7-b54e6d345946"
-}
-]
-},
-{
-"company": "Reddit",
-"posted": "2026-12-21",
-"new": 1,
-"open": 170,
-"jobs": [
-{
-"title": "Senior Client Partner, Large Customer Sales - UK",
-"location": "London, United Kingdom",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/reddit/jobs/8506000"
-}
-]
-},
-{
-"company": "Showpad",
-"posted": "2026-12-21",
-"new": 1,
-"open": 23,
-"jobs": [
-{
-"title": "Director of Digital Marketing",
-"location": "US",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/showpad/jobs/8506020"
-}
-]
-},
-{
-"company": "Together AI",
-"posted": "2026-12-21",
-"new": 1,
-"open": 81,
-"jobs": [
-{
-"title": "Product Marketing Manager, Developer GTM",
-"location": "San Francisco",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/togetherai/jobs/5332860007"
-}
-]
-},
-{
-"company": "Toyota Research Institute",
-"posted": "2026-12-21",
-"new": 1,
-"open": 55,
-"jobs": [
-{
-"title": "Research Scientist, Agentic Robot Learning",
-"location": "Cambridge, MA",
-"posted": "2026-12-21",
-"url": "https://jobs.lever.co/tri/40cd2e02-1c1b-4f58-8504-7e167a550b85"
-}
-]
-},
-{
-"company": "Truecaller",
-"posted": "2026-12-21",
-"new": 1,
-"open": 39,
-"jobs": [
-{
-"title": "Partnerships Product Manager",
-"location": "Sweden",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/truecaller/jobs/8506025"
-}
-]
-},
-{
-"company": "Upwork",
-"posted": "2026-12-21",
-"new": 1,
-"open": 5,
-"jobs": [
-{
-"title": "Lead Financial Analyst",
-"location": "Remote",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/upwork/jobs/8220081003"
 }
 ]
 }

@@ -1,6 +1,6 @@
 {
-"date": "2026-12-27",
-"boards_read": 717,
+"date": "2026-12-28",
+"boards_read": 709,
 "jobs": [
 {
 "id": "8507036",
@@ -455,7 +455,8 @@
 "kind": "Data and AI",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium"
+"board": "greenhouse:tanium",
+"seen": "2026-12-27"
 },
 {
 "id": "5513683008",
@@ -624,7 +625,8 @@
 "kind": "Software",
 "term": "",
 "pay": "",
-"board": "greenhouse:terrapowerllc"
+"board": "greenhouse:terrapowerllc",
+"seen": "2026-12-27"
 },
 {
 "id": "8414461",
@@ -1157,7 +1159,8 @@
 "kind": "Product and design",
 "term": "Summer 2027",
 "pay": "$45-$60 an hour",
-"board": "greenhouse:tanium"
+"board": "greenhouse:tanium",
+"seen": "2026-12-27"
 },
 {
 "id": "435ea809-bafe-4fa8-99ae-f8b9668f3374",
@@ -5762,19 +5765,6 @@
 "board": "greenhouse:asteraearlycareer2027"
 },
 {
-"id": "8843341002",
-"company": "Lyft",
-"title": "Applied Scientist Intern, PhD (Summer 2027)",
-"location": "San Francisco, CA",
-"country": "US",
-"posted": "2026-09-28",
-"url": "https://app.careerpuck.com/job-board/lyft/job/8843341002?gh_jid=8843341002",
-"kind": "Data and AI",
-"term": "Summer 2027",
-"pay": "$64-$68 an hour",
-"board": "greenhouse:lyft"
-},
-{
 "id": "4423280009",
 "company": "Voyager Technologies",
 "title": "2027 Electrical Engineer Intern",
@@ -6188,7 +6178,8 @@
 "kind": "Security and IT",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium"
+"board": "greenhouse:tanium",
+"seen": "2026-12-27"
 },
 {
 "id": "8221956",
@@ -6838,7 +6829,8 @@
 "kind": "Software",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium"
+"board": "greenhouse:tanium",
+"seen": "2026-12-27"
 },
 {
 "id": "4731392005",

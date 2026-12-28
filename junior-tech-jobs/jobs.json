@@ -1,6 +1,6 @@
 {
-"date": "2026-12-27",
-"boards_read": 717,
+"date": "2026-12-28",
+"boards_read": 709,
 "jobs": [
 {
 "id": "8395672",
@@ -337,30 +337,6 @@
 "board": "greenhouse:stripe",
 "years": 2.0,
 "says": "2– 6 years of industry software engineering experience (does not include internships or co-ops)"
-},
-{
-"id": "5500975008",
-"company": "Uber Freight",
-"title": "IT Specialist II",
-"location": "Dallas, TX 75226, United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/uberfreight/jobs/5500975008",
-"pay": "",
-"board": "greenhouse:uberfreight",
-"years": 1.0,
-"says": "1-3 years experience supporting Windows and Mac desktop and/or laptop PCs"
-},
-{
-"id": "5517746008",
-"company": "Uber Freight",
-"title": "IT Specialist II",
-"location": "Rogers, AR 72758, United States",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/uberfreight/jobs/5517746008",
-"pay": "",
-"board": "greenhouse:uberfreight",
-"years": 1.0,
-"says": "1-3 years experience supporting Windows and Mac desktop and/or laptop PCs"
 },
 {
 "id": "6299524004",
@@ -4023,30 +3999,6 @@
 "says": "2+ years of software engineering experience or equivalent internship/co-op experience with strong projects"
 },
 {
-"id": "8040392003",
-"company": "Affirm",
-"title": "Software Engineer II, Fullstack (Repayment UX)",
-"location": "Remote Poland",
-"posted": "2026-10-27",
-"url": "https://job-boards.greenhouse.io/affirm/jobs/8040392003",
-"pay": "",
-"board": "greenhouse:affirm",
-"years": 1.5,
-"says": "You have a total of 1.5+ years of experience as a software engineer."
-},
-{
-"id": "8040394003",
-"company": "Affirm",
-"title": "Software Engineer II, Fullstack (Repayment UX)",
-"location": "Remote Spain",
-"posted": "2026-10-27",
-"url": "https://job-boards.greenhouse.io/affirm/jobs/8040394003",
-"pay": "",
-"board": "greenhouse:affirm",
-"years": 1.5,
-"says": "You have a total of 1.5+ years of experience as a software engineer."
-},
-{
 "id": "8313374",
 "company": "MongoDB",
 "title": "Software Engineer 3, Identity and Access Management",
@@ -4452,7 +4404,8 @@
 "pay": "",
 "board": "greenhouse:tanium",
 "years": 1.0,
-"says": "1+ years of experience in applied machine learning, data science, or AI research, or equivalent demonstrated expertise"
+"says": "1+ years of experience in applied machine learning, data science, or AI research, or equivalent demonstrated expertise",
+"seen": "2026-12-27"
 },
 {
 "id": "6230763004",
@@ -4645,30 +4598,6 @@
 "board": "greenhouse:quberesearchandtechnologies",
 "years": 2.0,
 "says": "Minimum 2 years of relevant professional experience in Data Science, Data Analysis, Data Engineering or a similar role …"
-},
-{
-"id": "8893742002",
-"company": "SpaceX",
-"title": "Security Engineer",
-"location": "Starbase, TX",
-"posted": "2026-10-16",
-"url": "https://boards.greenhouse.io/spacex/jobs/8893742002?gh_jid=8893742002",
-"pay": "",
-"board": "greenhouse:spacex",
-"years": 2.0,
-"says": "OR 2+ years of professional experience in security software development in lieu of a degree."
-},
-{
-"id": "8893743002",
-"company": "SpaceX",
-"title": "Security Engineer",
-"location": "Bastrop, TX",
-"posted": "2026-10-16",
-"url": "https://boards.greenhouse.io/spacex/jobs/8893743002?gh_jid=8893743002",
-"pay": "",
-"board": "greenhouse:spacex",
-"years": 2.0,
-"says": "OR 2+ years of professional experience in security software development in lieu of a degree."
 },
 {
 "id": "8893745002",
@@ -7275,18 +7204,6 @@
 "says": "OR 2+ years of professional experience building software in lieu of a degree"
 },
 {
-"id": "8650242002",
-"company": "SpaceX",
-"title": "Security Engineer (Detection Engineering)",
-"location": "Redmond, WA",
-"posted": "2026-07-25",
-"url": "https://boards.greenhouse.io/spacex/jobs/8650242002?gh_jid=8650242002",
-"pay": "",
-"board": "greenhouse:spacex",
-"years": 2.0,
-"says": "OR 2+ years of professional experience in incident response, security operations, or security engineering role in lieu …"
-},
-{
 "id": "8648213002",
 "company": "SpaceX",
 "title": "Full Stack Software Engineer, Application Software",
@@ -7779,30 +7696,6 @@
 "says": "2–5 years of experience programming in Swift"
 },
 {
-"id": "8611050002",
-"company": "SpaceX",
-"title": "Security Engineer (Blue Team)",
-"location": "Redmond, WA",
-"posted": "2026-06-27",
-"url": "https://boards.greenhouse.io/spacex/jobs/8611050002?gh_jid=8611050002",
-"pay": "",
-"board": "greenhouse:spacex",
-"years": 2.0,
-"says": "OR 2+ years of professional experience in incident response, security operations, or security engineering role in lieu …"
-},
-{
-"id": "8611223002",
-"company": "SpaceX",
-"title": "Security Engineer (Blue Team)",
-"location": "Hawthorne, CA",
-"posted": "2026-06-27",
-"url": "https://boards.greenhouse.io/spacex/jobs/8611223002?gh_jid=8611223002",
-"pay": "",
-"board": "greenhouse:spacex",
-"years": 2.0,
-"says": "OR 2+ years of professional experience in incident response, security operations, or security engineering role in lieu …"
-},
-{
 "id": "4709633005",
 "company": "Jumio",
 "title": "Research Engineer – Machine Learning & Robotics",
@@ -8223,18 +8116,6 @@
 "says": "OR 2+ years of professional experience in software development in lieu of a degree"
 },
 {
-"id": "8567571002",
-"company": "SpaceX",
-"title": "Security Engineer",
-"location": "Hawthorne, CA",
-"posted": "2026-05-30",
-"url": "https://boards.greenhouse.io/spacex/jobs/8567571002?gh_jid=8567571002",
-"pay": "",
-"board": "greenhouse:spacex",
-"years": 2.0,
-"says": "OR 2+ years of professional experience in security software development in lieu of a degree."
-},
-{
 "id": "8570681002",
 "company": "Qube Research & Technologies",
 "title": "Cloud Engineer – AWS Specialist",
@@ -8581,18 +8462,6 @@
 "board": "greenhouse:vast",
 "years": 2.0,
 "says": "2 years of experience in developing power electronics."
-},
-{
-"id": "8456543002",
-"company": "Graviton Research Capital LLP",
-"title": "Machine Learning Researcher",
-"location": "Gurugram, Haryana, India",
-"posted": "2026-03-10",
-"url": "https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8456543002",
-"pay": "",
-"board": "greenhouse:gravitonresearchcapital",
-"years": 2,
-"says": "At least two years of demonstrated experience of ML/AI research in a professional setting or at a reputable academic …"
 },
 {
 "id": "7697137",

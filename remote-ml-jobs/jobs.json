@@ -1,6 +1,6 @@
 {
-"date": "2026-12-27",
-"boards_read": 717,
+"date": "2026-12-28",
+"boards_read": 709,
 "jobs": [
 {
 "id": "4ae05a84-b123-4bb9-bb90-88f43ed6dc9e",
@@ -151,16 +151,6 @@
 "url": "https://job-boards.greenhouse.io/zscaler/jobs/5320738007",
 "pay": "",
 "board": "greenhouse:zscaler"
-},
-{
-"id": "8240750003",
-"company": "Celonis",
-"title": "Senior Process Intelligence & AI Transformation Consultant - Public Sector",
-"location": "Remote, Germany, Berlin",
-"posted": "2026-12-21",
-"url": "https://job-boards.greenhouse.io/celonis/jobs/8240750003?gh_jid=8240750003",
-"pay": "",
-"board": "greenhouse:celonis"
 },
 {
 "id": "8487304",
@@ -1560,7 +1550,8 @@
 "posted": "2026-11-19",
 "url": "https://careers.toasttab.com/jobs?gh_jid=8402925",
 "pay": "USD 230,000–368,000",
-"board": "greenhouse:toast"
+"board": "greenhouse:toast",
+"seen": "2026-12-27"
 },
 {
 "id": "8397201",
@@ -1730,7 +1721,8 @@
 "posted": "2026-11-14",
 "url": "https://careers.toasttab.com/jobs?gh_jid=8368738",
 "pay": "USD 193,000–309,000",
-"board": "greenhouse:toast"
+"board": "greenhouse:toast",
+"seen": "2026-12-27"
 },
 {
 "id": "6260924004",
@@ -3360,7 +3352,8 @@
 "posted": "2026-08-17",
 "url": "https://careers.toasttab.com/jobs?gh_jid=8131117",
 "pay": "USD 193,000–309,000",
-"board": "greenhouse:toast"
+"board": "greenhouse:toast",
+"seen": "2026-12-27"
 },
 {
 "id": "8129371",
@@ -3651,16 +3644,6 @@
 "url": "https://job-boards.greenhouse.io/jumio/jobs/4713536005",
 "pay": "",
 "board": "greenhouse:jumio"
-},
-{
-"id": "8052685",
-"company": "Samsara",
-"title": "Senior Software Engineer, Agentic Customer Platform (Poland, Remote, B2B)",
-"location": "Remote - Poland",
-"posted": "2026-07-17",
-"url": "https://www.samsara.com/company/careers/roles/8052685?gh_jid=8052685",
-"pay": "",
-"board": "greenhouse:samsara"
 },
 {
 "id": "8068120",
