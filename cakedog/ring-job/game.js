@@ -1166,7 +1166,7 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const at=(x,y,type,extra)=>({x,y,type,...extra})
 const against=(a,b,r)=>Math.abs(a.x-b.x)<b.w*.5+r && Math.abs(a.y-b.y)<b.h*.5+r
 const scripts=[
- {title:"Grand theft bridal",location:"Rose garden",time:"4:37 PM",par:43,action:"Pick up the three blue feathers. Dash through ribboned gifts to clear a path.",
+ {title:"Grand theft bridal",location:"Rose garden",time:"4:37 PM",par:43,action:"Grab three blue feathers. Dash through gifts. Find all three bones for a bonus star.",
  story:"The ring bearer has four paws. The thief has wings. Follow Vesper's trail before the couple says “I do.”",start:[176,753],
  set:[['hedge',365,712,74,308],['hedge',471,341,376,74],['hedge',913,205,80,216],['hedge',1057,677,420,75],['fountain',720,512,170,119],['planter',530,861,193,52],['planter',1290,350,188,65]],
  gifts:[[365,522],[365,464],[715,341],[967,363],[688,707],[747,707],[806,707],[1344,677],[1285,677],[1100,493]],
@@ -2227,7 +2227,7 @@ board.addEventListener('contextmenu',e=>e.preventDefault())
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||frame||document.querySelector('dialog[open]'))return
  const k=e.code
- if(k==='Tab'||(e.target?.closest?.('#to-player,#after')&&a.mode!=='play'))return
+ if(k==='Tab'||((k==='Space'||k==='Enter')&&e.target?.closest?.('#to-player,#after')&&a.mode!=='play'))return
  if((k==='Enter'||k==='Space')&&document.activeElement?.tagName==='BUTTON'&&a.mode!=='play')return
  if(!/^(Arrow\w+|Space|Enter|Escape|ShiftLeft|ShiftRight|Key[AWSDPEMR])$/.test(k))return
  e.preventDefault();keys[k]=1;if(e.repeat)return
