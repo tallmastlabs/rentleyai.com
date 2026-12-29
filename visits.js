@@ -57,14 +57,19 @@
 	var statement = s && s.hasAttribute('data-statement')
 	var statementSource = ''
 	if (statement) {
-		var sources = ['youtube','youtube-howto','short-link','tiktok','accountingfirmtools','aitoolsforaccounting','dialegein','google','bing','print','site']
+		var referrals = {
+			'youtube.com':'youtube', 'youtu.be':'youtube', 'tiktok.com':'tiktok',
+			'accountingfirmtools.com':'accountingfirmtools', 'aitoolsforaccounting.com':'aitoolsforaccounting',
+			'dialegein.com':'dialegein', 'saashub.com':'saashub', 'ailedger.uk':'ailedger',
+			'google.com':'google', 'bing.com':'bing'
+		}
+		var sources = ['youtube-howto','short-link','print','site','links','home','tools']
+			.concat(Object.keys(referrals).map(function(host) { return referrals[host] }))
 		var known = function(v) { return sources.indexOf(v) === -1 ? '' : v }
 		var ref = ''
 		try { ref = new URL(document.referrer).hostname.replace(/^www\./, '') } catch (e) {}
-		var sites = ['youtube.com','youtu.be','tiktok.com','accountingfirmtools.com','aitoolsforaccounting.com','dialegein.com','google.com','bing.com']
-		var labels = ['youtube','youtube','tiktok','accountingfirmtools','aitoolsforaccounting','dialegein','google','bing']
 		try { statementSource = known(new URLSearchParams(location.search).get('utm_source')) } catch (e) {}
-		statementSource = statementSource || labels[sites.indexOf(ref)] || ''
+		statementSource = statementSource || known(referrals[ref])
 		try {
 			if (!statementSource && ref === location.hostname.replace(/^www\./, ''))
 				statementSource = known(sessionStorage.getItem('bsc-source')) || 'site'
@@ -348,6 +353,8 @@
 						sessionStorage.setItem('dfy-interested', '1')
 					} catch (err) {}
 					goatcounter.count({event: true, path: 'dfy-qualified', title: 'Opened quote instructions or started email'})
+					// One breakdown of the preceding event. Never add these to the interest total.
+					goatcounter.count({event: true, path: 'dfy-via-' + (statementSource || 'unknown'), title: 'Quote interest by source'})
 				})
 			}
 
