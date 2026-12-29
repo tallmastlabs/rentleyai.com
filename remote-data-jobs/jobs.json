@@ -1,7 +1,27 @@
 {
-"date": "2026-12-28",
-"boards_read": 709,
+"date": "2026-12-29",
+"boards_read": 707,
 "jobs": [
+{
+"id": "8264986",
+"company": "Omada Health",
+"title": "Director, Clinical & Product Analytics",
+"location": "Remote, USA",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/omadahealth/jobs/8264986",
+"pay": "",
+"board": "greenhouse:omadahealth"
+},
+{
+"id": "8485746",
+"company": "Omada Health",
+"title": "Senior Data Analyst, Clinical Outcomes & Value",
+"location": "Remote, USA",
+"posted": "2026-12-28",
+"url": "https://job-boards.greenhouse.io/omadahealth/jobs/8485746",
+"pay": "",
+"board": "greenhouse:omadahealth"
+},
 {
 "id": "d7389e57-253f-4e10-9fd7-cc4eac13e6d1",
 "company": "AllTrails",
@@ -262,16 +282,6 @@
 "url": "https://job-boards.greenhouse.io/sparksoftcorporation/jobs/5328427007",
 "pay": "",
 "board": "greenhouse:sparksoftcorporation"
-},
-{
-"id": "28f09312-525e-4226-a972-627f8a2be928",
-"company": "Lyra Health",
-"title": "Data Integration Senior Associate",
-"location": "United States (marked remote)",
-"posted": "2026-12-15",
-"url": "https://jobs.lever.co/lyrahealth/28f09312-525e-4226-a972-627f8a2be928",
-"pay": "USD 85,000–115,000",
-"board": "lever:lyrahealth"
 },
 {
 "id": "8470346",
@@ -1294,16 +1304,6 @@
 "board": "lever:veeva"
 },
 {
-"id": "8282760",
-"company": "Reddit",
-"title": "Analytics Engineer",
-"location": "Remote - United States",
-"posted": "2026-10-14",
-"url": "https://job-boards.greenhouse.io/reddit/jobs/8282760",
-"pay": "USD 164,200–229,990",
-"board": "greenhouse:reddit"
-},
-{
 "id": "8280345",
 "company": "Smartsheet",
 "title": "Sr. Data Scientist II (Remote Eligible)",
@@ -1614,16 +1614,6 @@
 "board": "greenhouse:coinbase"
 },
 {
-"id": "4731211005",
-"company": "Virtru",
-"title": "Data Warehouse & Analytics Architect",
-"location": "Washington, DC - Remote",
-"posted": "2026-09-04",
-"url": "https://job-boards.greenhouse.io/virtru/jobs/4731211005",
-"pay": "",
-"board": "greenhouse:virtru"
-},
-{
 "id": "60f9796e-9f63-416e-8c7b-8e16cd2ee3dc",
 "company": "JumpCloud",
 "title": "Staff Data Engineer , India",
@@ -1754,16 +1744,6 @@
 "board": "greenhouse:reddit"
 },
 {
-"id": "8104403",
-"company": "Reddit",
-"title": "Senior Data Scientist, Ads",
-"location": "Remote - United States",
-"posted": "2026-08-12",
-"url": "https://job-boards.greenhouse.io/reddit/jobs/8104403",
-"pay": "USD 190,800–267,100",
-"board": "greenhouse:reddit"
-},
-{
 "id": "6140265004",
 "company": "Extend",
 "title": "Data Scientist, Revenue & Risk Analytics",
@@ -1824,16 +1804,6 @@
 "board": "greenhouse:nift"
 },
 {
-"id": "8103609",
-"company": "Reddit",
-"title": "Staff Data Scientist - Ads Measurement, Signals, Privacy",
-"location": "Remote - Ontario, Canada",
-"posted": "2026-08-03",
-"url": "https://job-boards.greenhouse.io/reddit/jobs/8103609",
-"pay": "",
-"board": "greenhouse:reddit"
-},
-{
 "id": "671f61c5-eb09-4eff-bd00-1a70131433eb",
 "company": "Veeva",
 "title": "Strategy Director - Crossix Analytics - Partner Products",
@@ -1872,16 +1842,6 @@
 "url": "https://job-boards.greenhouse.io/affirm/jobs/7799329003",
 "pay": "",
 "board": "greenhouse:affirm"
-},
-{
-"id": "8072076",
-"company": "Reddit",
-"title": "Staff Data Scientist - Ads Measurement, Signals, Privacy",
-"location": "Remote - United States",
-"posted": "2026-07-17",
-"url": "https://job-boards.greenhouse.io/reddit/jobs/8072076",
-"pay": "USD 217,000–303,900",
-"board": "greenhouse:reddit"
 },
 {
 "id": "8055515",

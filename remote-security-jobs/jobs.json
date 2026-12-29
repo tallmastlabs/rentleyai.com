@@ -1,6 +1,6 @@
 {
-"date": "2026-12-28",
-"boards_read": 709,
+"date": "2026-12-29",
+"boards_read": 707,
 "jobs": [
 {
 "id": "8242975003",
@@ -1575,16 +1575,6 @@
 "board": "greenhouse:anthropic"
 },
 {
-"id": "8036613003",
-"company": "Affirm",
-"title": "Security Risk Management Lead",
-"location": "Remote Canada",
-"posted": "2026-10-26",
-"url": "https://job-boards.greenhouse.io/affirm/jobs/8036613003",
-"pay": "",
-"board": "greenhouse:affirm"
-},
-{
 "id": "5462966008",
 "company": "Anthropic",
 "title": "Security Data Engineer",
@@ -1633,16 +1623,6 @@
 "url": "https://www.coinbase.com/careers/positions/8319448?gh_jid=8319448",
 "pay": "USD 186,065–218,900",
 "board": "greenhouse:coinbase"
-},
-{
-"id": "5241329007",
-"company": "Zscaler",
-"title": "Specialist Account Executive - Data Security",
-"location": "Remote - Canada",
-"posted": "2026-10-26",
-"url": "https://job-boards.greenhouse.io/zscaler/jobs/5241329007",
-"pay": "CAD 120,750–172,500",
-"board": "greenhouse:zscaler"
 },
 {
 "id": "4719783006",
@@ -2237,16 +2217,6 @@
 "board": "greenhouse:expel"
 },
 {
-"id": "8233889",
-"company": "Stripe",
-"title": "Offensive Security Engineer",
-"location": "US - Remote",
-"posted": "2026-09-25",
-"url": "https://stripe.com/jobs/search?gh_jid=8233889",
-"pay": "",
-"board": "greenhouse:stripe"
-},
-{
 "id": "8612868002",
 "company": "Databricks",
 "title": "Staff Security Engineer, Incident Response",
@@ -2635,16 +2605,6 @@
 "url": "https://job-boards.greenhouse.io/dominodatalab/jobs/8103605",
 "pay": "",
 "board": "greenhouse:dominodatalab"
-},
-{
-"id": "8089353",
-"company": "Stripe",
-"title": "Software Engineer, Vulnerability Management",
-"location": "US - Remote",
-"posted": "2026-08-05",
-"url": "https://stripe.com/jobs/search?gh_jid=8089353",
-"pay": "",
-"board": "greenhouse:stripe"
 },
 {
 "id": "8649856002",

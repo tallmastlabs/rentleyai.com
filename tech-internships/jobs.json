@@ -1,6 +1,6 @@
 {
-"date": "2026-12-28",
-"boards_read": 709,
+"date": "2026-12-29",
+"boards_read": 715,
 "jobs": [
 {
 "id": "8507036",
@@ -455,8 +455,7 @@
 "kind": "Data and AI",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium",
-"seen": "2026-12-27"
+"board": "greenhouse:tanium"
 },
 {
 "id": "5513683008",
@@ -625,8 +624,7 @@
 "kind": "Software",
 "term": "",
 "pay": "",
-"board": "greenhouse:terrapowerllc",
-"seen": "2026-12-27"
+"board": "greenhouse:terrapowerllc"
 },
 {
 "id": "8414461",
@@ -1159,8 +1157,7 @@
 "kind": "Product and design",
 "term": "Summer 2027",
 "pay": "$45-$60 an hour",
-"board": "greenhouse:tanium",
-"seen": "2026-12-27"
+"board": "greenhouse:tanium"
 },
 {
 "id": "435ea809-bafe-4fa8-99ae-f8b9668f3374",
@@ -3438,19 +3435,6 @@
 "board": "greenhouse:raft"
 },
 {
-"id": "8350832",
-"company": "Waymo",
-"title": "2027 Summer Intern, BS/MS, Software Engineer, Multiverse",
-"location": "San Francisco, California, USA",
-"country": "US",
-"posted": "2026-11-06",
-"url": "https://careers.withwaymo.com/jobs?gh_jid=8350832",
-"kind": "Software",
-"term": "Summer 2027",
-"pay": "$60 an hour",
-"board": "greenhouse:waymo"
-},
-{
 "id": "8351210",
 "company": "Waymo",
 "title": "2027 Summer Intern, PhD, Machine Learning - Generative World Models & Controllable Simulation",
@@ -4138,19 +4122,6 @@
 "term": "Summer 2027",
 "pay": "$45-$70 an hour",
 "board": "lever:tri"
-},
-{
-"id": "6236518004",
-"company": "Two Six Technologies",
-"title": "Systems Software Engineering Intern",
-"location": "Arlington, Virginia",
-"country": "US",
-"posted": "2026-10-29",
-"url": "https://job-boards.greenhouse.io/twosixtechnologies/jobs/6236518004",
-"kind": "Software",
-"term": "",
-"pay": "$25-$40 an hour",
-"board": "greenhouse:twosixtechnologies"
 },
 {
 "id": "4472154009",
@@ -6178,8 +6149,7 @@
 "kind": "Security and IT",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium",
-"seen": "2026-12-27"
+"board": "greenhouse:tanium"
 },
 {
 "id": "8221956",
@@ -6702,19 +6672,6 @@
 "board": "greenhouse:lyft"
 },
 {
-"id": "5420203008",
-"company": "Nex",
-"title": "Summer 2027 | Software Engineer Intern (Developer Experience)",
-"location": "Hong Kong",
-"country": "Other",
-"posted": "2026-09-11",
-"url": "https://job-boards.greenhouse.io/nex/jobs/5420203008",
-"kind": "Software",
-"term": "Summer 2027",
-"pay": "",
-"board": "greenhouse:nex"
-},
-{
 "id": "5422027008",
 "company": "Nex",
 "title": "Summer 2027 | Software Engineer Intern (Platform)",
@@ -6829,8 +6786,7 @@
 "kind": "Software",
 "term": "Summer 2027",
 "pay": "$55 an hour",
-"board": "greenhouse:tanium",
-"seen": "2026-12-27"
+"board": "greenhouse:tanium"
 },
 {
 "id": "4731392005",

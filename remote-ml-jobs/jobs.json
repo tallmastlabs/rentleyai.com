@@ -1,6 +1,6 @@
 {
-"date": "2026-12-28",
-"boards_read": 709,
+"date": "2026-12-29",
+"boards_read": 707,
 "jobs": [
 {
 "id": "4ae05a84-b123-4bb9-bb90-88f43ed6dc9e",
@@ -563,16 +563,6 @@
 "board": "greenhouse:sparksoftcorporation"
 },
 {
-"id": "4548498009",
-"company": "Woolpert",
-"title": "AI Solutions Engineer / Delivery Manager",
-"location": "Remote - United States",
-"posted": "2026-12-15",
-"url": "https://job-boards.greenhouse.io/woolpert/jobs/4548498009",
-"pay": "USD 118,200–147,800",
-"board": "greenhouse:woolpert"
-},
-{
 "id": "c9b1675e-7c94-4dcc-bf7d-b639c280bae5",
 "company": "Aledade",
 "title": "Operations and AI Enablement Manager, Remote",
@@ -1101,56 +1091,6 @@
 "url": "https://www.five9.com/about/careers/job-detail?gh_jid=6278555004",
 "pay": "",
 "board": "greenhouse:five9"
-},
-{
-"id": "6278546004",
-"company": "Grafana Labs",
-"title": "Staff AI Engineer, Grafana AI/ML | Germany | Remote",
-"location": "Germany (Remote)",
-"posted": "2026-12-02",
-"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6278546004",
-"pay": "",
-"board": "greenhouse:grafanalabs"
-},
-{
-"id": "6278548004",
-"company": "Grafana Labs",
-"title": "Staff AI Engineer, Grafana AI/ML | Ireland | Remote",
-"location": "Republic of Ireland (Remote)",
-"posted": "2026-12-02",
-"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6278548004",
-"pay": "",
-"board": "greenhouse:grafanalabs"
-},
-{
-"id": "6278549004",
-"company": "Grafana Labs",
-"title": "Staff AI Engineer, Grafana AI/ML | Spain | Remote",
-"location": "Spain (Remote)",
-"posted": "2026-12-02",
-"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6278549004",
-"pay": "",
-"board": "greenhouse:grafanalabs"
-},
-{
-"id": "6278542004",
-"company": "Grafana Labs",
-"title": "Staff AI Engineer, Grafana AI/ML | Sweden | Remote",
-"location": "Sweden (Remote)",
-"posted": "2026-12-02",
-"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6278542004",
-"pay": "",
-"board": "greenhouse:grafanalabs"
-},
-{
-"id": "6278552004",
-"company": "Grafana Labs",
-"title": "Staff AI Engineer, Grafana AI/ML | United Kingdom | Remote",
-"location": "United Kingdom (Remote)",
-"posted": "2026-12-02",
-"url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6278552004",
-"pay": "",
-"board": "greenhouse:grafanalabs"
 },
 {
 "id": "0af75573-6266-42a8-9aa4-d094de51f7e2",
@@ -2915,16 +2855,6 @@
 "board": "greenhouse:reddit"
 },
 {
-"id": "8238455",
-"company": "Datadog",
-"title": "Senior Sales Engineer - AI Accounts",
-"location": "California, USA, Remote",
-"posted": "2026-09-29",
-"url": "https://careers.datadoghq.com/detail/8238455/?gh_jid=8238455",
-"pay": "USD 149,000–198,000",
-"board": "greenhouse:datadog"
-},
-{
 "id": "8232153",
 "company": "Airbnb",
 "title": "Senior Machine Learning Engineer, Trust",
@@ -2933,6 +2863,16 @@
 "url": "https://careers.airbnb.com/positions/8232153?gh_jid=8232153",
 "pay": "USD 200,000–227,000",
 "board": "greenhouse:airbnb"
+},
+{
+"id": "78822ede-1164-41bb-a030-4ab63a89427d",
+"company": "Coupa",
+"title": "Lead AI Solution Architect",
+"location": "Mexico City, Mexico (marked remote)",
+"posted": "2026-09-24",
+"url": "https://jobs.lever.co/coupa/78822ede-1164-41bb-a030-4ab63a89427d",
+"pay": "",
+"board": "lever:coupa"
 },
 {
 "id": "1c01bf84-38e3-42db-990c-29c9195443ba",
@@ -3011,7 +2951,7 @@
 "location": "UK | London (marked remote)",
 "posted": "2026-09-17",
 "url": "https://jobs.lever.co/pigment/1f020645-be14-4227-be2c-8e37ac60da8a",
-"pay": "GBP 80,000–130,000",
+"pay": "",
 "board": "lever:pigment"
 },
 {
@@ -3644,6 +3584,16 @@
 "url": "https://job-boards.greenhouse.io/jumio/jobs/4713536005",
 "pay": "",
 "board": "greenhouse:jumio"
+},
+{
+"id": "8052685",
+"company": "Samsara",
+"title": "Senior Software Engineer, Agentic Customer Platform (Poland, Remote, B2B)",
+"location": "Remote - Poland",
+"posted": "2026-07-17",
+"url": "https://www.samsara.com/company/careers/roles/8052685?gh_jid=8052685",
+"pay": "",
+"board": "greenhouse:samsara"
 },
 {
 "id": "8068120",
