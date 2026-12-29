@@ -1,6 +1,6 @@
-// Bank statement converter that runs entirely in the browser.
+// Bank statement converter. Free mode runs entirely in the browser.
 // pdf.js reads the PDF, tesseract.js OCRs scanned pages, and the same Python parser the API uses
-// (bankparse.py, export.py) runs in Pyodide. The file is never uploaded anywhere.
+// (bankparse.py, export.py) runs in Pyodide. Paid server conversion is opt-in.
 import { pageWords, pagePictures, isScan } from './words.js?v=20261225j';
 import * as review from './review.js?v=20261225j';
 
@@ -644,7 +644,7 @@ async function download(fmt) {
   const warn = k ? ` Check first: ${k} row${k > 1 ? 's have a note' : ' has a note'} above that this file format can't show.` : '';
   const tell = p.runPython(`export.notes(json.loads(_files), '${fmt}')`).toJs().map((x) => ' ' + x).join('');
   const type = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ofx: 'application/x-ofx' }[fmt] || 'text/csv';
-  const n = usedServer ? '' : ' Nothing left your device.';
+  const n = usedServer ? '' : ' Your statements stayed on this device.';
   const count = () => { try { window.goatcounter && window.goatcounter.count({ path: 'bsc-download-' + fmt, title: fmt, event: true }); } catch (e) {} };
   if (ext) { // one file for everything
     save(out, base + ext, type);
@@ -672,9 +672,15 @@ async function download(fmt) {
 
 // ---- Paid page pack (server mode). Off unless the visitor pastes a key and ticks the box. ----
 const PACK = { buy: 'https://buy.polar.sh/polar_cl_cE24NxhB9QI683cPubQpg1eJszJir8G4EqVA00936hR', api: 'https://rentley-bsc-pack.rentleyai.workers.dev' };
-const packKey = () => (localStorage.getItem('bsc-pack-key') || '').trim();
+// The field is authoritative for this tab, including when browser storage is blocked.
+const packKey = () => $('#packKey').value.trim();
 let usedServer = false;
-const packOn = () => PACK.buy && $('#packUse') && $('#packUse').checked && packKey();
+const packOn = () => !!(PACK.buy && $('#packUse').checked && packKey());
+function showPackMode() {
+  const on = packOn();
+  $('#packWarning').hidden = !on;
+  $('#freeMode').hidden = on;
+}
 // The balance is only ever shown from here, and only the newest question's answer is shown. Every conversion asks again
 // when it finishes, so conversions and answers that arrive in another order can't leave an old number on the page.
 let packSeq = 0;
@@ -702,10 +708,22 @@ async function serverConvert(file, live) {
 }
 if (PACK.buy) {
   $('#pack').hidden = false; $('#packBuy').href = PACK.buy;
-  $('#packKey').value = packKey();
+  try { $('#packKey').value = (localStorage.getItem('bsc-pack-key') || '').trim(); } catch (_) {}
+  function resetPackMode() {
+    $('#packUse').checked = false;
+    showPackMode();
+  }
+  resetPackMode();
+  window.addEventListener('pageshow', resetPackMode);
+  $('#packUse').addEventListener('change', showPackMode);
+  $('#packKey').addEventListener('input', resetPackMode);
   if (packKey() || /[?&]paid=/.test(location.search)) $('#pack').open = true;
   if (/[?&]paid=/.test(location.search) && !packKey()) $('#packInfo').textContent = 'Thanks! Copy your BANK- key from the Polar order page (or the "Access purchase" link in your receipt email) and paste it here.';
-  $('#packKey').addEventListener('change', (e) => { localStorage.setItem('bsc-pack-key', e.target.value.trim()); packBalance(); });
+  $('#packKey').addEventListener('change', () => {
+    try { localStorage.setItem('bsc-pack-key', packKey()); } catch (_) {}
+    showPackMode();
+    packBalance();
+  });
   packBalance();
   $('#helpKey').addEventListener('click', () => { $('#pack').open = true; });
 }
@@ -735,8 +753,8 @@ function showCheck(text, stopLabel, stop) {
 
 let run = 0;
 const MORE = 'More rows were ready after you saved: download again below.';
-async function handle(files) {
-  const open = [], job = { checks: null };
+async function handle(files, localOnly = false) {
+  const open = [], job = { checks: null, localOnly };
   try { await convertAll(files, open, job); }
   finally {
     await job.checks; // a reading that is being stopped may still need its page
@@ -753,7 +771,7 @@ async function convertAll(files, open, job) {
   letGo(results);
   results = [];
   // decided once for all the files of a run: ticking the box halfway never uploads the rest, unticking it stops uploads
-  const server = usedServer = !!packOn();
+  const server = usedServer = !job.localOnly && packOn();
   toCategories([]);
   showCheck('');
   render();
@@ -860,7 +878,7 @@ async function convertAll(files, open, job) {
     // a load or read error, not an empty statement: say so and offer a retry with the same files
     $('#status').textContent = `The converter could not finish (${failed.find((x) => !x.file).error}). ${server ? '' : 'This is usually a slow or interrupted download. '}`;
     const a = document.createElement('a'); a.href = '#'; a.textContent = 'Try again';
-    a.addEventListener('click', (e) => { e.preventDefault(); handle(given); });
+    a.addEventListener('click', (e) => { e.preventDefault(); handle(given, !server); });
     $('#status').append(a, '.');
     ev('bsc-load-failed');
     return;
@@ -908,5 +926,6 @@ $('#sample').addEventListener('click', async (e) => {
   let b;
   try { b = await fetch('/samples/sample-bank-statement.pdf').then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }); }
   catch (e1) { status('The sample could not be downloaded. Check your connection and try again.'); return; }
-  handle([new File([b], 'sample-bank-statement.pdf', { type: 'application/pdf' })]);
+  // The free sample must never use a customer's paid pages.
+  handle([new File([b], 'sample-bank-statement.pdf', { type: 'application/pdf' })], true);
 });

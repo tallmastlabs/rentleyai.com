@@ -1,7 +1,7 @@
 // GoatCounter: https://www.goatcounter.com
 // This file is released under the ISC license: https://opensource.org/licenses/ISC
 //
-// Rentley's copy. Changed in four places, each marked RENTLEY:
+// Rentley's copy. Changed in five places, each marked RENTLEY:
 //  1. Our own visits aren't counted. A browser is ours if it opened any page with ?ours in the address
 //     (remembered; ?ours=0 undoes it, /ours/ shows it), if it is driven by a program, or if it is the
 //     browser inside the Claude app. No fingerprint, nothing is sent anywhere.
@@ -9,6 +9,7 @@
 //     GoatCounter counts it once per visit (a few hours), so its number is close to people, not pages or bots.
 //  3. It doesn't break where the browser blocks storage.
 //  4. Players on a game site that frames our page are counted, but only for the sites named in the code.
+//  5. Statement pages keep generic source labels only and count interest once per tab when possible.
 ;(function() {
 	'use strict';
 
@@ -52,6 +53,25 @@
 
 	// Load settings from data-goatcounter-settings.
 	var s = document.querySelector('script[data-goatcounter]')
+	// RENTLEY 5. Never forward query strings or referring URLs from these pages.
+	var statement = s && s.hasAttribute('data-statement')
+	var statementSource = ''
+	if (statement) {
+		var sources = ['youtube','youtube-howto','short-link','tiktok','accountingfirmtools','aitoolsforaccounting','dialegein','google','bing','print','site']
+		var known = function(v) { return sources.indexOf(v) === -1 ? '' : v }
+		var ref = ''
+		try { ref = new URL(document.referrer).hostname.replace(/^www\./, '') } catch (e) {}
+		var sites = ['youtube.com','youtu.be','tiktok.com','accountingfirmtools.com','aitoolsforaccounting.com','dialegein.com','google.com','bing.com']
+		var labels = ['youtube','youtube','tiktok','accountingfirmtools','aitoolsforaccounting','dialegein','google','bing']
+		try { statementSource = known(new URLSearchParams(location.search).get('utm_source')) } catch (e) {}
+		statementSource = statementSource || labels[sites.indexOf(ref)] || ''
+		try {
+			if (!statementSource && ref === location.hostname.replace(/^www\./, ''))
+				statementSource = known(sessionStorage.getItem('bsc-source')) || 'site'
+			if (statementSource) sessionStorage.setItem('bsc-source', statementSource)
+			else sessionStorage.removeItem('bsc-source')
+		} catch (e) {}
+	}
 	if (s && s.dataset.goatcounterSettings) {
 		try         { var set = JSON.parse(s.dataset.goatcounterSettings) }
 		catch (err) { console.error('invalid JSON in data-goatcounter-settings: ' + err) }
@@ -88,6 +108,11 @@
 		if (rcb) data.r = rcb(data.r)
 		if (tcb) data.t = tcb(data.t)
 		if (pcb) data.p = pcb(data.p)
+		if (statement) {
+			data.r = ''
+			data.q = statementSource ? '?utm_source=' + statementSource : ''
+			if (typeof data.p === 'string') data.p = data.p.split(/[?#]/)[0]
+		}
 		return data
 	}
 
@@ -310,6 +335,21 @@
 
 			if (!goatcounter.no_events)
 				goatcounter.bind_events()
+
+			// RENTLEY 5. This is quote interest only. Mail clicks are a separate event.
+			if (statement && !goatcounter.no_events && document.getElementById('instructions')) {
+				var interested = false
+				document.addEventListener('click', function(e) {
+					if (interested || !e.isTrusted || !e.target.closest) return
+					if (!e.target.closest('#instructions:not([open]) > summary, [data-goatcounter-click="dfy-quote-email"]')) return
+					interested = true
+					try {
+						if (sessionStorage.getItem('dfy-interested') === '1') return
+						sessionStorage.setItem('dfy-interested', '1')
+					} catch (err) {}
+					goatcounter.count({event: true, path: 'dfy-qualified', title: 'Opened quote instructions or started email'})
+				})
+			}
 
 			// RENTLEY 2
 			var kinds = ['pointerdown', 'touchstart', 'keydown', 'wheel']
