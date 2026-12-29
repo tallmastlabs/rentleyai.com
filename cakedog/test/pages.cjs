@@ -1,6 +1,6 @@
 // One address for each guest who can be the star of the front page, so the link preview shows whose photo it is.
-// The page is the game itself (index.html with another preview), so nothing redirects and visits still count as /cakedog/.
-//   node test/pages.cjs            write the pages again after index.html changes
+// The page is the original photo game (guest-template.txt with another preview), so nothing redirects and visits still count as /cakedog/.
+//   node test/pages.cjs            write the pages again after guest-template.txt changes
 //   node test/pages.cjs check      say if a page is out of date
 //   node test/pages.cjs pictures   render the preview pictures (needs Playwright)
 const fs = require('fs'), path = require('path'), http = require('http'), dir = path.join(__dirname, '..');
@@ -13,9 +13,9 @@ const P = { // star in the game: address, headline (one of its own in words.js),
   girl: ['flower-girl', 'Flower girl moves into cake', 'girl', 'The flower girl wears a whole cake tier on her head while a golden dog licks it'],
   bride: ['bride', 'Bride says she is “fine”', 'bride', 'The bride hangs upside down behind a golden dog who sits in her place']
 };
-const mode = process.argv[2], src = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+const mode = process.argv[2], src = fs.readFileSync(path.join(__dirname, 'guest-template.txt'), 'utf8');
 function page([slug, head, , alt]) {
-  let h = src; const put = (a, b) => { if (h.split(a).length !== 2) throw Error('expected once in index.html: ' + a); h = h.replace(a, () => b); }, q = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  let h = src; const put = (a, b) => { if (h.split(a).length !== 2) throw Error('expected once in guest-template.txt: ' + a); h = h.replace(a, () => b); }, q = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   put("base-uri 'none'", "base-uri 'self'"); put('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/cakedog/">');
   put('<meta property="og:title" content="Who tied the dog to the wedding cake?">', `<meta property="og:title" content="${q(head)}">`);
   put('<meta property="og:description" content="', '<meta property="og:description" content="Who tied the dog to the wedding cake? ');
@@ -23,12 +23,12 @@ function page([slug, head, , alt]) {
   put('https://rentleyai.com/cakedog/og.jpg', `https://rentleyai.com/cakedog/${slug}/og.jpg`);
   h = h.replace(/(og:image:alt" content=")[^"]*/, (m, a) => a + q(alt)); return h;
 }
-if (mode !== 'pictures') { let bad = 0; for (const p of Object.values(P)) { const f = path.join(dir, p[0], 'index.html'), h = page(p); if (mode === 'check') { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== h) { bad++; console.log('out of date: ' + p[0]); } } else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, h); } } if (mode === 'check') console.log(bad ? 'run: node test/pages.cjs' : 'pages match index.html'); process.exitCode = bad ? 1 : 0; }
+if (mode !== 'pictures') { let bad = 0; for (const p of Object.values(P)) { const f = path.join(dir, p[0], 'index.html'), h = page(p); if (mode === 'check') { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== h) { bad++; console.log('out of date: ' + p[0]); } } else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, h); } } if (mode === 'check') console.log(bad ? 'run: node test/pages.cjs' : 'pages match guest-template.txt'); process.exitCode = bad ? 1 : 0; }
 else (async () => {
   const { chromium } = require('playwright'), T = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.html': 'text/html' };
   const srv = http.createServer((q, r) => { let f = path.join(dir, '..', q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }); await new Promise(r => srv.listen(0, r));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  for (const [star, [slug, head, hit]] of Object.entries(P)) { const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => console.log('ERR', slug, e.message)); await p.route(/goatcounter|zgo/, r => r.abort()); await p.goto(`http://127.0.0.1:${srv.address().port}/cakedog/?take=1`); await p.waitForFunction(() => window.CAKEDOG);
+  for (const [star, [slug, head, hit]] of Object.entries(P)) { const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => console.log('ERR', slug, e.message)); await p.route(/goatcounter|zgo/, r => r.abort()); await p.goto(`http://127.0.0.1:${srv.address().port}/cakedog/groom/?take=1`); await p.waitForFunction(() => window.CAKEDOG);
     const out = await p.evaluate(async ([star, head, hit]) => { const C = CAKEDOG, ids = hit.split(','); C.stop(); await Promise.all(['20px Abril', '20px Nunito'].map(f => document.fonts.load(f))); const s = C.s, W = C.W; for (let i = 0; i < 30; i++) C.step(1 / 60);
       for (const g of s.guests) if (ids.includes(g.id)) { SCENE.events(W, s, [{ k: 'hit', id: g.id, first: 1, count: 2, how: 'direct', w: 2, x: g.x, y: g.y + g.h * .85, z: g.z + .2, vx: 0, vz: -3, tier: 1, sw: 1 }]); g.ruined = true; } for (let i = 0; i < 130; i++) SCENE.update(W, s, 1 / 60);
       const by = {}; ids.forEach(i => { by[i] = 'direct'; }); const r = { n: ids.length, need: 2, ok: true, best: 1, one: false, clean: [], by, got: 1, fresh: 1, take: 1 }, shot = C.snap(r); if (r.star !== star) throw Error('star is ' + r.star + ', wanted ' + star);
